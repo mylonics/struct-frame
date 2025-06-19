@@ -2,6 +2,8 @@
 # kate: replace-tabs on; indent-width 4;
 
 
+import os
+import shutil
 from struct_frame import FileCGen
 from struct_frame import FileTsGen
 from proto_schema_parser.parser import Parser
@@ -21,7 +23,9 @@ default_types = {
     "int32": {"size": 4},
     "bool": {"size": 1},
     "float": {"size": 4},
-    "double": {"size": 8}
+    "double": {"size": 8},
+    "int64": {"size": 8},
+    "uint64": {"size": 8}
 }
 
 
@@ -241,6 +245,7 @@ class Package:
             output = output + value.__str__() + "\n"
         return output
 
+
 packages = {}
 processed_file = []
 required_file = []
@@ -251,6 +256,8 @@ parser = argparse.ArgumentParser(
 
 parser.add_argument('filename')
 parser.add_argument('--debug', action='store_true')
+parser.add_argument('--build_c', action='store_true')
+parser.add_argument('--build_ts', action='store_true')
 parser.add_argument('--c_path', nargs=1, type=str, default=['c/'])
 parser.add_argument('--ts_path', nargs=1, type=str, default=['ts/'])
 
@@ -307,8 +314,6 @@ def printPackages():
     for key, value in packages.items():
         print(value)
 
-import os
-import shutil
 
 def generateCFileStrings(path):
     out = {}
@@ -318,6 +323,7 @@ def generateCFileStrings(path):
         out[name] = data
 
     return out
+
 
 def generateTsFileStrings(path):
     out = {}
@@ -332,29 +338,43 @@ def main():
     args = parser.parse_args()
     parseFile(args.filename)
 
+    if (not args.build_c and not args.build_ts):
+        print("Select at least one build argument")
+        return
+
     try:
         validatePackages()
     except RecursionError as err:
         print(
             f'Recursion Error. Messages most likely have a cyclical dependancy. Check Message: {recErrCurrentMessage} and Field: {recErrCurrentField}')
 
-    files = generateCFileStrings(args.c_path[0])
-    files.update(generateTsFileStrings(args.ts_path[0]))
+    if (args.build_c):
+        files = generateCFileStrings(args.c_path[0])
+
+    if (args.build_ts):
+        files.update(generateTsFileStrings(args.ts_path[0]))
 
     for filename, filedata in files.items():
         dirname = os.path.dirname(filename)
         if dirname and not os.path.exists(dirname):
             os.makedirs(dirname)
 
-        with open(filename , 'w', encoding='utf-8') as f:
-                    f.write(filedata)
+        with open(filename, 'w', encoding='utf-8') as f:
+            f.write(filedata)
 
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    shutil.copytree(os.path.join(dir_path,"boilerplate/c"), args.c_path[0], dirs_exist_ok=True)
-    shutil.copytree(os.path.join(dir_path,"boilerplate/ts"), args.ts_path[0], dirs_exist_ok=True)
-    
+
+    if (args.build_c):
+        shutil.copytree(os.path.join(dir_path, "boilerplate/c"),
+                        args.c_path[0], dirs_exist_ok=True)
+
+    if (args.build_ts):
+        shutil.copytree(os.path.join(dir_path, "boilerplate/ts"),
+                        args.ts_path[0], dirs_exist_ok=True)
+
     if args.debug:
         printPackages()
+    print("Struct Frame successfully completed")
 
 
 if __name__ == '__main__':
