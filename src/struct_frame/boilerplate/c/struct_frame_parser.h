@@ -1,101 +1,107 @@
 #pragma once
 #include "stdint.h"
-#include "struct_frame_gen.h"
 #include "struct_frame_types.h"
 
 // https://github.com/serge-sans-paille/frozen
 
-static inline bool parse_default_format_validate(uint8_t *data, msg_id_len_t *msg_id_len) {
-  (void)data;
-  (void)msg_id_len;
-  return true;
-}
-
-static inline bool parse_default_format_char_for_len_id(msg_id_len_t *msg_id_len, const uint8_t c) {
-  msg_id_len->msg_id = c;
-  msg_id_len->len = get_message_length(c);
-  return true;
-}
-
-parser_functions_t default_parser_functions = {parse_default_format_char_for_len_id, parse_default_format_validate};
-
-static inline parser_functions_t *parse_char_for_start_byte(const struct_frame_config config, const uint8_t c) {
-  if (config.start_byte == c) {
-    return &default_parser_functions;
-  }
-  return NULL;
-}
-
-static inline bool parse_char(struct_buffer *pb, uint8_t c) {
-  parser_functions_t *parse_func_ptr = NULL;
-  switch (pb->state) {
-    case LOOKING_FOR_START_BYTE:
-      parse_func_ptr = parse_char_for_start_byte(pb->config, c);
-      if (parse_func_ptr) {
-        pb->config.parser_funcs = parse_func_ptr;
-        pb->state = GETTING_LENGTH_MSG_AND_ID;
-      }
-      break;
-
-    case GETTING_LENGTH_MSG_AND_ID:
-      if (pb->config.parser_funcs->get_msg_id_len(&pb->msg_id_len, c)) {
-        pb->state = GETTING_PAYLOAD;
-        pb->size = 0;
-      }
-      break;
-
-    case GETTING_PAYLOAD:
-      pb->data[pb->size++] = c;
-      if (pb->size >= pb->msg_id_len.len) {
-        pb->state = LOOKING_FOR_START_BYTE;
-        return pb->config.parser_funcs->validate_packet(pb->data, &pb->msg_id_len);
-      }
-
-      break;
-
-    default:
-      break;
-  }
-
-  return false;
-}
-
-static inline bool parse_buffer(uint8_t *buffer, size_t size, buffer_parser_result_t *parser_result) {
-  enum ParserState state = LOOKING_FOR_START_BYTE;
-  parser_functions_t *parse_func_ptr;
-  parser_result->finished = false;
-  for (size_t i = parser_result->r_loc; i < size; i++) {
-    switch (state) {
+static inline msg_info_t parse_buffer(packet_state_t *packet_state) {
+  packet_state->state = LOOKING_FOR_START_BYTE;
+  packet_state->finished = false;
+  for (size_t i = packet_state->r_loc; i < packet_state->buffer_size; i++) {
+    uint8_t c = packet_state->buffer[i];
+    switch (packet_state->state) {
       case LOOKING_FOR_START_BYTE:
-        parse_func_ptr = parse_char_for_start_byte(parser_result->config, buffer[i]);
-        if (parse_func_ptr) {
-          state = GETTING_LENGTH_MSG_AND_ID;
+        packet_state->format = packet_state->defines->get_packet_formats(c);
+        if (packet_state->format) {
+          packet_state->packet_start_index = i;
+          if (packet_state->format->process_header_byte(c, true)) {
+            packet_state->state = GETTING_PAYLOAD;
+          } else {
+            packet_state->state = GETTING_HEADER;
+          }
         }
         break;
 
-      case GETTING_LENGTH_MSG_AND_ID:
-        if (parse_func_ptr->get_msg_id_len(&parser_result->msg_id_len, buffer[i])) {
-          state = GETTING_PAYLOAD;
+      case GETTING_HEADER:
+        if (packet_state->format->process_header_byte(c, false)) {
+          size_t msg_id = packet_state->format->get_msg_id(packet_state->buffer + packet_state->packet_start_index);
+          size_t length = 0;
+          if (packet_state->defines->get_message_length(msg_id, &length)) {
+            packet_state->packet_size = packet_state->format->get_full_packet_length(length);
+            packet_state->state = GETTING_PAYLOAD;
+          } else {
+            packet_state->state = LOOKING_FOR_START_BYTE;
+          }
         }
         break;
 
       case GETTING_PAYLOAD:
-        parser_result->msg_loc = buffer + i;
-        parser_result->r_loc = i + parser_result->msg_id_len.len;
-        if (parse_func_ptr->validate_packet(parser_result->msg_loc, &parser_result->msg_id_len)) {
-          parser_result->valid = true;
-          return true;
+        if ((packet_state->packet_start_index + packet_state->packet_size) > packet_state->buffer_size) {
+          packet_state->state = LOOKING_FOR_START_BYTE;
+          msg_info_t info = packet_state->format->validate_packet(
+              packet_state->buffer + packet_state->packet_start_index, packet_state->packet_size);
+          packet_state->r_loc += i;
+          return info;
         } else {
-          parser_result->valid = false;
-          return true;
+          packet_state->state = LOOKING_FOR_START_BYTE;
         }
+
         break;
 
       default:
         break;
     }
   }
-  parser_result->finished = true;
-  parser_result->r_loc = 0;
-  return false;
+  packet_state->finished = true;
+  packet_state->r_loc = 0;
+
+  msg_info_t info = {0, 0, 0, 0};
+  return info;
+}
+
+msg_info_t parse_char(packet_state_t *state, const uint8_t c) {
+  state->buffer[state->buffer_size] = c;
+  state->buffer_size = (state->buffer_size + 1) % state->buffer_max_size;
+
+  switch (state->state) {
+    case LOOKING_FOR_START_BYTE:;
+      state->format = state->defines->get_packet_formats(c);
+      if (state->format) {
+        state->buffer[0] = state->buffer[state->buffer_size];
+        state->buffer_size = 0;
+        if (state->format->process_header_byte(c, true)) {
+          state->state = GETTING_PAYLOAD;
+        } else {
+          state->state = GETTING_HEADER;
+        }
+      }
+      break;
+
+    case GETTING_HEADER:
+      if (state->format->process_header_byte(c, false)) {
+        size_t msg_id = state->format->get_msg_id(state->buffer);
+        size_t length = 0;
+        if (state->defines->get_message_length(msg_id, &length)) {
+          state->packet_size = state->format->get_full_packet_length(length);
+          state->state = GETTING_PAYLOAD;
+        } else {
+          state->state = LOOKING_FOR_START_BYTE;
+        }
+      }
+      break;
+
+    case GETTING_PAYLOAD:
+      if (state->buffer_size >= state->packet_size) {
+        state->state = LOOKING_FOR_START_BYTE;
+        msg_info_t info = state->format->validate_packet(state->buffer, state->buffer_size);
+        return info;
+      }
+      break;
+
+    default:
+      break;
+  }
+
+  msg_info_t info = {0, 0, 0, 0};
+  return info;
 }
