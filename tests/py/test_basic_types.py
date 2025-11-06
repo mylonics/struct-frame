@@ -42,10 +42,18 @@ def test_basic_types():
     try:
         # Import generated modules (will be generated when test runs)
         sys.path.insert(0, '../generated/py')
-        from basic_types_sf import BasicTypesBasicTypesMessage
+        from basic_types_sf import BasicTypesBasicTypesMessage, _VariableString_description
         from struct_frame_parser import BasicPacket
 
-        # Create a message instance with required constructor args (positional only)
+        # Create the variable string structure for description
+        desc_text = b"Test description for basic types"
+        description = _VariableString_description(
+            length=len(desc_text),
+            # Pad to 128 chars with null bytes
+            data=desc_text.ljust(128, b'\x00')
+        )
+
+        # Create a message instance with all required constructor args
         msg = BasicTypesBasicTypesMessage(
             -42,        # small_int
             -1000,      # medium_int
@@ -57,12 +65,10 @@ def test_basic_types():
             18446744073709551615,  # large_uint
             3.14159,    # single_precision
             2.718281828459045,  # double_precision
-            True        # flag
+            True,       # flag
+            b"TEST_DEVICE_12345678901234567890",  # device_id (bytes, 32 chars)
+            description  # description (structured variable string)
         )
-
-        # Set string fields after creation
-        msg.device_id = "TEST_DEVICE_12345678901234567890"
-        msg.description = "Test description for basic types"
 
         print("OK Message created and populated with test data")
 
