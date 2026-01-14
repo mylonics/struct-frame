@@ -781,8 +781,35 @@ namespace StructFrameTests
                         return (expectedMsg.GetMsgId(), false);
                     }
                     
-                    // Validate by comparing packed message bytes
-                    var expectedData = expectedMsg.Pack();
+                    // Get expected data
+                    // For variable messages: Pack() returns variable encoding, PackMaxSize() returns MAX_SIZE
+                    // Check if we received MAX_SIZE or variable encoding
+                    byte[] expectedData;
+                    var msgType = expectedMsg.GetType();
+                    var maxSizeField = msgType.GetField("MaxSize", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                    int maxSize = maxSizeField != null ? (int)maxSizeField.GetValue(null) : expectedMsg.GetSize();
+                    
+                    if (decodedPayload.Length == maxSize)
+                    {
+                        // Received MAX_SIZE format (minimal profiles or non-variable messages)
+                        var packMaxSizeMethod = msgType.GetMethod("PackMaxSize", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                        if (packMaxSizeMethod != null)
+                        {
+                            // Variable message with MAX_SIZE encoding
+                            expectedData = (byte[])packMaxSizeMethod.Invoke(expectedMsg, null);
+                        }
+                        else
+                        {
+                            // Non-variable message
+                            expectedData = expectedMsg.Pack();
+                        }
+                    }
+                    else
+                    {
+                        // Received variable-length format - Pack() returns this for variable messages
+                        expectedData = expectedMsg.Pack();
+                    }
+                    
                     if (decodedPayload.Length != expectedData.Length)
                     {
                         Console.WriteLine($"    Size mismatch: expected {expectedData.Length}, got {decodedPayload.Length}");
