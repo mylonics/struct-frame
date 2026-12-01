@@ -1,6 +1,7 @@
 // Stream driver: StreamDriver <profile> <stream.bin> <chunk> [system]
-// With `system` the reader delivers system frames (printed with MsgId + 65536) and a final
-// "-1 <CntSystemFrames> <CntSystemRejected> <CntCrcFailures> <CntSeqGaps>" line follows.
+// With `system` the reader delivers system messages (id-0 frames, printed with MsgId + 65536)
+// and a final "-1 <CntSystemFrames> <CntSystemRejected> <CntCrcFailures> <CntSeqGaps>" line
+// follows.
 // The message table matches tests/fuzz/corpus.py.
 using System;
 using System.IO;

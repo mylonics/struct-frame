@@ -10,7 +10,8 @@
 --
 -- Usage:
 --   The dissector will automatically decode struct-frame protocols
---   based on the start bytes (0x90 for Basic, 0x70-0x79 for Tiny; 0x79 = system frame)
+--   based on the start bytes (0x90 for Basic, 0x70-0x78 for Tiny). Message id 0 (package
+--   id 0) is a struct-frame system message; its first payload byte names it.
 
 -- Protocol definition
 local struct_frame_proto = Proto("struct_frame", "Struct Frame Protocol")
@@ -31,6 +32,7 @@ local f_length_lo = ProtoField.uint8("struct_frame.length_lo", "Length Low", bas
 local f_length_hi = ProtoField.uint8("struct_frame.length_hi", "Length High", base.DEC)
 local f_package_id = ProtoField.uint8("struct_frame.package_id", "Package ID", base.DEC)
 local f_message_id = ProtoField.uint8("struct_frame.message_id", "Message ID", base.DEC)
+local f_system_msg_id = ProtoField.uint8("struct_frame.system_msg_id", "System Message ID", base.HEX)
 local f_payload = ProtoField.bytes("struct_frame.payload", "Payload Data")
 local f_crc1 = ProtoField.uint8("struct_frame.crc1", "CRC Byte 1", base.HEX)
 local f_crc2 = ProtoField.uint8("struct_frame.crc2", "CRC Byte 2", base.HEX)
@@ -39,7 +41,7 @@ local f_crc_status = ProtoField.string("struct_frame.crc_status", "CRC Status")
 struct_frame_proto.fields = {
     f_start1, f_start2, f_header_type, f_payload_type, f_profile_name,
     f_sequence, f_system_id, f_component_id, f_length, f_length_lo, f_length_hi,
-    f_package_id, f_message_id, f_payload, f_crc1, f_crc2, f_crc_status
+    f_package_id, f_message_id, f_system_msg_id, f_payload, f_crc1, f_crc2, f_crc_status
 }
 
 -- Payload type mapping (offset from 0x70 base)
@@ -52,8 +54,7 @@ local payload_types = {
     [5] = "SysComp",
     [6] = "Seq",
     [7] = "MultiSystemStream",
-    [8] = "ExtendedMultiSystemStream",
-    [9] = "System"
+    [8] = "ExtendedMultiSystemStream"
 }
 
 -- Profile name mapping for common combinations
@@ -62,13 +63,12 @@ local profile_names = {
     ["TinyMinimal"] = "Sensor (Low-Bandwidth)",
     ["NoneMinimal"] = "IPC (Trusted Inter-Process)",
     ["BasicExtended"] = "Bulk (Large Data Transfers)",
-    ["BasicExtendedMultiSystemStream"] = "Network (Multi-Node Mesh)",
-    ["BasicSystem"] = "System frame",
-    ["TinySystem"] = "System frame"
+    ["BasicExtendedMultiSystemStream"] = "Network (Multi-Node Mesh)"
 }
 
--- System frames (payload type 9) carry struct-frame's own messages (sf_system.sf). Their
--- checksum magic comes from that built-in schema, so it needs no preference.
+-- System messages travel as message id 0 (package id 0) of any payload type; the first
+-- payload byte is the system message id (sf_system.sf). Their checksum magic comes from that
+-- built-in schema, so it needs no preference.
 -- tests/test_builtin_sync.py keeps this table in step with the schema.
 local system_messages = {
     [0x01] = { "Heartbeat", 58, 250 },
@@ -166,15 +166,6 @@ local payload_structures = {
         length_bytes = 2,
         has_package_id = true,
         has_crc = true
-    },
-    [9] = { -- System (struct-frame's own messages)
-        has_sequence = true,
-        has_system_id = true,
-        has_component_id = true,
-        has_length = true,
-        length_bytes = 2,
-        has_package_id = false,
-        has_crc = true
     }
 }
 
@@ -245,7 +236,7 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
         header_type = "Basic"
         start_bytes = 2
         payload_type_offset = buffer(1, 1):uint() - 0x70
-    elseif first_byte >= 0x70 and first_byte <= 0x79 then
+    elseif first_byte >= 0x70 and first_byte <= 0x78 then
         -- Tiny frame (1 start byte)
         header_type = "Tiny"
         start_bytes = 1
@@ -258,7 +249,7 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
     end
     
     -- Validate payload type
-    if payload_type_offset < 0 or payload_type_offset > 9 then
+    if payload_type_offset < 0 or payload_type_offset > 8 then
         return
     end
     
@@ -349,14 +340,21 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
     -- Message ID
     if offset + 1 > length then return end
     local msg_id = buffer(offset, 1):uint()
-    local is_system = payload_type_offset == 9
-    local system_message = is_system and system_messages[msg_id] or nil
     local msg_item = subtree:add(f_message_id, buffer(offset, 1))
-    if is_system then
-        msg_item:append_text(system_message and (" (system: " .. system_message[1] .. ")")
-                                             or " (unknown system message)")
-    end
     offset = offset + 1
+
+    -- Message id 0 of package 0 is a system message: the first payload byte names it.
+    local is_system = msg_id == 0 and pkg_id_value == 0
+    local sys_msg_id = nil
+    local system_message = nil
+    if is_system then
+        if offset + 1 > length then return end
+        sys_msg_id = buffer(offset, 1):uint()
+        system_message = system_messages[sys_msg_id]
+        msg_item:append_text(" (system message)")
+        subtree:add(f_system_msg_id, buffer(offset, 1)):append_text(
+            system_message and (" (" .. system_message[1] .. ")") or " (unknown system message)")
+    end
     
     -- Payload data
     local expected_payload_len = payload_length or (length - offset)
@@ -372,10 +370,12 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
             return
         end
         
-        if payload_length > 0 then
-            subtree:add(f_payload, buffer(offset, payload_length))
-            offset = offset + payload_length
+        -- The SYS_MSG_ID byte of a system message is shown as its own field.
+        local skip = is_system and 1 or 0
+        if payload_length > skip then
+            subtree:add(f_payload, buffer(offset + skip, payload_length - skip))
         end
+        offset = offset + payload_length
     else
         -- Minimal format - payload extends to end (minus CRC if present)
         local remaining = length - offset
@@ -383,8 +383,11 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
             remaining = remaining - 2
         end
         
+        local skip = is_system and 1 or 0
+        if remaining > skip then
+            subtree:add(f_payload, buffer(offset + skip, remaining - skip))
+        end
         if remaining > 0 then
-            subtree:add(f_payload, buffer(offset, remaining))
             offset = offset + remaining
         end
     end
@@ -416,9 +419,9 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
             elseif magic1 == nil then
                 -- The checksum depends on schema-derived magic bytes we were not
                 -- given, so a mismatch proves nothing about the frame.
-                subtree:add(f_crc_status, string.format(
-                    "Unverified (no magic bytes configured for package %d, message %d)",
-                    pkg_id_value, msg_id)):set_generated()
+                subtree:add(f_crc_status, is_system and "Unverified (unknown system message)"
+                    or string.format("Unverified (no magic bytes configured for package %d, message %d)",
+                                     pkg_id_value, msg_id)):set_generated()
             else
                 subtree:add(f_crc_status, string.format("Invalid (expected: 0x%02X 0x%02X)", calc_crc1, calc_crc2)):set_generated()
             end
@@ -429,8 +432,8 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
     
     -- Update info column
     if is_system then
-        pinfo.cols.info = string.format("System frame - %s",
-            system_message and system_message[1] or string.format("unknown 0x%02X", msg_id))
+        pinfo.cols.info = string.format("%s - System message: %s", display_name,
+            system_message and system_message[1] or string.format("unknown 0x%02X", sys_msg_id))
     else
         pinfo.cols.info = string.format("%s - Msg ID: %d", display_name, msg_id)
     end
@@ -453,18 +456,18 @@ function heuristic_checker(buffer, pinfo, tree)
     
     local first_byte = buffer(0, 1):uint()
     
-    -- Check for Basic frame (0x90 followed by 0x70-0x79; 0x79 = system frame)
+    -- Check for Basic frame (0x90 followed by 0x70-0x78)
     if first_byte == 0x90 then
         if buffer:len() < 2 then return false end
         local second_byte = buffer(1, 1):uint()
-        if second_byte >= 0x70 and second_byte <= 0x79 then
+        if second_byte >= 0x70 and second_byte <= 0x78 then
             struct_frame_proto.dissector(buffer, pinfo, tree)
             return true
         end
     end
     
-    -- Check for Tiny frame (0x70-0x79; 0x79 = system frame)
-    if first_byte >= 0x70 and first_byte <= 0x79 then
+    -- Check for Tiny frame (0x70-0x78)
+    if first_byte >= 0x70 and first_byte <= 0x78 then
         struct_frame_proto.dissector(buffer, pinfo, tree)
         return true
     end

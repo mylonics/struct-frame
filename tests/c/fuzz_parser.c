@@ -66,8 +66,8 @@ static void fuzz_one_profile(const profile_config_t* cfg,
         if (!accumulating_reader_try_next(&reader, &msg)) break;
     }
 
-    /* Stream mode (its own state machine, including the system-frame header check),
-     * with system frames delivered. */
+    /* Stream mode (its own state machine, including the id-0 system-message sizing on
+     * minimal profiles), with system messages delivered. */
     accumulating_reader_t stream;
     accumulating_reader_init(&stream, cfg, internal, sizeof(internal), fuzz_get_message_info);
     accumulating_reader_set_deliver_system_frames(&stream, true);

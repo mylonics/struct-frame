@@ -57,8 +57,9 @@ namespace StructFrame
         public FrameMsgStatus Status { get; set; }
 
         /// <summary>
-        /// True for a system frame (payload type 9): MsgId is then a system message id
-        /// (see <see cref="StructFrame.Framing.SystemFrames"/>), never an application message id.
+        /// True for a system message (an id-0 frame): MsgId is then the system message id
+        /// (SYS_MSG_ID, see <see cref="StructFrame.Framing.SystemFrames"/>) and the payload starts
+        /// after that byte.
         /// </summary>
         public bool IsSystem { get; set; }
 

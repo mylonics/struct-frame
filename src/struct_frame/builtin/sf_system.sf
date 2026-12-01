@@ -1,15 +1,16 @@
 /// struct-frame system messages.
 ///
-/// These messages travel in system frames (payload type 9, second start byte 0x79 after
-/// a Basic header, or start byte 0x79 for a Tiny header), never in ordinary frames, so
-/// their ids can never collide with application message ids. Every system frame carries
-/// a sequence number, the sender's system and component ids, a 16-bit length and a CRC:
+/// A system message travels as an ordinary frame of the active profile whose message id
+/// is 0 (application schemas cannot use id 0). Its payload starts with the system message
+/// id, so these ids never collide with application message ids:
 ///
-///     [start bytes][SEQ][SYS][COMP][LEN lo][LEN hi][SYS_MSG_ID] payload [CRC1][CRC2]
+///     <profile header, MSG_ID = 0> [SYS_MSG_ID] fixed fields [tail] <profile CRC>
 ///
+/// Sequence, system and component ids come from the profile's own header fields.
 /// Id ranges: 0x01-0x7F struct-frame core, 0x80-0xEF reserved, 0xF0-0xFF vendor use.
 /// Some messages carry a raw "tail" after their fixed fields (padding, test data, an
-/// RPC payload); its length is the frame length minus the message size.
+/// RPC payload); its length is the payload length minus 1 minus the message size, so
+/// a tail needs a profile with a length field.
 ///
 /// Fields are ordered 8/4/2/1-byte so the generated C/C++ structs have no padding.
 

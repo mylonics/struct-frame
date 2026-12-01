@@ -29,8 +29,6 @@ struct Position {
   Accuracy acc;
 }
 
-message Reserved @0 {}
-
 message Rtcm @1 {}
 
 message LoraNetworkId @2 {

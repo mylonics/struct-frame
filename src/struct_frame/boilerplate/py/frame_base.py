@@ -143,8 +143,8 @@ class FrameMsgInfo:
     sequence: int = 0
     system_id: int = 0
     component_id: int = 0
-    # True for a system frame (payload type 9): msg_id is then a system message id
-    # (see system_frames.py), never an application message id.
+    # True for a system message (an id-0 frame): msg_id is then the system message id
+    # (SYS_MSG_ID, see system_frames.py) and msg_data starts after that byte.
     is_system: bool = False
 
     # Parser state / reason code (meaningful when valid is False)
@@ -185,11 +185,11 @@ class ParserDiagnostics:
                             Only incremented on profiles that carry a
                             sequence field (e.g. ProfileNetwork).
                             Indicates dropped packets.
-        cnt_system_frames:  Valid system frames (payload type 9) received,
+        cnt_system_frames:  Valid system messages (id-0 frames) received,
                             whether or not the reader delivers them.
-        cnt_system_rejected: Candidate system frames rejected from their header
-                            (unknown system message id or a length outside the
-                            message's limits) before any payload was collected.
+        cnt_system_rejected: Id-0 frames dropped because their SYS_MSG_ID is
+                            unknown or their length is outside the message's
+                            limits.
     """
     cnt_crc_failures: int = 0
     cnt_sync_recoveries: int = 0

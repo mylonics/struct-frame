@@ -13,8 +13,6 @@ namespace StructFrame.Framing
     {
         private readonly ProfileConfig _config;
         private readonly BufferParser _parser;
-        private readonly ProfileConfig? _sysConfig;
-        private readonly BufferParser? _sysParser;
         private byte[]? _buffer;
         private int _offset;
         private int _size;
@@ -24,13 +22,11 @@ namespace StructFrame.Framing
         {
             _config = config;
             _parser = new BufferParser(config, getMessageInfo);
-            _sysConfig = SystemFrames.ConfigOrNull(config);
-            _sysParser = _sysConfig == null ? null : new BufferParser(_sysConfig, SystemFrames.GetMessageInfo);
         }
 
         /// <summary>
-        /// Return system frames (<see cref="FrameMsgInfo.IsSystem"/>) from <see cref="Next"/> instead
-        /// of skipping them. Profiles without start bytes never carry system frames.
+        /// Return system messages (id-0 frames, <see cref="FrameMsgInfo.IsSystem"/>) from
+        /// <see cref="Next"/> instead of skipping them.
         /// </summary>
         public bool DeliverSystemFrames { get; set; }
 
@@ -60,7 +56,7 @@ namespace StructFrame.Framing
             while (true)
             {
                 var result = NextFrame();
-                if (result.Valid && result.IsSystem && !DeliverSystemFrames) continue;
+                if (result.Valid && result.IsSystem && !DeliverSystemFrames) continue;  // a hidden system message
                 return result;
             }
         }
@@ -72,14 +68,13 @@ namespace StructFrame.Framing
                 return FrameMsgInfo.Invalid;
             }
 
-            var result = SystemFrames.IsSystemStart(_sysConfig, _buffer, _offset, _size - _offset)
-                ? SystemFrames.Parse(_sysConfig!, _sysParser!, _buffer, _offset, _size - _offset)
-                : _parser.Parse(_buffer, _offset, _size - _offset);
+            var result = _parser.Parse(_buffer, _offset, _size - _offset);
 
             if (result.FrameSize > 0)
             {
-                // Advance past the frame whether valid (good frame) or not (CRC failure).
-                // CRC-failed frames are returned once to the caller with Status=CrcFailure.
+                // Advance past the frame whether valid (good frame) or not (CRC failure, or a
+                // rejected system message). Such frames are returned once to the caller with
+                // Status=CrcFailure / SyncRecovery.
                 _offset += result.FrameSize;
             }
             else if (result.Status == FrameMsgStatus.WaitingForStart)
@@ -97,7 +92,8 @@ namespace StructFrame.Framing
                 }
                 else if (searchLen > 0)
                 {
-                    _offset = SystemFrames.FindStart(_config, _sysConfig, _buffer, searchFrom, _size);
+                    int found = Array.IndexOf(_buffer, _config.ComputedStartByte1, searchFrom, searchLen);
+                    _offset = found >= 0 ? found : _size;
                 }
                 else
                 {

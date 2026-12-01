@@ -132,13 +132,13 @@ struct FrameMsgInfo {
   const uint8_t* frame_data;  // Full frame bytes, including framing overhead
   FrameMsgStatus status;
   const ParserDiagnostics* diagnostics;
-  // Header fields, for profiles (and system frames) that carry them.
+  // Header fields, for profiles that carry them (system messages included).
   uint8_t sequence = 0;
   uint8_t system_id = 0;
   uint8_t component_id = 0;
   uint8_t package_id = 0;
-  // True for a system frame (payload type 9): msg_id is then a system message id
-  // (see sf_system_info.hpp), never an application message id.
+  // True for a system message (an id-0 frame): msg_id is then the system message id
+  // (SYS_MSG_ID, see sf_system_info.hpp) and msg_data starts after that byte.
   bool is_system = false;
 
   FrameMsgInfo()
@@ -179,14 +179,13 @@ struct FrameMsgInfo {
  *                     expected message-struct size from get_message_info().
  *                     Vital for detecting mismatched definitions on profiles
  *                     that carry an explicit length.
- * cnt_system_frames:  Valid system frames (payload type 9), delivered or hidden.
- * cnt_system_rejected: Candidate system frames whose header named an unknown
- *                     system message or an impossible length; the reader
- *                     resynchronised at once instead of collecting a payload.
+ * cnt_system_frames:  Valid system messages (id-0 frames), delivered or hidden.
+ * cnt_system_rejected: Id-0 frames dropped because their SYS_MSG_ID is unknown
+ *                     or their length is outside the message's limits.
  * cnt_seq_gaps:       Sequence-number gaps. Only incremented on profiles that
- *                     carry a sequence field (e.g. ProfileNetwork), and on system
- *                     frames (counted separately from application frames). Indicates
- *                     dropped packets.
+ *                     carry a sequence field (e.g. ProfileNetwork); system
+ *                     messages share the sequence space of application frames.
+ *                     Indicates dropped packets.
  */
 struct ParserDiagnostics {
   uint32_t cnt_crc_failures;

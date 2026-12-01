@@ -22,6 +22,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -166,6 +167,8 @@ def _boilerplate_relpaths():
 
 
 _RUNTIME_NAMES = None
+# Generated files name the generator version; a release must not change the goldens.
+_VERSION_STAMP = re.compile(rb"(struct-frame )v?[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.]+|(?:a|b|rc|\.dev)[0-9]+)?")
 
 
 def output_hashes(schema_path, extra_args=()):
@@ -190,7 +193,7 @@ def output_hashes(schema_path, extra_args=()):
                 if "/struct_frame_sdk/" in rel or "/struct-frame-sdk/" in rel or "/Framework/" in rel:
                     continue
                 with open(full, "rb") as f:
-                    data = f.read().replace(b"\r\n", b"\n")
+                    data = _VERSION_STAMP.sub(rb"\1VERSION", f.read().replace(b"\r\n", b"\n"))
                 hashes[rel] = hashlib.sha256(data).hexdigest()
     gen.reset_parse_state()
     return dict(sorted(hashes.items()))

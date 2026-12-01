@@ -88,8 +88,8 @@ pub struct FrameMsgInfo {
     pub variable_encoding: Option<bool>,
     /// Status indicating the reason this result is not valid (only meaningful when valid is false).
     pub status: FrameMsgStatus,
-    /// True for a system frame (payload type 9): `msg_id` is then a system message id
-    /// (see `system_frames`), never an application message id.
+    /// True for a system message (an id-0 frame): `msg_id` is then the system message id
+    /// (SYS_MSG_ID, see `system_frames`) and `msg_data` starts after that byte.
     pub is_system: bool,
     /// Diagnostics snapshot at the moment this result was produced. Only populated by
     /// `AccumulatingReader::push_byte()` (mirrors the other six languages' push_byte
@@ -141,16 +141,16 @@ pub struct ParserDiagnostics {
     pub cnt_len_errors: u32,
 
     /// Number of sequence-number gaps detected.
-    /// Only incremented on profiles that carry a sequence field (e.g. ProfileNetwork), and on
-    /// system frames (counted separately from application frames).
+    /// Only incremented on profiles that carry a sequence field (e.g. ProfileNetwork). System
+    /// messages share the sequence space of application frames.
     /// Indicates dropped packets.
     pub cnt_seq_gaps: u32,
 
-    /// Number of valid system frames (payload type 9), delivered or hidden.
+    /// Number of valid system messages (id-0 frames) received, delivered or hidden.
     pub cnt_system_frames: u32,
 
-    /// Number of candidate system frames whose header named an unknown system message or an
-    /// impossible length; the reader resynchronised at once instead of collecting a payload.
+    /// Number of id-0 frames dropped because their SYS_MSG_ID is unknown or their length is
+    /// outside the message's limits.
     pub cnt_system_rejected: u32,
 }
 

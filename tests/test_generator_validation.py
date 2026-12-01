@@ -552,3 +552,43 @@ message Foo @1 {
         sf.write_text(proto)
         result = _run(str(sf))
     _report("default_valid_accepted", result, expected_reject=False)
+
+
+# ---------------------------------------------------------------------------
+# Reserved message ids: message id 0 (package 0) carries struct-frame system
+# messages, so the low byte of every effective id must be non-zero
+# ---------------------------------------------------------------------------
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("package,msg_id,expected", [
+    ("package reserved_id_test;", 0, "message id 0 is reserved"),
+    ("package reserved_id_test @2;", 0, "message id 0 is reserved"),
+    # Without a package id, 256 would be package byte 1 / message byte 0 on Bulk/Network.
+    ("package reserved_id_test;", 256, "id 256 = package byte 1, message byte 0"),
+    ("package reserved_id_test;", 512, "id 512 = package byte 2, message byte 0"),
+])
+def test_reserved_message_id_rejected(package, msg_id, expected) -> None:
+    proto = f"{package}\n\nmessage Foo @{msg_id} {{\n  uint8 a;\n}}\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        sf = Path(tmp) / "reserved_id.sf"
+        sf.write_text(proto)
+        result = _run(str(sf))
+    _report(f"reserved_message_id_{msg_id}", result, expected_reject=True, expected_msg=expected)
+    assert "SF0349" in _output(result)
+
+
+@pytest.mark.parametrize("package,msg_id", [
+    ("package reserved_id_test;", 1),
+    ("package reserved_id_test;", 257),
+    ("package reserved_id_test;", 65535),
+    ("package reserved_id_test @2;", 255),
+])
+def test_ids_with_a_non_zero_low_byte_accepted(package, msg_id) -> None:
+    proto = f"{package}\n\nmessage Foo @{msg_id} {{\n  uint8 a;\n}}\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        sf = Path(tmp) / "id_ok.sf"
+        sf.write_text(proto)
+        result = _run(str(sf))
+    _report(f"message_id_{msg_id}_accepted", result, expected_reject=False)

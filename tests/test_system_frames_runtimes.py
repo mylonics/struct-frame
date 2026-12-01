@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""System-frame known answers for the C, C++, JavaScript, C# and Rust runtimes.
+"""System-message known answers for the C, C++, JavaScript, C# and Rust runtimes.
 
 Companion to ``test_system_frames.py``, which holds the spec encoder, the vectors and the
 Python runtime tests. Each runtime here
 
-* encodes every vector through its own system-frame API (typed messages, tails, sequence
-  and addressing) and must produce the spec frame byte for byte, and
-* decodes every spec frame byte by byte (stream mode) with system frames delivered and
-  reports the message id, header fields and payload.
+* encodes every vector through its own system-message API (typed messages, tails, sequence
+  and addressing) as an id-0 frame of the vector's profile and must produce the spec frame
+  byte for byte, and
+* decodes every spec frame byte by byte (stream mode) with system messages delivered and
+  reports the system message id, header fields and payload (after the SYS_MSG_ID byte).
+
+The vectors cover all five standard profiles and a custom Tiny + Default profile; minimal
+profiles are read without any application message info.
 
 TypeScript is covered through the checked-in JavaScript, which is compiled from it. Mixed
 streams (hidden vs delivered, counters, chunking) are compared across runtimes in
@@ -17,14 +21,14 @@ from __future__ import annotations
 
 import os
 import shutil
-import struct
 import subprocess
 from pathlib import Path
 
 import pytest
 
 from test_known_answer import BOILERPLATE
-from test_system_frames import EXPECTED, LAYOUT, VECTORS
+from test_known_answer import fletcher16
+from test_system_frames import EXPECTED, LAYOUT, VECTORS, spec_payload
 
 EXPECTED_HEX = [frame.hex() for frame in EXPECTED]
 
@@ -32,9 +36,9 @@ EXPECTED_HEX = [frame.hex() for frame in EXPECTED]
 def _expected_lines():
     lines = [f"E {h}" for h in EXPECTED_HEX]
     for v in VECTORS:
-        msg_id, fmt, _magic, _names = LAYOUT[v.message]
-        payload = struct.pack(fmt, *v.fields) + v.tail
-        lines.append(f"D {msg_id} {v.seq} {v.sys_id} {v.comp_id} {payload.hex()}")
+        msg_id = LAYOUT[v.message][0]
+        seq, sys_id, comp_id = v.header_ids()
+        lines.append(f"D {msg_id} {seq} {sys_id} {comp_id} {spec_payload(v).hex()}")
     return lines
 
 
@@ -60,14 +64,18 @@ def _bytes_list(data: bytes) -> str:
     return ", ".join(str(b) for b in data)
 
 
-def _spec_frames_c_array() -> str:
-    return ",\n".join("    {" + _bytes_list(f) + "}" for f in EXPECTED)
+# A Standard frame of application message 5 (payload AA, zero magic) after a system message
+# on a runtime built without system-message support: the id-0 frame takes the unknown-id
+# path (CRC failure with zero magic) and the length keeps the reader in sync.
+_APP_BODY = bytes([1, 5, 0xAA])
+APP_FRAME = b"\x90\x71" + _APP_BODY + fletcher16(_APP_BODY, 0, 0)
 
 
 # --------------------------------------------------------------------------- C
 
 C_CONFIG = {"standard": "PROFILE_STANDARD_CONFIG", "sensor": "PROFILE_SENSOR_CONFIG",
-            "network": "PROFILE_NETWORK_CONFIG"}
+            "ipc": "PROFILE_IPC_CONFIG", "bulk": "PROFILE_BULK_CONFIG",
+            "network": "PROFILE_NETWORK_CONFIG", "tiny_default": "TINY_DEFAULT_CONFIG"}
 
 
 def _c_source() -> str:
@@ -105,6 +113,7 @@ def _c_source() -> str:
 #include <string.h>
 #include "sf_system.structframe.h"
 #include "frame_profiles.h"
+static const profile_config_t TINY_DEFAULT_CONFIG = {{.header = HEADER_TINY_CONFIG, .payload = PAYLOAD_DEFAULT_CONFIG}};
 static void dump(const char* prefix, const uint8_t* p, size_t n) {{
   printf("%s", prefix);
   for (size_t i = 0; i < n; i++) printf("%02x", p[i]);
@@ -135,7 +144,8 @@ def test_c_runtime_system_frames(tmp_path):
 
 
 def test_c_runtime_compiles_without_system_frames(tmp_path):
-    """SF_DISABLE_SYSTEM_FRAMES compiles the reader support out; 0x79 is then ordinary data."""
+    """SF_DISABLE_SYSTEM_FRAMES compiles the reader support out: an id-0 frame then takes the
+    unknown-id path, and the length field keeps the reader in sync for the next frame."""
     cc = shutil.which(os.environ.get("CC", "gcc"))
     if cc is None:
         pytest.skip("no C compiler")
@@ -143,15 +153,15 @@ def test_c_runtime_compiles_without_system_frames(tmp_path):
     src.write_text(f"""#include <stdio.h>
 #include "frame_parsers.h"
 int main(void) {{
-  static const uint8_t frame[] = {{{_bytes_list(EXPECTED[0])}}};
+  static const uint8_t frame[] = {{{_bytes_list(EXPECTED[0] + APP_FRAME)}}};
   uint8_t internal[256];
   accumulating_reader_t r;
   accumulating_reader_init(&r, &PROFILE_STANDARD_CONFIG, internal, sizeof internal, NULL);
   accumulating_reader_set_deliver_system_frames(&r, true);
   accumulating_reader_add_data(&r, frame, sizeof frame);
-  frame_msg_info_t f; int valid = 0;
-  while (accumulating_reader_try_next(&r, &f)) valid += f.valid;
-  printf("%d %u %d\\n", valid, r.diagnostics.cnt_system_frames, profile_supports_system_frames(&PROFILE_STANDARD_CONFIG));
+  frame_msg_info_t f; int valid = 0; unsigned id = 0;
+  while (accumulating_reader_try_next(&r, &f)) if (f.valid) {{ valid++; id = f.msg_id + (f.is_system ? 1000u : 0u); }}
+  printf("%d %u %u %u\\n", valid, id, r.diagnostics.cnt_system_frames, r.diagnostics.cnt_crc_failures);
   return 0;
 }}
 """, encoding="utf-8")
@@ -160,13 +170,14 @@ int main(void) {{
                             str(src), "-o", str(exe)], capture_output=True, text=True, timeout=600)
     assert build.returncode == 0, build.stdout + build.stderr
     run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
-    assert run.stdout.split() == ["0", "0", "0"]
+    assert run.stdout.split() == ["1", "5", "0", "1"]
 
 
 # --------------------------------------------------------------------------- C++
 
 CPP_CONFIG = {"standard": "ProfileStandardConfig", "sensor": "ProfileSensorConfig",
-              "network": "ProfileNetworkConfig"}
+              "ipc": "ProfileIPCConfig", "bulk": "ProfileBulkConfig",
+              "network": "ProfileNetworkConfig", "tiny_default": "TinyDefaultConfig"}
 
 
 def _cpp_source() -> str:
@@ -198,6 +209,7 @@ def _cpp_source() -> str:
 #include "frame_profiles.hpp"
 #include "sf_system.structframe.hpp"
 using namespace structframe;
+using TinyDefaultConfig = ProfileConfig<headers::HEADER_TINY_CONFIG, payloads::PAYLOAD_DEFAULT_CONFIG>;
 static MessageInfo no_info(uint16_t) {{ return MessageInfo(); }}
 static void dump(const char* prefix, const uint8_t* p, size_t n) {{
   std::printf("%s", prefix);
@@ -229,7 +241,7 @@ def test_cpp_runtime_system_frames(tmp_path):
 
 
 def test_cpp_runtime_compiles_without_system_frames(tmp_path):
-    """SF_DISABLE_SYSTEM_FRAMES turns supports_system_frames off at compile time."""
+    """SF_DISABLE_SYSTEM_FRAMES compiles the reader support out (see the C test)."""
     cxx = shutil.which(os.environ.get("CXX", "g++"))
     if cxx is None:
         pytest.skip("no C++ compiler")
@@ -238,15 +250,14 @@ def test_cpp_runtime_compiles_without_system_frames(tmp_path):
 #include "frame_profiles.hpp"
 using namespace structframe;
 static MessageInfo no_info(uint16_t) {{ return MessageInfo(); }}
-static_assert(!ProfileStandardConfig::supports_system_frames, "compiled out");
 int main() {{
-  const uint8_t frame[] = {{{_bytes_list(EXPECTED[0])}}};
+  const uint8_t frame[] = {{{_bytes_list(EXPECTED[0] + APP_FRAME)}}};
   AccumulatingReader<ProfileStandardConfig, 256, MessageInfoFn> r(no_info);
   r.set_deliver_system_frames(true);
   r.add_data(frame, sizeof frame);
-  FrameMsgInfo f; int valid = 0;
-  while (r.try_next(f)) valid += f.valid;
-  std::printf("%d %u\\n", valid, r.diagnostics().cnt_system_frames);
+  FrameMsgInfo f; int valid = 0; unsigned id = 0;
+  while (r.try_next(f)) if (f.valid) {{ valid++; id = f.msg_id + (f.is_system ? 1000u : 0u); }}
+  std::printf("%d %u %u %u\\n", valid, id, r.diagnostics().cnt_system_frames, r.diagnostics().cnt_crc_failures);
   return 0;
 }}
 """, encoding="utf-8")
@@ -255,12 +266,13 @@ int main() {{
                             str(src), "-o", str(exe)], capture_output=True, text=True, timeout=600)
     assert build.returncode == 0, build.stdout + build.stderr
     run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
-    assert run.stdout.split() == ["0", "0"]
+    assert run.stdout.split() == ["1", "5", "0", "1"]
 
 # --------------------------------------------------------------------------- JavaScript
 
-JS_CONFIG = {"standard": "ProfileStandardConfig", "sensor": "ProfileSensorConfig",
-             "network": "ProfileNetworkConfig"}
+JS_CONFIG = {"standard": "rt.ProfileStandardConfig", "sensor": "rt.ProfileSensorConfig",
+             "ipc": "rt.ProfileIPCConfig", "bulk": "rt.ProfileBulkConfig",
+             "network": "rt.ProfileNetworkConfig", "tiny_default": "tinyDefault"}
 
 
 def _js_value(fmt_char, value):
@@ -276,10 +288,10 @@ def test_javascript_runtime_system_frames(tmp_path):
     for i, v in enumerate(VECTORS):
         _msg_id, fmt, _m, names = LAYOUT[v.message]
         init = ", ".join(f"{_camel(n)}: {_js_value(c, val)}" for n, c, val in zip(names, fmt[1:], v.fields))
-        enc.append(f"""out.push('E ' + hex(rt.encodeSystemMessage(rt.{JS_CONFIG[v.profile]}, new rt.sfSystem.{v.message}({{{init}}}),
+        enc.append(f"""out.push('E ' + hex(rt.encodeSystemMessage({JS_CONFIG[v.profile]}, new rt.sfSystem.{v.message}({{{init}}}),
     {{ tail: Uint8Array.from([{_bytes_list(v.tail)}]), seq: {v.seq}, sysId: {v.sys_id}, compId: {v.comp_id} }})));""")
         dec.append(f"""{{
-  const r = new rt.AccumulatingReader(rt.{JS_CONFIG[v.profile]}, undefined, 2048, true);
+  const r = new rt.AccumulatingReader({JS_CONFIG[v.profile]}, undefined, 2048, true);
   for (const b of [{_bytes_list(EXPECTED[i])}]) {{
     const f = r.pushByte(b);
     if (f.valid && f.isSystem) out.push(`D ${{f.msgId}} ${{f.sequence}} ${{f.systemId}} ${{f.componentId}} ${{hex(f.msgData.subarray(0, f.msgLen))}}`);
@@ -288,6 +300,7 @@ def test_javascript_runtime_system_frames(tmp_path):
     script = tmp_path / "sys.js"
     script.write_text(f"""const rt = require({runtime!r});
 const hex = (b) => Buffer.from(b).toString('hex');
+const tinyDefault = rt.createProfileConfig('TinyDefault', rt.HEADER_TINY_CONFIG, rt.PAYLOAD_DEFAULT_CONFIG);
 const out = [];
 {chr(10).join(enc)}
 {chr(10).join(dec)}
@@ -300,7 +313,8 @@ console.log(out.join('\\n'));
 
 # --------------------------------------------------------------------------- C#
 
-CS_CONFIG = {"standard": "Standard", "sensor": "Sensor", "network": "Network"}
+CS_CONFIG = {"standard": "Profiles.Standard", "sensor": "Profiles.Sensor", "ipc": "Profiles.IPC",
+             "bulk": "Profiles.Bulk", "network": "Profiles.Network", "tiny_default": "tinyDefault"}
 CS_TYPES = {"I": "uint", "H": "ushort", "B": "byte", "Q": "ulong"}
 
 
@@ -312,10 +326,10 @@ def test_csharp_runtime_system_frames(tmp_path):
     for i, v in enumerate(VECTORS):
         _msg_id, fmt, _m, names = LAYOUT[v.message]
         init = ", ".join(f"{_pascal(n)} = ({CS_TYPES[c]}){val}" for n, c, val in zip(names, fmt[1:], v.fields))
-        enc.append(f"""Console.WriteLine("E " + Hex(SystemFrames.Encode(Profiles.{CS_CONFIG[v.profile]}, new Sf.{v.message} {{ {init} }},
+        enc.append(f"""Console.WriteLine("E " + Hex(SystemFrames.Encode({CS_CONFIG[v.profile]}, new Sf.{v.message} {{ {init} }},
     new byte[] {{ {_bytes_list(v.tail)} }}, {v.seq}, {v.sys_id}, {v.comp_id})));""")
         dec.append(f"""{{
-    var r = new AccumulatingReader(Profiles.{CS_CONFIG[v.profile]}, 2048) {{ DeliverSystemFrames = true }};
+    var r = new AccumulatingReader({CS_CONFIG[v.profile]}, 2048) {{ DeliverSystemFrames = true }};
     foreach (byte b in new byte[] {{ {_bytes_list(EXPECTED[i])} }})
     {{
         var f = r.PushByte(b);
@@ -347,6 +361,7 @@ using StructFrame.Profiles;
 using Sf = StructFrame.SfSystem;
 
 static string Hex(byte[] b) => Convert.ToHexString(b).ToLowerInvariant();
+var tinyDefault = new ProfileConfig("TinyDefault", HeaderConfigs.Tiny, PayloadConfigs.Default);
 {chr(10).join(enc)}
 {chr(10).join(dec)}
 """, encoding="utf-8")
@@ -360,7 +375,8 @@ static string Hex(byte[] b) => Convert.ToHexString(b).ToLowerInvariant();
 # --------------------------------------------------------------------------- Rust
 
 RUST_CONFIG = {"standard": "PROFILE_STANDARD_CONFIG", "sensor": "PROFILE_SENSOR_CONFIG",
-               "network": "PROFILE_NETWORK_CONFIG"}
+               "ipc": "PROFILE_IPC_CONFIG", "bulk": "PROFILE_BULK_CONFIG",
+               "network": "PROFILE_NETWORK_CONFIG", "tiny_default": "TINY_DEFAULT_CONFIG"}
 
 
 def test_rust_runtime_system_frames(tmp_path):
@@ -396,10 +412,14 @@ def test_rust_runtime_system_frames(tmp_path):
         '[[bin]]\nname = "sysrs"\npath = "src/main.rs"\n\n[workspace]\n', encoding="utf-8")
     (crate / "src" / "main.rs").write_text(f"""#![allow(clippy::all)]
 use struct_frame_sdk::frame_profiles::*;
+use struct_frame_sdk::frame_headers::HEADER_TINY_CONFIG;
+use struct_frame_sdk::payload_types::PAYLOAD_DEFAULT_CONFIG;
 use struct_frame_sdk::sf_system as sf;
 use struct_frame_sdk::system_frames;
 
 fn hex(b: &[u8]) -> String {{ b.iter().map(|x| format!("{{:02x}}", x)).collect() }}
+
+const TINY_DEFAULT_CONFIG: ProfileConfig = ProfileConfig::new(HEADER_TINY_CONFIG, PAYLOAD_DEFAULT_CONFIG);
 
 fn main() {{
 {chr(10).join(enc)}
@@ -411,3 +431,206 @@ fn main() {{
                          env=dict(os.environ, CARGO_TARGET_DIR=str(tmp_path / "target")))
     assert run.returncode == 0, run.stdout + run.stderr
     _check(run.stdout, "Rust")
+
+
+# --------------------------------------------------------------------------- encode refusals
+
+# Every runtime prints, on one line: the tail limits of (Standard, Ping), (Bulk, Ping),
+# (Standard, Heartbeat), (IPC, Ping); then the frame length of six encodes, 0 meaning refused
+# (or thrown): a Heartbeat with a tail, a Ping with a tail on Sensor (no length field), a
+# Standard Ping with 241 tail bytes (limit 240), a Bulk Ping with 1025 (MAX_TAIL 1024), a
+# Standard Ping at its 240-byte limit (2 + 1 + 1 + 1 + 14 + 240 + 2 bytes) and a Sensor Ping
+# without a tail (1 + 1 + 1 + 14).
+REFUSALS = "R 240 1024 0 0 0 0 0 0 261 17"
+
+
+def _build_run(cmd_build, exe, lang):
+    build = subprocess.run(cmd_build, capture_output=True, text=True, timeout=600)
+    assert build.returncode == 0, build.stdout + build.stderr
+    run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.strip() == REFUSALS, f"{lang}: {run.stdout.strip()}"
+
+
+def test_c_runtime_encode_refusals(tmp_path):
+    cc = shutil.which(os.environ.get("CC", "gcc"))
+    if cc is None:
+        pytest.skip("no C compiler")
+    src = tmp_path / "refuse.c"
+    src.write_text("""#include <stdio.h>
+#include <string.h>
+#include "sf_system.structframe.h"
+#include "frame_profiles.h"
+static uint8_t tail[1100];
+static uint8_t buf[2048];
+int main(void) {
+  SfSystemPing ping; memset(&ping, 0, sizeof ping);
+  SfSystemHeartbeat hb; memset(&hb, 0, sizeof hb);
+  uint8_t pf[64], hf[64];
+  size_t pl = SfSystemPing_serialize(&ping, pf), hl = SfSystemHeartbeat_serialize(&hb, hf);
+  printf("R %zu %zu %zu %zu", profile_system_tail_limit(&PROFILE_STANDARD_CONFIG, SF_SYSTEM_PING_MSG_ID),
+         profile_system_tail_limit(&PROFILE_BULK_CONFIG, SF_SYSTEM_PING_MSG_ID),
+         profile_system_tail_limit(&PROFILE_STANDARD_CONFIG, SF_SYSTEM_HEARTBEAT_MSG_ID),
+         profile_system_tail_limit(&PROFILE_IPC_CONFIG, SF_SYSTEM_PING_MSG_ID));
+#define ENC(cfg, id, f, fl, n) printf(" %zu", profile_encode_system_frame(&cfg, buf, sizeof buf, 0, 0, 0, id, f, fl, tail, n))
+  ENC(PROFILE_STANDARD_CONFIG, SF_SYSTEM_HEARTBEAT_MSG_ID, hf, hl, 1);
+  ENC(PROFILE_SENSOR_CONFIG, SF_SYSTEM_PING_MSG_ID, pf, pl, 1);
+  ENC(PROFILE_STANDARD_CONFIG, SF_SYSTEM_PING_MSG_ID, pf, pl, 241);
+  ENC(PROFILE_BULK_CONFIG, SF_SYSTEM_PING_MSG_ID, pf, pl, 1025);
+  ENC(PROFILE_STANDARD_CONFIG, SF_SYSTEM_PING_MSG_ID, pf, pl, 240);
+  ENC(PROFILE_SENSOR_CONFIG, SF_SYSTEM_PING_MSG_ID, pf, pl, 0);
+  printf("\\n");
+  return 0;
+}
+""", encoding="utf-8")
+    exe = tmp_path / ("refuse_c.exe" if os.name == "nt" else "refuse_c")
+    _build_run([cc, "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", f"-I{BOILERPLATE / 'c'}",
+                str(src), "-o", str(exe)], exe, "C")
+
+
+def test_cpp_runtime_encode_refusals(tmp_path):
+    cxx = shutil.which(os.environ.get("CXX", "g++"))
+    if cxx is None:
+        pytest.skip("no C++ compiler")
+    src = tmp_path / "refuse.cpp"
+    src.write_text("""#include <cstdio>
+#include "frame_profiles.hpp"
+#include "sf_system.structframe.hpp"
+using namespace structframe;
+static uint8_t tail[1100];
+static uint8_t buf[2048];
+int main() {
+  sf_system::Ping ping{};
+  sf_system::Heartbeat hb{};
+  std::printf("R %zu %zu %zu %zu", system_frames::tail_limit<ProfileStandardConfig>(sf_system::Ping::MSG_ID),
+              system_frames::tail_limit<ProfileBulkConfig>(sf_system::Ping::MSG_ID),
+              system_frames::tail_limit<ProfileStandardConfig>(sf_system::Heartbeat::MSG_ID),
+              system_frames::tail_limit<ProfileIPCConfig>(sf_system::Ping::MSG_ID));
+  std::printf(" %zu", system_frames::encode<ProfileStandardConfig>(buf, sizeof buf, hb, tail, 1));
+  std::printf(" %zu", system_frames::encode<ProfileSensorConfig>(buf, sizeof buf, ping, tail, 1));
+  std::printf(" %zu", system_frames::encode<ProfileStandardConfig>(buf, sizeof buf, ping, tail, 241));
+  std::printf(" %zu", system_frames::encode<ProfileBulkConfig>(buf, sizeof buf, ping, tail, 1025));
+  std::printf(" %zu", system_frames::encode<ProfileStandardConfig>(buf, sizeof buf, ping, tail, 240));
+  std::printf(" %zu\\n", system_frames::encode<ProfileSensorConfig>(buf, sizeof buf, ping, tail, 0));
+  return 0;
+}
+""", encoding="utf-8")
+    exe = tmp_path / ("refuse_cpp.exe" if os.name == "nt" else "refuse_cpp")
+    _build_run([cxx, "-std=c++20", "-Wall", "-Wextra", f"-I{BOILERPLATE / 'cpp'}", str(src), "-o", str(exe)],
+               exe, "C++")
+
+
+def test_javascript_runtime_encode_refusals(tmp_path):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node not installed")
+    runtime = (BOILERPLATE / "js" / "index.js").as_posix()
+    script = tmp_path / "refuse.js"
+    script.write_text(f"""const rt = require({runtime!r});
+const enc = (cfg, msg, n) => {{
+  try {{ return rt.encodeSystemMessage(cfg, msg, {{ tail: new Uint8Array(n) }}).length; }} catch (e) {{ return 0; }}
+}};
+const ping = new rt.sfSystem.Ping({{}});
+const hb = new rt.sfSystem.Heartbeat({{}});
+const out = ['R',
+  rt.systemTailLimit(rt.ProfileStandardConfig, rt.sfSystem.Ping._msgid ?? 0x10),
+  rt.systemTailLimit(rt.ProfileBulkConfig, 0x10),
+  rt.systemTailLimit(rt.ProfileStandardConfig, 0x01),
+  rt.systemTailLimit(rt.ProfileIPCConfig, 0x10),
+  enc(rt.ProfileStandardConfig, hb, 1), enc(rt.ProfileSensorConfig, ping, 1),
+  enc(rt.ProfileStandardConfig, ping, 241), enc(rt.ProfileBulkConfig, ping, 1025),
+  enc(rt.ProfileStandardConfig, ping, 240), enc(rt.ProfileSensorConfig, ping, 0)];
+console.log(out.join(' '));
+""", encoding="utf-8")
+    run = subprocess.run([node, str(script)], capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert run.stdout.strip() == REFUSALS, run.stdout
+
+
+def test_rust_runtime_encode_refusals(tmp_path):
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        pytest.skip("cargo not installed")
+    crate = tmp_path / "refusers"
+    (crate / "src").mkdir(parents=True)
+    (crate / "Cargo.toml").write_text(
+        '[package]\nname = "refusers"\nversion = "0.0.0"\nedition = "2021"\n\n'
+        f'[lib]\nname = "struct_frame_sdk"\npath = "{(BOILERPLATE / "rust" / "lib.rs").as_posix()}"\n\n'
+        '[[bin]]\nname = "refusers"\npath = "src/main.rs"\n\n[workspace]\n', encoding="utf-8")
+    (crate / "src" / "main.rs").write_text("""#![allow(clippy::all)]
+use struct_frame_sdk::frame_profiles::*;
+use struct_frame_sdk::sf_system as sf;
+use struct_frame_sdk::system_frames;
+
+fn main() {
+    let ping = sf::Ping::default();
+    let hb = sf::Heartbeat::default();
+    let mut buf = vec![0u8; 2048];
+    let mut out = vec![
+        system_frames::tail_limit(&PROFILE_STANDARD_CONFIG, 0x10),
+        system_frames::tail_limit(&PROFILE_BULK_CONFIG, 0x10),
+        system_frames::tail_limit(&PROFILE_STANDARD_CONFIG, 0x01),
+        system_frames::tail_limit(&PROFILE_IPC_CONFIG, 0x10),
+    ];
+    out.push(system_frames::encode(&PROFILE_STANDARD_CONFIG, &mut buf, &hb, &vec![0u8; 1], 0, 0, 0));
+    out.push(system_frames::encode(&PROFILE_SENSOR_CONFIG, &mut buf, &ping, &vec![0u8; 1], 0, 0, 0));
+    out.push(system_frames::encode(&PROFILE_STANDARD_CONFIG, &mut buf, &ping, &vec![0u8; 241], 0, 0, 0));
+    out.push(system_frames::encode(&PROFILE_BULK_CONFIG, &mut buf, &ping, &vec![0u8; 1025], 0, 0, 0));
+    out.push(system_frames::encode(&PROFILE_STANDARD_CONFIG, &mut buf, &ping, &vec![0u8; 240], 0, 0, 0));
+    out.push(system_frames::encode(&PROFILE_SENSOR_CONFIG, &mut buf, &ping, &[], 0, 0, 0));
+    let text: Vec<String> = out.iter().map(|n| n.to_string()).collect();
+    println!("R {}", text.join(" "));
+}
+""", encoding="utf-8")
+    run = subprocess.run([cargo, "run", "--quiet", "--manifest-path", str(crate / "Cargo.toml")],
+                         capture_output=True, text=True, timeout=1500,
+                         env=dict(os.environ, CARGO_TARGET_DIR=str(tmp_path / "target")))
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert run.stdout.strip() == REFUSALS, run.stdout
+
+
+def test_csharp_runtime_encode_refusals(tmp_path):
+    dotnet = shutil.which("dotnet")
+    if dotnet is None:
+        pytest.skip("dotnet not installed")
+    fw = (BOILERPLATE / "csharp" / "Framework").as_posix()
+    proj = tmp_path / "refuse"
+    proj.mkdir()
+    (proj / "refuse.csproj").write_text(f"""<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="{fw}/Types/**/*.cs;{fw}/Framing/**/*.cs;{fw}/Profiles/**/*.cs;{fw}/SfSystem/**/*.cs" />
+  </ItemGroup>
+</Project>
+""", encoding="utf-8")
+    (proj / "Program.cs").write_text("""using System;
+using StructFrame;
+using StructFrame.Framing;
+using StructFrame.Profiles;
+using Sf = StructFrame.SfSystem;
+
+static int Enc(ProfileConfig cfg, IStructFrameMessage msg, int n)
+{
+    try { return SystemFrames.Encode(cfg, msg, new byte[n], 0, 0, 0).Length; }
+    catch (ArgumentException) { return 0; }
+}
+var ping = new Sf.Ping();
+var hb = new Sf.Heartbeat();
+Console.WriteLine(string.Join(" ", "R",
+    SystemFrames.TailLimit(Profiles.Standard, 0x10), SystemFrames.TailLimit(Profiles.Bulk, 0x10),
+    SystemFrames.TailLimit(Profiles.Standard, 0x01), SystemFrames.TailLimit(Profiles.IPC, 0x10),
+    Enc(Profiles.Standard, hb, 1), Enc(Profiles.Sensor, ping, 1), Enc(Profiles.Standard, ping, 241),
+    Enc(Profiles.Bulk, ping, 1025), Enc(Profiles.Standard, ping, 240), Enc(Profiles.Sensor, ping, 0)));
+""", encoding="utf-8")
+    run = subprocess.run([dotnet, "run", "--project", str(proj / "refuse.csproj")],
+                         capture_output=True, text=True, timeout=1500)
+    subprocess.run([dotnet, "build-server", "shutdown"], capture_output=True, timeout=120)
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert run.stdout.strip() == REFUSALS, run.stdout

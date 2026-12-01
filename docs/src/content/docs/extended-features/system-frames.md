@@ -1,42 +1,55 @@
 ---
-title: System Frames
+title: System Messages
 description: struct-frame's own messages (heartbeat, ping, link tests, RPC) on the same link as your frames.
 ---
 
-System frames carry struct-frame's own messages next to your application's frames:
-heartbeats, ping/pong probes, link-test traffic and RPC envelopes. They use their own
-payload type (9, start byte `0x79`) and their own message-id space, so they can never be
-mistaken for one of your messages, and every reader in every language understands them.
+System messages are struct-frame's own messages, sent next to your application's frames:
+heartbeats, ping/pong probes, link-test traffic and RPC envelopes. A system message is an
+ordinary frame of the profile you already use, with **message id 0**; its payload starts
+with a system message id, so system messages never collide with your messages, and every
+reader in every language understands them.
 
 The messages are declared in the built-in schema
 [`sf_system.sf`](https://github.com/mylonics/struct-frame/blob/main/src/struct_frame/builtin/sf_system.sf)
 and are pre-generated into each runtime, so there is nothing to generate. The package name
-`sf_system` is reserved.
+`sf_system` is reserved, and so is message id 0: the generator rejects a message declared
+`@0`, and any id whose low byte is 0 (such as `@256` in a package without a package id).
+See [Message Definitions](/struct-frame/basic-usage/message-definitions/#message-ids).
 
 ## Where they work
 
-System frames travel with the header of the profile you already use:
+Every profile carries them, including IPC (no header):
 
-| Profile | System frame starts with |
+```
+<profile header, MSG_ID = 0> [SYS_MSG_ID] [fixed fields] [tail] <profile CRC, if any>
+```
+
+| Profile | A Heartbeat starts with |
 |---|---|
-| Standard, Bulk, Network (Basic header) | `90 79` |
-| Sensor (Tiny header) | `79` |
-| IPC (no header) | not supported |
+| Standard | `90 71 13 00 01` (length 19, id 0, Heartbeat) |
+| Sensor | `70 00 01` |
+| IPC | `00 01` |
+| Bulk | `90 74 13 00 00 00 01` (package 0, id 0) |
+| Network | `90 78 SEQ SYS COMP 13 00 00 00 01` |
 
-Every system frame carries a sequence number, the sender's system and component ids, a
-16-bit length and a CRC, whatever the profile's own frames carry. The exact layout is in
-[Conformance § 9](/struct-frame/reference/conformance/#9-system-frames).
+A system message uses whatever the profile's frames carry: the CRC (with the system
+message's magic bytes), the length, and the sequence, system and component ids. On profiles
+without system and component ids the sender is `(0, 0)`, the node at the other end of the
+link, so a shared bus needs a profile that has them, as it does for application frames. The
+exact layout is in [Conformance § 9](/struct-frame/reference/conformance/#9-system-messages).
 
 ## Receiving
 
-Readers recognise system frames on their own. By default they **hide** them: the frame is
+Readers recognise system messages on their own. By default they **hide** them: the frame is
 consumed and counted in the reader's diagnostics (`cnt_system_frames`), and your code never
-sees it. Turn delivery on to receive them; a delivered frame has `is_system` set and its
-message id is a system message id.
+sees it. Turn delivery on to receive them; a delivered frame has `is_system` set, its message
+id is the system message id, and its data starts after that id byte.
 
-A header that cannot be a system frame (unknown system message id, impossible length) is
-rejected as soon as it is complete and counted in `cnt_system_rejected`, so a stray `0x79`
-byte on a noisy line does not swallow your frames.
+An id-0 frame whose system message id is unknown, or whose length does not fit the message,
+is dropped and counted in `cnt_system_rejected`. On profiles with a length field the reader
+skips exactly that frame and loses nothing else; this is also what a reader built without
+system-message support (or an older runtime) does with every system message, so a peer that
+sends heartbeats does not disturb it.
 
 ### Python
 
@@ -138,10 +151,18 @@ while let Some(frame) = reader.next_frame() {
 
 ## Sending
 
-Each runtime encodes a system message for the header of your profile. Ping, Pong,
-LinkTestData, RpcRequest and RpcResponse take an optional raw *tail* after their fields (at
-most `MAX_TAIL` = 1024 bytes); the other messages take none. A reader that must receive
-the largest frames needs an internal buffer of at least 1048 bytes.
+Each runtime encodes a system message as an id-0 frame of your profile. Ping, Pong,
+LinkTestData, RpcRequest and RpcResponse take an optional raw *tail* after their fields; the
+other messages take none. A tail needs a length field, so on Sensor and IPC every system
+message goes without one (Ping and Pong still work, without padding). The largest tail is
+`MAX_TAIL` = 1024 bytes, less on profiles with a 1-byte length (Standard: 255 − 1 − the
+message's fixed size, e.g. 240 for a Ping). Encoders refuse a tail that does not fit rather
+than truncate it. Each runtime tells you the limit for a profile and message:
+`system_frames.tail_limit(config, msg_id)` (Python), `systemTailLimit(config, msgId)` (TS/JS),
+`profile_system_tail_limit(&config, msg_id)` (C), `system_frames::tail_limit<Config>(msg_id)`
+(C++), `SystemFrames.TailLimit(config, msgId)` (C#) and `system_frames::tail_limit(&config,
+msg_id)` (Rust). A reader that must receive the largest frames needs an internal buffer of
+at least 1048 bytes.
 
 ```python
 frame = system_frames.encode(frame_profiles.PROFILE_STANDARD_CONFIG,
@@ -157,9 +178,9 @@ const frame = encodeSystemMessage(ProfileStandardConfig, new sfSystem.Ping({ tSe
 ```c no-compile
 SfSystemPing ping = {0};
 ping.seq = 1;
+uint8_t fixed[SF_SYSTEM_PING_MAX_SIZE];
+size_t fixed_size = SfSystemPing_serialize(&ping, fixed);
 uint8_t buf[64];
-uint8_t* fixed = buf + profile_system_header_size(&PROFILE_STANDARD_CONFIG);
-size_t fixed_size = SfSystemPing_serialize(&ping, fixed);  /* serialized in place */
 size_t n = profile_encode_system_frame(&PROFILE_STANDARD_CONFIG, buf, sizeof buf, tx_seq, 1, 1,
                                        SF_SYSTEM_PING_MSG_ID, fixed, fixed_size, NULL, 0);
 ```
@@ -181,10 +202,10 @@ let n = system_frames::encode(&PROFILE_STANDARD_CONFIG, &mut buf, &sf_system::Pi
                               &[], tx_seq, 1, 1);
 ```
 
-Use your own sequence counter for system frames: readers track their sequence numbers
-separately from your application frames'.
+Number system messages from the same sequence counter as your application frames: readers
+count sequence gaps across both kinds of frame.
 
 ## Compiling the support out
 
-C and C++ readers drop the system-frame support when `SF_DISABLE_SYSTEM_FRAMES` is defined;
-`0x79` is then ordinary data and `cnt_system_frames` stays zero.
+C and C++ readers drop the system-message support when `SF_DISABLE_SYSTEM_FRAMES` is
+defined; id 0 is then an ordinary unknown message id and `cnt_system_frames` stays zero.

@@ -4,9 +4,9 @@ This is the working plan for the struct-frame native tools. It is written so an 
 can pick up the next phase without the conversation that produced it. Read sections 1 to 4 before
 starting any phase.
 
-- Last updated: 2026-11-20.
+- Last updated: 2026-11-24 (C2 implemented; see 5.6).
 - Base commit: `6c5730d` on branch `new_version` (feat!: native schema language, defaults, system
-  frames and wire hash).
+  frames and wire hash). C2 is uncommitted work on top of `612a541`.
 
 ## Contents
 
@@ -35,9 +35,9 @@ and the cross-language node test harness that RPC reuses.
 | 0 | IR/output goldens (`tests/ir_golden/`), `FrameMsgInfo` seq/sys/comp/pkg fields, C Tiny+CRC fix, custom-profile tests | Done; SDK items moved to E (see 6.8) |
 | A | Native schema language (`src/struct_frame/schema/`), `migrate`, `fmt`, all schemas converted, consts in every language | Done except A6 |
 | B | Array/struct/byte defaults, `reset`/`is_default`/per-field helpers in all 7 languages | Done |
-| C | Built-in `sf_system` schema, system frames on start byte `0x79`, `WIRE_HASH`, vectors, goldens, fuzz, Wireshark, docs | Done, but the framing is being replaced (C2) |
-| **C2** | System messages carried as application message id 0 in any profile | **Next** |
-| E | `SystemNode` runtime + heartbeat, 7 languages | Not started |
+| C | Built-in `sf_system` schema, system frames on start byte `0x79`, `WIRE_HASH`, vectors, goldens, fuzz, Wireshark, docs | Done; framing replaced by C2 |
+| C2 | System messages carried as application message id 0 in any profile | Done (C# not compiled; see 5.6) |
+| **E** | `SystemNode` runtime + heartbeat, 7 languages | **Next** |
 | F1 | Ping responder (7) + latency initiator (5 host languages) | Not started |
 | D | RPC: `service` codegen, server (7), client (5 host languages) | Not started; `service` is error `SF0390` in `schema/lower.py:657` |
 | F2 | PRBS, throughput/integrity, `struct-frame link-test` CLI | Not started |
@@ -332,6 +332,47 @@ Removing these is not an API break: none of it has been released. 0.11.1 predate
 
 **Done when** section 4 passes and the stream differential agrees in all 6 drivers, with system
 messages hidden and delivered.
+
+### 5.6 As built (2026-11-24)
+
+Decisions taken while implementing; they supersede the text above where it differs.
+
+- **Length-less profiles accept every known `SYS_MSG_ID`**, sized `1 + fixed`, tail messages
+  included (with an empty tail). Only an unknown id is rejected. 5.3's "or a tail message" was
+  dropped because it contradicted 5.1 ("including Ping and Pong without padding").
+- **Rejected id-0 frames on length profiles** are reported as `valid=false, is_system=true,
+  status=SYNC_RECOVERY, frame_size=<whole frame>`. Readers count them in `cnt_system_rejected`
+  (not `crc_failures`), plus `failed_bytes`/`sync_recoveries` like a CRC failure, and skip the
+  frame whole. The CRC is not checked. Python: `_count_dropped_frame`.
+- **Diagnostic code `SF0349`** (in `schema/lower.py`, one check): `@0`, and any id whose low byte
+  is 0. With a package id the declared id is the low byte; without one it is the effective id.
+- **`migrate`** turns a legacy message with such an id into a `struct` plus a `// migrate:` note
+  and a warning, rather than commenting it out, so messages embedding it still compile.
+- **Ids moved:** `examples/generic_robot.sf` lost `Reserved @0`; `tests/proto/extended_messages.sf`
+  uses 257 instead of 256 as its boundary id (goldens regenerated); test_known_answer vector 1
+  moved to id 0x7E.
+- **Vectors:** Standard (hand-computed and given-but-dropped ids), a custom Tiny + Default, Sensor,
+  IPC, Bulk (PKG 0) and Network (sys/comp/seq). Network stands in for "MultiSystemStream".
+- **Removed entirely:** `supports_system_frames` and equivalents, `PayloadType.SYSTEM`, every
+  system profile config, the 0x79 constants. **Added:** `SYSTEM_MSG_ID` (0) and a tail-limit
+  helper in every runtime (names in `extended-features/system-frames.md`).
+- **Pre-existing reader bug fixed in Python, C, C++, TS and C#:** a resync inside the internal
+  buffer that discarded past the bytes kept from earlier `add_data` calls lost track of the
+  current-buffer offset, so output depended on chunking. Across 79 seeds, 31 application-only
+  corpus streams were chunk-dependent even within chunks 1/13/512; now none are. Rust was not
+  affected.
+- **Known small differences** (no counter the differential prints): Rust resyncs a rejected
+  id-0 frame on minimal profiles in two steps, as it did for unknown ids, so its
+  `sync_recoveries`/`failed_bytes` can differ. TS reports 0 (not `undefined`) for
+  sequence/sys/comp/pkg on system messages of profiles without those fields. The C++ and C
+  encoders are compiled out with `SF_DISABLE_SYSTEM_FRAMES`.
+- **IR oracle** now masks `struct-frame X.Y.Z` in generated output, so a version bump no longer
+  invalidates every golden.
+- **Not verified here (macOS, no .NET, no tshark, no libFuzzer runtime):** the C# port compiles
+  and passes (it was hand-traced and transliterated to Python, which matched); the tshark tests
+  (the dissector was run under a mock of the wslua API); real libFuzzer runs (the harnesses ran
+  under ASan/UBSan over seeds and random inputs). Run these on Windows/WSL before calling C2
+  closed.
 
 ---
 

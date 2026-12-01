@@ -415,6 +415,8 @@ def test_short_and_long_names_build_the_same_model(tmp_path):
     ("const uint8 X = 1;\nconst uint8 X = 2;", "SF0351"),
     ("service S { rpc a(M) -> M; }", "SF0390"),
     ("message M @70000 { u8 a; }", "SF0403"),
+    ("message M @0 { u8 a; }", "SF0349"),
+    ("message M @768 { u8 a; }", "SF0349"),
 ])
 def test_lowering_errors(tmp_path, body, code):
     ok, _pkgs, out = model(tmp_path, "package p;\n" + body + "\n")

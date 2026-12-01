@@ -508,16 +508,13 @@ message Holder @4 {
 
 
 # ---------------------------------------------------------------------------
-# #7  msgid = 0 must be a real id
+# #7  msgid = 0 was once treated as "no id"; it is now reserved for system messages
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("flag,ext,declaration", [
-    ("--build_ts", "ts", r"_msgid: number = 0;"),
-    ("--build_js", "js", r"_msgid = 0;"),
-    ("--build_csharp", "cs", r"const ushort MsgId = 0;"),
-])
-def test_msgid_zero_is_not_treated_as_missing(tmp_path, flag, ext, declaration):
-    """``option msgid = 0`` is a real id; every language must declare it."""
+@pytest.mark.parametrize("flag,ext", [("--build_ts", "ts"), ("--build_js", "js"), ("--build_csharp", "cs")])
+def test_msgid_zero_is_rejected(tmp_path, flag, ext):
+    """Message id 0 carries struct-frame system messages, so no language may generate an
+    application message with it (it used to be generated as a message without an id)."""
     sf = write(tmp_path, "z.sf",
                """\
 package z;
@@ -533,12 +530,7 @@ message One @1 {
     o = tmp_path / "o"
     path_flag = "--csharp_path" if ext == "cs" else f"--{ext}_path"
     r = gen(tmp_path, sf, flag, path_flag, str(o))
-    assert r.returncode == 0, out(r)
-    text = read_all(o, f"*.{ext}")
-    assert re.search(declaration, text), f"no id declaration matching {declaration!r} for msgid=0"
-    # and it must be registered for dispatch like any other message
-    registry = "Zero" if ext != "cs" else "Zero.MsgId"
-    assert registry in text
+    assert r.returncode != 0 and "SF0349" in out(r), out(r)
 
 
 # ---------------------------------------------------------------------------

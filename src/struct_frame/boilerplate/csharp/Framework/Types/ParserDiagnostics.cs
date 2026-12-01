@@ -40,12 +40,12 @@ namespace StructFrame
         /// </summary>
         public int CntSeqGaps;
 
-        /// <summary>Valid system frames (payload type 9), delivered or hidden.</summary>
+        /// <summary>Valid system messages (id-0 frames), delivered or hidden.</summary>
         public int CntSystemFrames;
 
         /// <summary>
-        /// Candidate system frames whose header named an unknown system message or an
-        /// impossible length; the reader resynchronised at once instead of collecting a payload.
+        /// Id-0 frames dropped because their SYS_MSG_ID is unknown or their length is outside
+        /// the message's limits.
         /// </summary>
         public int CntSystemRejected;
     }

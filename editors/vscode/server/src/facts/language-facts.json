@@ -158,11 +158,11 @@
     "magic_bytes_count": "2",
     "msgid": {
       "max": "65535",
-      "min": "0"
+      "min": "1"
     },
     "msgid_with_pkgid": {
       "max": "255",
-      "min": "0"
+      "min": "1"
     },
     "one_byte_prefix_max": "255",
     "oneof_size_min": "1",

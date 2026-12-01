@@ -545,7 +545,16 @@ class _Converter:
                 docs.carry.append(self.note(_line(el), f"dropped {what.lower()} {name}".rstrip()))
         node.dangling = docs.rest()
 
-        if msgid is not None:
+        if msgid is not None and msgid & 0xFF == 0:
+            # Message id 0 (and, on the wire, any id whose low byte is 0) carries
+            # struct-frame system messages. Keep the type, so messages embedding it still
+            # compile, but without an id.
+            self.warn(e, f"message {e.name} has id {msgid}, which is reserved: message id 0 "
+                         f"carries struct-frame system messages and the low byte of an id must "
+                         f"be non-zero; it is migrated as a struct, give it a new id")
+            node.comments.before.append(self.note(pos.line, f"{e.name} had the reserved message id "
+                                                            f"{msgid}; give it a new id"))
+        elif msgid is not None:
             node.kind = "message"
             node.id = ast.IntLit(msgid, pos, str(msgid))
         node.attrs = [attrs[k] for k in ("variable", "envelope", "magic") if k in attrs]

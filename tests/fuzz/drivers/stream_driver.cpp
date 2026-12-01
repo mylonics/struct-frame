@@ -1,6 +1,7 @@
 // Stream driver: stream_driver <profile> <stream.bin> <chunk> [system]
-// With `system` the reader delivers system frames (printed with msg_id + 65536) and a final
-// "-1 <cnt_system_frames> <cnt_system_rejected> <cnt_crc_failures> <cnt_seq_gaps>" line follows.
+// With `system` the reader delivers system messages (id-0 frames, printed with their SYS_MSG_ID
+// + 65536) and a final "-1 <cnt_system_frames> <cnt_system_rejected> <cnt_crc_failures>
+// <cnt_seq_gaps>" line follows.
 // Mirrors stream_driver.c; the message table matches tests/fuzz/corpus.py.
 #include <cstdint>
 #include <cstdio>

@@ -455,6 +455,18 @@ def _message(ctx, decl):
     m.source_file = ctx.abs_filename
     if decl.kind == "message" and decl.id is not None:
         m.id = ctx.integer(decl.id, f"id of message {decl.name}", 0, facts.MSGID_RANGE[1])
+        if m.id is not None and m.id & 0xFF == 0:
+            # Frames with package 0 / message 0 carry system messages. On profiles with a
+            # package byte the low byte of the id is the wire MSG_ID, so 256, 512, ... (in a
+            # package without an id) would put MSG_ID 0 on the wire too.
+            if m.id == 0:
+                text = "message id 0 is reserved for struct-frame system messages"
+            else:
+                text = (f"the low byte of a message id must be non-zero (id {m.id} = package byte "
+                        f"{m.id >> 8}, message byte 0)")
+            ctx.error("SF0349", text, decl.id.pos, len(str(m.id)),
+                      hint="system messages (heartbeat, ping, RPC) travel as message id 0")
+            m.id = None
     attrs = _attrs(ctx, decl.attrs, decl.kind, decl.name)
     if attrs.get("variable"):
         m.variable = True

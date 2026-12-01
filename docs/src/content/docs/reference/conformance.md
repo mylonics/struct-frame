@@ -243,7 +243,7 @@ To call an implementation "struct-frame conformant" it MUST:
 | 7 | Truncate variable-length arrays correctly for `[variable]` messages | per-language `test_variable_flag` |
 | 8 | Cross-decode files produced by every other reference implementation | `tests/run_tests.py` cross-platform matrix |
 | 9 | Produce byte-deterministic generator output (no timestamps, no hash-set ordering) | `tests/check_determinism.py` |
-| 10 | Carry and demultiplex system frames per [§ 9](#9-system-frames) (header validation, hidden by default, separate sequence space) | `tests/test_system_frames.py`, `tests/test_system_frames_runtimes.py`, `tests/test_stream_cross_lang.py` |
+| 10 | Carry and demultiplex system messages per [§ 9](#9-system-messages) (message id 0 in every profile, rejected ids dropped, hidden by default, shared sequence space) | `tests/test_system_frames.py`, `tests/test_system_frames_runtimes.py`, `tests/test_stream_cross_lang.py` |
 
 Each row of the table corresponds to a real test (or set of tests) in the
 repository — there is no "informal" conformance.
@@ -263,43 +263,53 @@ If a future change deliberately alters anything specified in this document:
 
 Wire-format changes outside this process MUST be treated as bugs.
 
-## 9. System frames
+## 9. System messages
 
-A *system frame* carries one of struct-frame's own messages (heartbeat, ping,
-link tests, RPC envelopes) on the same link as the application's frames. The
+A *system message* is one of struct-frame's own messages (heartbeat, ping, link
+tests, RPC envelopes) sent on the same link as the application's frames. The
 messages are declared in the built-in schema
 [`sf_system.sf`](https://github.com/mylonics/struct-frame/blob/main/src/struct_frame/builtin/sf_system.sf),
 whose package name `sf_system` is reserved.
 
 ### 9.1 Layout
 
-A system frame uses payload type **9**, so its payload-type start byte is
-**`0x79`**. It travels after the header of the profile in use, and only
-headers that encode the payload type can carry it:
+A system message is an ordinary frame of the profile in use ([§ 3](#3-frame-format))
+whose message id is **0**. Its payload starts with a one-byte system message id:
 
-| Header | System frame |
-|--------|--------------|
-| Basic (`Standard`, `Bulk`, `Network`) | `[0x90] [0x79] [SEQ] [SYS] [COMP] [LEN_LO] [LEN_HI] [SYS_MSG_ID] [PAYLOAD…] [CRC1] [CRC2]` |
-| Tiny (`Sensor`) | `[0x79] [SEQ] [SYS] [COMP] [LEN_LO] [LEN_HI] [SYS_MSG_ID] [PAYLOAD…] [CRC1] [CRC2]` |
-| None (`IPC`), UBX, MAVLink | Not supported: a `0x79` byte is ordinary data. |
+```
+<profile header, MSG_ID = 0> [SYS_MSG_ID] [fixed fields] [tail] <profile CRC, if any>
+```
 
-The layout after the start bytes is the same for every profile, whatever the
-profile's own payload type is (a `Sensor` link has no CRC on its application
-frames, but its system frames do).
+It works with every header and payload type, including header None (IPC).
 
-* `SEQ` — the sender's system-frame sequence number. It is a separate sequence
-  space from the application frames'.
-* `SYS`, `COMP` — the sender's system and component ids.
-* `LEN` — little-endian uint16, the length of `PAYLOAD`.
-* `SYS_MSG_ID` — a system message id. System ids are their own id space and
-  never collide with application ids: `0x01`–`0x7F` struct-frame core,
-  `0x80`–`0xEF` reserved, `0xF0`–`0xFF` vendor use.
-* `PAYLOAD` — the message's fixed fields (encoded as in [§ 2](#2-payload-encoding)),
-  followed for some messages by a raw **tail** of `LEN − fixed size` bytes
-  (at most `MAX_TAIL` = 1024).
-* `CRC1`, `CRC2` — Fletcher-16 over `SEQ` … end of `PAYLOAD` with the system
-  message's magic bytes mixed in after the data ([§ 4](#4-checksum)). There is
-  no extension split.
+* **Message id** — `MSG_ID` is `0x00`. On payload types with a package byte
+  (`ExtendedMsgIds`, `Extended`, `ExtendedMultiSystemStream`) `PKG_ID` is
+  `0x00` as well; a frame with `MSG_ID` 0 and a non-zero `PKG_ID` is an
+  ordinary (unknown) application id.
+* **Reserved application ids** — no application message may use an effective
+  id whose low byte is 0: id 0 itself, and ids such as 256 or 512 in a package
+  without a package id, which a package-byte profile would put on the wire as
+  `MSG_ID` 0. The generator rejects them (`SF0349`).
+* `SYS_MSG_ID` — the system message id. System ids are their own id space:
+  `0x01`–`0x7F` struct-frame core, `0x80`–`0xEF` reserved, `0xF0`–`0xFF` vendor use.
+* **Fixed fields** — the message's fields, encoded as in [§ 2](#2-payload-encoding).
+* **Tail** — for some messages (table below) a raw tail follows the fixed
+  fields. A tail needs a length field: its size is `LEN − 1 − fixed size`, at
+  most `min(MAX_TAIL, max payload − 1 − fixed size)` where `MAX_TAIL` = 1024 and
+  the max payload is 255 for a 1-byte length and 65535 for a 2-byte one. On
+  profiles without a length field (`Minimal`: `Sensor`, `IPC`) every system
+  message is sent with an empty tail and its payload is exactly `1 + fixed size`
+  bytes. Encoders refuse, never truncate, a tail that does not fit, and any tail
+  on a message without one or on a profile without a length field.
+* `LEN` — where the profile has a length field, it counts the whole payload
+  (`1 + fixed size + tail`), as for any message.
+* `SEQ`, `SYS`, `COMP` — the profile's own header fields, where it has them. A
+  sender numbers its system messages and application frames from **one**
+  sequence counter. On profiles without `SYS`/`COMP` the sender is `(0, 0)`,
+  meaning the node at the other end of the link.
+* `CRC1`, `CRC2` — the profile's Fletcher-16 ([§ 4](#4-checksum)) with the
+  magic bytes of the *system message* (selected by `SYS_MSG_ID`) mixed in.
+  There is no extension split.
 
 | `SYS_MSG_ID` | Message | Fixed size | Magic | Tail |
 |---|---|---|---|---|
@@ -317,50 +327,58 @@ frames, but its system frames do).
 
 ### 9.2 Reader behaviour
 
-A conforming reader for a Basic or Tiny profile MUST:
+A conforming reader parses a frame exactly as it parses any frame of the
+profile, and then:
 
-1. **Recognise** a frame that starts with the system start bytes (`90 79` or
-   `79`) as a system-frame candidate, and look for both the application start
-   byte and the system start byte when it resynchronises.
-2. **Validate the header before collecting the payload.** If `SYS_MSG_ID` is
-   unknown, or `LEN` is below the message's fixed size or above its fixed size
-   plus the largest tail it may take (zero for messages without a tail), the
-   candidate is rejected: count it in `cnt_system_rejected` and resynchronise
-   at once. A buffer-mode reader resumes scanning at the byte after the start
-   byte, so a stray `0x79` costs nothing. A byte-by-byte reader that discards
-   the rejected header bytes may lose only the frames that start inside that
-   header (7 bytes after a Tiny start, 8 after a Basic one).
-3. **Verify the CRC** with the system message's magic; a mismatch counts in
-   `cnt_crc_failures` like any CRC failure.
-4. **Hide system frames by default.** A valid system frame is counted in
-   `cnt_system_frames` and not returned, so application code that only knows
-   application message ids never sees one. When the application opts in
-   (`deliver_system_frames` / `DeliverSystemFrames` /
-   `set_deliver_system_frames`), system frames are returned flagged
-   `is_system`, with `msg_id` set to the system message id.
-5. **Track system sequence numbers separately**: a gap in the system-frame
-   `SEQ` counts in `cnt_seq_gaps`, as a gap in the application sequence does,
-   but neither stream's numbers affect the other's.
+| Case | Behaviour |
+|---|---|
+| `MSG_ID` 0 (and `PKG_ID` 0, or no package byte), profile with a length field | Once the frame is complete, check that `LEN ≥ 1`, that `SYS_MSG_ID` (the first payload byte) is known, and that `LEN − 1` lies between the message's fixed size and its fixed size plus `MAX_TAIL` (plus 0 for messages without a tail). If not, the frame is *rejected*: count it in `cnt_system_rejected` and skip it whole; the length field keeps the reader in sync. Otherwise verify the CRC with that message's magic. |
+| `MSG_ID` 0, profile without a length field | Read one more byte, `SYS_MSG_ID`. A known id gives the frame size, `1 + fixed size`. An unknown id is rejected (`cnt_system_rejected`) and the reader resynchronises as for any unknown message id. |
+| `MSG_ID` 0 with `PKG_ID` ≠ 0 | An ordinary unknown application id. |
+| CRC failure on an id-0 frame | An ordinary CRC failure (`cnt_crc_failures`). |
 
-C and C++ readers can compile the support out with `SF_DISABLE_SYSTEM_FRAMES`;
-`0x79` is then ordinary data.
+The application's message-info lookup is never consulted for id 0, and no
+length-error count (`cnt_len_errors`) is made for it.
+
+A valid system message:
+
+1. **Is hidden by default.** It is counted in `cnt_system_frames` and not
+   returned, so application code that only knows application message ids never
+   sees one. When the application opts in (`deliver_system_frames` /
+   `DeliverSystemFrames` / `set_deliver_system_frames`), it is returned flagged
+   `is_system`, with `msg_id` set to `SYS_MSG_ID` and the payload starting
+   *after* the `SYS_MSG_ID` byte (fixed fields, then the tail).
+2. **Shares the sequence space** of the application frames: sequence gaps are
+   counted across both kinds of frame in `cnt_seq_gaps`.
+3. Reports `sequence`, `system_id`, `component_id` (and `package_id` 0) from
+   the profile header, like any frame.
+
+C and C++ readers can compile the support out with `SF_DISABLE_SYSTEM_FRAMES`:
+id 0 is then an ordinary unknown id. On a profile with a length field such a
+reader (like a runtime that predates system messages) skips id-0 frames and
+stays in sync.
 
 ### 9.3 Test vectors
 
 `tests/test_system_frames.py` builds these frames from the description above
 (no runtime code), and every runtime must encode and decode them byte for byte
-(`tests/test_system_frames_runtimes.py`):
+(`tests/test_system_frames_runtimes.py`). The custom profile is a Tiny header
+(start byte `0x71`) with the `Default` payload type; "given" ids are passed to
+the encoder but the profile has no field for them.
 
 | Profile | Message | SEQ, SYS, COMP | Tail | Frame |
 |---|---|---|---|---|
-| Standard | LinkTestStop{test_id=3} | 0, 0, 0 | — | `90 79 00 00 00 01 00 23 03 2B A1` |
-| Standard | Heartbeat{uptime_ms=1234, counter=5, wire_hash=0xDEADBEEF, interval_ms=1000, protocol_version=1} | 7, 4, 5 | — | `90 79 07 04 05 12 00 01 D2 04 00 00 05 00 00 00 EF BE AD DE E8 03 01 00 00 00 56 00` |
-| Sensor | Heartbeat{uptime_ms=0xFFFFFFFF, counter=1, interval_ms=250, protocol_version=1, node_type=2, state=1, flags=6} | 0, 1, 2 | — | `79 00 01 02 12 00 01 FF FF FF FF 01 00 00 00 00 00 00 00 FA 00 01 02 01 06 4B 26` |
-| Standard | Ping{t_send_us=0x0102030405060708, seq=9, target_sys=3, target_comp=4} | 255, 6, 7 | `AA BB CC` | `90 79 FF 06 07 11 00 10 08 07 06 05 04 03 02 01 09 00 00 00 03 04 AA BB CC 00 E2` |
-| Sensor | RpcRequest{call_id=0x1234, payload_id=0x0102, payload_magic1=0x11, payload_magic2=0x22, target_sys=1, target_comp=2} | 1, 2, 3 | `00 01 … 09` | `79 01 02 03 12 00 30 34 12 02 01 11 22 01 02 00 01 02 03 04 05 06 07 08 09 76 93` |
+| Standard | LinkTestStop{test_id=3} | — | — | `90 71 02 00 23 03 2C A7` |
+| Standard | Heartbeat{uptime_ms=1234, counter=5, wire_hash=0xDEADBEEF, interval_ms=1000, protocol_version=1} | — (given 7, 4, 5) | — | `90 71 13 00 01 D2 04 00 00 05 00 00 00 EF BE AD DE E8 03 01 00 00 00 47 85` |
+| Tiny + Default (custom) | Ping{t_send_us=0x0102030405060708, seq=9, target_sys=3, target_comp=4} | — | AA BB CC | `71 12 00 10 08 07 06 05 04 03 02 01 09 00 00 00 03 04 AA BB CC F5 E0` |
+| Sensor | Heartbeat{uptime_ms=0xFFFFFFFF, counter=1, interval_ms=250, protocol_version=1, node_type=2, state=1, flags=6} | — | — | `70 00 01 FF FF FF FF 01 00 00 00 00 00 00 00 FA 00 01 02 01 06` |
+| IPC | Heartbeat{uptime_ms=60000, counter=2, wire_hash=0x01020304, interval_ms=100, protocol_version=1, state=1} | — | — | `00 01 60 EA 00 00 02 00 00 00 04 03 02 01 64 00 01 00 01 00` |
+| Bulk | RpcRequest{call_id=0x1234, payload_id=0x0102, payload_magic1=0x11, payload_magic2=0x22, target_sys=1, target_comp=2} | — | 00 01 … 09 | `90 74 13 00 00 00 30 34 12 02 01 11 22 01 02 00 01 02 03 04 05 06 07 08 09 71 3C` |
+| Network | Ping{t_send_us=99, seq=0xFFFFFFFF} | 255, 6, 7 | 01 | `90 78 FF 06 07 10 00 00 00 10 63 00 00 00 00 00 00 00 FF FF FF FF 00 00 01 FA 9A` |
+| Network | LinkTestStop{test_id=3} | 1, 2, 3 | — | `90 78 01 02 03 02 00 00 00 23 03 32 E5` |
 
-Mixed streams of application frames, system frames, garbage and stray system
-headers are decoded by every runtime and compared, hidden and delivered, at
+Mixed streams of application frames, system messages, garbage and rejected
+id-0 frames are decoded by every runtime and compared, hidden and delivered, at
 several chunk sizes in `tests/test_stream_cross_lang.py`.
 
 ### 9.4 Wire hash

@@ -1,27 +1,28 @@
-// System frames: struct-frame's own messages (heartbeat, ping, link tests, RPC).
+// System messages: struct-frame's own messages (heartbeat, ping, link tests, RPC).
 //
-// A system frame uses the header of the profile it travels with (Basic or Tiny; profiles
-// without start bytes cannot carry system frames) followed by a fixed payload layout:
+// A system message is an ordinary frame of the active profile whose message id is 0 (and
+// whose package id is 0 on profiles that have one). The first payload byte is the system
+// message id (see `sf_system`), followed by the message's fixed fields and an optional raw
+// tail:
 //
-//     [start bytes][SEQ][SYS][COMP][LEN lo][LEN hi][SYS_MSG_ID] payload [CRC1][CRC2]
+//     <profile header, MSG_ID = 0> [SYS_MSG_ID] fixed fields [tail] <profile CRC, if any>
 //
-// The second start byte (Basic) or the start byte (Tiny) is 0x79: payload type 9. System
-// message ids are a separate id space (see `sf_system`), so they never collide with
-// application messages. The CRC is the usual Fletcher-16 with the system message's magic
-// bytes mixed in after the data. Some system messages carry a raw tail after their fixed
-// fields (ping padding, link-test data, RPC payloads); its length is the frame length minus
-// the message's fixed size.
+// The length field, where the profile has one, counts the whole payload (1 + fixed + tail).
+// The CRC is the profile's Fletcher-16 with the *system message's* magic bytes mixed in, and
+// the sequence, system and component ids are the profile's own header fields, so system
+// messages share the sender's sequence space with its application frames.
+//
+// Some system messages carry a raw tail after their fixed fields (ping padding, link-test
+// data, RPC payloads). A tail needs a length field: on length-less profiles (Minimal) every
+// system message is sent with an empty tail, and a reader sizes the frame from SYS_MSG_ID
+// (1 + fixed size).
 
-use crate::frame_base::{fletcher_checksum, FrameMsgInfo, FrameMsgStatus, MessageInfo, StructFrameMessage};
-use crate::frame_headers::{BASIC_START_BYTE, PAYLOAD_TYPE_BASE};
-use crate::frame_profiles::{parse_with_crc, ProfileConfig};
-use crate::payload_types::PAYLOAD_SYSTEM_CONFIG;
+use crate::frame_base::{FrameMsgInfo, MessageInfo, StructFrameMessage};
+use crate::frame_profiles::{encode_with_crc, max_payload_for_length_bytes, ProfileConfig};
 use crate::sf_system;
 
-/// Payload type of system frames.
-pub const PAYLOAD_TYPE_VALUE: u8 = 9;
-/// Start byte of system frames (after a Basic header's 0x90, or alone for a Tiny header).
-pub const START_BYTE: u8 = PAYLOAD_TYPE_BASE + PAYLOAD_TYPE_VALUE;
+/// Application message id that carries system messages. Schemas cannot declare it.
+pub const SYSTEM_MSG_ID: u16 = 0;
 /// Largest tail accepted after a system message's fixed fields.
 pub const MAX_TAIL: usize = sf_system::MAX_TAIL as usize;
 
@@ -34,27 +35,9 @@ pub const TAIL_MESSAGES: [u16; 5] = [
     <sf_system::RpcResponse as StructFrameMessage>::MSG_ID,
 ];
 
-/// True when frames of `config` can be told apart from system frames: the header carries
-/// the payload type in a start byte (Basic and Tiny headers).
-#[inline]
-pub fn supports(config: &ProfileConfig) -> bool {
-    config.header.encodes_payload_type && config.header.num_start_bytes >= 1
-}
-
-/// The system-frame profile for the header of `config`, or None when it cannot carry
-/// system frames.
-#[inline]
-pub fn config_for(config: &ProfileConfig) -> Option<ProfileConfig> {
-    if supports(config) {
-        Some(ProfileConfig::new(config.header, PAYLOAD_SYSTEM_CONFIG))
-    } else {
-        None
-    }
-}
-
-/// Size limits and magic bytes of a system message, for the frame readers. `min_size` is the
-/// fixed size; `size` also allows a tail for the messages that take one; `base_size == size`
-/// so the CRC is never extension-split.
+/// Size limits and magic bytes of a system message, for the frame readers (sizes exclude the
+/// SYS_MSG_ID byte). `min_size` is the fixed size; `size` also allows MAX_TAIL for the
+/// messages that take a tail; `base_size == size` so the CRC is never extension-split.
 pub fn message_info(msg_id: u16) -> Option<MessageInfo> {
     let info = sf_system::get_message_info(msg_id)?;
     let fixed = info.size;
@@ -62,10 +45,25 @@ pub fn message_info(msg_id: u16) -> Option<MessageInfo> {
     Some(MessageInfo::new_variable(largest, info.magic1, info.magic2, largest, fixed))
 }
 
-/// Encode a system message (and its tail) as a system frame for the header of `config`.
-/// Returns the frame size, or 0 when the profile cannot carry system frames, `M` is not a
-/// system message, the message takes no tail but one was given, the tail is too long or
-/// the buffer too small.
+/// Largest tail `config` can carry after system message `sys_msg_id`: 0 when the message
+/// takes no tail or the profile has no length field, else
+/// `min(MAX_TAIL, max_payload - 1 - fixed)`.
+pub fn tail_limit(config: &ProfileConfig, sys_msg_id: u16) -> usize {
+    let info = match sf_system::get_message_info(sys_msg_id) {
+        Some(info) => info,
+        None => return 0,
+    };
+    if !TAIL_MESSAGES.contains(&sys_msg_id) || !config.payload.has_length {
+        return 0;
+    }
+    let max_payload = max_payload_for_length_bytes(config.payload.length_bytes);
+    MAX_TAIL.min(max_payload.saturating_sub(1 + info.size))
+}
+
+/// Encode a system message (and its tail) as an id-0 frame of `config`.
+/// Returns the frame size, or 0 (never truncating) when `M` is not a system message, a tail
+/// is given for a message that takes none or on a profile without a length field, the tail
+/// is over `tail_limit`, or the buffer is too small.
 pub fn encode<M: StructFrameMessage>(
     config: &ProfileConfig,
     buffer: &mut [u8],
@@ -75,53 +73,26 @@ pub fn encode<M: StructFrameMessage>(
     sys_id: u8,
     comp_id: u8,
 ) -> usize {
-    let sys = match config_for(config) {
-        Some(sys) => sys,
-        None => return 0,
-    };
-    let info = match message_info(M::MSG_ID) {
-        Some(info) if info.min_size == M::MAX_SIZE && info.magic1 == M::MAGIC1 && info.magic2 == M::MAGIC2 => info,
+    match message_info(M::MSG_ID) {
+        Some(info) if info.min_size == M::MAX_SIZE && info.magic1 == M::MAGIC1 && info.magic2 == M::MAGIC2 => {}
         _ => return 0,
     };
-    if tail.len() > info.size - info.min_size {
+    if !tail.is_empty() && tail.len() > tail_limit(config, M::MSG_ID) {
         return 0;
     }
-    let header_size = sys.header_size();
-    let payload_len = M::MAX_SIZE + tail.len();
-    let total = sys.overhead() + payload_len;
-    if buffer.len() < total {
+    let mut payload = vec![0u8; 1 + M::MAX_SIZE + tail.len()];
+    payload[0] = M::MSG_ID as u8;
+    if msg.pack_max_size(&mut payload[1..1 + M::MAX_SIZE]) != M::MAX_SIZE {
         return 0;
     }
-    let mut idx = 0;
-    buffer[idx] = sys.computed_start_byte1();
-    idx += 1;
-    if sys.header.num_start_bytes >= 2 {
-        buffer[idx] = sys.computed_start_byte2();
-        idx += 1;
-    }
-    let crc_start = idx;
-    buffer[idx] = seq;
-    buffer[idx + 1] = sys_id;
-    buffer[idx + 2] = comp_id;
-    buffer[idx + 3] = (payload_len & 0xFF) as u8;
-    buffer[idx + 4] = ((payload_len >> 8) & 0xFF) as u8;
-    buffer[idx + 5] = M::MSG_ID as u8;
-    idx = header_size;
-    let written = msg.pack_max_size(&mut buffer[idx..idx + M::MAX_SIZE]);
-    if written != M::MAX_SIZE {
-        return 0;
-    }
-    idx += M::MAX_SIZE;
-    buffer[idx..idx + tail.len()].copy_from_slice(tail);
-    idx += tail.len();
-    let ck = fletcher_checksum(&buffer[crc_start..idx], M::MAGIC1, M::MAGIC2);
-    buffer[idx] = ck.byte1;
-    buffer[idx + 1] = ck.byte2;
-    idx + 2
+    payload[1 + M::MAX_SIZE..].copy_from_slice(tail);
+    // Message id 0, package 0; the plain checksum (base size = whole payload).
+    encode_with_crc(config, buffer, seq, sys_id, comp_id, 0, SYSTEM_MSG_ID as u8, &payload, M::MAGIC1, M::MAGIC2)
 }
 
-/// The fixed fields and the tail of a valid system frame returned by a reader
-/// (`frame.is_system`), or None when it is not one.
+/// The fixed fields and the tail of a valid system message returned by a reader
+/// (`frame.is_system`; `msg_data` starts after the SYS_MSG_ID byte), or None when it is not
+/// one.
 pub fn split(frame: &FrameMsgInfo) -> Option<(&[u8], &[u8])> {
     if !frame.valid || !frame.is_system {
         return None;
@@ -133,82 +104,11 @@ pub fn split(frame: &FrameMsgInfo) -> Option<(&[u8], &[u8])> {
     Some(frame.msg_data.split_at(info.min_size))
 }
 
-/// Decode the system message `M` and the tail of a valid system frame.
+/// Decode the system message `M` and the tail of a valid system message.
 pub fn decode<M: StructFrameMessage>(frame: &FrameMsgInfo) -> Option<(M, Vec<u8>)> {
     if frame.msg_id != M::MSG_ID {
         return None;
     }
     let (fixed, tail) = split(frame)?;
     Some((M::unpack(fixed)?, tail.to_vec()))
-}
-
-// ---------------------------------------------------------------------------------
-// Helpers shared by the readers
-// ---------------------------------------------------------------------------------
-
-/// True when `data` starts with the start bytes of a system frame of `sys`.
-#[inline]
-pub(crate) fn is_system_start(sys: Option<&ProfileConfig>, data: &[u8]) -> bool {
-    match sys {
-        None => false,
-        Some(sys) => {
-            if data.is_empty() || data[0] != sys.computed_start_byte1() {
-                return false;
-            }
-            if sys.header.num_start_bytes >= 2 {
-                data.len() >= 2 && data[1] == sys.computed_start_byte2()
-            } else {
-                true
-            }
-        }
-    }
-}
-
-/// Check the header of a candidate system frame: Some(true) when the system message id is
-/// known and the length fits it, Some(false) when not, None while the header is incomplete.
-pub(crate) fn header_ok(sys: &ProfileConfig, data: &[u8]) -> Option<bool> {
-    let hs = sys.header_size();
-    if data.len() < hs {
-        return None;
-    }
-    let off = sys.header.num_start_bytes as usize + 3; // after SEQ, SYS, COMP
-    let length = data[off] as usize | ((data[off + 1] as usize) << 8);
-    Some(match message_info(data[hs - 1] as u16) {
-        Some(info) => length >= info.min_size && length <= info.size,
-        None => false,
-    })
-}
-
-/// Parse a frame known to start with system start bytes.
-pub(crate) fn parse(sys: &ProfileConfig, data: &[u8]) -> FrameMsgInfo {
-    let mut result = if header_ok(sys, data) == Some(false) {
-        FrameMsgInfo { status: FrameMsgStatus::WaitingForStart, ..FrameMsgInfo::invalid() }
-    } else {
-        parse_with_crc(sys, data, &message_info)
-    };
-    result.is_system = true;
-    result
-}
-
-/// Offset (>= `from`) of the next byte in `buf` that can start a system frame of `sys`, or
-/// None. A trailing 0x90 counts for a Basic header (its second byte has not arrived yet).
-pub(crate) fn next_start(sys: Option<&ProfileConfig>, buf: &[u8], from: usize) -> Option<usize> {
-    let sys = sys?;
-    if from >= buf.len() {
-        return None;
-    }
-    if sys.header.num_start_bytes >= 2 {
-        let sb2 = sys.computed_start_byte2();
-        let mut i = from;
-        while i < buf.len() {
-            if buf[i] == BASIC_START_BYTE && (i + 1 == buf.len() || buf[i + 1] == sb2) {
-                return Some(i);
-            }
-            i += 1;
-        }
-        None
-    } else {
-        let sb1 = sys.computed_start_byte1();
-        buf[from..].iter().position(|&b| b == sb1).map(|p| from + p)
-    }
 }

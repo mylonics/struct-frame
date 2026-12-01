@@ -34,8 +34,8 @@ static void drive(const uint8_t* data, size_t size) {
     for (int guard = 0; guard < 100000 && reader.try_next(f); guard++) {
     }
   }
-  // Stream mode (its own state machine, including the system-frame header check),
-  // with system frames delivered.
+  // Stream mode (its own state machine, including the id-0 system-message sizing on minimal
+  // profiles), with system messages delivered.
   AccumulatingReader<Config, 1024, MessageInfo (*)(uint16_t)> stream(get_info);
   stream.set_deliver_system_frames(true);
   for (size_t i = 0; i < size; i++) {

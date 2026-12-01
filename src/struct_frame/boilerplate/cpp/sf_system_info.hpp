@@ -11,15 +11,16 @@
 namespace structframe {
 namespace system_frames {
 
-inline constexpr uint8_t PAYLOAD_TYPE = 9;
-inline constexpr uint8_t START_BYTE = 0x79;
+// Application message id that carries system messages.
+inline constexpr uint16_t MSG_ID = 0;
 // Largest tail after a system message's fixed fields.
 inline constexpr size_t MAX_TAIL = 1024;
 // Largest system-frame payload (fixed fields plus tail).
 inline constexpr size_t MAX_PAYLOAD = 1038;
 
-// Size limits of a system message: min_size is the fixed size, size also allows a tail
-// for the messages that take one, base_size == size (no extension split).
+// Size limits of a system message, excluding its SYS_MSG_ID byte: min_size is the fixed
+// size, size also allows a tail for the messages that take one (size == min_size for the
+// others), base_size == size (no extension split).
 inline MessageInfo message_info(uint16_t msg_id) {
     switch (msg_id) {
         case 0x01: return MessageInfo(18, 58, 250, 18, 18);  // Heartbeat

@@ -15,8 +15,6 @@ pub enum PayloadType {
     Seq = 6,
     MultiSystemStream = 7,
     ExtendedMultiSystemStream = 8,
-    /// System frames: struct-frame's own messages (see `system_frames`).
-    System = 9,
 }
 
 /// Payload configuration
@@ -159,17 +157,4 @@ pub const PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG: PayloadConfig = PayloadCo
     has_seq: true,
     has_sys_id: true,
     has_comp_id: true,
-};
-
-/// System frames: [SEQ] [SYS_ID] [COMP_ID] [LEN16] [SYS_MSG_ID] [PACKET] [CRC1] [CRC2], carried
-/// after a Basic or Tiny header with payload type 9 (start byte 0x79).
-pub const PAYLOAD_SYSTEM_CONFIG: PayloadConfig = PayloadConfig {
-    payload_type: PayloadType::System,
-    has_length: true,
-    length_bytes: 2,
-    has_crc: true,
-    has_seq: true,
-    has_sys_id: true,
-    has_comp_id: true,
-    has_pkg_id: false,
 };

@@ -25,8 +25,8 @@ def main() -> int:
                 "noisy": corpus.noisy_stream(profile, count=12, seed=seed),
             }
             if profile in corpus.SYSTEM_PROFILES:
-                # System frames (payload type 9) between application frames, with stray
-                # system headers, so the fuzzer reaches the system-frame demultiplexer.
+                # System messages (id-0 frames) between application frames, with rejected
+                # id-0 frames, so the fuzzer reaches the system-message paths of the reader.
                 streams["system"] = corpus.system_stream(profile, count=12, seed=seed)[0]
             for kind, data in streams.items():
                 (out / f"{profile}_{kind}_{seed}.bin").write_bytes(data[:4096])

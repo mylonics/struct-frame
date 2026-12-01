@@ -91,7 +91,7 @@ HAND_COMPUTED = bytes.fromhex("90" "71" "03" "03" "616263" "7E" "2A")
 
 VECTORS = [
     Vector("standard", 3, payload=b"abc", magic1=27, magic2=55),
-    Vector("standard", 0, payload=b"", magic1=1, magic2=2),
+    Vector("standard", 0x7E, payload=b"", magic1=1, magic2=2),   # empty payload (id 0 is reserved)
     Vector("sensor", 5, payload=bytes([1, 2, 3, 4])),
     Vector("ipc", 9, payload=b"\xff"),
     Vector("bulk", 3, pkg_id=7, payload=bytes(range(16)), magic1=200, magic2=17),

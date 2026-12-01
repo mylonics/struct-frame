@@ -65,22 +65,28 @@ SUITES: List[Tuple[str, str, str]] = [
 ]
 
 def system_goldens() -> dict:
-    """{golden filename: bytes} of the system-frame goldens (conformance § 9).
+    """{golden filename: bytes} of the system-message goldens (conformance § 9).
 
-    ``system_basic.bin`` / ``system_tiny.bin`` are the § 9.3 known-answer frames built from the
-    format description (tests/test_system_frames.py); ``mixed_network_system.bin`` interleaves
-    Network application frames, system frames, garbage and stray system headers
-    (tests/fuzz/corpus.py). Every runtime decodes them in tests/test_stream_cross_lang.py.
+    ``system_basic.bin`` (Standard), ``system_tiny.bin`` (Sensor) and ``system_ipc.bin`` (IPC,
+    no header) are the § 9.3 known-answer frames of that profile built from the format
+    description (tests/test_system_frames.py); ``mixed_network_system.bin`` interleaves Network
+    application frames, system messages, garbage and rejected id-0 frames (tests/fuzz/corpus.py).
+    Every runtime decodes them in tests/test_stream_cross_lang.py.
     """
     for path in (TESTS_DIR, TESTS_DIR / "fuzz"):
         if str(path) not in sys.path:
             sys.path.insert(0, str(path))
     import corpus
-    from test_system_frames import EXPECTED, VECTORS
+    from test_system_frames import EXPECTED, HAND_COMPUTED, VECTORS
+
+    def frames(profile):
+        return b"".join(f for v, f in zip(VECTORS, EXPECTED) if v.profile == profile)
+
     mixed, _hidden, _delivered = corpus.system_stream("network", seed=1)
     return {
-        "system_basic.bin": b"".join(f for v, f in zip(VECTORS, EXPECTED) if v.profile != "sensor"),
-        "system_tiny.bin": b"".join(f for v, f in zip(VECTORS, EXPECTED) if v.profile == "sensor"),
+        "system_basic.bin": HAND_COMPUTED + frames("standard"),
+        "system_tiny.bin": frames("sensor"),
+        "system_ipc.bin": frames("ipc"),
         "mixed_network_system.bin": mixed,
     }
 

@@ -121,14 +121,14 @@ typedef struct frame_msg_info {
   size_t frame_size; /* total bytes consumed by this frame (header + payload + footer);
                         set even on CRC failure so callers can skip past it */
   const struct frame_parser_diagnostics* diagnostics;
-  /* Header fields, for profiles (and system frames) that carry them. Appended last so
+  /* Header fields, for profiles that carry them. Appended last so
    * positional initializers of the fields above stay valid. */
   uint8_t sequence;
   uint8_t system_id;
   uint8_t component_id;
   uint8_t package_id;
-  /* True for a system frame (payload type 9): msg_id is then a system message id
-   * (see sf_system_info.h), never an application message id. */
+  /* True for a system message (an id-0 frame): msg_id is then the system message id
+   * (SYS_MSG_ID, see sf_system_info.h) and msg_data starts after that byte. */
   bool is_system;
 } frame_msg_info_t;
 
@@ -156,13 +156,12 @@ static inline frame_msg_info_t frame_msg_info_empty(void) {
  *                     Vital for detecting mismatched definitions on profiles
  *                     with an explicit length field.
  * cnt_seq_gaps:       Sequence-number gaps.  Only incremented on profiles that
- *                     carry a sequence field (e.g. network_accumulating_reader),
- *                     and on system frames (counted separately from application
- *                     frames).  Indicates dropped packets.
- * cnt_system_frames:  Valid system frames (payload type 9), delivered or hidden.
- * cnt_system_rejected: Candidate system frames whose header named an unknown
- *                     system message or an impossible length; the reader
- *                     resynchronised at once instead of collecting a payload.
+ *                     carry a sequence field (e.g. network_accumulating_reader).
+ *                     System messages share the sequence space of application
+ *                     frames.  Indicates dropped packets.
+ * cnt_system_frames:  Valid system messages (id-0 frames), delivered or hidden.
+ * cnt_system_rejected: Id-0 frames dropped because their SYS_MSG_ID is unknown
+ *                     or their length is outside the message's limits.
  */
 typedef struct frame_parser_diagnostics {
   uint32_t cnt_crc_failures;

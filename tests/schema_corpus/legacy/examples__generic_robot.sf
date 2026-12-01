@@ -29,10 +29,6 @@ message Position {
   Accuracy acc = 3;
 }
 
-message Reserved {
-  option msgid = 0;
-}
-
 message Rtcm {
   option msgid = 1;
 }

@@ -1,34 +1,35 @@
 /**
- * System frames: struct-frame's own messages (heartbeat, ping, link tests, RPC).
+ * System messages: struct-frame's own messages (heartbeat, ping, link tests, RPC).
  *
- * A system frame uses the header of the profile it travels with (Basic or Tiny; profiles
- * without start bytes cannot carry system frames) followed by a fixed payload layout:
+ * A system message is an ordinary frame of the active profile whose message id is 0 (and
+ * whose package id is 0 on profiles that have one). The first payload byte is the system
+ * message id (see sf-system.structframe.ts), followed by the message's fixed fields and an
+ * optional raw tail:
  *
- *     [start bytes][SEQ][SYS][COMP][LEN lo][LEN hi][SYS_MSG_ID] payload [CRC1][CRC2]
+ *     <profile header, MSG_ID = 0> [SYS_MSG_ID] fixed fields [tail] <profile CRC, if any>
  *
- * The second start byte (Basic) or the start byte (Tiny) is 0x79: payload type 9. System
- * message ids are a separate id space (see sf-system.structframe.ts), so they never collide
- * with application messages. The CRC is the usual Fletcher-16 over everything after the
- * start bytes, with the system message's magic bytes mixed in after the data.
+ * The length field, where the profile has one, counts the whole payload (1 + fixed + tail).
+ * The CRC is the profile's Fletcher-16 with the *system message's* magic bytes mixed in, and
+ * the sequence, system and component ids are the profile's own header fields, so system
+ * messages share the sender's sequence space with its application frames.
  *
  * Some system messages carry a raw *tail* after their fixed fields (ping padding, link-test
- * data, RPC payloads); its length is the frame length minus the message's fixed size.
+ * data, RPC payloads). A tail needs a length field: on length-less profiles (Minimal) every
+ * system message is sent with an empty tail, and a reader sizes the frame from SYS_MSG_ID
+ * (1 + fixed size).
  *
- * The frame readers in frame-profiles.ts use this module to tell system frames apart; this
+ * The frame readers in frame-profiles.ts use this module to recognise system messages; this
  * module only imports types from frame-profiles, so there is no runtime import cycle.
  */
 
-import { HeaderConfig, HeaderType, PAYLOAD_TYPE_BASE } from './frame-headers';
-import { PAYLOAD_SYSTEM_CONFIG, PayloadType } from './payload-types';
+import { payloadHeaderSize, payloadMaxPayload } from './payload-types';
 import { fletcherChecksum, FrameMsgInfo } from './frame-base';
 import type { FrameProfileConfig, MessageInfo } from './frame-profiles';
 import { MessageBase } from './struct-base';
 import * as sf from './sf-system.structframe';
 
-/** Payload type of system frames. */
-export const SYSTEM_PAYLOAD_TYPE_VALUE = PayloadType.SYSTEM;
-/** Start byte of system frames (second byte after a Basic header, the only byte of a Tiny one). */
-export const SYSTEM_START_BYTE = PAYLOAD_TYPE_BASE + PayloadType.SYSTEM;
+/** Application message id that carries system messages. Schemas cannot declare it. */
+export const SYSTEM_MSG_ID = 0;
 /** Largest tail accepted after a system message's fixed fields. */
 export const MAX_TAIL = sf.MAX_TAIL;
 
@@ -69,47 +70,26 @@ const INFOS = new Map<number, MessageInfo>(CLASSES.map((cls) => {
 }));
 
 /**
- * True when frames of `config` can be told apart from system frames: the header carries
- * the payload type in a start byte (Basic and Tiny headers).
+ * Size limits and magic bytes of a system message (sizes exclude the SYS_MSG_ID byte).
+ * `minSize` is the fixed size; `size` also allows MAX_TAIL for the messages that take a tail.
  */
-export function supportsSystemFrames(config: FrameProfileConfig): boolean {
-    return config.header.encodesPayloadType && config.header.numStartBytes >= 1;
-}
-
-const SYSTEM_CONFIGS = new Map<HeaderConfig, FrameProfileConfig>();
-
-/** The system-frame profile for the header of `config`. */
-export function systemProfileConfig(config: FrameProfileConfig): FrameProfileConfig {
-    if (!supportsSystemFrames(config)) {
-        throw new Error(`profile ${config.name} has no start byte that identifies the payload ` +
-            `type, so it cannot carry system frames`);
-    }
-    let cached = SYSTEM_CONFIGS.get(config.header);
-    if (cached === undefined) {
-        const header = config.header;
-        cached = {
-            name: `${header.headerType === HeaderType.TINY ? 'Tiny' : 'Basic'}System`,
-            header,
-            payload: PAYLOAD_SYSTEM_CONFIG,
-            startByte1: header.numStartBytes === 1 ? SYSTEM_START_BYTE : header.startByte1,
-            startByte2: header.numStartBytes === 2 ? SYSTEM_START_BYTE : header.startByte2,
-        };
-        SYSTEM_CONFIGS.set(config.header, cached);
-    }
-    return cached;
-}
-
-/**
- * Size limits and magic bytes of a system message, for the frame readers.
- * `minSize` is the fixed size; `size` also allows a tail for the messages that take one.
- */
-export function systemMessageInfo(msgId: number): MessageInfo | undefined {
-    return INFOS.get(msgId);
+export function systemMessageInfo(sysMsgId: number): MessageInfo | undefined {
+    return INFOS.get(sysMsgId);
 }
 
 /** The generated class of a system message id, or undefined. */
-export function systemMessageClass(msgId: number): SystemMessageClass | undefined {
-    return MESSAGES.get(msgId);
+export function systemMessageClass(sysMsgId: number): SystemMessageClass | undefined {
+    return MESSAGES.get(sysMsgId);
+}
+
+/**
+ * Largest tail `config` can carry after system message `sysMsgId` (0 when the message takes
+ * no tail or the profile has no length field).
+ */
+export function tailLimit(config: FrameProfileConfig, sysMsgId: number): number {
+    const cls = MESSAGES.get(sysMsgId);
+    if (cls === undefined || !TAIL_MESSAGES.has(sysMsgId) || !config.payload.hasLength) return 0;
+    return Math.max(0, Math.min(MAX_TAIL, payloadMaxPayload(config.payload) - 1 - cls._size));
 }
 
 export interface SystemEncodeOptions {
@@ -120,49 +100,71 @@ export interface SystemEncodeOptions {
     compId?: number;
 }
 
-/** Encode a system message (and its tail) as a system frame for the header of `config`. */
+/**
+ * Encode a system message (and its tail) as an id-0 frame of `config`.
+ *
+ * Throws, never truncates, for an unknown message, a tail on a message that takes none or on
+ * a profile without a length field, and a tail over the profile's limit (see tailLimit).
+ */
 export function encodeSystemMessage(
     config: FrameProfileConfig,
     message: MessageBase,
     options: SystemEncodeOptions = {}
 ): Uint8Array {
-    const cfg = systemProfileConfig(config);
     const cls = message.constructor as unknown as SystemMessageClass;
     if (MESSAGES.get(cls._msgid) !== cls) {
         throw new Error(`${cls.name} is not a system message`);
     }
+    const sysMsgId = cls._msgid;
+    const payloadCfg = config.payload;
     const tail = options.tail ?? new Uint8Array(0);
-    if (tail.length > 0 && !TAIL_MESSAGES.has(cls._msgid)) {
-        throw new Error(`${cls.name} does not take a tail`);
-    }
-    if (tail.length > MAX_TAIL) {
-        throw new RangeError(`tail of ${tail.length} bytes exceeds MAX_TAIL (${MAX_TAIL})`);
+    if (tail.length > 0) {
+        if (!TAIL_MESSAGES.has(sysMsgId)) {
+            throw new Error(`${cls.name} does not take a tail`);
+        }
+        if (!payloadCfg.hasLength) {
+            throw new Error(`profile ${config.name} has no length field, so it cannot carry a tail`);
+        }
+        const limit = tailLimit(config, sysMsgId);
+        if (tail.length > limit) {
+            throw new RangeError(`tail of ${tail.length} bytes exceeds the limit of ${limit} for ` +
+                `${cls.name} on ${config.name}`);
+        }
     }
     const fixed: Uint8Array = message.serialize?.() ?? message._buffer;
-    const payloadLen = fixed.length + tail.length;
-    const starts = cfg.header.numStartBytes;
-    const out = new Uint8Array(starts + 6 + payloadLen + 2);
+    // Payload: [SYS_MSG_ID] fixed fields [tail]; framed as message id 0 (package 0).
+    const payloadLen = 1 + fixed.length + tail.length;
+    const starts = config.header.numStartBytes;
+    const headerSize = starts + payloadHeaderSize(payloadCfg);
+    const out = new Uint8Array(headerSize + payloadLen + payloadCfg.crcBytes);
     let idx = 0;
-    if (starts >= 1) out[idx++] = cfg.startByte1;
-    if (starts >= 2) out[idx++] = cfg.startByte2;
+    if (starts >= 1) out[idx++] = config.startByte1;
+    if (starts >= 2) out[idx++] = config.startByte2;
     const crcStart = idx;
-    out[idx++] = (options.seq ?? 0) & 0xFF;
-    out[idx++] = (options.sysId ?? 0) & 0xFF;
-    out[idx++] = (options.compId ?? 0) & 0xFF;
-    out[idx++] = payloadLen & 0xFF;
-    out[idx++] = (payloadLen >> 8) & 0xFF;
-    out[idx++] = cls._msgid & 0xFF;
+    if (payloadCfg.hasSeq) out[idx++] = (options.seq ?? 0) & 0xFF;
+    if (payloadCfg.hasSysId) out[idx++] = (options.sysId ?? 0) & 0xFF;
+    if (payloadCfg.hasCompId) out[idx++] = (options.compId ?? 0) & 0xFF;
+    if (payloadCfg.hasLength) {
+        out[idx++] = payloadLen & 0xFF;
+        if (payloadCfg.lengthBytes === 2) out[idx++] = (payloadLen >> 8) & 0xFF;
+    }
+    if (payloadCfg.hasPkgId) out[idx++] = 0;
+    out[idx++] = SYSTEM_MSG_ID;
+    out[idx++] = sysMsgId;
     out.set(fixed, idx);
     idx += fixed.length;
     out.set(tail, idx);
     idx += tail.length;
-    const ck = fletcherChecksum(out, crcStart, idx, cls._magic1, cls._magic2);
-    out[idx++] = ck[0];
-    out[idx++] = ck[1];
+    if (payloadCfg.hasCrc) {
+        // Never extension-split: the base size is the whole payload.
+        const ck = fletcherChecksum(out, crcStart, idx, cls._magic1, cls._magic2);
+        out[idx++] = ck[0];
+        out[idx++] = ck[1];
+    }
     return out;
 }
 
-/** The message and tail of a valid system frame returned by a reader (`frame.isSystem`). */
+/** The message and tail of a valid system message returned by a reader (`frame.isSystem`). */
 export function decodeSystemMessage(frame: FrameMsgInfo): { message: SystemMessage; tail: Uint8Array } {
     const cls = MESSAGES.get(frame.msgId);
     if (cls === undefined) {

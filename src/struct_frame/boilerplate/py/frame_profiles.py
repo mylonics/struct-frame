@@ -535,15 +535,30 @@ def _frame_format_parse_with_crc(
         # Header parsed but payload/footer not fully received yet
         result.status = FrameMsgStatus.COLLECTING
         return result
-    
+
+    # Message id 0 (package 0) carries a system message: the first payload byte is its
+    # SYS_MSG_ID, which selects the magic bytes and the allowed length.
+    sys_info = None
+    if msg_id == 0 and _SYSTEM_FRAMES is not None:
+        sys_info = _system_message_info(buffer[config.header_size] if msg_len >= 1 else None, msg_len - 1)
+        if sys_info is None:
+            # Rejected: dropped whole (the length field keeps the framing aligned).
+            result.is_system = True
+            result.msg_len = msg_len
+            result.frame_size = total_size
+            result.status = FrameMsgStatus.SYNC_RECOVERY
+            return result
+
     # Verify CRC (extension-aware)
     if config.has_crc:
         crc_len = total_size - crc_start - config.footer_size
-        
+
         # Get magic numbers and base_size for this message type
         magic1, magic2 = 0, 0
         base_size = msg_len
-        if get_message_info:
+        if sys_info is not None:
+            magic1, magic2 = sys_info.magic1, sys_info.magic2
+        elif get_message_info:
             msg_info = get_message_info(msg_id)
             if msg_info:
                 magic1, magic2 = msg_info.magic1, msg_info.magic2
@@ -565,10 +580,16 @@ def _frame_format_parse_with_crc(
             result.frame_size = total_size
             result.status = FrameMsgStatus.CRC_FAILURE
             return result
-    
-    # Extract message data
-    msg_data = bytes(buffer[config.header_size:config.header_size + msg_len])
-    
+
+    # Extract message data (a system message's starts after its SYS_MSG_ID byte)
+    data_start = config.header_size
+    if sys_info is not None:
+        result.is_system = True
+        msg_id = buffer[data_start]
+        data_start += 1
+        msg_len -= 1
+    msg_data = bytes(buffer[data_start:data_start + msg_len])
+
     result.valid = True
     result.msg_id = msg_id
     result.msg_len = msg_len
@@ -579,7 +600,7 @@ def _frame_format_parse_with_crc(
     result.sequence = seq
     result.system_id = sys_id
     result.component_id = comp_id
-    
+
     return result
 
 
@@ -623,23 +644,40 @@ def _frame_format_parse_minimal(
 
     # Read message ID
     msg_id = buffer[idx]
+    data_start = config.header_size
 
-    # Get message info from callback. An unknown msg_id means this position is
-    # not a frame start — report WAITING_FOR_START so readers resync.
-    msg_info = get_message_info(msg_id)
-    if msg_info is None:
-        result.status = FrameMsgStatus.WAITING_FOR_START
-        return result
-    msg_len = msg_info.size
+    if msg_id == 0 and _SYSTEM_FRAMES is not None:
+        # A system message: the next byte is its SYS_MSG_ID, which gives the size. Without
+        # a length field there is no tail: the payload is exactly the fixed fields.
+        if len(buffer) < data_start + 1:
+            result.status = FrameMsgStatus.COLLECTING
+            return result
+        msg_id = buffer[data_start]
+        msg_info = _SYSTEM_FRAMES.message_info(msg_id)
+        if msg_info is None:
+            result.is_system = True
+            result.status = FrameMsgStatus.WAITING_FOR_START
+            return result
+        result.is_system = True
+        msg_len = msg_info.min_size
+        data_start += 1
+    else:
+        # Get message info from callback. An unknown msg_id means this position is
+        # not a frame start — report WAITING_FOR_START so readers resync.
+        msg_info = get_message_info(msg_id) if get_message_info is not None else None
+        if msg_info is None:
+            result.status = FrameMsgStatus.WAITING_FOR_START
+            return result
+        msg_len = msg_info.size
 
-    total_size = config.header_size + msg_len
+    total_size = data_start + msg_len
     if len(buffer) < total_size:
         result.status = FrameMsgStatus.COLLECTING
         return result
-    
+
     # Extract message data
-    msg_data = bytes(buffer[config.header_size:config.header_size + msg_len])
-    
+    msg_data = bytes(buffer[data_start:total_size])
+
     result.valid = True
     result.msg_id = msg_id
     result.msg_len = msg_len
@@ -761,10 +799,9 @@ class BufferReader:
             config: Profile configuration
             buffer: Buffer containing one or more frames
             get_message_info: Callback to get message info (size, magic1, magic2) for a message ID
-            deliver_system_frames: Return system frames (``is_system``) instead of
-                skipping them. Profiles without start bytes never carry them.
+            deliver_system_frames: Return system messages (``is_system``) instead of
+                skipping them.
         """
-        self._sys_cfg, self._sys_info = _system_profile(config)
         self._deliver_system = deliver_system_frames
         self._config = config
         self._buffer = buffer
@@ -782,24 +819,18 @@ class BufferReader:
         Returns:
             FrameMsgInfo with valid=True if successful, valid=False if no more frames.
         """
-        if self._offset >= self._size:
-            return FrameMsgInfo()
-
-        remaining = self._view[self._offset:]
-
-        if _is_system_start(self._sys_cfg, remaining):
-            result = _parse_system(self._sys_cfg, self._sys_info, remaining)
-            if result.valid and not self._deliver_system:
-                self._offset += result.frame_size
-                return self.next()
-        elif self._config.has_crc or self._config.has_length:
-            result = _frame_format_parse_with_crc(self._config, remaining, self._get_message_info)
-        else:
-            if self._get_message_info is None:
-                self._offset = self._size
+        while True:
+            if self._offset >= self._size:
                 return FrameMsgInfo()
-            result = _frame_format_parse_minimal(self._config, remaining, self._get_message_info)
-        
+            remaining = self._view[self._offset:]
+            if self._config.has_crc or self._config.has_length:
+                result = _frame_format_parse_with_crc(self._config, remaining, self._get_message_info)
+            else:
+                result = _frame_format_parse_minimal(self._config, remaining, self._get_message_info)
+            if not (result.valid and result.is_system and not self._deliver_system):
+                break
+            self._offset += result.frame_size   # a hidden system message
+
         if result.frame_size > 0:
             # Advance past complete frames (valid, or CRC-failed but structurally known)
             self._offset += result.frame_size
@@ -808,7 +839,7 @@ class BufferReader:
             # reporting SyncRecovery so try_next() keeps advancing.
             old_offset = self._offset
             if self._config.num_start_bytes >= 1:
-                nxt = _find_start(self._buffer, self._config, self._sys_cfg, self._offset + 1, self._size)
+                nxt = _find_start(self._buffer, self._config, self._offset + 1, self._size)
                 self._offset = nxt if nxt != -1 else self._size
             else:
                 # No start bytes (e.g. IPC profile): advance one byte and retry so a
@@ -934,61 +965,30 @@ class BufferWriter:
 # AccumulatingReader - Unified parser for buffer and byte-by-byte streaming
 # =============================================================================
 
-def _find_start(buf, config, sys_cfg, begin: int, end: int) -> int:
-    """Index of the next byte in buf[begin:end] that can start a frame of *config* or a
-    system frame, or -1."""
-    start1 = config.computed_start_byte1()
-    nxt = buf.find(bytes([start1]), begin, end)
-    if sys_cfg is not None:
-        sys1 = sys_cfg.computed_start_byte1()
-        if sys1 != start1:
-            alt = buf.find(bytes([sys1]), begin, end)
-            if alt != -1 and (nxt == -1 or alt < nxt):
-                nxt = alt
-    return nxt
+def _find_start(buf, config, begin: int, end: int) -> int:
+    """Index of the next byte in buf[begin:end] that can start a frame of *config*, or -1."""
+    return buf.find(bytes([config.computed_start_byte1()]), begin, end)
 
 
-def _system_profile(config: ProfileConfig):
-    """(system config, system message-info lookup) for a profile whose header can tell
-    system frames apart (Basic, Tiny), else (None, None)."""
-    sf = _SYSTEM_FRAMES
-    if sf is not None and config.header.encodes_payload_type and config.num_start_bytes >= 1:
-        return sf.system_config(config), sf.message_info
-    return None, None
-
-
-def _is_system_start(sys_cfg, data) -> bool:
-    """True when *data* starts with the start bytes of a system frame."""
-    if sys_cfg is None or len(data) < 1 or data[0] != sys_cfg.computed_start_byte1():
-        return False
-    if sys_cfg.num_start_bytes >= 2:
-        return len(data) >= 2 and data[1] == sys_cfg.computed_start_byte2()
-    return True
-
-
-def _system_header_ok(sys_cfg, sys_info, data) -> Optional[bool]:
-    """Check the header of a candidate system frame: True when the system message id
-    is known and the length fits it, False when not, None while the header is incomplete."""
-    hs = sys_cfg.header_size
-    if len(data) < hs:
+def _system_message_info(sys_msg_id, size: int) -> Optional[MessageInfo]:
+    """Info of system message *sys_msg_id* when *size* bytes (fixed fields plus tail) fit it,
+    else None (unknown id, or a length outside the message's limits)."""
+    if sys_msg_id is None:
         return None
-    off = sys_cfg.num_start_bytes + 3          # after SEQ, SYS, COMP
-    length = data[off] | (data[off + 1] << 8)
-    info = sys_info(data[hs - 1])
-    return info is not None and info.min_size <= length <= info.size
+    info = _SYSTEM_FRAMES.message_info(sys_msg_id)
+    if info is None or not info.min_size <= size <= info.size:
+        return None
+    return info
 
 
-def _parse_system(sys_cfg, sys_info, data) -> FrameMsgInfo:
-    """Parse a frame known to start with system start bytes."""
-    ok = _system_header_ok(sys_cfg, sys_info, data)
-    if ok is False:
-        result = FrameMsgInfo(status=FrameMsgStatus.WAITING_FOR_START)
-        result.is_system = True
-        return result
-    result = _frame_format_parse_with_crc(sys_cfg, data, sys_info)
-    result.is_system = True
-    result.variable_encoding = True
-    return result
+def _is_system_candidate(config: ProfileConfig, frame) -> bool:
+    """True when the complete header at the start of *frame* has message id 0 (package 0)."""
+    if _SYSTEM_FRAMES is None:
+        return False
+    hs = config.header_size
+    if config.has_package_id:
+        return frame[hs - 2] == 0 and frame[hs - 1] == 0
+    return frame[hs - 1] == 0
 
 
 class AccumulatingReaderState(Enum):
@@ -1044,9 +1044,8 @@ class AccumulatingReader:
             config: Profile configuration
             get_message_info: Callback to get message info (size, magic1, magic2) for a message ID
             buffer_size: Size of internal buffer for partial messages (default: 1024)
-            deliver_system_frames: Return system frames (``is_system``) instead of only
-                counting them (``cnt_system_frames``). Profiles without start bytes never
-                carry system frames.
+            deliver_system_frames: Return system messages (``is_system``) instead of only
+                counting them (``cnt_system_frames``).
         """
         self._config = config
         self._get_message_info = get_message_info
@@ -1077,16 +1076,8 @@ class AccumulatingReader:
         self._diag = ParserDiagnostics()
         self._last_seq: Optional[int] = None  # last seen sequence number
 
-        # System frames (payload type 9) share the profile's header; their sequence
-        # numbers are counted separately from the application frames'.
+        # System messages are id-0 frames of this profile; they share its sequence space.
         self._deliver_system = deliver_system_frames
-        self._sys_cfg, self._sys_info = _system_profile(config)
-        self._sys_start1 = self._sys_cfg.computed_start_byte1() if self._sys_cfg else None
-        self._sys_start2 = self._sys_cfg.computed_start_byte2() if self._sys_cfg else None
-        self._last_sys_seq: Optional[int] = None
-        # Profile of the frame being collected in stream mode (application or system).
-        self._cfg = config
-        self._info = get_message_info
     
     # =========================================================================
     # Buffer Mode API
@@ -1127,7 +1118,7 @@ class AccumulatingReader:
 
         Returns:
             FrameMsgInfo with valid=True if successful, valid=False if no more complete frames.
-            System frames are returned (``is_system``) only when the reader was created
+            System messages are returned (``is_system``) only when the reader was created
             with deliver_system_frames=True; otherwise they are counted and skipped.
         """
         while True:
@@ -1140,12 +1131,19 @@ class AccumulatingReader:
 
     def _count_system_frame(self, result: FrameMsgInfo) -> None:
         self._diag.cnt_system_frames += 1
-        if self._last_sys_seq is not None and result.sequence != (self._last_sys_seq + 1) & 0xFF:
-            self._diag.cnt_seq_gaps += 1
-        self._last_sys_seq = result.sequence
+
+    def _count_dropped_frame(self, result: FrameMsgInfo) -> None:
+        """Count a complete frame that is skipped whole: a CRC failure, or a rejected system
+        message (unknown SYS_MSG_ID or a length outside its limits)."""
+        if result.is_system and result.status == FrameMsgStatus.SYNC_RECOVERY:
+            self._diag.cnt_system_rejected += 1
+        elif self._config.has_crc:
+            self._diag.cnt_crc_failures += 1
+        self._diag.cnt_failed_bytes += result.frame_size
+        self._diag.cnt_sync_recoveries += 1
 
     def _find_start(self, buf, begin: int, end: int) -> int:
-        return _find_start(buf, self._config, self._sys_cfg, begin, end)
+        return _find_start(buf, self._config, begin, end)
 
     def _next_frame(self) -> FrameMsgInfo:
         if self._state != AccumulatingReaderState.BUFFER_MODE:
@@ -1182,11 +1180,9 @@ class AccumulatingReader:
                 return result
 
             if result.frame_size > 0:
-                # Complete but invalid frame (CRC failure) — count it, skip it, resync
-                if self._config.has_crc or result.is_system:
-                    self._diag.cnt_crc_failures += 1
-                self._diag.cnt_failed_bytes += result.frame_size
-                self._diag.cnt_sync_recoveries += 1
+                # Complete but invalid frame (CRC failure, rejected system message) — count
+                # it, skip it, resync
+                self._count_dropped_frame(result)
                 self._record_frame_diagnostics(internal_bytes, False)
                 bytes_from_current = result.frame_size - partial_len if result.frame_size > partial_len else 0
                 self._current_offset = bytes_from_current
@@ -1214,14 +1210,18 @@ class AccumulatingReader:
                     discard = 1
                 self._diag.cnt_sync_recoveries += 1
                 self._diag.cnt_failed_bytes += discard
-                keep = self._internal_data_len - discard
-                if keep > 0:
+                if discard >= partial_len:
+                    # Nothing from earlier buffers is left: the rest of the internal buffer
+                    # is a copy of the current buffer from (discard - partial_len) on, so
+                    # continue there. (Keeping the copy would lose track of where a frame
+                    # completed from it ends in the current buffer.)
+                    self._current_offset = discard - partial_len
+                    self._internal_data_len = 0
+                    self._bytes_appended_to_internal = 0
+                else:
+                    keep = self._internal_data_len - discard
                     self._internal_buffer[:keep] = self._internal_buffer[discard:self._internal_data_len]
-                # Only the portion of the discard that reached into this cycle's
-                # appended bytes reduces the appended count.
-                if discard > partial_len:
-                    self._bytes_appended_to_internal -= (discard - partial_len)
-                self._internal_data_len = keep
+                    self._internal_data_len = keep
                 r = FrameMsgInfo(status=FrameMsgStatus.SYNC_RECOVERY)
                 r.frame_size = discard
                 return self._with_diag(r)
@@ -1242,11 +1242,9 @@ class AccumulatingReader:
             return result
 
         if result.frame_size > 0:
-            # Complete frame with bad CRC — count it, skip it, let caller call next() again
-            if self._config.has_crc or result.is_system:
-                self._diag.cnt_crc_failures += 1
-            self._diag.cnt_failed_bytes += result.frame_size
-            self._diag.cnt_sync_recoveries += 1
+            # Complete frame with bad CRC (or a rejected system message) — count it, skip
+            # it, let caller call next() again
+            self._count_dropped_frame(result)
             self._record_frame_diagnostics(remaining, False)
             self._current_offset += result.frame_size
             return self._with_diag(result)
@@ -1312,7 +1310,7 @@ class AccumulatingReader:
             FrameMsgInfo with valid=True when a complete valid message is received.
         
         Note: Do not mix push_byte() with add_data() on the same reader instance.
-        System frames are returned only with deliver_system_frames=True.
+        System messages are returned only with deliver_system_frames=True.
         """
         result = self._push_byte(byte)
         if result.valid and result.is_system:
@@ -1320,11 +1318,6 @@ class AccumulatingReader:
             if not self._deliver_system:
                 return self._status_result(FrameMsgStatus.WAITING_FOR_START)
         return result
-
-    def _select_profile(self, system: bool) -> None:
-        """Collect the current stream-mode frame as a system or an application frame."""
-        self._cfg = self._sys_cfg if system else self._config
-        self._info = self._sys_info if system else self._get_message_info
 
     def _push_byte(self, byte: int) -> FrameMsgInfo:
         # Initialize state on first byte if idle
@@ -1358,10 +1351,10 @@ class AccumulatingReader:
         cnt_len_errors when the header length is outside [min_size, size], and
         cnt_seq_gaps on valid frames for profiles that carry a sequence number.
         `frame` is the raw frame bytes (start bytes included)."""
-        if _is_system_start(self._sys_cfg, frame):
-            return  # counted by _count_system_frame; the header was already validated
         config = self._config
-        if config.has_length and self._get_message_info is not None:
+        # A system message's length is checked when it is parsed (cnt_system_rejected).
+        if (config.has_length and self._get_message_info is not None
+                and not _is_system_candidate(config, frame)):
             len_offset = config.num_start_bytes
             if config.has_sequence:
                 len_offset += 1
@@ -1402,13 +1395,9 @@ class AccumulatingReader:
             else:
                 self._state = AccumulatingReaderState.COLLECTING_HEADER
         else:
-            is_user = byte == self._start_byte1
-            if is_user or (self._sys_start1 is not None and byte == self._sys_start1):
+            if byte == self._start_byte1:
                 self._internal_buffer[0] = byte
                 self._internal_data_len = 1
-                # A Basic header shares its first byte with system frames: the second
-                # byte decides. A Tiny header's only byte decides now.
-                self._select_profile(system=not is_user)
 
                 if self._config.num_start_bytes == 1:
                     self._state = AccumulatingReaderState.COLLECTING_HEADER
@@ -1421,10 +1410,9 @@ class AccumulatingReader:
     
     def _handle_looking_for_start2(self, byte: int) -> FrameMsgInfo:
         """Handle LOOKING_FOR_START2 state"""
-        if byte == self._start_byte2 or (self._sys_start2 is not None and byte == self._sys_start2):
+        if byte == self._start_byte2:
             self._internal_buffer[self._internal_data_len] = byte
             self._internal_data_len += 1
-            self._select_profile(system=byte != self._start_byte2)
             self._state = AccumulatingReaderState.COLLECTING_HEADER
         elif byte == self._start_byte1:
             # Might be start of new frame - restart
@@ -1440,6 +1428,14 @@ class AccumulatingReader:
         
         return self._status_result(FrameMsgStatus.COLLECTING)
     
+    def _resync(self) -> FrameMsgInfo:
+        """Discard the frame being collected and look for the next start (stream mode)."""
+        self._diag.cnt_failed_bytes += self._internal_data_len
+        self._diag.cnt_sync_recoveries += 1
+        self._state = AccumulatingReaderState.LOOKING_FOR_START1
+        self._internal_data_len = 0
+        return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
+
     def _handle_collecting_header(self, byte: int) -> FrameMsgInfo:
         """Handle COLLECTING_HEADER state"""
         if self._internal_data_len >= self._buffer_size:
@@ -1452,113 +1448,61 @@ class AccumulatingReader:
         
         self._internal_buffer[self._internal_data_len] = byte
         self._internal_data_len += 1
-        cfg = self._cfg
+        cfg = self._config
 
         # Check if we have enough header bytes to determine frame size
         if self._internal_data_len >= cfg.header_size:
-            if cfg is self._sys_cfg and not _system_header_ok(cfg, self._info, self._internal_buffer[:self._internal_data_len]):
-                # Not a system frame after all: resync without collecting a payload.
-                self._diag.cnt_system_rejected += 1
-                self._diag.cnt_failed_bytes += self._internal_data_len
-                self._diag.cnt_sync_recoveries += 1
-                self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                self._internal_data_len = 0
-                self._select_profile(system=False)
-                return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
             if not cfg.has_length and not cfg.has_crc:
-                # For minimal profiles, we need the callback to determine length
-                msg_id = self._internal_buffer[self._config.header_size - 1]
-                if self._get_message_info:
-                    msg_info = self._get_message_info(msg_id)
-                    if msg_info is not None:
-                        msg_len = msg_info.size
-                        self._expected_frame_size = self._config.header_size + msg_len
-                        
-                        if self._expected_frame_size > self._buffer_size:
-                            self._diag.cnt_failed_bytes += self._internal_data_len
-                            self._diag.cnt_sync_recoveries += 1
-                            self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                            self._internal_data_len = 0
-                            return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
-                        
-                        if msg_len == 0:
-                            # Zero-length message - complete!
-                            result = FrameMsgInfo(
-                                valid=True,
-                                msg_id=msg_id,
-                                msg_len=0,
-                                frame_size=self._config.header_size,
-                                msg_data=b''
-                            )
-                            self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                            self._internal_data_len = 0
-                            self._expected_frame_size = 0
-                            return self._with_diag(result)
-                        
-                        self._state = AccumulatingReaderState.COLLECTING_PAYLOAD
-                    else:
-                        self._diag.cnt_failed_bytes += self._internal_data_len
-                        self._diag.cnt_sync_recoveries += 1
-                        self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                        self._internal_data_len = 0
-                        return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
+                return self._size_minimal_frame()
+
+            # Calculate payload length from header
+            len_offset = cfg.num_start_bytes
+
+            # Skip seq, sys_id, comp_id if present
+            if cfg.has_sequence:
+                len_offset += 1
+            if cfg.has_system_id:
+                len_offset += 1
+            if cfg.has_component_id:
+                len_offset += 1
+
+            payload_len = 0
+            if cfg.has_length:
+                if cfg.length_bytes == 1:
+                    payload_len = self._internal_buffer[len_offset]
                 else:
-                    self._diag.cnt_failed_bytes += self._internal_data_len
-                    self._diag.cnt_sync_recoveries += 1
-                    self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                    self._internal_data_len = 0
-                    return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
-            else:
-                # Calculate payload length from header
-                len_offset = cfg.num_start_bytes
+                    payload_len = self._internal_buffer[len_offset] | (self._internal_buffer[len_offset + 1] << 8)
 
-                # Skip seq, sys_id, comp_id if present
-                if cfg.has_sequence:
-                    len_offset += 1
-                if cfg.has_system_id:
-                    len_offset += 1
-                if cfg.has_component_id:
-                    len_offset += 1
+            # Check for length mismatch against the expected message struct size. A system
+            # message's length is checked once it is complete (cnt_system_rejected).
+            if (cfg.has_length and self._get_message_info is not None
+                    and not _is_system_candidate(cfg, self._internal_buffer)):
+                if cfg.has_package_id:
+                    pkg_id = self._internal_buffer[cfg.header_size - 2]
+                    low_msg_id = self._internal_buffer[cfg.header_size - 1]
+                    full_msg_id = (pkg_id << 8) | low_msg_id
+                else:
+                    full_msg_id = self._internal_buffer[cfg.header_size - 1]
+                msg_info = self._get_message_info(full_msg_id)
+                if msg_info is not None:
+                    # A valid frame may carry anywhere from min_size (variable
+                    # messages / truncated extensions) up to size (full
+                    # extensions) bytes. Only count a length error when
+                    # payload_len falls outside that range.
+                    min_size = getattr(msg_info, 'min_size', 0) or getattr(msg_info, 'base_size', msg_info.size)
+                    if payload_len > msg_info.size or payload_len < min_size:
+                        self._diag.cnt_len_errors += 1
 
-                payload_len = 0
-                if cfg.has_length:
-                    if cfg.length_bytes == 1:
-                        payload_len = self._internal_buffer[len_offset]
-                    else:
-                        payload_len = self._internal_buffer[len_offset] | (self._internal_buffer[len_offset + 1] << 8)
-                
-                # Check for length mismatch against the expected message struct size
-                if cfg is self._config and cfg.has_length and self._get_message_info is not None:
-                    if self._config.has_package_id:
-                        pkg_id = self._internal_buffer[self._config.header_size - 2]
-                        low_msg_id = self._internal_buffer[self._config.header_size - 1]
-                        full_msg_id = (pkg_id << 8) | low_msg_id
-                    else:
-                        full_msg_id = self._internal_buffer[self._config.header_size - 1]
-                    msg_info = self._get_message_info(full_msg_id)
-                    if msg_info is not None:
-                        # A valid frame may carry anywhere from min_size (variable
-                        # messages / truncated extensions) up to size (full
-                        # extensions) bytes. Only count a length error when
-                        # payload_len falls outside that range.
-                        min_size = getattr(msg_info, 'min_size', 0) or getattr(msg_info, 'base_size', msg_info.size)
-                        if payload_len > msg_info.size or payload_len < min_size:
-                            self._diag.cnt_len_errors += 1
+            self._expected_frame_size = cfg.overhead + payload_len
 
-                self._expected_frame_size = cfg.overhead + payload_len
+            if self._expected_frame_size > self._buffer_size:
+                return self._resync()
 
-                if self._expected_frame_size > self._buffer_size:
-                    self._diag.cnt_failed_bytes += self._internal_data_len
-                    self._diag.cnt_sync_recoveries += 1
-                    self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                    self._internal_data_len = 0
-                    return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
-                
-                # Check if we already have the complete frame
-                if self._internal_data_len >= self._expected_frame_size:
-                    return self._validate_and_return()
-                
-                self._state = AccumulatingReaderState.COLLECTING_PAYLOAD
+            # Check if we already have the complete frame
+            if self._internal_data_len >= self._expected_frame_size:
+                return self._validate_and_return()
+
+            self._state = AccumulatingReaderState.COLLECTING_PAYLOAD
         
         return self._status_result(FrameMsgStatus.COLLECTING)
     
@@ -1580,49 +1524,40 @@ class AccumulatingReader:
         
         return self._status_result(FrameMsgStatus.COLLECTING)
     
+    
     def _handle_minimal_msg_id(self, msg_id: int) -> FrameMsgInfo:
-        """Handle minimal profile msg_id"""
-        if self._get_message_info:
-            msg_info = self._get_message_info(msg_id)
-            if msg_info is not None:
-                msg_len = msg_info.size
-                self._expected_frame_size = self._config.header_size + msg_len
-                
-                if self._expected_frame_size > self._buffer_size:
-                    self._diag.cnt_failed_bytes += self._internal_data_len
-                    self._diag.cnt_sync_recoveries += 1
-                    self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                    self._internal_data_len = 0
-                    return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
-                
-                if msg_len == 0:
-                    # Zero-length message - complete!
-                    result = FrameMsgInfo(
-                        valid=True,
-                        msg_id=msg_id,
-                        msg_len=0,
-                        frame_size=self._config.header_size,
-                        msg_data=b''
-                    )
-                    self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                    self._internal_data_len = 0
-                    self._expected_frame_size = 0
-                    return self._with_diag(result)
-                
-                self._state = AccumulatingReaderState.COLLECTING_PAYLOAD
+        """Handle the msg_id byte of a minimal profile without start bytes (IPC)."""
+        return self._size_minimal_frame()
+
+    def _size_minimal_frame(self) -> FrameMsgInfo:
+        """Size the frame of a minimal profile once its message id is in. Message id 0 is a
+        system message: one more byte (SYS_MSG_ID) gives the size (its fixed fields; without
+        a length field there is no tail)."""
+        hs = self._config.header_size
+        msg_id = self._internal_buffer[hs - 1]
+        if msg_id == 0 and _SYSTEM_FRAMES is not None:
+            if self._internal_data_len < hs + 1:
+                self._state = AccumulatingReaderState.COLLECTING_HEADER
                 return self._status_result(FrameMsgStatus.COLLECTING)
-            else:
-                self._diag.cnt_failed_bytes += self._internal_data_len
-                self._diag.cnt_sync_recoveries += 1
-                self._state = AccumulatingReaderState.LOOKING_FOR_START1
-                self._internal_data_len = 0
-                return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
+            sys_msg_id = self._internal_buffer[hs]
+            msg_info = _SYSTEM_FRAMES.message_info(sys_msg_id)
+            if msg_info is None:
+                self._diag.cnt_system_rejected += 1
+                return self._resync()
+            msg_len = 1 + msg_info.min_size
         else:
-            self._diag.cnt_failed_bytes += self._internal_data_len
-            self._diag.cnt_sync_recoveries += 1
-            self._state = AccumulatingReaderState.LOOKING_FOR_START1
-            self._internal_data_len = 0
-            return self._status_result(FrameMsgStatus.SYNC_RECOVERY)
+            msg_info = self._get_message_info(msg_id) if self._get_message_info else None
+            if msg_info is None:
+                return self._resync()
+            msg_len = msg_info.size
+
+        self._expected_frame_size = hs + msg_len
+        if self._expected_frame_size > self._buffer_size:
+            return self._resync()
+        if self._internal_data_len >= self._expected_frame_size:
+            return self._validate_and_return()   # zero-length message
+        self._state = AccumulatingReaderState.COLLECTING_PAYLOAD
+        return self._status_result(FrameMsgStatus.COLLECTING)
     
     def _validate_and_return(self) -> FrameMsgInfo:
         """Validate and return completed message"""
@@ -1633,13 +1568,10 @@ class AccumulatingReader:
         self._state = AccumulatingReaderState.LOOKING_FOR_START1
         self._internal_data_len = 0
         self._expected_frame_size = 0
-        was_system = self._cfg is self._sys_cfg
-        self._select_profile(system=False)
 
-        if result.valid and result.is_system:
-            pass  # sequence gaps counted by _count_system_frame
-        elif result.valid:
-            # Check for sequence gap (profiles that carry a sequence number)
+        if result.valid:
+            # Check for sequence gap (profiles that carry a sequence number). System
+            # messages share the sequence space of application frames.
             if self._config.has_sequence:
                 if self._last_seq is not None:
                     expected_seq = (self._last_seq + 1) & 0xFF
@@ -1647,19 +1579,17 @@ class AccumulatingReader:
                         self._diag.cnt_seq_gaps += 1
                 self._last_seq = result.sequence
         else:
-            # Invalid frame — count CRC failures and sync recoveries
-            if self._config.has_crc or was_system:
-                self._diag.cnt_crc_failures += 1
+            # Invalid frame — a CRC failure or a rejected system message
+            if not (result.is_system and result.status == FrameMsgStatus.SYNC_RECOVERY) and self._config.has_crc:
                 result.status = FrameMsgStatus.CRC_FAILURE
-            self._diag.cnt_failed_bytes += result.frame_size
-            self._diag.cnt_sync_recoveries += 1
+            self._count_dropped_frame(result)
         
         return self._with_diag(result)
     
     def _claims_oversize_frame(self, data) -> bool:
         """True when the header at the start of *data* claims a frame that cannot fit in the
         internal buffer. Only profiles with a length field carry such a claim."""
-        cfg = self._sys_cfg if _is_system_start(self._sys_cfg, data) else self._config
+        cfg = self._config
         if not cfg.has_length or len(data) < cfg.header_size:
             return False
         off = cfg.num_start_bytes
@@ -1674,14 +1604,9 @@ class AccumulatingReader:
 
     def _parse_buffer(self, buffer: bytes) -> FrameMsgInfo:
         """Parse a buffer using the appropriate parser"""
-        if _is_system_start(self._sys_cfg, buffer):
-            return _parse_system(self._sys_cfg, self._sys_info, buffer)
         if self._config.has_crc or self._config.has_length:
             return _frame_format_parse_with_crc(self._config, buffer, self._get_message_info)
-        else:
-            if self._get_message_info is None:
-                return FrameMsgInfo()
-            return _frame_format_parse_minimal(self._config, buffer, self._get_message_info)
+        return _frame_format_parse_minimal(self._config, buffer, self._get_message_info)
     
     # =========================================================================
     # Common API
@@ -1752,8 +1677,6 @@ class AccumulatingReader:
         self._current_size = 0
         self._current_offset = 0
         self._last_seq = None
-        self._last_sys_seq = None
-        self._select_profile(system=False)
 
 
 # =============================================================================

@@ -174,8 +174,8 @@ FALSE_VALUES = ("false", "0", "no", "off")
 # Limits (all inclusive)
 # ---------------------------------------------------------------------------
 
-MSGID_RANGE = (0, 65535)              # package without `option pkgid`
-MSGID_RANGE_WITH_PKGID = (0, 255)     # package with `option pkgid` (id = pkgid << 8 | msgid)
+MSGID_RANGE = (1, 65535)              # package without a package id; the low byte must be non-zero
+MSGID_RANGE_WITH_PKGID = (1, 255)     # package with a package id (id = pkgid << 8 | msgid)
 PKGID_RANGE = (0, 255)
 SIZE_OPTION_RANGE = (1, 65535)        # [size=], [max_size=], [element_size=]
 ONE_BYTE_PREFIX_MAX = 255             # max_size above this uses a 2-byte length/count prefix

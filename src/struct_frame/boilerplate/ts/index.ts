@@ -59,7 +59,6 @@ export {
     PAYLOAD_SEQ_CONFIG,
     PAYLOAD_MULTI_SYSTEM_STREAM_CONFIG,
     PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG,
-    PAYLOAD_SYSTEM_CONFIG,
 } from './payload-types';
 
 // Frame profiles - Pre-defined Header + Payload combinations
@@ -88,15 +87,13 @@ export {
 } from './frame-profiles';
 export type { ParserDiagnostics } from './frame-profiles';
 
-// System frames - struct-frame's own messages (payload type 9, start byte 0x79)
+// System messages - struct-frame's own messages (message id 0 of any profile)
 export type { SystemMessage, SystemEncodeOptions } from './system-frames';
 export {
-    SYSTEM_PAYLOAD_TYPE_VALUE,
-    SYSTEM_START_BYTE,
+    SYSTEM_MSG_ID,
     MAX_TAIL as SYSTEM_MAX_TAIL,
     TAIL_MESSAGES as SYSTEM_TAIL_MESSAGES,
-    supportsSystemFrames,
-    systemProfileConfig,
+    tailLimit as systemTailLimit,
     systemMessageInfo,
     systemMessageClass,
     encodeSystemMessage,

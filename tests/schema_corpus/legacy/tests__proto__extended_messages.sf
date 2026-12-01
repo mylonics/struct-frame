@@ -9,12 +9,12 @@ package extended_test;
 
 // ============================================================================
 // Extended Message ID Tests (msgid > 255)
-// Three representative IDs cover the full range: boundary (256), mid (1000), high (4000).
+// Three representative IDs cover the full range: boundary (257), mid (1000), high (4000).
 // ============================================================================
 
-// Message with ID 256 - tests minimum extended ID (just above 255)
+// Message with ID 257 - tests the lowest extended ID (256 has a zero low byte, which is reserved)
 message ExtendedIdMessage10 {
-  option msgid = 256;
+  option msgid = 257;
   
   uint16 small_value = 1;
   string short_text = 2 [size=16];

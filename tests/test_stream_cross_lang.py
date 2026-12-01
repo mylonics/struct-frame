@@ -171,7 +171,7 @@ def test_stream_parsing(driver, streams, profile, seed):
     assert outputs["noisy"] == s["ref_noisy"], f"{lang}/{profile}: noisy-stream output differs from Python"
 
 
-# ---- system frames (payload type 9) -------------------------------------------------------------
+# ---- system messages (message id 0) -------------------------------------------------------------
 
 @pytest.fixture(scope="module")
 def system_streams(tmp_path_factory) -> Dict:
@@ -190,9 +190,9 @@ def system_streams(tmp_path_factory) -> Dict:
 @pytest.mark.parametrize("seed", SEEDS)
 @pytest.mark.parametrize("profile", corpus.SYSTEM_PROFILES)
 def test_system_frames_in_streams(driver, system_streams, profile, seed):
-    """System frames interleaved with application frames (and, on CRC profiles, garbage and
-    stray system headers): hidden by default, delivered on request, counted the same way
-    by every runtime, whatever the chunking."""
+    """System messages interleaved with application frames, rejected id-0 frames and (on CRC
+    profiles) garbage and corrupted system messages: hidden by default, delivered on request,
+    counted the same way by every runtime, whatever the chunking."""
     lang, run = driver
     s = system_streams[(profile, seed)]
     for c in CHUNKS:
@@ -205,12 +205,12 @@ def test_system_frames_in_streams(driver, system_streams, profile, seed):
 
 
 SYSTEM_GOLDENS = {"system_basic.bin": "standard", "system_tiny.bin": "sensor",
-                  "mixed_network_system.bin": "network"}
+                  "system_ipc.bin": "ipc", "mixed_network_system.bin": "network"}
 
 
 @pytest.mark.parametrize("golden", sorted(SYSTEM_GOLDENS))
 def test_system_frame_goldens_decode_everywhere(driver, golden):
-    """The committed system-frame goldens (tests/golden, conformance section 9) decode the
+    """The committed system-message goldens (tests/golden, conformance section 9) decode the
     same way in every runtime as in the Python reference, hidden and delivered."""
     lang, run = driver
     path = REPO / "tests" / "golden" / golden

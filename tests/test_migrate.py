@@ -152,6 +152,21 @@ def test_migration_reports_dropped_constructs():
     assert not sink.errors
 
 
+def test_reserved_message_ids_become_structs():
+    """Message id 0 carries system messages and a low byte of 0 puts id 0 on the wire: migrate
+    keeps such a message as a struct (messages that embed it still compile) and says so."""
+    text, warnings = legacy_proto.migrate_text(
+        'package p;\nmessage Reserved {\n  option msgid = 0;\n  uint8 a = 1;\n}\n'
+        'message Big {\n  option msgid = 512;\n}\n'
+        'message User {\n  option msgid = 1;\n  Reserved r = 1;\n}\n', "p.sf")
+    assert "// migrate: Reserved had the reserved message id 0; give it a new id\nstruct Reserved {" in text
+    assert "// migrate: Big had the reserved message id 512; give it a new id\nstruct Big {}" in text
+    assert "message User @1 {" in text
+    assert len(warnings) == 2 and all("reserved" in w for w in warnings)
+    _tree, sink = parse_text(text, "p.sf")
+    assert not sink.errors
+
+
 def test_escaped_string_defaults_keep_their_text():
     # The old front end kept backslashes literally; the migrated literal must say the same.
     text, _ = legacy_proto.migrate_text(

@@ -1,8 +1,8 @@
 /* Stream driver: stream_driver <profile> <stream.bin> <chunk> [system]
  * Feeds the file through accumulating_reader_t in <chunk>-byte slices and prints one
  * "<msg_id> <payload_len> <fnv1a>" line per valid frame. Uses the same message table as
- * tests/fuzz/corpus.py. With a 4th argument `system` the reader delivers system frames, printed with
- * msg_id + 65536, and a final "-1 <cnt_system_frames> <cnt_system_rejected> <cnt_crc_failures>
+ * tests/fuzz/corpus.py. With a 4th argument `system` the reader delivers system messages (id-0
+ * frames), printed with their SYS_MSG_ID + 65536, and a final "-1 <cnt_system_frames> <cnt_system_rejected> <cnt_crc_failures>
  * <cnt_seq_gaps>" line follows. */
 #include <stdint.h>
 #include <stdio.h>

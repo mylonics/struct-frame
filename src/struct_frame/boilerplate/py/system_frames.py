@@ -1,55 +1,36 @@
-"""System frames: struct-frame's own messages (heartbeat, ping, link tests, RPC).
+"""System messages: struct-frame's own messages (heartbeat, ping, link tests, RPC).
 
-A system frame uses the header of the profile it travels with (Basic or Tiny; profiles
-without start bytes cannot carry system frames) followed by a fixed payload layout:
+A system message is an ordinary frame of the active profile whose message id is 0 (and whose
+package id is 0 on profiles that have one). The first payload byte is the system message id
+(see ``sf_system.py``), followed by the message's fixed fields and an optional raw tail::
 
-    [start bytes][SEQ][SYS][COMP][LEN lo][LEN hi][SYS_MSG_ID] payload [CRC1][CRC2]
+    <profile header, MSG_ID = 0> [SYS_MSG_ID] fixed fields [tail] <profile CRC, if any>
 
-The second start byte (Basic) or the start byte (Tiny) is 0x79: payload type 9. System
-message ids are a separate id space (see ``sf_system.py``), so they never collide with
-application messages. The CRC is the usual Fletcher-16 over everything after the start
-bytes, with the system message's magic bytes mixed in after the data (as for application
-frames).
+The length field, where the profile has one, counts the whole payload (1 + fixed + tail). The
+CRC is the profile's Fletcher-16 with the *system message's* magic bytes mixed in, and the
+sequence, system and component ids are the profile's own header fields, so system messages
+share the sender's sequence space with its application frames.
 
 Some system messages carry a raw *tail* after their fixed fields (ping padding, link-test
-data, RPC payloads); its length is the frame length minus the message's fixed size.
+data, RPC payloads). A tail needs a length field: on length-less profiles (Minimal) every
+system message is sent with an empty tail, and a reader sizes the frame from SYS_MSG_ID
+(1 + fixed size).
 """
 
 from typing import Optional
 
 try:
-    from .frame_base import fletcher_checksum
-    from .frame_headers import HeaderType
-    from .frame_profiles import MessageInfo, ProfileConfig
-    from .payload_types import PayloadConfig, PayloadType
+    from .frame_profiles import MessageInfo, ProfileConfig, encode_message
     from . import sf_system
 except ImportError:  # pragma: no cover - flat layout (tests import the runtime directly)
-    from frame_base import fletcher_checksum
-    from frame_headers import HeaderType
-    from frame_profiles import MessageInfo, ProfileConfig
-    from payload_types import PayloadConfig, PayloadType
+    from frame_profiles import MessageInfo, ProfileConfig, encode_message
     import sf_system
 
-# Payload type of system frames (the start byte is PAYLOAD_TYPE_BASE + 9 = 0x79).
-SYSTEM_PAYLOAD_TYPE_VALUE = 9
-SYSTEM_START_BYTE = 0x70 + SYSTEM_PAYLOAD_TYPE_VALUE
+# Application message id that carries system messages. Schemas cannot declare it.
+SYSTEM_MSG_ID = 0
 
 # Largest tail accepted after a system message's fixed fields.
 MAX_TAIL = sf_system.MAX_TAIL
-
-PAYLOAD_SYSTEM_CONFIG = PayloadConfig(
-    payload_type=PayloadType.SYSTEM,
-    name="System",
-    has_crc=True,
-    crc_bytes=2,
-    has_length=True,
-    length_bytes=2,
-    has_sequence=True,
-    has_system_id=True,
-    has_component_id=True,
-    has_package_id=False,
-    description="[SEQ] [SYS] [COMP] [LEN16] [SYS_MSG_ID] [PACKET] [CRC1] [CRC2] - struct-frame system messages.",
-)
 
 # System messages that may carry a tail, by system message id.
 TAIL_MESSAGES = frozenset({
@@ -68,79 +49,82 @@ _MESSAGES = {cls.MSG_ID: cls for cls in (
 )}
 
 
-def supports_system_frames(config: ProfileConfig) -> bool:
-    """True when frames of *config* can be told apart from system frames: the header
-    carries the payload type in a start byte (Basic and Tiny headers)."""
-    # A structural check (not an enum comparison): the runtime may be imported both as a
-    # package and as flat modules, which gives two copies of HeaderType.
-    return bool(config.header.encodes_payload_type) and config.num_start_bytes >= 1
+def message_info(sys_msg_id: int) -> Optional[MessageInfo]:
+    """Size limits and magic bytes of a system message (sizes exclude the SYS_MSG_ID byte).
 
-
-def system_config(config: ProfileConfig) -> ProfileConfig:
-    """The system-frame profile for the header of *config*."""
-    if not supports_system_frames(config):
-        raise ValueError(f"profile {config.name} has no start byte that identifies the payload "
-                         f"type, so it cannot carry system frames")
-    cached = _SYSTEM_CONFIGS.get(id(config.header))
-    if cached is None:
-        cached = ProfileConfig(header=config.header, payload=PAYLOAD_SYSTEM_CONFIG,
-                               name=f"{config.header.name}System")
-        _SYSTEM_CONFIGS[id(config.header)] = cached
-    return cached
-
-
-_SYSTEM_CONFIGS = {}
-
-
-def message_info(msg_id: int) -> Optional[MessageInfo]:
-    """Size limits and magic bytes of a system message, for the frame readers.
-
-    ``min_size`` is the fixed size; ``size`` also allows a tail for the messages that
-    take one. ``base_size`` equals ``size`` so the CRC is never extension-split.
+    ``min_size`` is the fixed size; ``size`` also allows MAX_TAIL for the messages that take
+    a tail.
     """
-    cls = _MESSAGES.get(msg_id)
+    cls = _MESSAGES.get(sys_msg_id)
     if cls is None:
         return None
     fixed = cls.MAX_SIZE
-    largest = fixed + (MAX_TAIL if msg_id in TAIL_MESSAGES else 0)
+    largest = fixed + (MAX_TAIL if sys_msg_id in TAIL_MESSAGES else 0)
     return MessageInfo(size=largest, magic1=cls.MAGIC1, magic2=cls.MAGIC2, base_size=largest,
                        min_size=fixed)
 
 
-def message_class(msg_id: int):
+def message_class(sys_msg_id: int):
     """The generated class of a system message id, or None."""
-    return _MESSAGES.get(msg_id)
+    return _MESSAGES.get(sys_msg_id)
+
+
+def tail_limit(config: ProfileConfig, sys_msg_id: int) -> int:
+    """Largest tail *config* can carry after system message *sys_msg_id* (0 when the message
+    takes no tail or the profile has no length field)."""
+    cls = _MESSAGES.get(sys_msg_id)
+    if cls is None or sys_msg_id not in TAIL_MESSAGES or not config.has_length:
+        return 0
+    return max(0, min(MAX_TAIL, config.max_payload - 1 - cls.MAX_SIZE))
+
+
+class _Envelope:
+    """The id-0 application message that carries a system message. The frame encoder reads
+    the magic bytes from the class, so each system message gets a subclass (_ENVELOPES).
+    Without BASE_SIZE the CRC is never extension-split."""
+    MSG_ID = SYSTEM_MSG_ID
+
+    def __init__(self, payload: bytes):
+        self._payload = payload
+
+    def serialize(self) -> bytes:
+        return self._payload
+
+
+_ENVELOPES = {msg_id: type(f"{cls.__name__}Envelope", (_Envelope,), {"MAGIC1": cls.MAGIC1, "MAGIC2": cls.MAGIC2})
+              for msg_id, cls in _MESSAGES.items()}
 
 
 def encode(config: ProfileConfig, message, tail: bytes = b"", seq: int = 0, sys_id: int = 0,
            comp_id: int = 0) -> bytes:
-    """Encode a system message (and its tail) as a system frame for the header of *config*."""
-    cfg = system_config(config)
-    msg_id = type(message).MSG_ID
-    if tail and msg_id not in TAIL_MESSAGES:
-        raise ValueError(f"{type(message).__name__} does not take a tail")
-    if len(tail) > MAX_TAIL:
-        raise ValueError(f"tail of {len(tail)} bytes exceeds MAX_TAIL ({MAX_TAIL})")
-    payload = message.serialize() + bytes(tail)
-    out = bytearray()
-    if cfg.num_start_bytes >= 1:
-        out.append(cfg.computed_start_byte1())
-    if cfg.num_start_bytes >= 2:
-        out.append(cfg.computed_start_byte2())
-    crc_start = len(out)
-    out += bytes((seq & 0xFF, sys_id & 0xFF, comp_id & 0xFF,
-                  len(payload) & 0xFF, (len(payload) >> 8) & 0xFF, msg_id & 0xFF))
-    out += payload
-    crc = fletcher_checksum(out, crc_start, len(out), init1=type(message).MAGIC1,
-                            init2=type(message).MAGIC2)
-    out += bytes((crc.byte1, crc.byte2))
-    return bytes(out)
+    """Encode a system message (and its tail) as an id-0 frame of *config*.
+
+    Raises ValueError, never truncates, for an unknown message, a tail on a message that
+    takes none or on a profile without a length field, and a tail over the profile's limit.
+    """
+    sys_msg_id = type(message).MSG_ID
+    cls = _MESSAGES.get(sys_msg_id)
+    if cls is None or not isinstance(message, cls):
+        raise ValueError(f"{type(message).__name__} is not a system message")
+    tail = bytes(tail)
+    if tail:
+        if sys_msg_id not in TAIL_MESSAGES:
+            raise ValueError(f"{cls.__name__} does not take a tail")
+        if not config.has_length:
+            raise ValueError(f"profile {config.name} has no length field, so it cannot carry a tail")
+        limit = tail_limit(config, sys_msg_id)
+        if len(tail) > limit:
+            raise ValueError(f"tail of {len(tail)} bytes exceeds the limit of {limit} for "
+                             f"{cls.__name__} on {config.name}")
+    payload = bytes((sys_msg_id,)) + message.serialize() + tail
+    return encode_message(config, _ENVELOPES[sys_msg_id](payload), seq=seq, sys_id=sys_id,
+                          comp_id=comp_id)
 
 
 def decode(frame) -> tuple:
-    """(message, tail) of a valid system frame returned by a reader (``frame.is_system``)."""
+    """(message, tail) of a valid system message returned by a reader (``frame.is_system``)."""
     cls = _MESSAGES.get(frame.msg_id)
     if cls is None:
         raise ValueError(f"unknown system message id 0x{frame.msg_id:02X}")
-    data = bytes(frame.msg_data)
+    data = bytes(frame.msg_data[:frame.msg_len])
     return cls.deserialize(data[:cls.MAX_SIZE]), data[cls.MAX_SIZE:]

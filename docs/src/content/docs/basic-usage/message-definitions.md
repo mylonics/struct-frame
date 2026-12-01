@@ -56,7 +56,7 @@ A package can have a **package ID** (0–255), written after the name:
 package sensors @5;
 ```
 
-With a package ID, message IDs are 0–255 and the full 16-bit wire ID is `(package_id << 8) | message_id`. IDs above 255 only fit profiles that carry a package-ID byte (Bulk and Network); encoding such a message with a 1-byte-ID profile (Standard, Sensor, IPC) fails instead of truncating the ID.
+With a package ID, message IDs are 1–255 and the full 16-bit wire ID is `(package_id << 8) | message_id`. IDs above 255 only fit profiles that carry a package-ID byte (Bulk and Network); encoding such a message with a 1-byte-ID profile (Standard, Sensor, IPC) fails instead of truncating the ID.
 
 When several packages are compiled together, every package needs an ID — except a package without one that is imported by a package with one, which inherits its importer's ID. The *effective* IDs must be unique across all packages.
 
@@ -72,7 +72,17 @@ message DeviceStatus @1 {
 }
 ```
 
-Without a package ID the message ID range is 0–65535; with one it is 0–255. IDs may be written in decimal, hex (`@0x1F`) or binary (`@0b101`).
+Without a package ID the message ID range is 1–65535; with one it is 1–255. IDs may be written in decimal, hex (`@0x1F`) or binary (`@0b101`).
+
+### Message IDs
+
+Message ID 0 is reserved: struct-frame's own [system messages](/struct-frame/extended-features/system-frames/) (heartbeats, ping, RPC) travel as message 0 in every profile. The low byte of every effective ID must therefore be non-zero, because on profiles with a package-ID byte that low byte is the wire message ID. Without a package ID this rules out 0, 256, 512, …; with one it rules out message 0. The generator reports both:
+
+```
+robot.sf:8:17: error[SF0349]: the low byte of a message id must be non-zero (id 512 = package byte 2, message byte 0)
+```
+
+`struct-frame migrate` turns a legacy message with such an ID into a `struct` (so messages that embed it still compile) and asks you to give it a new ID.
 
 A **struct** is a type that is only embedded in other messages. It has no ID:
 
@@ -1039,7 +1049,7 @@ robot.sf:12:3: error[SF0320]: 'string' needs a capacity
 The generator rejects, among others:
 
 - syntax errors, unknown types, attributes and constants, and duplicate declarations;
-- message IDs that are not unique within a package (0–65535, or 0–255 with a package ID) or across packages once package IDs are applied;
+- message IDs that are not unique within a package (1–65535, or 1–255 with a package ID) or across packages once package IDs are applied, or whose low byte is 0 (reserved for system messages);
 - package IDs that are not unique, and missing package IDs when several packages are compiled together (unless inherited);
 - ambiguous type names (a name defined in two imported packages must be qualified);
 - enum values outside 0–255 or not unique;

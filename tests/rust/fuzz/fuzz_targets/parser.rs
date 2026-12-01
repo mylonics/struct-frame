@@ -40,7 +40,7 @@ fn drive(cfg: ProfileConfig, data: &[u8]) {
     for _ in 0..256 {
         if reader.try_next(&stub_info).is_none() { break; }
     }
-    // Byte-at-a-time feed with system frames delivered.
+    // Byte-at-a-time feed with system messages (id-0 frames) delivered.
     let mut stream = AccumulatingReader::new(cfg, 1024);
     stream.set_deliver_system_frames(true);
     for &b in data {

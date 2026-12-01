@@ -1,5 +1,6 @@
 // Stream driver: node stream_driver.js <profile> <stream.bin> <chunk> [system]
-// With `system` the reader delivers system frames (printed with msgId + 65536) and a final
+// With `system` the reader delivers system messages (id-0 frames, printed with their
+// SYS_MSG_ID + 65536) and a final
 // "-1 <cntSystemFrames> <cntSystemRejected> <cntCrcFailures> <cntSeqGaps>" line follows.
 // Runs the compiled runtime (boilerplate/js is built from the TypeScript source), so this
 // covers TypeScript too. The message table matches tests/fuzz/corpus.py.

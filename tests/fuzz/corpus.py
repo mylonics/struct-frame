@@ -152,12 +152,13 @@ def reference_decode(profile: str, stream: bytes, chunk: int, system: bool = Fal
     return out
 
 
-# Profiles whose header can carry system frames (payload type 9, start byte 0x79).
-SYSTEM_PROFILES = ["standard", "sensor", "bulk", "network"]
+# System messages (message id 0) travel in every profile.
+SYSTEM_PROFILES = list(PROFILES)
 
 
-def _system_message(rng):
-    """A random system message and tail (tails stay small: frames must fit every reader)."""
+def _system_message(rng, cfg):
+    """A random system message and tail. Tails stay small (frames must fit every reader) and
+    only go on profiles with a length field."""
     import sf_system as sf
     import system_frames
     choice = rng.randrange(6)
@@ -176,72 +177,118 @@ def _system_message(rng):
                             payload_magic1=rng.randrange(256), payload_magic2=rng.randrange(256))
     else:
         msg = sf.LinkStats(rx_bytes=rng.randrange(1 << 64), crc_failures=rng.randrange(1 << 32))
-    takes_tail = type(msg).MSG_ID in system_frames.TAIL_MESSAGES
+    takes_tail = type(msg).MSG_ID in system_frames.TAIL_MESSAGES and cfg.has_length
     tail = bytes(rng.randrange(256) for _ in range(rng.randrange(0, 65))) if takes_tail else b""
     return msg, tail
 
 
-def _stray_system_header(profile: str, rng) -> bytes:
-    """A system start followed by a header no reader may accept (unknown system message id),
-    so it is rejected and rescanned rather than swallowing the frames after it."""
-    start = b"\x79" if profile == "sensor" else b"\x90\x79"
-    plain = [b for b in range(256) if b not in (0x79, 0x90)]
-    return start + bytes([rng.choice(plain), rng.choice(plain), rng.choice(plain), 5, 0, 0x7F])
+class _Raw:
+    """An application-level frame with an arbitrary id, payload and CRC magic."""
+
+    def __init__(self, msg_id, payload, magic=(0, 0)):
+        self.MSG_ID = msg_id
+        self._payload = payload
+        type(self).MAGIC1, type(self).MAGIC2 = magic
+
+    def serialize(self):
+        return self._payload
+
+
+def _raw_frame(cfg, msg_id, payload, seq, magic=(0, 0)):
+    import frame_profiles as fp
+    raw = type("Raw", (_Raw,), {})(msg_id, payload, magic)
+    return fp.encode_message(cfg, raw, seq=seq, sys_id=3, comp_id=4)
+
+
+def _rejected_system_frame(cfg, rng, seq) -> bytes:
+    """An id-0 frame that every reader must drop and count in cnt_system_rejected. With a
+    length field the frame is dropped whole (an unknown SYS_MSG_ID, or a length that does not
+    fit the message); without one the reader resyncs after [MSG_ID 0][SYS_MSG_ID] (an unknown
+    id, which cannot be sized)."""
+    import sf_system as sf
+    if cfg.has_length:
+        hb = sf.Heartbeat().serialize()
+        payload = rng.choice([
+            b"",                                         # no SYS_MSG_ID at all
+            bytes([0x7F]) + hb,                          # unknown SYS_MSG_ID
+            bytes([sf.Heartbeat.MSG_ID]) + hb + b"\x00",  # Heartbeat takes no tail
+            bytes([sf.Heartbeat.MSG_ID]) + hb[:-1],      # shorter than the fixed fields
+        ])
+        return _raw_frame(cfg, 0, payload, seq, magic=(rng.randrange(256), rng.randrange(256)))
+    start = bytes([cfg.computed_start_byte1()]) if cfg.num_start_bytes else b""
+    # Neither a system nor a TABLE id, so a resyncing IPC reader skips it as unknown too.
+    return start + bytes([0x00, rng.choice([0x7F, 0x80, 0xF0])])
 
 
 def system_stream(profile: str, count: int = 40, seed: int = 4):
-    """Application frames interleaved with system frames, corrupted system frames and
-    skipped system sequence numbers, plus (CRC profiles) garbage and stray system headers.
+    """Application frames interleaved with system messages (id-0 frames), corrupted system
+    messages, rejected id-0 frames, lost frames and, on CRC profiles, garbage and message 0 of
+    a non-zero package (an ordinary unknown id). A truncated system message ends the stream.
     Returns (stream, expected_hidden, expected_delivered).
 
-    Garbage never contains 0x79 or 0x90, so every frame stays recoverable; the expected
-    lists are what a reader reports with system frames hidden and delivered (the latter
-    ending with the (-1, system frames, rejected headers, CRC failures, sequence gaps)
-    diagnostics row). Application frames never fail: the only CRC failures and sequence
-    gaps are the system frames'."""
-    import frame_profiles as fp
+    Application and system frames share one sequence counter, as a sender's do. Garbage never
+    contains 0x90, so every frame stays recoverable; the expected lists are what a reader
+    reports with system messages hidden and delivered (the latter ending with the
+    (-1, system frames, rejected, CRC failures, sequence gaps) diagnostics row). Application
+    frames never fail: the only CRC failures are corrupted system messages, and gaps only
+    count on profiles with a sequence field."""
     import system_frames
     rng = random.Random(seed ^ 0x5157)
     cfg = config_for(profile)
     crc = cfg.has_crc
-    frames = make_frames(profile, count, seed)
     stream = bytearray()
     hidden, delivered = [], []
-    sys_seq = 0
+    seq = 0
     rejected = 0
     systems = 0
     crc_failures = 0
     gaps = 0
-    for msg_id, payload, frame in frames:
+    for i in range(count):
         if crc and rng.random() < 0.3:
-            stream += bytes(rng.choice([b for b in range(256) if b not in (0x79, 0x90)])
+            stream += bytes(rng.choice([b for b in range(256) if b != 0x90])
                             for _ in range(rng.randrange(1, 6)))
-        if crc and rng.random() < 0.2:
-            stream += _stray_system_header(profile, rng)
+        if rng.random() < 0.2:
+            # Dropped without using up a sequence number.
+            stream += _rejected_system_frame(cfg, rng, seq & 0xFF)
             rejected += 1
-        if rng.random() < 0.1:
-            # A corrupted system frame: a CRC failure. Its sequence number is not used up,
-            # so the next system frame carries it and no gap is counted.
-            msg, tail = _system_message(rng)
-            bad = bytearray(system_frames.encode(cfg, msg, tail=tail, seq=sys_seq & 0xFF, sys_id=3, comp_id=4))
+        if crc and rng.random() < 0.1:
+            # Message 0 of package 1 is an unknown application id, not a system message: no
+            # message info, so it passes a CRC with zero magic and is reported as id 0x100.
+            if cfg.has_package_id:
+                body = bytes(rng.randrange(256) for _ in range(rng.randrange(0, 9)))
+                stream += _raw_frame(cfg, 0x100, body, seq & 0xFF)
+                seq += 1
+                hidden.append((0x100, len(body), fnv1a(body)))
+                delivered.append((0x100, len(body), fnv1a(body)))
+        if crc and rng.random() < 0.1:
+            # A corrupted system message: a CRC failure. Its sequence number is not used up,
+            # so the next frame carries it and no gap is counted.
+            msg, tail = _system_message(rng, cfg)
+            bad = bytearray(system_frames.encode(cfg, msg, tail=tail, seq=seq & 0xFF, sys_id=3, comp_id=4))
             bad[-3] ^= 0x5A           # the last payload byte
             stream += bad
             crc_failures += 1
         if rng.random() < 0.5:
-            if systems and rng.random() < 0.15:
-                sys_seq += 1          # a lost system frame: one sequence gap
-                gaps += 1
-            msg, tail = _system_message(rng)
+            if i and rng.random() < 0.15:
+                seq += 1              # a lost frame
+                gaps += cfg.has_sequence
+            msg, tail = _system_message(rng, cfg)
             body = msg.serialize() + tail
-            stream += system_frames.encode(cfg, msg, tail=tail, seq=sys_seq & 0xFF, sys_id=3, comp_id=4)
-            sys_seq += 1
+            stream += system_frames.encode(cfg, msg, tail=tail, seq=seq & 0xFF, sys_id=3, comp_id=4)
+            seq += 1
             systems += 1
             delivered.append((type(msg).MSG_ID + SYSTEM_ID_OFFSET, len(body), fnv1a(body)))
-        stream += frame
+        msg_id = rng.choice(list(TABLE))
+        payload = bytes(rng.randrange(256) for _ in range(TABLE[msg_id][0]))
+        stream += _raw_frame(cfg, msg_id, payload, seq & 0xFF, magic=TABLE[msg_id][1:])
+        seq += 1
         hidden.append((msg_id, len(payload), fnv1a(payload)))
         delivered.append((msg_id, len(payload), fnv1a(payload)))
+    # A system message cut short: a trailing partial frame that never completes.
+    msg, tail = _system_message(rng, cfg)
+    whole = system_frames.encode(cfg, msg, tail=tail, seq=seq & 0xFF, sys_id=3, comp_id=4)
+    stream += whole[:rng.randrange(1, len(whole))]
     delivered.append((-1, systems, rejected, crc_failures, gaps))
-    del fp
     return bytes(stream), hidden, delivered
 
 

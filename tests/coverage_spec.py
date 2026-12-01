@@ -453,13 +453,13 @@ SECTIONS = [
                 "header": "Feature",
                 "columns": LANGS + ["Notes"],
                 "lang_cols": LANGS,
-                "subtitle": "3.4 System Frames (payload type 9)",
+                "subtitle": "3.4 System Messages (message id 0)",
                 "intro": (
-                    "struct-frame's own messages (`sf_system.sf`) after a Basic or Tiny "
-                    "header; see conformance § 9."
+                    "struct-frame's own messages (`sf_system.sf`) as message id 0 of any "
+                    "profile; see conformance § 9."
                 ),
                 "rows": [
-                    _full("Known-answer frames (encode, Basic and Tiny headers)", "✅",
+                    _full("Known-answer frames (encode, all five profiles and a custom Tiny + Default)", "✅",
                           "Spec encoder + Python in `tests/test_system_frames.py`; the other "
                           "runtimes in `tests/test_system_frames_runtimes.py` (TS through the "
                           "compiled JS)"),
@@ -467,10 +467,22 @@ SECTIONS = [
                           "`tests/test_system_frames_runtimes.py`"),
                     _full("Hidden by default / delivered on request, mixed streams", "✅",
                           "`test_system_frames_in_streams` in `tests/test_stream_cross_lang.py` "
-                          "(chunks 1/13/512, garbage, stray headers, CRC failures, sequence gaps)"),
-                    _full("Header rejection, CRC failure, separate sequence space", "✅",
+                          "(all profiles, chunks 1/13/512, garbage, rejected id-0 frames, CRC "
+                          "failures, sequence gaps, a truncated system message)"),
+                    _full("Rejected id-0 frames, CRC failure, shared sequence space", "✅",
                           "Counters compared across runtimes in `tests/test_stream_cross_lang.py`; "
                           "every case in `tests/test_system_frames.py`"),
+                    _full("Encode refusals (tail on a length-less profile, over the tail limit, "
+                          "unknown message)", "✅",
+                          "`test_encode_refuses_what_the_wire_cannot_carry`, "
+                          "`test_largest_tail_round_trips` (Python); `test_*_runtime_encode_refusals` "
+                          "in `tests/test_system_frames_runtimes.py` (the other runtimes)"),
+                    _row("Reserved message ids (`@0`, low byte 0) rejected (`SF0349`)",
+                         {"C": "✅", "C++": "✅", "Python": "✅", "TS": "✅",
+                          "JS": "✅", "C#": "✅", "Rust": "✅"},
+                         "Generator check, language independent: "
+                         "`test_reserved_message_id_rejected` in "
+                         "`tests/test_generator_validation.py`"),
                     _full("Golden files (`tests/golden/*system*`)", "✅",
                           "`tests/check_golden.py`; decoded by every runtime in "
                           "`test_system_frame_goldens_decode_everywhere`"),

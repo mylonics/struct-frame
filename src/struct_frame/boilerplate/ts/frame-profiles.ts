@@ -37,7 +37,7 @@ import {
     FrameParserDiagnostics,
 } from './frame-base';
 import { MessageBase } from './struct-base';
-import { supportsSystemFrames, systemProfileConfig, systemMessageInfo } from './system-frames';
+import { systemMessageInfo } from './system-frames';
 
 // =============================================================================
 // Profile Configuration Interface
@@ -408,13 +408,31 @@ export function parseFrameWithCrc(
         return result;
     }
 
+    // Message id 0 (package 0) carries a system message: the first payload byte is its
+    // SYS_MSG_ID, which selects the magic bytes and the allowed length.
+    let sysInfo: MessageInfo | undefined;
+    if (msgId === 0) {
+        sysInfo = msgLen >= 1 ? fittingSystemMessageInfo(buffer[headerSize], msgLen - 1) : undefined;
+        if (sysInfo === undefined) {
+            // Rejected: dropped whole (the length field keeps the framing aligned).
+            result.isSystem = true;
+            result.msgLen = msgLen;
+            result.frameSize = totalSize;
+            result.status = FrameMsgStatus.SyncRecovery;
+            return result;
+        }
+    }
+
     // Verify CRC (extension-aware)
     const crcLen = totalSize - crcStart - footerSize;
     
     // Get magic numbers and base_size for this message type
     let magic1 = 0, magic2 = 0;
     let baseSize = msgLen;
-    if (getMessageInfo) {
+    if (sysInfo !== undefined) {
+        magic1 = sysInfo.magic1;
+        magic2 = sysInfo.magic2;
+    } else if (getMessageInfo) {
         const info = getMessageInfo(msgId);
         if (info) {
             magic1 = info.magic1;
@@ -438,80 +456,64 @@ export function parseFrameWithCrc(
         return result;
     }
 
-    // Extract message data
+    // Extract message data (a system message's starts after its SYS_MSG_ID byte)
+    let dataStart = headerSize;
+    if (sysInfo !== undefined) {
+        result.isSystem = true;
+        msgId = buffer[dataStart++];
+        msgLen -= 1;
+    }
     result.valid = true;
     result.variableEncoding = config.payload.hasLength;
     result.msgId = msgId;
     result.msgLen = msgLen;
-    result.msgData = buffer.subarray(headerSize, headerSize + msgLen);
+    result.msgData = buffer.subarray(dataStart, dataStart + msgLen);
     result.frameSize = totalSize;
     if (sequence !== undefined) result.sequence = sequence;
     if (systemId !== undefined) result.systemId = systemId;
     if (componentId !== undefined) result.componentId = componentId;
     if (packageId !== undefined) result.packageId = packageId;
+    if (result.isSystem) setSystemSenderDefaults(result);
 
     return result;
 }
 
 // =============================================================================
-// System-frame helpers shared by the readers
+// System-message helpers shared by the readers
 // =============================================================================
 
-/** System-frame profile of `config`, or null when its header cannot carry system frames. */
-function systemProfileOf(config: FrameProfileConfig): FrameProfileConfig | null {
-    return supportsSystemFrames(config) ? systemProfileConfig(config) : null;
+/** Index of the next byte in buf[begin:end] that can start a frame of `config`, or -1. */
+function findStart(buf: Uint8Array, config: FrameProfileConfig, begin: number, end: number): number {
+    const nxt = buf.indexOf(config.startByte1, begin);
+    return nxt !== -1 && nxt < end ? nxt : -1;
 }
 
 /**
- * Index of the next byte in buf[begin:end] that can start a frame of `config` or a system
- * frame, or -1.
+ * Info of system message `sysMsgId` when `size` bytes (fixed fields plus tail) fit it, else
+ * undefined (unknown id, or a length outside the message's limits).
  */
-function findStart(buf: Uint8Array, config: FrameProfileConfig, sysCfg: FrameProfileConfig | null,
-                   begin: number, end: number): number {
-    const start1 = config.startByte1;
-    let nxt = buf.indexOf(start1, begin);
-    if (nxt >= end) nxt = -1;
-    if (sysCfg !== null && sysCfg.startByte1 !== start1) {
-        let alt = buf.indexOf(sysCfg.startByte1, begin);
-        if (alt >= end) alt = -1;
-        if (alt !== -1 && (nxt === -1 || alt < nxt)) nxt = alt;
-    }
-    return nxt;
-}
-
-/** True when `data` starts with the start bytes of a system frame. */
-function isSystemStart(sysCfg: FrameProfileConfig | null, data: Uint8Array): boolean {
-    if (sysCfg === null || data.length < 1 || data[0] !== sysCfg.startByte1) return false;
-    if (sysCfg.header.numStartBytes >= 2) {
-        return data.length >= 2 && data[1] === sysCfg.startByte2;
-    }
-    return true;
+function fittingSystemMessageInfo(sysMsgId: number, size: number): MessageInfo | undefined {
+    const info = systemMessageInfo(sysMsgId);
+    if (info === undefined || size < (info.minSize ?? info.size) || size > info.size) return undefined;
+    return info;
 }
 
 /**
- * Check the header of a candidate system frame: true when the system message id is known
- * and the length fits it, false when not, null while the header is incomplete.
+ * A system message always reports its header fields: 0 for those the profile lacks (the
+ * sender (0, 0) is the node at the other end of the link).
  */
-function systemHeaderOk(sysCfg: FrameProfileConfig, data: Uint8Array, len: number = data.length): boolean | null {
-    const hs = profileHeaderSize(sysCfg);
-    if (len < hs) return null;
-    const off = sysCfg.header.numStartBytes + 3;  // after SEQ, SYS, COMP
-    const length = data[off] | (data[off + 1] << 8);
-    const info = systemMessageInfo(data[hs - 1]);
-    return info !== undefined && (info.minSize ?? info.size) <= length && length <= info.size;
+function setSystemSenderDefaults(result: FrameMsgInfo): void {
+    result.sequence ??= 0;
+    result.systemId ??= 0;
+    result.componentId ??= 0;
+    result.packageId ??= 0;
 }
 
-/** Parse a frame known to start with system start bytes. */
-function parseSystem(sysCfg: FrameProfileConfig, data: Uint8Array): FrameMsgInfo {
-    if (systemHeaderOk(sysCfg, data) === false) {
-        const rejected = createFrameMsgInfo();
-        rejected.status = FrameMsgStatus.WaitingForStart;
-        rejected.isSystem = true;
-        return rejected;
-    }
-    const result = parseFrameWithCrc(sysCfg, data, systemMessageInfo);
-    result.isSystem = true;
-    return result;
+/** True when the complete header at the start of `frame` has message id 0 (package 0). */
+function isSystemCandidate(config: FrameProfileConfig, frame: Uint8Array): boolean {
+    const hs = profileHeaderSize(config);
+    if (config.payload.hasPkgId) return frame[hs - 2] === 0 && frame[hs - 1] === 0;
+    return frame[hs - 1] === 0;
 }
 
 function emptyDiagnostics(): ParserDiagnostics {
@@ -522,7 +524,8 @@ function emptyDiagnostics(): ParserDiagnostics {
 }
 
 /**
- * Generic parse function for minimal frames (requires getMessageInfo callback for size).
+ * Generic parse function for minimal frames (application messages need the getMessageInfo
+ * callback for their size; system messages, id 0, are sized from their SYS_MSG_ID).
  * @param config Profile configuration
  * @param buffer Buffer containing frame data
  * @param getMessageInfo Callback to get message info (size is required, magic numbers ignored for minimal frames)
@@ -530,7 +533,7 @@ function emptyDiagnostics(): ParserDiagnostics {
 export function parseFrameMinimal(
     config: FrameProfileConfig,
     buffer: Uint8Array,
-    getMessageInfo: GetMessageInfo
+    getMessageInfo?: GetMessageInfo
 ): FrameMsgInfo {
     const result = createFrameMsgInfo();
     const header = config.header;
@@ -560,18 +563,38 @@ export function parseFrameMinimal(
     }
 
     // Read message ID
-    const msgId = buffer[idx];
+    let msgId = buffer[idx];
+    let dataStart = headerSize;
+    let msgLen: number;
 
-    // Get message length from callback. An unknown msg_id means this position
-    // is not a frame start — report WaitingForStart so readers resync.
-    const info = getMessageInfo(msgId);
-    if (!info) {
-        result.status = FrameMsgStatus.WaitingForStart;
-        return result;
+    if (msgId === 0) {
+        // A system message: the next byte is its SYS_MSG_ID, which gives the size. Without
+        // a length field there is no tail: the payload is exactly the fixed fields.
+        if (buffer.length < dataStart + 1) {
+            result.status = FrameMsgStatus.Collecting;
+            return result;
+        }
+        msgId = buffer[dataStart];
+        const sysInfo = systemMessageInfo(msgId);
+        result.isSystem = true;
+        if (sysInfo === undefined) {
+            result.status = FrameMsgStatus.WaitingForStart;
+            return result;
+        }
+        msgLen = sysInfo.minSize ?? sysInfo.size;
+        dataStart += 1;
+    } else {
+        // Get message length from callback. An unknown msg_id means this position
+        // is not a frame start — report WaitingForStart so readers resync.
+        const info = getMessageInfo ? getMessageInfo(msgId) : undefined;
+        if (!info) {
+            result.status = FrameMsgStatus.WaitingForStart;
+            return result;
+        }
+        msgLen = info.size;
     }
-    const msgLen = info.size;
 
-    const totalSize = headerSize + msgLen;
+    const totalSize = dataStart + msgLen;
     if (buffer.length < totalSize) {
         // Header parsed but payload not fully received yet
         result.status = FrameMsgStatus.Collecting;
@@ -583,8 +606,9 @@ export function parseFrameMinimal(
     result.variableEncoding = false;
     result.msgId = msgId;
     result.msgLen = msgLen;
-    result.msgData = buffer.subarray(headerSize, headerSize + msgLen);
+    result.msgData = buffer.subarray(dataStart, totalSize);
     result.frameSize = totalSize;
+    if (result.isSystem) setSystemSenderDefaults(result);
 
     return result;
 }
@@ -611,12 +635,10 @@ export class BufferReader {
     private size: number;
     private _offset: number;
     private getMessageInfo?: GetMessageInfo;
-    private readonly sysCfg: FrameProfileConfig | null;
     private readonly deliverSystemFrames: boolean;
 
     /**
-     * @param deliverSystemFrames Return system frames (isSystem) instead of skipping them.
-     *     Profiles without start bytes never carry them.
+     * @param deliverSystemFrames Return system messages (isSystem) instead of skipping them.
      */
     constructor(
         config: FrameProfileConfig,
@@ -629,55 +651,39 @@ export class BufferReader {
         this.size = buffer.length;
         this._offset = 0;
         this.getMessageInfo = getMessageInfo;
-        this.sysCfg = systemProfileOf(config);
         this.deliverSystemFrames = deliverSystemFrames;
     }
 
     /**
      * Parse the next frame in the buffer.
      * Returns FrameMsgInfo with valid=true if successful, valid=false if no more frames.
-     * System frames are returned (isSystem) only with deliverSystemFrames.
+     * System messages are returned (isSystem) only with deliverSystemFrames.
      */
     next(): FrameMsgInfo {
-        for (;;) {
-            const result = this.nextFrame();
-            if (result.valid && result.isSystem && !this.deliverSystemFrames) continue;
-            return result;
-        }
-    }
-
-    private nextFrame(): FrameMsgInfo {
-        if (this._offset >= this.size) {
-            return createFrameMsgInfo();
-        }
-
-        const remaining = this.buffer.subarray(this._offset);
         let result: FrameMsgInfo;
-
-        if (isSystemStart(this.sysCfg, remaining)) {
-            result = parseSystem(this.sysCfg!, remaining);
-        } else if (this.config.payload.hasCrc || this.config.payload.hasLength) {
-            result = parseFrameWithCrc(this.config, remaining, this.getMessageInfo);
-        } else {
-            if (!this.getMessageInfo) {
-                // No more valid data to parse without message info callback
-                this._offset = this.size;
+        for (;;) {
+            if (this._offset >= this.size) {
                 return createFrameMsgInfo();
             }
-            result = parseFrameMinimal(this.config, remaining, this.getMessageInfo);
+            const remaining = this.buffer.subarray(this._offset);
+            if (this.config.payload.hasCrc || this.config.payload.hasLength) {
+                result = parseFrameWithCrc(this.config, remaining, this.getMessageInfo);
+            } else {
+                result = parseFrameMinimal(this.config, remaining, this.getMessageInfo);
+            }
+            if (!(result.valid && result.isSystem && !this.deliverSystemFrames)) break;
+            this._offset += result.frameSize!;  // a hidden system message
         }
 
-        if (result.valid) {
-            this._offset += result.frameSize!;
-        } else if (result.status === FrameMsgStatus.CrcFailure && (result.frameSize ?? 0) > 0) {
-            // A complete frame failed CRC — skip it and continue on next call.
+        if ((result.frameSize ?? 0) > 0) {
+            // Advance past complete frames (valid, CRC-failed, or a rejected system message)
             this._offset += result.frameSize!;
         } else if (result.status === FrameMsgStatus.WaitingForStart) {
             // Head byte is not a frame start — scan forward to the next start byte,
             // reporting SyncRecovery so tryNext() keeps advancing.
             const oldOffset = this._offset;
             if (this.config.header.numStartBytes >= 1) {
-                const nxt = findStart(this.buffer, this.config, this.sysCfg, this._offset + 1, this.size);
+                const nxt = findStart(this.buffer, this.config, this._offset + 1, this.size);
                 this._offset = nxt !== -1 ? nxt : this.size;
             } else {
                 // No start bytes (e.g. IPC profile): advance one byte and retry so a
@@ -830,13 +836,12 @@ export enum AccumulatingReaderState {
  *                     Vital for detecting mismatched definitions on profiles
  *                     that carry an explicit length.
  * - cntSeqGaps:       Sequence-number gaps. Only incremented on profiles that
- *                     carry a sequence field (e.g. ProfileNetwork), and on
- *                     system frames (counted separately from application frames).
+ *                     carry a sequence field (e.g. ProfileNetwork). System
+ *                     messages share the sequence space of application frames.
  *                     Indicates dropped packets.
- * - cntSystemFrames:  Valid system frames (payload type 9), delivered or hidden.
- * - cntSystemRejected: Candidate system frames (0x79 start) whose header named an
- *                     unknown system message or an impossible length; the reader
- *                     resynchronised at once instead of collecting a payload.
+ * - cntSystemFrames:  Valid system messages (id-0 frames), delivered or hidden.
+ * - cntSystemRejected: Id-0 frames dropped because their SYS_MSG_ID is unknown or
+ *                     their length is outside the message's limits.
  */
 export type ParserDiagnostics = FrameParserDiagnostics;
 
@@ -897,21 +902,12 @@ export class AccumulatingReader {
     private _diagnostics: ParserDiagnostics;
     private _lastSeq: number | null;
 
-    // System frames (payload type 9) share the profile's header; their sequence numbers
-    // are counted separately from the application frames'.
+    // System messages are id-0 frames of this profile; they share its sequence space.
     private readonly deliverSystemFrames: boolean;
-    private readonly sysCfg: FrameProfileConfig | null;
-    private readonly sysStart1: number;
-    private readonly sysStart2: number;
-    private _lastSysSeq: number | null;
-    // Profile of the frame being collected in stream mode (application or system).
-    private cfg: FrameProfileConfig;
-    private cfgHeaderSize: number;
-    private cfgFooterSize: number;
 
     /**
-     * @param deliverSystemFrames Return system frames (isSystem) instead of only counting
-     *     them (cntSystemFrames). Profiles without start bytes never carry system frames.
+     * @param deliverSystemFrames Return system messages (isSystem) instead of only counting
+     *     them (cntSystemFrames).
      */
     constructor(
         config: FrameProfileConfig,
@@ -939,33 +935,28 @@ export class AccumulatingReader {
         this._lastSeq = null;
 
         this.deliverSystemFrames = deliverSystemFrames;
-        this.sysCfg = systemProfileOf(config);
-        this.sysStart1 = this.sysCfg ? this.sysCfg.startByte1 : -1;
-        this.sysStart2 = this.sysCfg ? this.sysCfg.startByte2 : -1;
-        this._lastSysSeq = null;
-        this.cfg = config;
-        this.cfgHeaderSize = this.headerSize;
-        this.cfgFooterSize = this.footerSize;
     }
 
-    /** Collect the current stream-mode frame as a system or an application frame. */
-    private selectProfile(system: boolean): void {
-        this.cfg = system ? this.sysCfg! : this.config;
-        this.cfgHeaderSize = system ? profileHeaderSize(this.cfg) : this.headerSize;
-        this.cfgFooterSize = system ? profileFooterSize(this.cfg) : this.footerSize;
-    }
-
-    private countSystemFrame(result: FrameMsgInfo): void {
+    private countSystemFrame(_result: FrameMsgInfo): void {
         this._diagnostics.cntSystemFrames++;
-        const seq = result.sequence ?? 0;
-        if (this._lastSysSeq !== null && seq !== ((this._lastSysSeq + 1) & 0xFF)) {
-            this._diagnostics.cntSeqGaps++;
+    }
+
+    /**
+     * Count a complete frame that is skipped whole: a CRC failure, or a rejected system
+     * message (unknown SYS_MSG_ID or a length outside its limits).
+     */
+    private countDroppedFrame(result: FrameMsgInfo): void {
+        if (result.isSystem && result.status === FrameMsgStatus.SyncRecovery) {
+            this._diagnostics.cntSystemRejected++;
+        } else if (this.config.payload.hasCrc) {
+            this._diagnostics.cntCrcFailures++;
         }
-        this._lastSysSeq = seq;
+        this._diagnostics.cntFailedBytes += result.frameSize!;
+        this._diagnostics.cntSyncRecoveries++;
     }
 
     private findStart(buf: Uint8Array, begin: number, end: number): number {
-        return findStart(buf, this.config, this.sysCfg, begin, end);
+        return findStart(buf, this.config, begin, end);
     }
 
     // =========================================================================
@@ -997,7 +988,7 @@ export class AccumulatingReader {
 
     /**
      * Parse the next frame (buffer mode).
-     * System frames are returned (isSystem) only when the reader was created with
+     * System messages are returned (isSystem) only when the reader was created with
      * deliverSystemFrames; otherwise they are counted and skipped.
      */
     next(): FrameMsgInfo {
@@ -1051,13 +1042,12 @@ export class AccumulatingReader {
                 return this.withDiagnostics(result);
             }
 
-            if (result.status === FrameMsgStatus.CrcFailure && (result.frameSize ?? 0) > 0) {
-                // A complete-but-CRC-failed frame was assembled across chunks. Surface it
-                // (status=CrcFailure, frameSize set) and advance past it, mirroring the
-                // valid-frame path so subsequent frames are read from the current buffer.
-                this._diagnostics.cntCrcFailures++;
-                this._diagnostics.cntFailedBytes += result.frameSize!;
-                this._diagnostics.cntSyncRecoveries++;
+            if ((result.frameSize ?? 0) > 0) {
+                // A complete-but-invalid frame (CRC failure, rejected system message) was
+                // assembled across chunks. Surface it (frameSize set) and advance past it,
+                // mirroring the valid-frame path so subsequent frames are read from the
+                // current buffer.
+                this.countDroppedFrame(result);
                 this.recordFrameDiagnostics(this.internalBuffer, false);
                 const bytesFromCurrent = result.frameSize! > partialLen ? result.frameSize! - partialLen : 0;
                 this.currentOffset = bytesFromCurrent;
@@ -1089,16 +1079,19 @@ export class AccumulatingReader {
                 }
                 this._diagnostics.cntSyncRecoveries++;
                 this._diagnostics.cntFailedBytes += discard;
-                const keep = this.internalDataLen - discard;
-                if (keep > 0) {
+                if (discard >= partialLen) {
+                    // Nothing from earlier buffers is left: the rest of the internal buffer
+                    // is a copy of the current buffer from (discard - partialLen) on, so
+                    // continue there. (Keeping the copy would lose track of where a frame
+                    // completed from it ends in the current buffer.)
+                    this.currentOffset = discard - partialLen;
+                    this.internalDataLen = 0;
+                    this.bytesAppendedToInternal = 0;
+                } else {
+                    const keep = this.internalDataLen - discard;
                     this.internalBuffer.copyWithin(0, discard, this.internalDataLen);
+                    this.internalDataLen = keep;
                 }
-                // Only the portion of the discard that reached into this cycle's
-                // appended bytes reduces the appended count.
-                if (discard > partialLen) {
-                    this.bytesAppendedToInternal -= (discard - partialLen);
-                }
-                this.internalDataLen = keep;
                 const r = createFrameMsgInfo();
                 r.status = FrameMsgStatus.SyncRecovery;
                 r.frameSize = discard;
@@ -1123,11 +1116,10 @@ export class AccumulatingReader {
             return this.withDiagnostics(result);
         }
 
-        if (result.status === FrameMsgStatus.CrcFailure && (result.frameSize ?? 0) > 0) {
-            // CRC-failed complete frame: skip it and keep scanning remaining data.
-            this._diagnostics.cntCrcFailures++;
-            this._diagnostics.cntFailedBytes += result.frameSize!;
-            this._diagnostics.cntSyncRecoveries++;
+        if ((result.frameSize ?? 0) > 0) {
+            // Complete frame with bad CRC (or a rejected system message): skip it and keep
+            // scanning remaining data.
+            this.countDroppedFrame(result);
             this.recordFrameDiagnostics(remaining, false);
             this.currentOffset += result.frameSize!;
             return this.withDiagnostics(result);
@@ -1207,7 +1199,7 @@ export class AccumulatingReader {
 
     /**
      * Push a single byte for parsing (stream mode).
-     * System frames are returned (isSystem) only with deliverSystemFrames.
+     * System messages are returned (isSystem) only with deliverSystemFrames.
      */
     pushByte(byte: number): FrameMsgInfo {
         const result = this.pushByteInner(byte);
@@ -1257,13 +1249,9 @@ export class AccumulatingReader {
                 this._state = AccumulatingReaderState.COLLECTING_HEADER;
             }
         } else {
-            const isUser = byte === this.config.startByte1;
-            if (isUser || byte === this.sysStart1) {
+            if (byte === this.config.startByte1) {
                 this.internalBuffer[0] = byte;
                 this.internalDataLen = 1;
-                // A Basic header shares its first byte with system frames: the second
-                // byte decides. A Tiny header's only byte decides now.
-                this.selectProfile(!isUser);
 
                 if (this.config.header.numStartBytes === 1) {
                     this._state = AccumulatingReaderState.COLLECTING_HEADER;
@@ -1280,9 +1268,8 @@ export class AccumulatingReader {
     }
 
     private handleLookingForStart2(byte: number): FrameMsgInfo {
-        if (byte === this.config.startByte2 || byte === this.sysStart2) {
+        if (byte === this.config.startByte2) {
             this.internalBuffer[this.internalDataLen++] = byte;
-            this.selectProfile(byte !== this.config.startByte2);
             this._state = AccumulatingReaderState.COLLECTING_HEADER;
         } else if (byte === this.config.startByte1) {
             this.internalBuffer[0] = byte;
@@ -1311,115 +1298,72 @@ export class AccumulatingReader {
         }
 
         this.internalBuffer[this.internalDataLen++] = byte;
-        const cfg = this.cfg;
-        const headerSize = this.cfgHeaderSize;
-        const footerSize = this.cfgFooterSize;
+        const cfg = this.config;
+        const headerSize = this.headerSize;
+        const footerSize = this.footerSize;
 
         if (this.internalDataLen >= headerSize) {
-            if (cfg !== this.config && !systemHeaderOk(cfg, this.internalBuffer, this.internalDataLen)) {
-                // Not a system frame after all: resync without collecting a payload.
-                this._diagnostics.cntSystemRejected++;
-                this._diagnostics.cntFailedBytes += this.internalDataLen;
-                this._diagnostics.cntSyncRecoveries++;
-                this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                this.internalDataLen = 0;
-                this.selectProfile(false);
-                const r = createFrameMsgInfo(); r.status = FrameMsgStatus.SyncRecovery; return this.withDiagnostics(r);
-            }
             if (!cfg.payload.hasLength && !cfg.payload.hasCrc) {
-                const msgId = this.internalBuffer[headerSize - 1];
-                if (this.getMessageInfo) {
-                    const info = this.getMessageInfo(msgId);
-                    if (info !== undefined) {
-                        const msgLen = info.size;
-                        this.expectedFrameSize = headerSize + msgLen;
-
-                        if (this.expectedFrameSize > this.bufferSize) {
-                            this._diagnostics.cntFailedBytes += this.internalDataLen;
-                            this._diagnostics.cntSyncRecoveries++;
-                            this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                            this.internalDataLen = 0;
-                            const r = createFrameMsgInfo(); r.status = FrameMsgStatus.SyncRecovery; return this.withDiagnostics(r);
-                        }
-
-                        if (msgLen === 0) {
-                            const result = createFrameMsgInfo();
-                            result.valid = true;
-                            result.msgId = msgId;
-                            result.msgLen = 0;
-                            result.msgData = new Uint8Array(0);
-                            this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                            this.internalDataLen = 0;
-                            this.expectedFrameSize = 0;
-                            return this.withDiagnostics(result);
-                        }
-
-                        this._state = AccumulatingReaderState.COLLECTING_PAYLOAD;
-                    } else {
-                        this._diagnostics.cntFailedBytes += this.internalDataLen;
-                        this._diagnostics.cntSyncRecoveries++;
-                        this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                        this.internalDataLen = 0;
-                        const r = createFrameMsgInfo(); r.status = FrameMsgStatus.SyncRecovery; return this.withDiagnostics(r);
-                    }
-                } else {
-                    this._diagnostics.cntFailedBytes += this.internalDataLen;
-                    this._diagnostics.cntSyncRecoveries++;
-                    this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                    this.internalDataLen = 0;
-                    const r = createFrameMsgInfo(); r.status = FrameMsgStatus.SyncRecovery; return this.withDiagnostics(r);
-                }
-            } else {
-                let lenOffset = cfg.header.numStartBytes;
-                if (cfg.payload.hasSeq) lenOffset++;
-                if (cfg.payload.hasSysId) lenOffset++;
-                if (cfg.payload.hasCompId) lenOffset++;
-
-                let payloadLen = 0;
-                if (cfg.payload.hasLength) {
-                    if (cfg.payload.lengthBytes === 1) {
-                        payloadLen = this.internalBuffer[lenOffset];
-                    } else {
-                        payloadLen = this.internalBuffer[lenOffset] | (this.internalBuffer[lenOffset + 1] << 8);
-                    }
-                }
-
-                // Check for length mismatch against expected message struct size
-                if (cfg === this.config && cfg.payload.hasLength && this.getMessageInfo) {
-                    let fullMsgId = 0;
-                    if (this.config.payload.hasPkgId) {
-                        fullMsgId = (this.internalBuffer[headerSize - 2] << 8);
-                    }
-                    fullMsgId |= this.internalBuffer[headerSize - 1];
-                    const info = this.getMessageInfo(fullMsgId);
-                    if (info !== undefined) {
-                        const minSize = info.minSize ?? (info.isVariable ? 0 : info.size);
-                        if (payloadLen > info.size || payloadLen < minSize) {
-                            this._diagnostics.cntLenErrors++;
-                        }
-                    }
-                }
-
-                this.expectedFrameSize = headerSize + payloadLen + footerSize;
-
-                if (this.expectedFrameSize > this.bufferSize) {
-                    this._diagnostics.cntFailedBytes += this.internalDataLen;
-                    this._diagnostics.cntSyncRecoveries++;
-                    this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                    this.internalDataLen = 0;
-                    const r = createFrameMsgInfo(); r.status = FrameMsgStatus.SyncRecovery; return this.withDiagnostics(r);
-                }
-
-                if (this.internalDataLen >= this.expectedFrameSize) {
-                    return this.withDiagnostics(this.validateAndReturn());
-                }
-
-                this._state = AccumulatingReaderState.COLLECTING_PAYLOAD;
+                return this.sizeMinimalFrame();
             }
+
+            let lenOffset = cfg.header.numStartBytes;
+            if (cfg.payload.hasSeq) lenOffset++;
+            if (cfg.payload.hasSysId) lenOffset++;
+            if (cfg.payload.hasCompId) lenOffset++;
+
+            let payloadLen = 0;
+            if (cfg.payload.hasLength) {
+                if (cfg.payload.lengthBytes === 1) {
+                    payloadLen = this.internalBuffer[lenOffset];
+                } else {
+                    payloadLen = this.internalBuffer[lenOffset] | (this.internalBuffer[lenOffset + 1] << 8);
+                }
+            }
+
+            // Check for length mismatch against expected message struct size. A system
+            // message's length is checked once it is complete (cntSystemRejected).
+            if (cfg.payload.hasLength && this.getMessageInfo && !isSystemCandidate(cfg, this.internalBuffer)) {
+                let fullMsgId = 0;
+                if (cfg.payload.hasPkgId) {
+                    fullMsgId = (this.internalBuffer[headerSize - 2] << 8);
+                }
+                fullMsgId |= this.internalBuffer[headerSize - 1];
+                const info = this.getMessageInfo(fullMsgId);
+                if (info !== undefined) {
+                    const minSize = info.minSize ?? (info.isVariable ? 0 : info.size);
+                    if (payloadLen > info.size || payloadLen < minSize) {
+                        this._diagnostics.cntLenErrors++;
+                    }
+                }
+            }
+
+            this.expectedFrameSize = headerSize + payloadLen + footerSize;
+
+            if (this.expectedFrameSize > this.bufferSize) {
+                return this.resync();
+            }
+
+            if (this.internalDataLen >= this.expectedFrameSize) {
+                return this.withDiagnostics(this.validateAndReturn());
+            }
+
+            this._state = AccumulatingReaderState.COLLECTING_PAYLOAD;
         }
 
         const r = createFrameMsgInfo();
         r.status = FrameMsgStatus.Collecting;
+        return this.withDiagnostics(r);
+    }
+
+    /** Discard the frame being collected and look for the next start (stream mode). */
+    private resync(): FrameMsgInfo {
+        this._diagnostics.cntFailedBytes += this.internalDataLen;
+        this._diagnostics.cntSyncRecoveries++;
+        this._state = AccumulatingReaderState.LOOKING_FOR_START1;
+        this.internalDataLen = 0;
+        const r = createFrameMsgInfo();
+        r.status = FrameMsgStatus.SyncRecovery;
         return this.withDiagnostics(r);
     }
 
@@ -1443,49 +1387,49 @@ export class AccumulatingReader {
         return this.withDiagnostics(r);
     }
 
-    private handleMinimalMsgId(msgId: number): FrameMsgInfo {
-        if (this.getMessageInfo) {
-            const info = this.getMessageInfo(msgId);
-            if (info !== undefined) {
-                const msgLen = info.size;
-                const headerSize = profileHeaderSize(this.config);
-                this.expectedFrameSize = headerSize + msgLen;
+    /** Handle the msg id byte of a minimal profile without start bytes (IPC). */
+    private handleMinimalMsgId(_msgId: number): FrameMsgInfo {
+        return this.sizeMinimalFrame();
+    }
 
-                if (this.expectedFrameSize > this.bufferSize) {
-                    this._diagnostics.cntFailedBytes += this.internalDataLen;
-                    this._diagnostics.cntSyncRecoveries++;
-                    this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                    this.internalDataLen = 0;
-                    const r = createFrameMsgInfo(); r.status = FrameMsgStatus.SyncRecovery; return this.withDiagnostics(r);
-                }
-
-                if (msgLen === 0) {
-                    const result = createFrameMsgInfo();
-                    result.valid = true;
-                    result.msgId = msgId;
-                    result.msgLen = 0;
-                    result.msgData = new Uint8Array(0);
-                    this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                    this.internalDataLen = 0;
-                    this.expectedFrameSize = 0;
-                    return this.withDiagnostics(result);
-                }
-
-                this._state = AccumulatingReaderState.COLLECTING_PAYLOAD;
-            } else {
-                this._diagnostics.cntFailedBytes += this.internalDataLen;
-                this._diagnostics.cntSyncRecoveries++;
-                this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-                this.internalDataLen = 0;
-                const r = createFrameMsgInfo(); r.status = FrameMsgStatus.SyncRecovery; return this.withDiagnostics(r);
+    /**
+     * Size the frame of a minimal profile once its message id is in. Message id 0 is a
+     * system message: one more byte (SYS_MSG_ID) gives the size (its fixed fields; without a
+     * length field there is no tail).
+     */
+    private sizeMinimalFrame(): FrameMsgInfo {
+        const hs = this.headerSize;
+        const msgId = this.internalBuffer[hs - 1];
+        let msgLen: number;
+        if (msgId === 0) {
+            if (this.internalDataLen < hs + 1) {
+                this._state = AccumulatingReaderState.COLLECTING_HEADER;
+                const r = createFrameMsgInfo();
+                r.status = FrameMsgStatus.Collecting;
+                return this.withDiagnostics(r);
             }
+            const info = systemMessageInfo(this.internalBuffer[hs]);
+            if (info === undefined) {
+                this._diagnostics.cntSystemRejected++;
+                return this.resync();
+            }
+            msgLen = 1 + (info.minSize ?? info.size);
         } else {
-            this._diagnostics.cntFailedBytes += this.internalDataLen;
-            this._diagnostics.cntSyncRecoveries++;
-            this._state = AccumulatingReaderState.LOOKING_FOR_START1;
-            this.internalDataLen = 0;
-            const r = createFrameMsgInfo(); r.status = FrameMsgStatus.SyncRecovery; return this.withDiagnostics(r);
+            const info = this.getMessageInfo ? this.getMessageInfo(msgId) : undefined;
+            if (info === undefined) {
+                return this.resync();
+            }
+            msgLen = info.size;
         }
+
+        this.expectedFrameSize = hs + msgLen;
+        if (this.expectedFrameSize > this.bufferSize) {
+            return this.resync();
+        }
+        if (this.internalDataLen >= this.expectedFrameSize) {
+            return this.validateAndReturn();  // zero-length message
+        }
+        this._state = AccumulatingReaderState.COLLECTING_PAYLOAD;
         const r = createFrameMsgInfo();
         r.status = FrameMsgStatus.Collecting;
         return this.withDiagnostics(r);
@@ -1498,14 +1442,12 @@ export class AccumulatingReader {
         this._state = AccumulatingReaderState.LOOKING_FOR_START1;
         this.internalDataLen = 0;
         this.expectedFrameSize = 0;
-        const wasSystem = this.cfg !== this.config;
-        this.selectProfile(false);
 
         if (result.valid) {
             result.msgData = result.msgData.slice(); // own copy — internalBuffer is reused
-            // Check for sequence gap on profiles that carry a sequence number
-            // (system frames are counted by countSystemFrame)
-            if (!result.isSystem && this.config.payload.hasSeq) {
+            // Check for sequence gap on profiles that carry a sequence number. System
+            // messages share the sequence space of application frames.
+            if (this.config.payload.hasSeq) {
                 const seq = result.sequence ?? 0;
                 if (this._lastSeq !== null) {
                     const expectedSeq = (this._lastSeq + 1) & 0xFF;
@@ -1516,14 +1458,16 @@ export class AccumulatingReader {
                 this._lastSeq = seq;
             }
         } else {
-            if (this.config.payload.hasCrc || wasSystem) {
-                this._diagnostics.cntCrcFailures++;
+            // Invalid frame — a CRC failure or a rejected system message
+            if (result.isSystem && result.status === FrameMsgStatus.SyncRecovery) {
+                // keep SyncRecovery: counted as cntSystemRejected
+            } else if (this.config.payload.hasCrc) {
                 result.status = FrameMsgStatus.CrcFailure;
             } else {
                 result.status = FrameMsgStatus.SyncRecovery;
             }
-            this._diagnostics.cntFailedBytes += internalBytes.length;
-            this._diagnostics.cntSyncRecoveries++;
+            if ((result.frameSize ?? 0) === 0) result.frameSize = internalBytes.length;
+            this.countDroppedFrame(result);
         }
 
         return this.withDiagnostics(result);
@@ -1535,30 +1479,21 @@ export class AccumulatingReader {
      * a claim.
      */
     private claimsOversizeFrame(data: Uint8Array): boolean {
-        const cfg = isSystemStart(this.sysCfg, data) ? this.sysCfg! : this.config;
-        const payload = cfg.payload;
-        const headerSize = profileHeaderSize(cfg);
-        if (!payload.hasLength || data.length < headerSize) return false;
-        let off = cfg.header.numStartBytes;
+        const payload = this.config.payload;
+        if (!payload.hasLength || data.length < this.headerSize) return false;
+        let off = this.config.header.numStartBytes;
         if (payload.hasSeq) off++;
         if (payload.hasSysId) off++;
         if (payload.hasCompId) off++;
         const payloadLen = payload.lengthBytes === 1 ? data[off] : data[off] | (data[off + 1] << 8);
-        return headerSize + profileFooterSize(cfg) + payloadLen > this.bufferSize;
+        return this.headerSize + this.footerSize + payloadLen > this.bufferSize;
     }
 
     private parseBuffer(buffer: Uint8Array): FrameMsgInfo {
-        if (isSystemStart(this.sysCfg, buffer)) {
-            return parseSystem(this.sysCfg!, buffer);
-        }
         if (this.config.payload.hasCrc || this.config.payload.hasLength) {
             return parseFrameWithCrc(this.config, buffer, this.getMessageInfo);
-        } else {
-            if (!this.getMessageInfo) {
-                return createFrameMsgInfo();
-            }
-            return parseFrameMinimal(this.config, buffer, this.getMessageInfo);
         }
+        return parseFrameMinimal(this.config, buffer, this.getMessageInfo);
     }
 
     // =========================================================================
@@ -1596,8 +1531,6 @@ export class AccumulatingReader {
         this.currentSize = 0;
         this.currentOffset = 0;
         this._lastSeq = null;
-        this._lastSysSeq = null;
-        this.selectProfile(false);
     }
 
     /** Get a snapshot of the current diagnostic counters. */
@@ -1623,11 +1556,9 @@ export class AccumulatingReader {
      * `frame` is the raw frame bytes (start bytes included).
      */
     private recordFrameDiagnostics(frame: Uint8Array, valid: boolean): void {
-        if (isSystemStart(this.sysCfg, frame)) {
-            return;  // counted by countSystemFrame; the header was already validated
-        }
         const config = this.config;
-        if (config.payload.hasLength && this.getMessageInfo) {
+        // A system message's length is checked when it is parsed (cntSystemRejected).
+        if (config.payload.hasLength && this.getMessageInfo && !isSystemCandidate(config, frame)) {
             let lenOffset = config.header.numStartBytes;
             if (config.payload.hasSeq) lenOffset++;
             if (config.payload.hasSysId) lenOffset++;
