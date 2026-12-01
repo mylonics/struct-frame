@@ -182,6 +182,8 @@ struct FrameMsgInfo {
  * cnt_system_frames:  Valid system messages (id-0 frames), delivered or hidden.
  * cnt_system_rejected: Id-0 frames dropped because their SYS_MSG_ID is unknown
  *                     or their length is outside the message's limits.
+ * cnt_valid_frames:   Valid frames the reader produced: application frames and system
+ *                     messages, counted whether or not system messages are delivered.
  * cnt_seq_gaps:       Sequence-number gaps. Only incremented on profiles that
  *                     carry a sequence field (e.g. ProfileNetwork); system
  *                     messages share the sequence space of application frames.
@@ -195,10 +197,11 @@ struct ParserDiagnostics {
   uint32_t cnt_seq_gaps;
   uint32_t cnt_system_frames;
   uint32_t cnt_system_rejected;
+  uint32_t cnt_valid_frames;
 
   ParserDiagnostics()
       : cnt_crc_failures(0), cnt_sync_recoveries(0), cnt_failed_bytes(0), cnt_len_errors(0), cnt_seq_gaps(0),
-        cnt_system_frames(0), cnt_system_rejected(0) {}
+        cnt_system_frames(0), cnt_system_rejected(0), cnt_valid_frames(0) {}
 };
 
 inline const ParserDiagnostics& FrameMsgInfo::parser_diagnostics() const {

@@ -258,6 +258,58 @@ while let Some(info) = reader.next(&get_info) {
 }
 ```
 
+## Heartbeat
+
+`StructFrameSdk` can run a `SystemNode` on its link (conformance § 9.5). The node sends
+`Heartbeat` messages, tracks the peers it hears and raises events. It handles system messages
+(message id 0) before any handler lookup, and application frames are dispatched as before.
+The node is sans-IO: you call `poll` with a millisecond clock, and it writes through the
+`NodeIo` you give it. Without `enable_node` the SDK behaves exactly as before.
+
+```rust no-compile
+use struct_frame_sdk::system_node::{HeartbeatConfig, NodeConfig, NodeIo, Peer};
+use struct_frame_sdk::{new_network_reader, StructFrameSdk};
+
+struct Link { port: SerialPort }
+
+impl NodeIo for Link {
+    fn write(&mut self, frame: &[u8]) -> bool { self.port.write_all(frame).is_ok() }
+    fn on_peer_up(&mut self, p: &Peer) { println!("peer {}/{} up", p.sys_id, p.comp_id); }
+    fn on_peer_down(&mut self, p: &Peer) { println!("peer {}/{} down", p.sys_id, p.comp_id); }
+}
+
+let mut sdk = StructFrameSdk::new(new_network_reader(4096), get_message_info);
+sdk.enable_node(
+    NodeConfig {
+        sys_id: 1,
+        comp_id: 1,
+        wire_hash: WIRE_HASH,
+        heartbeat: HeartbeatConfig { enabled: true, interval_ms: 1000, ..Default::default() },
+        ..Default::default()
+    },
+    Link { port },
+);
+
+loop {
+    let now_ms = start.elapsed().as_millis() as u32; // a wrapping u32 clock is fine
+    sdk.inject_data_at(&received_bytes, now_ms);    // app frames reach subscribe() handlers
+    sdk.poll(now_ms);                                // heartbeats and peer timeouts
+    sdk.send_via_node(&status);                      // shares the node's sequence and ids
+}
+```
+
+- **Writing:** a closure `FnMut(&[u8]) -> bool` is also a `NodeIo` (with no events). Return
+  false when the link would block.
+- **Node access:** `sdk.node()` and `sdk.node_mut()` give the node: its `state`, heartbeat
+  settings, `peers()`, `diagnostics()` and `send_system`.
+- **Diagnostics:** `sdk.diagnostics()` returns the reader counters, including
+  `cnt_valid_frames`.
+- **Header fields:** `sdk.send(&msg, SendOptions { seq, sys_id, comp_id }, transport)` sends
+  without a node. On profiles that carry them, it sets the sequence number and the
+  system/component ids.
+- **Without the SDK:** `system_node::SystemNode` also works on its own. Call
+  `SystemNode::new(config, get_message_info, io, settings)`, then `feed` and `poll`.
+
 ## Build Integration
 
 Add a `build.rs` to regenerate Rust code whenever the proto file changes:

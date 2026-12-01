@@ -1,7 +1,7 @@
 // Stream driver: stream_driver <profile> <stream.bin> <chunk> [system]
 // With `system` the reader delivers system messages (id-0 frames, printed with their SYS_MSG_ID
 // + 65536) and a final "-1 <cnt_system_frames> <cnt_system_rejected> <cnt_crc_failures>
-// <cnt_seq_gaps>" line follows.
+// <cnt_seq_gaps> <cnt_valid_frames>" line follows.
 // Mirrors stream_driver.c; the message table matches tests/fuzz/corpus.py.
 #include <cstdint>
 #include <cstdio>
@@ -48,7 +48,8 @@ static void run(const std::vector<uint8_t>& data, size_t chunk, bool deliver) {
   }
   if (deliver) {
     const ParserDiagnostics d = reader.diagnostics();
-    std::printf("-1 %u %u %u %u\n", d.cnt_system_frames, d.cnt_system_rejected, d.cnt_crc_failures, d.cnt_seq_gaps);
+    std::printf("-1 %u %u %u %u %u\n", d.cnt_system_frames, d.cnt_system_rejected, d.cnt_crc_failures, d.cnt_seq_gaps,
+                d.cnt_valid_frames);
   }
 }
 

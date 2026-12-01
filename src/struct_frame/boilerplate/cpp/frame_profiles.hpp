@@ -1096,9 +1096,12 @@ class AccumulatingReader {
   FrameMsgInfo next() {
     for (;;) {
       FrameMsgInfo result = next_frame();
-      if (result.valid && result.is_system) {
-        count_system_frame(result);
-        if (!deliver_system_frames_) continue;
+      if (result.valid) {
+        diagnostics_.cnt_valid_frames++;
+        if (result.is_system) {
+          count_system_frame(result);
+          if (!deliver_system_frames_) continue;
+        }
       }
       return result;
     }
@@ -1321,12 +1324,15 @@ class AccumulatingReader {
    */
   FrameMsgInfo push_byte(uint8_t byte) {
     FrameMsgInfo result = push_byte_inner(byte);
-    if (result.valid && result.is_system) {
-      count_system_frame(result);
-      if (!deliver_system_frames_) {
-        FrameMsgInfo hidden;
-        hidden.status = FrameMsgStatus::WaitingForStart;
-        return with_diagnostics(hidden);
+    if (result.valid) {
+      diagnostics_.cnt_valid_frames++;
+      if (result.is_system) {
+        count_system_frame(result);
+        if (!deliver_system_frames_) {
+          FrameMsgInfo hidden;
+          hidden.status = FrameMsgStatus::WaitingForStart;
+          return with_diagnostics(hidden);
+        }
       }
     }
     return result;

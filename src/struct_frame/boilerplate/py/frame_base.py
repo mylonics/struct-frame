@@ -190,6 +190,8 @@ class ParserDiagnostics:
         cnt_system_rejected: Id-0 frames dropped because their SYS_MSG_ID is
                             unknown or their length is outside the message's
                             limits.
+        cnt_valid_frames:   Valid frames received (application frames and system
+                            messages, whether or not system messages are delivered).
     """
     cnt_crc_failures: int = 0
     cnt_sync_recoveries: int = 0
@@ -198,6 +200,7 @@ class ParserDiagnostics:
     cnt_seq_gaps: int = 0
     cnt_system_frames: int = 0
     cnt_system_rejected: int = 0
+    cnt_valid_frames: int = 0
 
 
 # =============================================================================

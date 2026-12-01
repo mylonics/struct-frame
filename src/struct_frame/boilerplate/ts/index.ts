@@ -100,3 +100,7 @@ export {
     decodeSystemMessage,
 } from './system-frames';
 export * as sfSystem from './sf-system.structframe';
+
+// SystemNode - a link endpoint with the heartbeat service (conformance section 9.5)
+export type { NodeEvents, NodeDiagnostics, SystemHandler, SystemNodeOptions } from './system-node';
+export { SystemNode, Peer, HeartbeatConfig, u32Diff } from './system-node';

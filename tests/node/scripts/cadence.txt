@@ -1,0 +1,21 @@
+# Heartbeat cadence: the first heartbeat goes on the first poll; a poll late by less than the
+# interval keeps the schedule (no drift); one late by a whole interval or more restarts it from
+# now (no burst catch-up).
+profile network
+node sys=1 comp=1 wire_hash=0x12345678
+heartbeat interval=100 k=3 stats_every=0 node_type=7
+poll 1000
+poll 1050
+poll 1099
+poll 1100
+poll 1150
+poll 1230
+poll 1299
+poll 1300
+poll 1650
+poll 1700
+poll 1749
+poll 1750
+poll 1850
+state 1
+poll 1950

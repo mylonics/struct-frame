@@ -2,9 +2,15 @@
 // Header-only, zero heap allocation, zero virtual dispatch implementation.
 //
 // All internal state is preallocated. Incoming bytes are automatically
-// parsed and dispatched to registered subscribers with no dynamic memory use.
-// The frame profile Config and message-info callback are compile-time template
-// parameters — all parse/encode calls are fully inlined with no vtable overhead.
+// parsed (by an AccumulatingReader: frames split across reads, resync and
+// diagnostics behave as in every other runtime) and dispatched to registered
+// subscribers with no dynamic memory use. The frame profile Config and
+// message-info callback are compile-time template parameters — all
+// parse/encode calls are fully inlined with no vtable overhead.
+//
+// Optionally (NodeMaxPeers > 0) the SDK owns a SystemNode (sf_node.hpp): system
+// messages such as heartbeats go to the node before any application dispatch,
+// and application frames share the node's transmit sequence.
 
 #pragma once
 
@@ -18,6 +24,9 @@
 // Parser/encoder infrastructure (FrameMsgInfo, MessageInfo, FrameEncoder*).
 // Included here so the SDK umbrella headers are self-contained.
 #include "../frame_profiles.hpp"
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+#include "../sf_node.hpp"
+#endif
 #include "transport.hpp"
 
 namespace structframe {
@@ -100,6 +109,19 @@ struct StructFrameSdkConfigT {
   TransportT* transport = nullptr;
 };
 
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+/**
+ * Settings of the SystemNode an SDK owns (StructFrameSdkT with NodeMaxPeers > 0).
+ * Heartbeat sending is off unless heartbeat.enabled.
+ */
+struct SdkNodeConfig {
+  uint8_t sys_id = 0;
+  uint8_t comp_id = 0;
+  uint32_t wire_hash = 0;  // your schema's WIRE_HASH (0 = unknown)
+  structframe::HeartbeatConfig heartbeat{};
+};
+#endif
+
 enum class SendError : uint8_t {
   None = 0,
   NoTransport,   ///< transport_ is null
@@ -132,12 +154,14 @@ struct [[nodiscard]] SendResult {
  *
  * Template parameters (adjust for your platform):
  *   Config           — frame profile configuration (e.g., ProfileStandardConfig)
- *   MaxBuffer        — receive buffer size in bytes                    (default 8192)
+ *   MaxBuffer        — reader buffer for a frame split across Feed() calls (default 8192)
  *   MaxSubscriptions — maximum concurrent subscriptions               (default 32)
  *   MaxFrameSize     — maximum outgoing frame size in bytes            (default 512)
  *   MaxCallableSize  — max size of a captured lambda/functor           (default 64)
  *                      Exceeding this causes a compile-time error.
  *   TransportT       — concrete transport type used by this SDK instance
+ *   NodeMaxPeers     — 0 (default): no node. > 0: the SDK owns a SystemNode with
+ *                      a peer table of this size (see Node(), Poll()).
  *
  * Usage:
  *   // Concrete transport type selected at compile time:
@@ -154,16 +178,30 @@ struct [[nodiscard]] SendResult {
  *   from the one calling Send() or subscribe(), external synchronisation is
  *   required.
  *
+ *   With a node, Poll() (the node's timers) must be called on the same thread
+ *   as Feed()/Send(), or under the same external mutex.
+ *
  *   Subscribe/unsubscribe IS reentrant with respect to dispatch: it is safe
  *   to call subscribe() or let a SubscriptionHandle go out of scope inside a
  *   subscriber callback, because the slot array is never compacted during
  *   dispatch.
  */
 template <typename Config, size_t MaxBuffer = 8192, size_t MaxSubscriptions = 32, size_t MaxFrameSize = 512,
-          size_t MaxCallableSize = 64, typename TransportT = BaseTransport>
+          size_t MaxCallableSize = 64, typename TransportT = BaseTransport, size_t NodeMaxPeers = 0>
 class StructFrameSdkT : public IStructFrameSdk {
  public:
   using MessageInfoFn = structframe::MessageInfo (*)(uint16_t);
+  /** The frame reader (also the node's reader when the SDK owns a node). */
+  using Reader = structframe::AccumulatingReader<Config, MaxBuffer, MessageInfoFn>;
+  /** True when the SDK owns a SystemNode. */
+  static constexpr bool kHasNode = NodeMaxPeers > 0;
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+  using NodeType = structframe::SystemNode<Config, (NodeMaxPeers > 0 ? NodeMaxPeers : 1), MaxBuffer, MessageInfoFn>;
+  using RxType = std::conditional_t<kHasNode, NodeType, Reader>;
+#else
+  static_assert(!kHasNode, "The SDK's SystemNode needs system frames (SF_DISABLE_SYSTEM_FRAMES is defined)");
+  using RxType = Reader;
+#endif
 
   // Non-copyable, non-movable: internal buffer addresses must remain stable.
   StructFrameSdkT(const StructFrameSdkT&) = delete;
@@ -179,10 +217,47 @@ class StructFrameSdkT : public IStructFrameSdk {
    *                          size/magic info for a given message ID
    */
   StructFrameSdkT(TransportT* transport, MessageInfoFn get_message_info)
-      : transport_(transport), get_message_info_(get_message_info), buffer_len_(0) {
+      : transport_(transport), get_message_info_(get_message_info), rx_(MakeRx(get_message_info)) {
     for (size_t i = 0; i < MaxSubscriptions; ++i) {
       slots_[i].active = false;
     }
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+    if constexpr (kHasNode) {
+      // The node writes through this SDK's transport and reports to SetNodeEvents()'s callbacks.
+      structframe::NodeCallbacks cb;
+      cb.ctx = this;
+      cb.write = &StructFrameSdkT::NodeWrite;
+      cb.on_peer_up = [](void* c, const Peer& p) {
+        auto& e = static_cast<StructFrameSdkT*>(c)->node_events_;
+        if (e.on_peer_up) e.on_peer_up(e.ctx, p);
+      };
+      cb.on_peer_down = [](void* c, const Peer& p) {
+        auto& e = static_cast<StructFrameSdkT*>(c)->node_events_;
+        if (e.on_peer_down) e.on_peer_down(e.ctx, p);
+      };
+      cb.on_restart = [](void* c, const Peer& p) {
+        auto& e = static_cast<StructFrameSdkT*>(c)->node_events_;
+        if (e.on_restart) e.on_restart(e.ctx, p);
+      };
+      cb.on_state_change = [](void* c, const Peer& p, uint8_t old_state) {
+        auto& e = static_cast<StructFrameSdkT*>(c)->node_events_;
+        if (e.on_state_change) e.on_state_change(e.ctx, p, old_state);
+      };
+      cb.on_schema_mismatch = [](void* c, const Peer& p, uint32_t their_hash) {
+        auto& e = static_cast<StructFrameSdkT*>(c)->node_events_;
+        if (e.on_schema_mismatch) e.on_schema_mismatch(e.ctx, p, their_hash);
+      };
+      cb.on_link_stats = [](void* c, const Peer& p, const sf_system::LinkStats& stats) {
+        auto& e = static_cast<StructFrameSdkT*>(c)->node_events_;
+        if (e.on_link_stats) e.on_link_stats(e.ctx, p, stats);
+      };
+      cb.on_system = [](void* c, const FrameMsgInfo& frame, uint32_t now_ms) {
+        auto& e = static_cast<StructFrameSdkT*>(c)->node_events_;
+        if (e.on_system) e.on_system(e.ctx, frame, now_ms);
+      };
+      rx_.callbacks = cb;
+    }
+#endif
     if (transport_ != nullptr) {
       transport_->OnData(&StructFrameSdkT::DataCallbackWrapper, this);
       transport_->OnError(&StructFrameSdkT::ErrorCallbackWrapper, this);
@@ -195,6 +270,21 @@ class StructFrameSdkT : public IStructFrameSdk {
    */
   StructFrameSdkT(const StructFrameSdkConfigT<TransportT>& config, MessageInfoFn get_message_info)
       : StructFrameSdkT(config.transport, get_message_info) {}
+
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+  /**
+   * Construct an SDK that owns a SystemNode (NodeMaxPeers > 0) with the given identity and
+   * heartbeat settings. Drive its timers with Poll(now_ms).
+   */
+  StructFrameSdkT(TransportT* transport, MessageInfoFn get_message_info, const SdkNodeConfig& node)
+    requires kHasNode
+      : StructFrameSdkT(transport, get_message_info) {
+    rx_.sys_id = node.sys_id;
+    rx_.comp_id = node.comp_id;
+    rx_.wire_hash = node.wire_hash;
+    rx_.heartbeat = node.heartbeat;
+  }
+#endif
 
   ~StructFrameSdkT() {
     // Unregister transport callbacks first so the transport cannot call
@@ -345,15 +435,32 @@ class StructFrameSdkT : public IStructFrameSdk {
    */
   void Feed(const uint8_t* data, size_t length) {
     if (data == nullptr || length == 0) return;
-    if (buffer_len_ + length > MaxBuffer) {
-      buffer_len_ = 0;  // overflow: drop buffered partial frame
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+    if constexpr (kHasNode) {
+      FeedNode(data, length, clock_fn_ != nullptr ? clock_fn_(clock_ctx_) : last_poll_ms_);
+    } else
+#endif
+    {
+      // Every complete frame, valid or not (CRC failures reach frame-info subscribers).
+      ReaderRef().add_data(data, length);
+      FrameMsgInfo frame;
+      while (ReaderRef().try_next(frame)) Dispatch(frame);
     }
-    // Clamp to available space — prevents OOB write when length > MaxBuffer
-    const size_t to_copy = length < (MaxBuffer - buffer_len_) ? length : (MaxBuffer - buffer_len_);
-    std::memcpy(buffer_ + buffer_len_, data, to_copy);
-    buffer_len_ += to_copy;
-    ParseBuffer();
   }
+
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+  /**
+   * Feed() with the time the bytes arrived (an SDK that owns a node; the node records when
+   * each peer was last heard). Feed() without a time uses SetClock()'s clock, else the time
+   * of the last Poll().
+   */
+  void Feed(const uint8_t* data, size_t length, uint32_t now_ms)
+    requires kHasNode
+  {
+    if (data == nullptr || length == 0) return;
+    FeedNode(data, length, now_ms);
+  }
+#endif
 
   template <typename Buffer>
   void Feed(const Buffer& data) {
@@ -381,19 +488,30 @@ class StructFrameSdkT : public IStructFrameSdk {
                     "Increase MaxFrameSize template parameter or reduce the message size.");
     }
     if (transport_ == nullptr) return {false, 0, 0, SendError::NoTransport};
-    uint8_t frame_buf[MaxFrameSize];
-    size_t framedLen;
-
-    if constexpr (Config::has_length || Config::has_crc) {
-      framedLen = structframe::FrameEncoderWithCrc<Config>::encode(frame_buf, MaxFrameSize, message);
-    } else {
-      framedLen = structframe::FrameEncoderMinimal<Config>::encode(frame_buf, MaxFrameSize, message);
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+    if constexpr (kHasNode) {
+      // The node's next sequence number and identity, shared with its system messages.
+      uint8_t frame_buf[MaxFrameSize];
+      const size_t framedLen = EncodeMessage(frame_buf, message, rx_.tx_seq(), rx_.sys_id, rx_.comp_id);
+      return SendThroughNode(frame_buf, framedLen, SendError::EncodeFailed);
     }
+#endif
+    return SendWithHeader(message, 0, 0, 0);
+  }
 
-    if (framedLen == 0) return {false, 0, 0, SendError::EncodeFailed};
-    const size_t written = transport_->Send(frame_buf, framedLen);
-    const bool ok = (written == framedLen);
-    return {ok, framedLen, written, ok ? SendError::None : SendError::PartialWrite};
+  /**
+   * Send a typed message with explicit header fields (written on profiles that carry them).
+   * These bypass the node, if any: its sequence counter neither supplies nor counts them.
+   */
+  template <typename TMessage>
+  SendResult Send(const TMessage& message, uint8_t seq, uint8_t sys_id = 0, uint8_t comp_id = 0) {
+    if constexpr (!IsVariableMessage<TMessage>()) {
+      static_assert(Config::overhead + TMessage::MAX_SIZE <= MaxFrameSize,
+                    "Encoded frame exceeds MaxFrameSize. "
+                    "Increase MaxFrameSize template parameter or reduce the message size.");
+    }
+    if (transport_ == nullptr) return {false, 0, 0, SendError::NoTransport};
+    return SendWithHeader(message, seq, sys_id, comp_id);
   }
 
   /**
@@ -404,6 +522,16 @@ class StructFrameSdkT : public IStructFrameSdk {
   SendResult SendRaw(uint16_t msgId, const uint8_t* data, size_t dataLen) {
     if (transport_ == nullptr) return {};
     uint8_t frame_buf[MaxFrameSize];
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+    if constexpr (kHasNode) {
+      const size_t len = EncodeRawFrame(msgId, data, dataLen, frame_buf, MaxFrameSize, get_message_info_,
+                                        rx_.tx_seq(), rx_.sys_id, rx_.comp_id);
+      if (len == 0) return {};
+      SendResult r = SendThroughNode(frame_buf, len, SendError::None);
+      r.error = SendError::None;
+      return r;
+    }
+#endif
     const size_t framedLen = EncodeRawFrame(msgId, data, dataLen, frame_buf, MaxFrameSize, get_message_info_);
     if (framedLen == 0) return {};
     const size_t written = transport_->Send(frame_buf, framedLen);
@@ -441,6 +569,75 @@ class StructFrameSdkT : public IStructFrameSdk {
     }
     return {};
   }
+
+  // -----------------------------------------------------------------------
+  // Diagnostics and the node
+  // -----------------------------------------------------------------------
+
+  /**
+   * Reader diagnostics (CRC failures, resyncs, sequence gaps, system frames, ...); with a node,
+   * the node's NodeDiagnostics, which add rx/tx byte and frame counts and dropped peers.
+   */
+  auto Diagnostics() const {
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+    if constexpr (kHasNode) return rx_.diagnostics();
+    else return rx_.diagnostics();
+#else
+    return rx_.diagnostics();
+#endif
+  }
+
+  /**
+   * Run the node's timers (peer timeouts, then a heartbeat when one is due): call it
+   * regularly, e.g. every few milliseconds, with a u32 millisecond clock. Does nothing for an
+   * SDK without a node.
+   */
+  void Poll(uint32_t now_ms) {
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+    if constexpr (kHasNode) {
+      last_poll_ms_ = now_ms;
+      rx_.poll(now_ms);
+    }
+#endif
+    (void)now_ms;
+  }
+
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+  /**
+   * The SystemNode (identity, heartbeat settings, state, peers(), send_system(), ...). Its
+   * write callback is this SDK's transport; set events with SetNodeEvents(), not its callbacks.
+   */
+  NodeType& Node()
+    requires kHasNode
+  {
+    return rx_;
+  }
+  const NodeType& Node() const
+    requires kHasNode
+  {
+    return rx_;
+  }
+
+  /**
+   * The node's events (on_peer_up, on_peer_down, on_restart, on_state_change,
+   * on_schema_mismatch, on_link_stats, on_system), called with events.ctx. events.write is
+   * ignored: the node writes through the SDK's transport.
+   */
+  void SetNodeEvents(const structframe::NodeCallbacks& events)
+    requires kHasNode
+  {
+    node_events_ = events;
+  }
+
+  /**
+   * The clock Feed() uses for the node when no time is given (a u32 millisecond count).
+   * Without one, Feed() uses the time of the last Poll().
+   */
+  void SetClock(uint32_t (*fn)(void*), void* ctx = nullptr) {
+    clock_fn_ = fn;
+    clock_ctx_ = ctx;
+  }
+#endif
 
   // -----------------------------------------------------------------------
   // Transport event callbacks
@@ -484,16 +681,85 @@ class StructFrameSdkT : public IStructFrameSdk {
   TransportT* transport_;
   MessageInfoFn get_message_info_;
   Slot slots_[MaxSubscriptions];
-  uint8_t buffer_[MaxBuffer];
-  size_t buffer_len_;
+  RxType rx_;  // the reader, or the node that owns it
   void (*error_fn_)(const char*, void*) = nullptr;
   void* error_ctx_ = nullptr;
   void (*close_fn_)(void*) = nullptr;
   void* close_ctx_ = nullptr;
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+  structframe::NodeCallbacks node_events_{};
+  uint32_t (*clock_fn_)(void*) = nullptr;
+  void* clock_ctx_ = nullptr;
+  uint32_t last_poll_ms_ = 0;
+  size_t last_write_ = 0;  // bytes the transport took on the node's last write
+#endif
 
   // -----------------------------------------------------------------------
   // Internal helpers
   // -----------------------------------------------------------------------
+
+  static RxType MakeRx(MessageInfoFn get_message_info) {
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+    if constexpr (kHasNode) return NodeType(get_message_info, structframe::NodeCallbacks{});
+    else return Reader(get_message_info);
+#else
+    return Reader(get_message_info);
+#endif
+  }
+
+  Reader& ReaderRef() {
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+    if constexpr (kHasNode) return rx_.reader();
+    else return rx_;
+#else
+    return rx_;
+#endif
+  }
+
+  template <typename TMessage>
+  static size_t EncodeMessage(uint8_t* frame_buf, const TMessage& message, uint8_t seq, uint8_t sys_id,
+                              uint8_t comp_id) {
+    if constexpr (Config::has_length || Config::has_crc) {
+      return structframe::FrameEncoderWithCrc<Config>::encode(frame_buf, MaxFrameSize, message, seq, sys_id,
+                                                              comp_id);
+    } else {
+      (void)seq;
+      (void)sys_id;
+      (void)comp_id;
+      return structframe::FrameEncoderMinimal<Config>::encode(frame_buf, MaxFrameSize, message);
+    }
+  }
+
+  template <typename TMessage>
+  SendResult SendWithHeader(const TMessage& message, uint8_t seq, uint8_t sys_id, uint8_t comp_id) {
+    uint8_t frame_buf[MaxFrameSize];
+    const size_t framedLen = EncodeMessage(frame_buf, message, seq, sys_id, comp_id);
+    if (framedLen == 0) return {false, 0, 0, SendError::EncodeFailed};
+    const size_t written = transport_->Send(frame_buf, framedLen);
+    const bool ok = (written == framedLen);
+    return {ok, framedLen, written, ok ? SendError::None : SendError::PartialWrite};
+  }
+
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+  SendResult SendThroughNode(const uint8_t* frame, size_t len, SendError encode_error) {
+    if (len == 0) return {false, 0, 0, encode_error};
+    last_write_ = 0;
+    const bool ok = rx_.send_frame(frame, len);
+    return {ok, len, last_write_, ok ? SendError::None : SendError::PartialWrite};
+  }
+
+  static bool NodeWrite(void* ctx, const uint8_t* data, size_t len) {
+    auto* self = static_cast<StructFrameSdkT*>(ctx);
+    self->last_write_ = self->transport_ != nullptr ? self->transport_->Send(data, len) : 0;
+    return self->last_write_ == len;
+  }
+
+  void FeedNode(const uint8_t* data, size_t length, uint32_t now_ms) {
+    if constexpr (kHasNode) {
+      rx_.feed_frames(data, length, now_ms, [this](const FrameMsgInfo& frame) { Dispatch(frame); });
+    }
+  }
+#endif
 
   template <typename T>
   static constexpr bool IsVariableMessage() {
@@ -505,7 +771,8 @@ class StructFrameSdkT : public IStructFrameSdk {
   }
 
   static size_t EncodeRawFrame(uint16_t msgId, const uint8_t* data, size_t dataLen, uint8_t* output,
-                               size_t outputMaxLen, MessageInfoFn get_message_info) {
+                               size_t outputMaxLen, MessageInfoFn get_message_info, uint8_t seq = 0,
+                               uint8_t sys_id = 0, uint8_t comp_id = 0) {
     if (get_message_info == nullptr) return 0;
 
     const auto info = get_message_info(msgId);
@@ -521,9 +788,9 @@ class StructFrameSdkT : public IStructFrameSdk {
 
     const size_t crc_start = idx;
 
-    if constexpr (Config::has_seq) output[idx++] = 0;
-    if constexpr (Config::has_sys_id) output[idx++] = 0;
-    if constexpr (Config::has_comp_id) output[idx++] = 0;
+    if constexpr (Config::has_seq) output[idx++] = seq;
+    if constexpr (Config::has_sys_id) output[idx++] = sys_id;
+    if constexpr (Config::has_comp_id) output[idx++] = comp_id;
 
     if constexpr (Config::has_length) {
       if constexpr (Config::length_bytes == 1) {
@@ -577,56 +844,6 @@ class StructFrameSdkT : public IStructFrameSdk {
     slot.destroy_fn = nullptr;
   }
 
-  void ParseBuffer() {
-    size_t offset = 0;
-
-    while (offset < buffer_len_) {
-      const size_t remaining = buffer_len_ - offset;
-      FrameMsgInfo result;
-
-      // Compile-time dispatch: no virtual call, fully inlined.
-      if constexpr (Config::has_length || Config::has_crc) {
-        result = structframe::BufferParserWithCrc<Config>::parse(buffer_ + offset, remaining, get_message_info_);
-      } else {
-        result = structframe::BufferParserMinimal<Config>::parse(buffer_ + offset, remaining, get_message_info_);
-      }
-
-      if (result.frame_size > 0) {
-        // Complete frame (valid or CRC-failed) — dispatch and advance.
-        Dispatch(result);
-        offset += result.frame_size;
-      } else if (result.status == FrameMsgStatus::WaitingForStart) {
-        // Head byte is not a frame start — skip forward to the next one (C2: memchr).
-        if constexpr (Config::num_start_bytes >= 1) {
-          const size_t scan_start = offset + 1;
-          if (scan_start < buffer_len_) {
-            const void* p = std::memchr(buffer_ + scan_start,
-                                        static_cast<int>(Config::computed_start_byte1()),
-                                        buffer_len_ - scan_start);
-            offset = p ? static_cast<size_t>(static_cast<const uint8_t*>(p) - buffer_) : buffer_len_;
-          } else {
-            offset = buffer_len_;
-          }
-        } else {
-          // No start bytes in this profile (e.g. IPC): advance one byte and
-          // retry so a single unknown msg_id doesn't discard the rest.
-          offset += 1;
-        }
-      } else {
-        // Collecting — frame is incomplete; need more data from next Feed()
-        break;
-      }
-    }
-
-    // Single compact at the end (C1: O(n) instead of per-frame memmove).
-    if (offset > 0) {
-      if (offset < buffer_len_) {
-        std::memmove(buffer_, buffer_ + offset, buffer_len_ - offset);
-      }
-      buffer_len_ -= offset;
-    }
-  }
-
   void Dispatch(const FrameMsgInfo& frame) {
     const uint16_t msg_id = frame.msg_id;
     for (size_t i = 0; i < MaxSubscriptions; ++i) {
@@ -656,7 +873,7 @@ class StructFrameSdkT : public IStructFrameSdk {
 
   static void CloseCallbackWrapper(void* user_data) {
     auto* self = static_cast<StructFrameSdkT*>(user_data);
-    self->buffer_len_ = 0;
+    self->ReaderRef().reset();  // drop a partial frame of the closed connection
     if (self->close_fn_ != nullptr) self->close_fn_(self->close_ctx_);
   }
 };

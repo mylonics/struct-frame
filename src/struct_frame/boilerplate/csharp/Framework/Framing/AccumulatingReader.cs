@@ -166,10 +166,14 @@ namespace StructFrame.Framing
             while (true)
             {
                 var result = NextFrame();
-                if (result.Valid && result.IsSystem)
+                if (result.Valid)
                 {
-                    CountSystemFrame();
-                    if (!DeliverSystemFrames) continue;
+                    _diagnostics.CntValidFrames++;
+                    if (result.IsSystem)
+                    {
+                        CountSystemFrame();
+                        if (!DeliverSystemFrames) continue;
+                    }
                     result.Diagnostics = _diagnostics;
                 }
                 return result;
@@ -437,11 +441,19 @@ namespace StructFrame.Framing
         public FrameMsgInfo PushByte(byte b)
         {
             var result = PushByteInner(b);
-            if (result.Valid && result.IsSystem)
+            if (result.Valid)
             {
-                CountSystemFrame();
-                if (!DeliverSystemFrames) return StatusResult(FrameMsgStatus.WaitingForStart);
-                result.Diagnostics = _diagnostics;
+                _diagnostics.CntValidFrames++;
+                if (result.IsSystem)
+                {
+                    CountSystemFrame();
+                    if (!DeliverSystemFrames) return StatusResult(FrameMsgStatus.WaitingForStart);
+                    result.Diagnostics = _diagnostics;
+                }
+                else if (result.Diagnostics.HasValue)
+                {
+                    result.Diagnostics = _diagnostics;
+                }
             }
             return result;
         }

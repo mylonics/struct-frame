@@ -496,6 +496,35 @@ SECTIONS = [
                           "field names, tail lists, info tables, Wireshark table)"),
                 ],
             },
+            {
+                "header": "Feature",
+                "columns": LANGS + ["Notes"],
+                "lang_cols": LANGS,
+                "subtitle": "3.5 Node and Heartbeat (`SystemNode`)",
+                "intro": (
+                    "The sans-IO link endpoint and its heartbeat service; see conformance § 9.5 "
+                    "and `tests/node/README.md`."
+                ),
+                "rows": [
+                    _full("Heartbeat cadence (no drift, no burst), LinkStats every N", "✅",
+                          "Node scripts `cadence`, `link_stats` in `tests/test_node_cross_lang.py`; "
+                          "`tests/test_system_node.py`"),
+                    _full("Peer table: up/down at the exact k x interval boundary, restart by "
+                          "counter and by uptime, lost heartbeats, state change, schema mismatch, "
+                          "full table", "✅",
+                          "Scripts `timeout_boundary`, `restarts`, `state_and_schema`, `full_table`"),
+                    _full("Wrap-safe time and counters (2^32)", "✅",
+                          "Script `wraps`; Hypothesis properties in `tests/test_system_node.py`"),
+                    _full("Shared transmit/receive sequence, write failure, profiles without "
+                          "ids, IPC, corrupted and split frames", "✅",
+                          "Scripts `shared_sequence`, `write_failure`, `no_ids`, `ipc`, "
+                          "`corrupted`, `chunked`"),
+                    _full("Real processes through a faulty relay (drop, duplicate, reorder, "
+                          "delay, corrupt, blackhole, restart)", "✅",
+                          "`tests/test_relay_harness.py` with `tests/harness/relay.py`; each "
+                          "language's harness against Python's and its own"),
+                ],
+            },
         ],
     },
     {
@@ -721,9 +750,9 @@ SECTIONS = [
                     "tested with mock transports in six languages:\n"
                     "> - **C++** -- `tests/cpp/test_sdk_subscribe.cpp` (17 `run_test` registrations)\n"
                     "> - **Python** -- `tests/py/test_sdk.py` (8 test functions, 32 `run_test` assertions)\n"
-                    "> - **TypeScript** -- `tests/ts/test_sdk.ts` (7 test functions, 25 `assert` assertions)\n"
+                    "> - **TypeScript** -- `tests/ts/test_sdk.ts` (10 test functions, 43 `assert` assertions)\n"
                     "> - **C#** -- `tests/csharp/TestSdkSubscribe.cs` (32 `Assert` assertions)\n"
-                    "> - **JavaScript** -- `tests/js/test_sdk.js` (7 test functions, 25 `assert` assertions)\n"
+                    "> - **JavaScript** -- `tests/js/test_sdk.js` (10 test functions, 43 `assert` assertions)\n"
                     "> - **Rust** -- `tests/rust/src/main.rs` `test_sdk_subscribe` "
                     "runner (5 test blocks, 13 `expect!` assertions)\n>\n"
                     "> **Lifecycle parity (handler isolation).** Python, TypeScript, "

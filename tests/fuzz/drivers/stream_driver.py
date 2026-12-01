@@ -1,7 +1,7 @@
 """Python stream driver: stream_driver.py <profile> <stream.bin> <chunk> [system].
 
 With ``system`` the reader delivers system frames (printed with msg_id + 65536) and a final
-``-1 <cnt_system_frames> <cnt_system_rejected> <cnt_crc_failures> <cnt_seq_gaps>`` line follows."""
+``-1 <cnt_system_frames> <cnt_system_rejected> <cnt_crc_failures> <cnt_seq_gaps> <cnt_valid_frames>`` line follows."""
 import sys
 from pathlib import Path
 

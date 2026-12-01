@@ -79,6 +79,8 @@ export interface FrameParserDiagnostics {
     cntSystemFrames: number;
     /** Id-0 frames dropped because their SYS_MSG_ID is unknown or their length is outside the message's limits. */
     cntSystemRejected: number;
+    /** Valid frames received (application frames and system messages, whether or not system messages are delivered). */
+    cntValidFrames: number;
 }
 
 // Parse result interface

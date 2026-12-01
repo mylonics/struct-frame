@@ -396,3 +396,56 @@ Renaming, documentation, id-less structs and extension fields leave it unchanged
 change to ids, magic bytes, base or minimum sizes, or the variable flag changes it. The
 name `WIRE_HASH` is therefore reserved for constants. The built-in `sf_system` package's
 value is `2865079104` (`tests/test_wire_hash.py`).
+
+### 9.5 Heartbeat and the node
+
+A *node* is one endpoint of a link: a frame reader with system messages delivered, the
+transmit sequence counter, the node's `(SYS, COMP)` and its services. It reads no clock;
+every operation is given the time in milliseconds. All time and counter comparisons use
+wrap-safe 32-bit arithmetic: `diff(a, b)` is `a − b` modulo 2³², read as a signed 32-bit value.
+
+**Transmit.** Application frames and system messages are numbered from one sequence counter.
+A frame the link refuses ("would block") is not sent and uses no sequence number.
+
+**Sending heartbeats** (when enabled; default interval 1000 ms):
+
+- The first poll sends the first heartbeat and sets `next = now + interval`. Later, a poll
+  with `diff(now, next) ≥ 0` sends one heartbeat; then `next = now + interval` if
+  `diff(now, next) ≥ interval` (no burst catch-up), else `next = next + interval` (no drift).
+- `counter` starts at 0 and advances by one per heartbeat sent *or refused* (a refused
+  heartbeat is skipped, not retried, and its number is used up). `uptime_ms` is
+  `now − first poll`. `wire_hash` is the node's (0 when unknown), `protocol_version` is
+  `PROTOCOL_VERSION`, `flags` holds the node's `Capability` bits (`LINK_STATS` when it sends
+  link statistics), and `interval_ms`, `node_type`, `state` are the node's settings.
+- With link statistics every N heartbeats, a `LinkStats` follows each heartbeat whose
+  `counter % N == 0`. Its fields are the node's received bytes and valid frames (application
+  and system), its sent bytes and frames, and its reader's CRC failures, sync recoveries,
+  sequence gaps and length errors.
+
+**Tracking peers.** A node tracks the heartbeats it hears whether or not it sends its own. A
+peer is identified by the `(SYS, COMP)` of the frame header, `(0, 0)` on profiles without
+them. The table holds a fixed number of peers (16 by default); a new peer beyond that is
+ignored and counted (`peers_dropped`). Peers are never removed, only marked down.
+
+On a heartbeat from a peer not in the table: add it with the heartbeat's values, mark it up,
+raise `peer_up`, then `schema_mismatch` if both the node's and the peer's hashes are non-zero
+and differ. On a heartbeat from a known peer, in this order:
+
+1. It is a **restart** if `diff(counter, previous counter) < 0` or
+   `diff(uptime_ms, previous uptime_ms) < 0`. Otherwise, if the peer is up,
+   `lost += max(0, diff(counter, previous counter) − 1)`.
+2. Record the heartbeat's values and the time it arrived.
+3. Raise `restart` (if it was one), then `state_change(old, new)` if the state changed, then
+   `schema_mismatch` if the peer's hash changed and the hashes now mismatch (so a mismatch is
+   reported once per change of the peer's hash), then `peer_up` if the peer was down.
+
+A received `LinkStats` is stored on its peer and raises `link_stats`; one from a node not in
+the table is ignored.
+
+**Timeouts.** Each poll first checks the peers, in the order they were first heard: an up peer
+whose `diff(now, last heard) > k × its advertised interval` (k = 3 by default) goes down and
+raises `peer_down`. Exactly `k × interval` is still up. A peer that advertises interval 0
+never times out. Then the poll runs the heartbeat schedule above.
+
+`tests/node/` replays the same scripts through every runtime's node and compares the
+transcripts (`tests/test_node_cross_lang.py`).

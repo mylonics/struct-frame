@@ -128,7 +128,7 @@ def reference_decode(profile: str, stream: bytes, chunk: int, system: bool = Fal
 
     With ``system`` the reader delivers system frames (reported as msg_id + 65536) and the
     output ends with ``(-1, cnt_system_frames, cnt_system_rejected, cnt_crc_failures,
-    cnt_seq_gaps)``, as the drivers print.
+    cnt_seq_gaps, cnt_valid_frames)``, as the drivers print.
     """
     import frame_profiles as fp
     reader = fp.AccumulatingReader(config_for(profile), get_message_info=get_message_info, buffer_size=1024,
@@ -148,7 +148,8 @@ def reference_decode(profile: str, stream: bytes, chunk: int, system: bool = Fal
             out.append((info.msg_id + (SYSTEM_ID_OFFSET if info.is_system else 0), len(data), fnv1a(data)))
     if system:
         d = reader.diagnostics
-        out.append((-1, d.cnt_system_frames, d.cnt_system_rejected, d.cnt_crc_failures, d.cnt_seq_gaps))
+        out.append((-1, d.cnt_system_frames, d.cnt_system_rejected, d.cnt_crc_failures, d.cnt_seq_gaps,
+                    d.cnt_valid_frames))
     return out
 
 
@@ -229,7 +230,7 @@ def system_stream(profile: str, count: int = 40, seed: int = 4):
     Application and system frames share one sequence counter, as a sender's do. Garbage never
     contains 0x90, so every frame stays recoverable; the expected lists are what a reader
     reports with system messages hidden and delivered (the latter ending with the
-    (-1, system frames, rejected, CRC failures, sequence gaps) diagnostics row). Application
+    (-1, system frames, rejected, CRC failures, sequence gaps, valid frames) diagnostics row). Application
     frames never fail: the only CRC failures are corrupted system messages, and gaps only
     count on profiles with a sequence field."""
     import system_frames
@@ -288,7 +289,7 @@ def system_stream(profile: str, count: int = 40, seed: int = 4):
     msg, tail = _system_message(rng, cfg)
     whole = system_frames.encode(cfg, msg, tail=tail, seq=seq & 0xFF, sys_id=3, comp_id=4)
     stream += whole[:rng.randrange(1, len(whole))]
-    delivered.append((-1, systems, rejected, crc_failures, gaps))
+    delivered.append((-1, systems, rejected, crc_failures, gaps, len(hidden) + systems))
     return bytes(stream), hidden, delivered
 
 

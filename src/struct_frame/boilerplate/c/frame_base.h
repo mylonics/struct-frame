@@ -162,6 +162,8 @@ static inline frame_msg_info_t frame_msg_info_empty(void) {
  * cnt_system_frames:  Valid system messages (id-0 frames), delivered or hidden.
  * cnt_system_rejected: Id-0 frames dropped because their SYS_MSG_ID is unknown
  *                     or their length is outside the message's limits.
+ * cnt_valid_frames:   Valid frames produced by the reader: application frames and
+ *                     system messages (delivered or hidden).
  */
 typedef struct frame_parser_diagnostics {
   uint32_t cnt_crc_failures;
@@ -171,5 +173,6 @@ typedef struct frame_parser_diagnostics {
   uint32_t cnt_seq_gaps;
   uint32_t cnt_system_frames;
   uint32_t cnt_system_rejected;
+  uint32_t cnt_valid_frames;
 } frame_parser_diagnostics_t;
 

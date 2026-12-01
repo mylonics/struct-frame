@@ -1,7 +1,7 @@
 // Stream driver: node stream_driver.js <profile> <stream.bin> <chunk> [system]
 // With `system` the reader delivers system messages (id-0 frames, printed with their
 // SYS_MSG_ID + 65536) and a final
-// "-1 <cntSystemFrames> <cntSystemRejected> <cntCrcFailures> <cntSeqGaps>" line follows.
+// "-1 <cntSystemFrames> <cntSystemRejected> <cntCrcFailures> <cntSeqGaps> <cntValidFrames>" line follows.
 // Runs the compiled runtime (boilerplate/js is built from the TypeScript source), so this
 // covers TypeScript too. The message table matches tests/fuzz/corpus.py.
 const fs = require('fs');
@@ -41,6 +41,6 @@ for (let pos = 0; pos < data.length; pos += chunk) {
 }
 if (deliver) {
   const d = reader.diagnostics;
-  out.push(`-1 ${d.cntSystemFrames} ${d.cntSystemRejected} ${d.cntCrcFailures} ${d.cntSeqGaps}`);
+  out.push(`-1 ${d.cntSystemFrames} ${d.cntSystemRejected} ${d.cntCrcFailures} ${d.cntSeqGaps} ${d.cntValidFrames}`);
 }
 process.stdout.write(out.map((l) => l + '\n').join(''));

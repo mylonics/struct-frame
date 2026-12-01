@@ -152,6 +152,10 @@ pub struct ParserDiagnostics {
     /// Number of id-0 frames dropped because their SYS_MSG_ID is unknown or their length is
     /// outside the message's limits.
     pub cnt_system_rejected: u32,
+
+    /// Number of valid frames received: application frames and system messages, whether or
+    /// not system messages are delivered.
+    pub cnt_valid_frames: u32,
 }
 
 /// Message metadata used for parsing (size + magic numbers)

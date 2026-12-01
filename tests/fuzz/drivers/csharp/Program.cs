@@ -1,7 +1,7 @@
 // Stream driver: StreamDriver <profile> <stream.bin> <chunk> [system]
 // With `system` the reader delivers system messages (id-0 frames, printed with MsgId + 65536)
-// and a final "-1 <CntSystemFrames> <CntSystemRejected> <CntCrcFailures> <CntSeqGaps>" line
-// follows.
+// and a final "-1 <CntSystemFrames> <CntSystemRejected> <CntCrcFailures> <CntSeqGaps>
+// <CntValidFrames>" line follows.
 // The message table matches tests/fuzz/corpus.py.
 using System;
 using System.IO;
@@ -63,7 +63,8 @@ internal static class Program
             sb.Append("-1 ").Append(reader.Diagnostics.CntSystemFrames).Append(' ')
               .Append(reader.Diagnostics.CntSystemRejected).Append(' ')
               .Append(reader.Diagnostics.CntCrcFailures).Append(' ')
-              .Append(reader.Diagnostics.CntSeqGaps).Append('\n');
+              .Append(reader.Diagnostics.CntSeqGaps).Append(' ')
+              .Append(reader.Diagnostics.CntValidFrames).Append('\n');
         Console.Out.Write(sb.ToString());
         return 0;
     }

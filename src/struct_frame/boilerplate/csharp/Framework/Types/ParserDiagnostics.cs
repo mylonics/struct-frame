@@ -48,5 +48,11 @@ namespace StructFrame
         /// the message's limits.
         /// </summary>
         public int CntSystemRejected;
+
+        /// <summary>
+        /// Valid frames the reader produced: application frames and system messages, counted
+        /// whether or not system messages are delivered.
+        /// </summary>
+        public int CntValidFrames;
     }
 }

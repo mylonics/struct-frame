@@ -12,6 +12,7 @@ using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 using StructFrame.Framing;
+using StructFrame.Node;
 using StructFrame.Profiles;
 
 namespace StructFrame.Sdk
@@ -25,6 +26,30 @@ namespace StructFrame.Sdk
     /// Raw message handler delegate (for unregistered message types)
     /// </summary>
     public delegate void RawMessageHandler(FrameMsgInfo frame);
+
+    /// <summary>
+    /// The <see cref="SystemNode"/> an SDK owns (see <see cref="StructFrameSdkConfig.Node"/>).
+    /// </summary>
+    public sealed class SdkNodeConfig
+    {
+        /// <summary>This node's system id (written into frames on profiles that carry it).</summary>
+        public byte SysId { get; set; }
+
+        /// <summary>This node's component id (written into frames on profiles that carry it).</summary>
+        public byte CompId { get; set; }
+
+        /// <summary>Your schema's WIRE_HASH, reported in heartbeats (0 = unknown).</summary>
+        public uint WireHash { get; set; }
+
+        /// <summary>Heartbeat settings; sending is off unless <see cref="HeartbeatConfig.Enabled"/>.</summary>
+        public HeartbeatConfig Heartbeat { get; set; } = new HeartbeatConfig();
+
+        /// <summary>Size of the peer table.</summary>
+        public int MaxPeers { get; set; } = 16;
+
+        /// <summary>Milliseconds between the timer's <see cref="StructFrameSdk.Poll"/> calls.</summary>
+        public int PollIntervalMs { get; set; } = 10;
+    }
 
     /// <summary>
     /// Struct Frame SDK Configuration
@@ -66,6 +91,12 @@ namespace StructFrame.Sdk
         /// are safe but ordering is not guaranteed.
         /// </summary>
         public bool StrictOrdering { get; }
+
+        /// <summary>
+        /// Own a <see cref="SystemNode"/> with these settings (heartbeat, peers, shared transmit
+        /// sequence). Null (default): no node, and the SDK behaves as without this option.
+        /// </summary>
+        public SdkNodeConfig? Node { get; set; }
 
         /// <summary>
         /// Create SDK configuration with required parameters
@@ -124,7 +155,7 @@ namespace StructFrame.Sdk
     /// Main SDK Client - uses FrameProfiles infrastructure for encoding/parsing.
     /// <para>
     /// Thread-safety: <see cref="Subscribe{T}"/> and the returned unsubscribe action may
-    /// be called from any thread. <see cref="SendAsync{T}"/> is thread-safe and re-entrant.
+    /// be called from any thread. <see cref="SendAsync{T}(T, byte, byte, byte)"/> is thread-safe and re-entrant.
     /// Callbacks (<see cref="FrameReceived"/>, typed subscribers) are invoked on the
     /// transport's receive thread — do not block inside them.
     /// </para>
@@ -150,6 +181,15 @@ namespace StructFrame.Sdk
         private readonly IBufferReceiveTransport? _bufferReceiveTransport;
         private readonly EventHandler<Exception> _onErrorOccurred;
         private readonly EventHandler _onConnectionClosed;
+
+        // Optional SystemNode. Its reader is _reader; _nodeLock serializes the receive path, the
+        // poll timer and sends through the node.
+        private readonly SystemNode? _node;
+        private readonly int _pollIntervalMs;
+        private readonly object _nodeLock = new object();
+        private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+        private Timer? _pollTimer;
+        private (int Attempted, int Written) _lastWrite;
 
         // Send queue infrastructure (only used when StrictOrdering is enabled)
         private Channel<QueuedMessage>? _sendQueue;
@@ -205,7 +245,18 @@ namespace StructFrame.Sdk
             _messageHandlers = new Dictionary<ushort, IMessageHandler[]>();
 
             _encoder = new FrameEncoder(_profile);
-            _reader = new AccumulatingReader(_profile, config.BufferSize, config.GetMessageInfo);
+            if (config.Node != null)
+            {
+                SdkNodeConfig n = config.Node;
+                _node = new SystemNode(_profile, config.GetMessageInfo, NodeWrite, n.SysId, n.CompId, n.WireHash,
+                                       n.MaxPeers, config.BufferSize, n.Heartbeat);
+                _pollIntervalMs = Math.Max(1, n.PollIntervalMs);
+                _reader = _node.Reader;
+            }
+            else
+            {
+                _reader = new AccumulatingReader(_profile, config.BufferSize, config.GetMessageInfo);
+            }
             _bufferSize = config.BufferSize;
             _strictOrdering = config.StrictOrdering;
 
@@ -233,8 +284,42 @@ namespace StructFrame.Sdk
         public ProfileConfig Profile => _profile;
 
         /// <summary>
+        /// The <see cref="SystemNode"/> this SDK owns (<see cref="StructFrameSdkConfig.Node"/>), or null.
+        /// Read its peers and set its events here; drive it through the SDK (<see cref="Poll"/>,
+        /// <see cref="SendAsync{T}(T)"/>), which serializes it with the receive path. Node events run
+        /// on the receive thread or the poll timer with that lock held: do not block in them.
+        /// </summary>
+        public SystemNode? Node => _node;
+
+        /// <summary>Reader diagnostics (a snapshot).</summary>
+        public ParserDiagnostics Diagnostics
+        {
+            get
+            {
+                lock (_nodeLock)
+                {
+                    return _reader.Diagnostics;
+                }
+            }
+        }
+
+        /// <summary>Reader diagnostics plus the node's rx/tx and peer counters, or null without a node.</summary>
+        public NodeDiagnostics? NodeDiagnostics
+        {
+            get
+            {
+                if (_node == null) return null;
+                lock (_nodeLock)
+                {
+                    return _node.Diagnostics;
+                }
+            }
+        }
+
+        /// <summary>
         /// Connect to the transport. When strict ordering is enabled,
-        /// starts the background send queue consumer.
+        /// starts the background send queue consumer. With a node, starts the timer that
+        /// polls it.
         /// </summary>
         public async Task ConnectAsync()
         {
@@ -243,18 +328,107 @@ namespace StructFrame.Sdk
                 await _transport.ConnectAsync();
             }
             if (_strictOrdering) StartSendQueue();
+            if (_node != null)
+            {
+                lock (_nodeLock)
+                {
+                    _pollTimer ??= new Timer(_ => PollFromTimer(), null, _pollIntervalMs, _pollIntervalMs);
+                }
+            }
             Log("Connected");
         }
 
         /// <summary>
-        /// Disconnect from the transport. Stops the strict-ordering send queue (if active)
-        /// before disconnecting so in-flight queued messages are cancelled cleanly.
+        /// Disconnect from the transport. Stops the node's poll timer (if any) and the
+        /// strict-ordering send queue (if active) before disconnecting so in-flight queued
+        /// messages are cancelled cleanly.
         /// </summary>
         public async Task DisconnectAsync()
         {
+            StopPollTimer();
             if (_strictOrdering) await StopSendQueueAsync();
             await _transport.DisconnectAsync();
             Log("Disconnected");
+        }
+
+        /// <summary>
+        /// Run the node's timers now (the poll timer does this on its own while connected).
+        /// <paramref name="nowMs"/> defaults to the SDK's monotonic millisecond clock. No-op without a node.
+        /// </summary>
+        public void Poll(uint? nowMs = null)
+        {
+            if (_node == null) return;
+            lock (_nodeLock)
+            {
+                _node.Poll(nowMs ?? NowMs());
+            }
+        }
+
+        private uint NowMs() => unchecked((uint)_clock.ElapsedMilliseconds);
+
+        private void PollFromTimer()
+        {
+            try
+            {
+                lock (_nodeLock)
+                {
+                    // A callback already queued when the timer stopped must not poll.
+                    if (_pollTimer == null || _node == null) return;
+                    _node.Poll(NowMs());
+                }
+            }
+            catch (Exception ex)
+            {
+                // Keep polling; surface the fault.
+                RaiseError(ex);
+            }
+        }
+
+        private void StopPollTimer()
+        {
+            Timer? timer;
+            lock (_nodeLock)
+            {
+                timer = _pollTimer;
+                _pollTimer = null;
+            }
+            timer?.Dispose();
+        }
+
+        // The node's write callback (called with _nodeLock held): a synchronous send through the
+        // SDK's own send path. "Would block" is any failed or short write.
+        private bool NodeWrite(byte[] frame)
+        {
+            int written = 0;
+            try
+            {
+                written = SendFramedBytesAsync(frame).GetAwaiter().GetResult().BytesWritten;
+            }
+            catch (Exception ex)
+            {
+                RaiseError(ex);
+            }
+            _lastWrite = (frame.Length, written);
+            return written == frame.Length;
+        }
+
+        // Send an application message through the node: it takes the node's next sequence number
+        // and identity, shared with the node's system messages. Runs on the thread pool because
+        // the node's write is synchronous.
+        private Task<SendResult> SendViaNodeAsync(SystemNode node, IStructFrameMessage message)
+        {
+            return Task.Run(() =>
+            {
+                SendResult result;
+                lock (_nodeLock)
+                {
+                    _lastWrite = (0, 0);
+                    bool ok = node.Send(message);
+                    result = new SendResult(ok, _lastWrite.Attempted, _lastWrite.Written);
+                }
+                Log($"Sent message ID {message.GetMsgId()}, {result.AttemptedBytes} bytes total");
+                return result;
+            });
         }
 
         /// <summary>
@@ -373,8 +547,30 @@ namespace StructFrame.Sdk
         }
 
         /// <summary>
+        /// Send a message without explicit header fields. With a node
+        /// (<see cref="StructFrameSdkConfig.Node"/>) the frame takes the node's next sequence
+        /// number and its SysId/CompId, shared with its heartbeats; without one it is sent with
+        /// seq, sysId and compId 0, as before. Pass the header fields explicitly to bypass the node.
+        /// </summary>
+        public Task<SendResult> SendAsync<T>(T message) where T : IStructFrameMessage<T>
+        {
+            return SendRawAsync(message);
+        }
+
+        /// <summary>
+        /// Send any <see cref="IStructFrameMessage"/> without explicit header fields; see
+        /// <see cref="SendAsync{T}(T)"/>.
+        /// </summary>
+        public Task<SendResult> SendRawAsync(IStructFrameMessage message)
+        {
+            SystemNode? node = _node;
+            if (node != null) return SendViaNodeAsync(node, message);
+            return SendRawAsync(message, 0, 0, 0);
+        }
+
+        /// <summary>
         /// Send any <see cref="IStructFrameMessage"/> (including non-generic wrappers).
-        /// Prefer <see cref="SendAsync{T}"/> for normal messages.
+        /// Prefer <see cref="SendAsync{T}(T, byte, byte, byte)"/> for normal messages.
         /// </summary>
         public async Task<SendResult> SendRawAsync(IStructFrameMessage message, byte seq = 0, byte sysId = 0, byte compId = 0)
         {
@@ -504,6 +700,28 @@ namespace StructFrame.Sdk
         private void HandleIncomingData(ReadOnlyMemory<byte> data)
         {
             if (_disposed) return;
+            if (_node != null)
+            {
+                // System messages (heartbeats, ...) are handled by the node, before any
+                // application dispatch; only valid application frames come back.
+                List<FrameMsgInfo> frames;
+                lock (_nodeLock)
+                {
+                    if (MemoryMarshal.TryGetArray(data, out ArraySegment<byte> seg) && seg.Array != null)
+                    {
+                        frames = _node.Feed(seg.Array, seg.Offset, seg.Count, NowMs());
+                    }
+                    else
+                    {
+                        frames = _node.Feed(data.ToArray(), NowMs());
+                    }
+                }
+                foreach (var frame in frames)
+                {
+                    ProcessFrame(frame);
+                }
+                return;
+            }
             if (MemoryMarshal.TryGetArray(data, out ArraySegment<byte> segment) && segment.Array != null)
             {
                 _reader.AddData(segment.Array, segment.Offset, segment.Count);
@@ -672,7 +890,10 @@ namespace StructFrame.Sdk
             Log("Transport closed");
             ConnectionClosed?.Invoke(this, EventArgs.Empty);
             if (_strictOrdering) _ = StopSendQueueAsync();
-            _reader.Reset();
+            lock (_nodeLock)
+            {
+                _reader.Reset();
+            }
         }
 
         private void StartSendQueue()
@@ -792,6 +1013,7 @@ namespace StructFrame.Sdk
                     }
                     _transport.ErrorOccurred -= _onErrorOccurred;
                     _transport.ConnectionClosed -= _onConnectionClosed;
+                    StopPollTimer();
 
                     if (_strictOrdering)
                     {

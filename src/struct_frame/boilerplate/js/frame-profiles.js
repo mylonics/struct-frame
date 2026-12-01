@@ -378,7 +378,7 @@ function isSystemCandidate(config, frame) {
 function emptyDiagnostics() {
     return {
         cntCrcFailures: 0, cntSyncRecoveries: 0, cntFailedBytes: 0, cntLenErrors: 0, cntSeqGaps: 0,
-        cntSystemFrames: 0, cntSystemRejected: 0,
+        cntSystemFrames: 0, cntSystemRejected: 0, cntValidFrames: 0,
     };
 }
 /**
@@ -739,10 +739,13 @@ class AccumulatingReader {
     next() {
         for (;;) {
             const result = this.nextFrame();
-            if (result.valid && result.isSystem) {
-                this.countSystemFrame(result);
-                if (!this.deliverSystemFrames)
-                    continue;
+            if (result.valid) {
+                this._diagnostics.cntValidFrames++;
+                if (result.isSystem) {
+                    this.countSystemFrame(result);
+                    if (!this.deliverSystemFrames)
+                        continue;
+                }
                 result.diagnostics = { ...this._diagnostics };
             }
             return result;
@@ -932,12 +935,15 @@ class AccumulatingReader {
      */
     pushByte(byte) {
         const result = this.pushByteInner(byte);
-        if (result.valid && result.isSystem) {
-            this.countSystemFrame(result);
-            if (!this.deliverSystemFrames) {
-                const hidden = (0, frame_base_1.createFrameMsgInfo)();
-                hidden.status = frame_base_1.FrameMsgStatus.WaitingForStart;
-                return this.withDiagnostics(hidden);
+        if (result.valid) {
+            this._diagnostics.cntValidFrames++;
+            if (result.isSystem) {
+                this.countSystemFrame(result);
+                if (!this.deliverSystemFrames) {
+                    const hidden = (0, frame_base_1.createFrameMsgInfo)();
+                    hidden.status = frame_base_1.FrameMsgStatus.WaitingForStart;
+                    return this.withDiagnostics(hidden);
+                }
             }
             result.diagnostics = { ...this._diagnostics };
         }

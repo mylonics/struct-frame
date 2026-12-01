@@ -4,9 +4,9 @@ This is the working plan for the struct-frame native tools. It is written so an 
 can pick up the next phase without the conversation that produced it. Read sections 1 to 4 before
 starting any phase.
 
-- Last updated: 2026-11-24 (C2 implemented; see 5.6).
+- Last updated: 2026-12-01 (E implemented; see 6.10).
 - Base commit: `6c5730d` on branch `new_version` (feat!: native schema language, defaults, system
-  frames and wire hash). C2 is uncommitted work on top of `612a541`.
+  frames and wire hash). C2 is commit `36c385c`; E is on top of it.
 
 ## Contents
 
@@ -37,8 +37,8 @@ and the cross-language node test harness that RPC reuses.
 | B | Array/struct/byte defaults, `reset`/`is_default`/per-field helpers in all 7 languages | Done |
 | C | Built-in `sf_system` schema, system frames on start byte `0x79`, `WIRE_HASH`, vectors, goldens, fuzz, Wireshark, docs | Done; framing replaced by C2 |
 | C2 | System messages carried as application message id 0 in any profile | Done (C# not compiled; see 5.6) |
-| **E** | `SystemNode` runtime + heartbeat, 7 languages | **Next** |
-| F1 | Ping responder (7) + latency initiator (5 host languages) | Not started |
+| E | `SystemNode` runtime + heartbeat, 7 languages | Done (C# not compiled; see 6.10) |
+| **F1** | Ping responder (7) + latency initiator (5 host languages) | **Next** |
 | D | RPC: `service` codegen, server (7), client (5 host languages) | Not started; `service` is error `SF0390` in `schema/lower.py:657` |
 | F2 | PRBS, throughput/integrity, `struct-frame link-test` CLI | Not started |
 | A6 | VS Code extension parser port | Not started |
@@ -625,6 +625,52 @@ order and counter values. Add Hypothesis properties:
 - A section in conformance § 9: the heartbeat cadence, peer rules and event definitions, so
   third-party implementations match.
 - A new section in `coverage_spec.py`.
+
+### 6.10 As built (2026-12-01)
+
+Decisions taken while implementing; they supersede the text above where it differs. The node
+spec is conformance § 9.5; the driver formats are `tests/node/README.md`.
+
+- **Peer tracking always runs;** `enabled` controls sending only (so a monitor can track peers
+  without sending).
+- **A refused heartbeat uses up its counter** (peers count it as lost) but no sequence number;
+  application and system frames advance the tx sequence only on a successful write.
+- **`poll` order:** peer timeouts (insertion order) first, then the heartbeat. A peer that
+  advertises interval 0 never times out.
+- **Event order** for a known peer: restart, `state_change`, `schema_mismatch` (only when the
+  peer's hash changed and now mismatches), `peer_up` if it was down. A new peer: `peer_up`, then
+  the mismatch check. Received `LinkStats` from an unknown node is ignored.
+- **Scripts** are written in `tests/node/scripts.py` and expanded to raw `feed`/`poll` scripts
+  (committed, `--check`ed), so drivers need no frame building. 13 scenarios cover 6.5's list.
+  The `diag` line leaves out `sync_recoveries`/`failed_bytes` (runtimes may resync malformed
+  input in different steps).
+- **`cnt_valid_frames`:** every valid frame the reader produces, system messages included even
+  when hidden; in all 7 runtimes and as the 6th value of the stream drivers' `-1` row.
+- **Relay harness:** `tests/harness/relay.py` plus a harness per language; `test_relay_harness.py`
+  pairs each language with Python and with itself (total drop, restart, a seeded faulty link).
+  It is a pytest file and is **not** registered in `run_tests.py`/`TestRunner.cs`/the Rust test
+  main; `test_all.py` runs it through the standalone pytest step.
+- **SDKs:** Python (sync: poll thread; async: poll task with an outbox), TS/JS (`setInterval`,
+  `unref`'d), C++ (`NodeMaxPeers` template parameter, user-driven `Poll`, `ParseBuffer` rebased
+  onto `AccumulatingReader`), C# (`System.Threading.Timer`), Rust (`enable_node`, user-driven
+  `poll`, `send_via_node`). With a node and no explicit seq/sys/comp, `send` uses the node's
+  sequence and identity; explicit header fields bypass it. Without a node every SDK behaves as
+  before, except that the C++ SDK now hides system messages like every other reader instead of
+  dispatching them under their SYS_MSG_ID.
+- **C/C++ nodes** `#error`/`static_assert` under `SF_DISABLE_SYSTEM_FRAMES`. The C node wraps the
+  `sf_system` include in `push_macro`/`pop_macro` because that header `#define`s
+  `get_message_info`.
+- **Heartbeats stay off by default** (12.1 unchanged).
+- **Follow-ups:**
+  - C# `SdkInterfaceGen` emits `Send{Msg}(msg, byte seq = 0, ...)`, which always passes header
+    fields and so bypasses the node's sequence. Switch to `byte?` parameters (node when all null)
+    and regenerate the IR goldens.
+  - C# `RequestAsync` uses the node's sequence while Python's `request` passes seq 0 explicitly;
+    align when RPC (D) lands.
+  - The C# node, harness, SDK and drivers were never compiled here (no .NET on the Mac); they
+    were checked by Python transliteration. Run `tests/test_node_cross_lang.py`,
+    `test_relay_harness.py`, `test_csharp_sdk_node.py` with dotnet before relying on them.
+  - Windows paths of the C, C++ and Rust harnesses are uncompiled.
 
 ---
 

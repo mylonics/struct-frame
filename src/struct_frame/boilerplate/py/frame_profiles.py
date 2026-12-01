@@ -1123,10 +1123,12 @@ class AccumulatingReader:
         """
         while True:
             result = self._next_frame()
-            if result.valid and result.is_system:
-                self._count_system_frame(result)
-                if not self._deliver_system:
-                    continue
+            if result.valid:
+                self._diag.cnt_valid_frames += 1
+                if result.is_system:
+                    self._count_system_frame(result)
+                    if not self._deliver_system:
+                        continue
             return result
 
     def _count_system_frame(self, result: FrameMsgInfo) -> None:
@@ -1313,10 +1315,12 @@ class AccumulatingReader:
         System messages are returned only with deliver_system_frames=True.
         """
         result = self._push_byte(byte)
-        if result.valid and result.is_system:
-            self._count_system_frame(result)
-            if not self._deliver_system:
-                return self._status_result(FrameMsgStatus.WAITING_FOR_START)
+        if result.valid:
+            self._diag.cnt_valid_frames += 1
+            if result.is_system:
+                self._count_system_frame(result)
+                if not self._deliver_system:
+                    return self._status_result(FrameMsgStatus.WAITING_FOR_START)
         return result
 
     def _push_byte(self, byte: int) -> FrameMsgInfo:
@@ -1660,6 +1664,7 @@ class AccumulatingReader:
             cnt_seq_gaps=self._diag.cnt_seq_gaps,
             cnt_system_frames=self._diag.cnt_system_frames,
             cnt_system_rejected=self._diag.cnt_system_rejected,
+            cnt_valid_frames=self._diag.cnt_valid_frames,
         )
 
     def reset_diagnostics(self) -> None:

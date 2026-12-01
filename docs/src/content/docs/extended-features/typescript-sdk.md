@@ -50,6 +50,35 @@ await sdk.send(new Status({ value: 1 }));
 
 `onError` receives transport errors, exceptions thrown by handlers and deserialization failures; without it they are only logged when `debug: true`.
 
+`send` and `sendRaw` take optional `{ seq, sysId, compId }` for profiles that carry those fields (`sdk.send(msg, { seq: 5 })` or `sdk.send(msg, msgId, { seq: 5 })`). `sdk.diagnostics` returns a snapshot of the receive counters (CRC failures, length errors, sequence gaps, system frames).
+
+## Heartbeat
+
+Pass `node` to let the SDK own a `SystemNode` (see [Heartbeat](/struct-frame/extended-features/heartbeat/)). Received system messages go to the node before any message-id dispatch, and application messages reach `subscribe` handlers as before. While connected, a `setInterval` timer drives the heartbeat. The timer stops on `disconnect()` or when the transport closes. Frames go out through the SDK's transport, and `send` uses the node's transmit sequence unless you pass `seq`.
+
+```typescript no-compile
+import { WIRE_HASH } from './generated/ts/status.structframe';
+
+const sdk = new StructFrameSdk({
+    transport, profile: ProfileNetworkConfig, getMessageInfo,
+    node: {
+        sysId: 1, compId: 1, wireHash: WIRE_HASH,
+        heartbeat: { enabled: true, intervalMs: 1000, statsEvery: 10 },
+        events: {
+            onPeerUp: (p) => console.log(`peer ${p.sysId}/${p.compId} up`),
+            onPeerDown: (p) => console.log(`peer ${p.sysId}/${p.compId} down`),
+            onSchemaMismatch: (p, hash) => console.warn(`peer ${p.sysId} has schema ${hash}`),
+        },
+    },
+});
+await sdk.connect();
+
+sdk.node!.state = NodeState.Active;   // reported in the heartbeats
+console.log(sdk.node!.peers, sdk.diagnostics);
+```
+
+Options: `pollIntervalMs` (timer period, default 10 ms) and `clock` (a millisecond clock; defaults to `performance.now()`). A node frame written while the transport is disconnected is refused and uses no sequence number. Without `node` the SDK ignores system messages and behaves as before.
+
 ## Transports
 
 ### UDP

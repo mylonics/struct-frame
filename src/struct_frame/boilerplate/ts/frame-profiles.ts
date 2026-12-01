@@ -519,7 +519,7 @@ function isSystemCandidate(config: FrameProfileConfig, frame: Uint8Array): boole
 function emptyDiagnostics(): ParserDiagnostics {
     return {
         cntCrcFailures: 0, cntSyncRecoveries: 0, cntFailedBytes: 0, cntLenErrors: 0, cntSeqGaps: 0,
-        cntSystemFrames: 0, cntSystemRejected: 0,
+        cntSystemFrames: 0, cntSystemRejected: 0, cntValidFrames: 0,
     };
 }
 
@@ -842,6 +842,8 @@ export enum AccumulatingReaderState {
  * - cntSystemFrames:  Valid system messages (id-0 frames), delivered or hidden.
  * - cntSystemRejected: Id-0 frames dropped because their SYS_MSG_ID is unknown or
  *                     their length is outside the message's limits.
+ * - cntValidFrames:   Valid frames received (application frames and system
+ *                     messages, whether or not system messages are delivered).
  */
 export type ParserDiagnostics = FrameParserDiagnostics;
 
@@ -994,9 +996,12 @@ export class AccumulatingReader {
     next(): FrameMsgInfo {
         for (;;) {
             const result = this.nextFrame();
-            if (result.valid && result.isSystem) {
-                this.countSystemFrame(result);
-                if (!this.deliverSystemFrames) continue;
+            if (result.valid) {
+                this._diagnostics.cntValidFrames++;
+                if (result.isSystem) {
+                    this.countSystemFrame(result);
+                    if (!this.deliverSystemFrames) continue;
+                }
                 result.diagnostics = { ...this._diagnostics };
             }
             return result;
@@ -1203,12 +1208,15 @@ export class AccumulatingReader {
      */
     pushByte(byte: number): FrameMsgInfo {
         const result = this.pushByteInner(byte);
-        if (result.valid && result.isSystem) {
-            this.countSystemFrame(result);
-            if (!this.deliverSystemFrames) {
-                const hidden = createFrameMsgInfo();
-                hidden.status = FrameMsgStatus.WaitingForStart;
-                return this.withDiagnostics(hidden);
+        if (result.valid) {
+            this._diagnostics.cntValidFrames++;
+            if (result.isSystem) {
+                this.countSystemFrame(result);
+                if (!this.deliverSystemFrames) {
+                    const hidden = createFrameMsgInfo();
+                    hidden.status = FrameMsgStatus.WaitingForStart;
+                    return this.withDiagnostics(hidden);
+                }
             }
             result.diagnostics = { ...this._diagnostics };
         }

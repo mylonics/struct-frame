@@ -91,6 +91,7 @@ export default defineConfig({
             { label: 'C# SDK', slug: 'extended-features/csharp-sdk' },
             { label: 'Rust SDK', slug: 'extended-features/rust-sdk' },
             { label: 'System Messages', slug: 'extended-features/system-frames' },
+            { label: 'Heartbeat and Nodes', slug: 'extended-features/heartbeat' },
             {
               label: 'Advanced Features',
               slug: 'extended-features/custom-features',

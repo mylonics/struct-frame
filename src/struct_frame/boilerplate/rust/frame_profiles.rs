@@ -1084,6 +1084,11 @@ impl AccumulatingReader {
         self.diagnostics
     }
 
+    /// The profile this reader parses.
+    pub fn config(&self) -> &ProfileConfig {
+        &self.config
+    }
+
     /// Reset all diagnostic counters to zero.
     pub fn reset_diagnostics(&mut self) {
         self.diagnostics = ParserDiagnostics::default();
@@ -1555,6 +1560,7 @@ impl AccumulatingReader {
 
         if result.valid {
             let frame_size = result.frame_size;
+            self.diagnostics.cnt_valid_frames += 1;
             if result.is_system {
                 self.diagnostics.cnt_system_frames += 1;
             }

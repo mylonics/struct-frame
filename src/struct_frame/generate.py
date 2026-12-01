@@ -454,7 +454,7 @@ def output_path(args, lang):
 DEFAULT_PY_PACKAGE = 'structframe'
 # Modules of the Python runtime inside that package; schema packages cannot reuse them.
 PY_RUNTIME_MODULES = ('frame_base', 'frame_headers', 'payload_types', 'frame_profiles',
-                      'struct_frame_sdk', 'system_frames')
+                      'struct_frame_sdk', 'system_frames', 'system_node')
 
 
 # Generation hash file name

@@ -3,7 +3,7 @@
  * "<msg_id> <payload_len> <fnv1a>" line per valid frame. Uses the same message table as
  * tests/fuzz/corpus.py. With a 4th argument `system` the reader delivers system messages (id-0
  * frames), printed with their SYS_MSG_ID + 65536, and a final "-1 <cnt_system_frames> <cnt_system_rejected> <cnt_crc_failures>
- * <cnt_seq_gaps>" line follows. */
+ * <cnt_seq_gaps> <cnt_valid_frames>" line follows. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -73,8 +73,8 @@ int main(int argc, char** argv) {
                                 fnv1a(m.msg_data, m.msg_len));
         }
     }
-    if (deliver) printf("-1 %u %u %u %u\n", reader.diagnostics.cnt_system_frames,
+    if (deliver) printf("-1 %u %u %u %u %u\n", reader.diagnostics.cnt_system_frames,
                         reader.diagnostics.cnt_system_rejected, reader.diagnostics.cnt_crc_failures,
-                        reader.diagnostics.cnt_seq_gaps);
+                        reader.diagnostics.cnt_seq_gaps, reader.diagnostics.cnt_valid_frames);
     return 0;
 }

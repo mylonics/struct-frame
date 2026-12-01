@@ -1251,9 +1251,12 @@ static inline frame_msg_info_t accumulating_reader_next(accumulating_reader_t* r
 {
     for (;;) {
         frame_msg_info_t result = _acc_next_frame(reader);
-        if (result.valid && result.is_system) {
-            reader->diagnostics.cnt_system_frames++;
-            if (!reader->deliver_system_frames) continue;
+        if (result.valid) {
+            reader->diagnostics.cnt_valid_frames++;
+            if (result.is_system) {
+                reader->diagnostics.cnt_system_frames++;
+                if (!reader->deliver_system_frames) continue;
+            }
         }
         return result;
     }
@@ -1501,6 +1504,7 @@ static inline frame_msg_info_t _acc_push_byte(accumulating_reader_t* reader, uin
 static inline frame_msg_info_t accumulating_reader_push_byte(accumulating_reader_t* reader, uint8_t byte)
 {
     frame_msg_info_t result = _acc_push_byte(reader, byte);
+    if (result.valid) reader->diagnostics.cnt_valid_frames++;
     if (result.valid && result.is_system) {
         reader->diagnostics.cnt_system_frames++;
         if (!reader->deliver_system_frames) {
