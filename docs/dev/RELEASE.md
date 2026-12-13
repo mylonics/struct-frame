@@ -59,7 +59,7 @@ The release process has been consolidated into a streamlined workflow that requi
 │    - Bumps version in pyproject.toml                           │
 │    - Generates CHANGELOG.md entry from git history             │
 │    - Creates PR to develop branch                              │
-│    - PR title: "feat: Bump version to X.Y.Z [release]"         │
+│    - PR title: "chore: Bump version to X.Y.Z [release]"        │
 │    - Auto-merge enabled (SQUASH)                               │
 └────────────────────────┬────────────────────────────────────────┘
                          │
@@ -165,31 +165,50 @@ This project follows [Semantic Versioning](https://semver.org/):
 The `CHANGELOG.md` follows the [Keep a Changelog](https://keepachangelog.com/) format and is automatically generated using [git-changelog](https://github.com/pawamoy/git-changelog).
 
 The workflow automatically:
-1. Parses commit messages since the last release
-2. Categorizes commits into sections (Added, Fixed, Changed, etc.) based on commit message prefixes
-3. Generates a new version entry with:
-   - Links to commits and comparisons
-   - Organized sections based on conventional commits
-   - Release date
-4. Inserts the new entry at the `<!-- insertion marker -->` in the CHANGELOG.md
+1. Runs `git-changelog --in-place --convention conventional --bump vX.Y.Z`, which reads the
+   commits since the last tag and inserts only the new version's section at the
+   `<!-- insertion marker -->`. Earlier sections are left as they are, so hand edits survive.
+2. Runs `.github/scripts/changelog_other_changes.py`, which adds an "Other changes" list for
+   commits git-changelog skipped: subjects with no conventional type, and, when the section
+   would otherwise be empty, `docs:`/`ci:`/`test:`/`chore:` commits.
+3. Shows the new section in the bump PR so it can be reviewed (and edited) before merging.
 
 **Commit Message Conventions:**
 
-For best results, use conventional commit prefixes:
-- `feat:` or `add:` → Added section
-- `fix:` → Fixed section  
-- `change:` or `refactor:` → Changed section
-- `remove:` or `delete:` → Removed section
-- `docs:` → Documented section
-- `merge:` → Merged section
+Commits on `develop` are squash-merged PRs, so the **PR title becomes the commit subject** and
+the changelog entry. Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+| Type | Changelog section |
+|------|-------------------|
+| `feat:` | Features |
+| `fix:` | Bug Fixes |
+| `perf:` | Performance Improvements |
+| `refactor:` | Code Refactoring |
+| `docs:`, `test:`, `ci:`, `build:`, `chore:` | not listed (only under "Other changes" when a release has nothing else) |
+
+Add `!` after the type (`feat!:`, `fix(cpp)!:`) for a breaking change and explain it in a
+`BREAKING CHANGE:` footer. An optional scope names the area: `c`, `cpp`, `py`, `ts`, `js`,
+`csharp`, `rust`, `graphql`, `gen`, `schema`, `framing`, `sdk`, `cli`, `docs`, `ci`, `tests`,
+`vscode`, `wireshark`.
 
 **Example:**
 ```bash
-git commit -m "feat: add new serialization feature"
-git commit -m "fix: resolve buffer overflow in C parser"
+git commit -m "feat(schema): add field default values"
+git commit -m "fix(c): resolve buffer overflow in the frame parser"
 ```
 
-The `[Unreleased]` section can be manually maintained for planned changes and will be preserved during releases.
+### Commit History
+
+`develop` and `main` have a linear history, with no merge commits. There is one commit per
+change, and each release is a single `chore(release): vX.Y.Z` (or `chore: Bump version to
+X.Y.Z [release]`) commit, which the `vX.Y.Z` tag points at. `main` is always `develop` at its
+latest release.
+
+The history was rewritten in December 2026 to reach this shape: merged PR branches and
+work-in-progress commits were squashed into one commit per change, weak messages were
+rewritten, and every release tag was moved to the new commit whose tree is byte-identical to
+the released code. Commit hashes from before the rewrite (in old PRs, issues or links) no
+longer exist on any branch. Look the change up by its PR number instead.
 
 ## Manual Release (Alternative)
 
@@ -204,19 +223,20 @@ version = "0.0.51"
 
 ### 2. Update Changelog
 
-Add a new section to `CHANGELOG.md`:
-```markdown
-## [0.0.51] - 2026-01-05
-
-### Changed
-- Description of changes
+Generate the new section the same way the workflow does (the heading must name the `v`-prefixed
+tag, or later `--in-place` runs won't recognise it):
+```bash
+pip install "git-changelog>=2.9,<3"
+git-changelog --in-place --output CHANGELOG.md --convention conventional \
+  --provider github --bump v0.0.51
+python .github/scripts/changelog_other_changes.py CHANGELOG.md v0.0.51
 ```
 
 ### 3. Commit Changes
 
 ```bash
 git add pyproject.toml CHANGELOG.md
-git commit -m "Bump version to 0.0.51"
+git commit -m "chore(release): v0.0.51"
 git push
 ```
 
