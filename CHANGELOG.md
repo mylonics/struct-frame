@@ -12,13 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
-- **Breaking:** the generated C# project targets `net10.0` only; .NET 8 and 9 are no longer built or tested. .NET 11 apps consume the net10.0 build, and `-p:TargetFrameworks=...` or a `Directory.Build.props` builds other frameworks (#384) ([dc6f639](https://github.com/mylonics/struct-frame/commit/dc6f63931dcde4ecea82708c367b9d7be658f997) by Rijesh Augustine).
-- generated C# project writes `StructFrame.xml` for IntelliSense, pins `System.IO.Ports` 10.0.0 and `NetCoreServer` 8.0.7, and sets `ContinuousIntegrationBuild` on Azure Pipelines (#384) ([dc6f639](https://github.com/mylonics/struct-frame/commit/dc6f63931dcde4ecea82708c367b9d7be658f997) by Rijesh Augustine).
-
-### Bug Fixes
-
-- generated C# project no longer references `Microsoft.SourceLink.GitHub` 8.x, which pulled in `Microsoft.Build.Tasks.Git` 8.0.0 (NU1902, GHSA-23fw-v26w-5fgq); the .NET SDK's built-in Source Link is used instead (#384) ([dc6f639](https://github.com/mylonics/struct-frame/commit/dc6f63931dcde4ecea82708c367b9d7be658f997) by Rijesh Augustine).
-- release workflow lists conventional-commit PRs in the changelog and links the `v`-prefixed release tag (#384) ([dc6f639](https://github.com/mylonics/struct-frame/commit/dc6f63931dcde4ecea82708c367b9d7be658f997) by Rijesh Augustine).
+- **Breaking:** **csharp:** target net10.0 only and drop sourcelink package (#384) ([93cb694](https://github.com/mylonics/struct-frame/commit/93cb69475f088f463624757e607fb348f4e64e63) by Rijesh Augustine).
 
 ## [v0.11.0](https://github.com/mylonics/struct-frame/releases/tag/v0.11.0) - 2026-11-12
 
@@ -26,504 +20,630 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
-- bring the VS Code extension into the repo and share language facts with it (#382) ([94a6e34](https://github.com/mylonics/struct-frame/commit/94a6e3421756c7fd3676b30523c2ab8f4a5585c5) by Rijesh Augustine).
-- **Breaking:** CLI overhaul, cross-language API helpers, Python package layout (#381) ([c716c08](https://github.com/mylonics/struct-frame/commit/c716c085e09d46ea101e0119d1f55e45b519d8bf) by Rijesh Augustine).
+- **vscode:** bring extension into the repo, share language facts (#382) ([2e39a22](https://github.com/mylonics/struct-frame/commit/2e39a22fb967406d5d5ad35c1e76ade030ef2f10) by Rijesh Augustine).
+- **Breaking:** overhaul cli, add api helpers and python package layout (#381) ([3422a12](https://github.com/mylonics/struct-frame/commit/3422a12c026aece97a0ecf34eaa29a7321ca814e) by Rijesh Augustine).
 
 ## [v0.10.10](https://github.com/mylonics/struct-frame/releases/tag/v0.10.10) - 2026-11-12
 
 <small>[Compare with v0.10.9](https://github.com/mylonics/struct-frame/compare/v0.10.9...v0.10.10)</small>
 
-### Fixed
+### Features
 
-- Fixes (#379) ([5896bd0](https://github.com/mylonics/struct-frame/commit/5896bd0f4d1e1bdcbef2f2928ecf40c44febbcad) by Rijesh Augustine).
+- docs-aware cache, acronym-aware naming and schema diff (#376) ([96163d7](https://github.com/mylonics/struct-frame/commit/96163d7f0a902ca73eb49d4d605a11ba808f15c8) by Rijesh Augustine).
+
+### Bug Fixes
+
+- **Breaking:** harden generator validation and cross-language runtimes (#379) ([4ce7501](https://github.com/mylonics/struct-frame/commit/4ce75019c00506c60d544f1c2bfcde9b2b7dc1fa) by Rijesh Augustine).
+- support wire evolution of variants in trimmed oneofs (#377) ([5311dbd](https://github.com/mylonics/struct-frame/commit/5311dbd1b8432cb23caf9f2e297d7bc56b933e5c) by Rijesh Augustine).
 
 ## [v0.10.9](https://github.com/mylonics/struct-frame/releases/tag/v0.10.9) - 2026-10-06
 
 <small>[Compare with v0.10.8](https://github.com/mylonics/struct-frame/compare/v0.10.8...v0.10.9)</small>
 
+### Features
+
+- **cpp:** accept std::array and std::span buffers in c++ apis (#373) ([7efa51c](https://github.com/mylonics/struct-frame/commit/7efa51c03f10c33e5e890a06c284018f62d0b5ad) by Rijesh Augustine).
+
 ## [v0.10.8](https://github.com/mylonics/struct-frame/releases/tag/v0.10.8) - 2026-09-08
 
 <small>[Compare with v0.10.7](https://github.com/mylonics/struct-frame/compare/v0.10.7...v0.10.8)</small>
 
-### Fixed
+### Bug Fixes
 
-- fixing_one_of_with_default (#370) ([c3b44ff](https://github.com/mylonics/struct-frame/commit/c3b44ff403ad5c83acbc21c185ea9e286d331ab0) by Rijesh Augustine).
+- serialize oneofs by discriminator, not first non-null (#370) ([e646a2f](https://github.com/mylonics/struct-frame/commit/e646a2fe352b45cd42150c8b7d91586b6bddc797) by Rijesh Augustine).
 
 ## [v0.10.7](https://github.com/mylonics/struct-frame/releases/tag/v0.10.7) - 2026-09-01
 
 <small>[Compare with v0.10.6](https://github.com/mylonics/struct-frame/compare/v0.10.6...v0.10.7)</small>
 
-### Fixed
+### Bug Fixes
 
-- Fixing ts lint issue (#368) ([77cb7a1](https://github.com/mylonics/struct-frame/commit/77cb7a1ca24475c6b043be326e7e3baac542830e) by Rijesh Augustine).
+- **ts:** send websocket data as an arraybuffer-backed view (#368) ([a234f8c](https://github.com/mylonics/struct-frame/commit/a234f8c366721a0399f79b318a48d04e7c877a94) by Rijesh Augustine).
 
 ## [v0.10.6](https://github.com/mylonics/struct-frame/releases/tag/v0.10.6) - 2026-08-07
 
 <small>[Compare with v0.10.5](https://github.com/mylonics/struct-frame/compare/v0.10.5...v0.10.6)</small>
 
-### Fixed
+### Bug Fixes
 
-- Fix csproj issue (#366) ([c77a2c8](https://github.com/mylonics/struct-frame/commit/c77a2c890783784e63e667e3930fb5bc9e90bbaa) by Rijesh Augustine).
+- **csharp:** keep obj/bin out of the generated csproj build (#366) ([4de38f6](https://github.com/mylonics/struct-frame/commit/4de38f65e579012b62625b452501195e257cef8f) by Rijesh Augustine).
+- **csharp:** resolve compiler warnings in runtime and output (#365) ([f2c0a0e](https://github.com/mylonics/struct-frame/commit/f2c0a0efb0c5b8b3702c66beaec055d9df89a255) by Rijesh Augustine).
 
 ## [v0.10.5](https://github.com/mylonics/struct-frame/releases/tag/v0.10.5) - 2026-08-06
 
 <small>[Compare with v0.10.2](https://github.com/mylonics/struct-frame/compare/v0.10.2...v0.10.5)</small>
 
-### Added
+### Features
 
-- Added default values (#360) ([912a1e1](https://github.com/mylonics/struct-frame/commit/912a1e1222399d98398878c4976f2195ffb4f71b) by Rijesh Augustine).
+- **schema:** add field default values (#360) ([c2298cb](https://github.com/mylonics/struct-frame/commit/c2298cb2a146d49ca1f6fb5f5a0d03c264d907f3) by Rijesh Augustine).
 
-### Fixed
+### Bug Fixes
 
-- Fixing stale tests (#359) ([8d7749e](https://github.com/mylonics/struct-frame/commit/8d7749ed075ca80dc204d38caedb8253acf4866a) by Rijesh Augustine).
+- **sdk:** surface handler errors and clamp variable array sizes (#361) ([871079d](https://github.com/mylonics/struct-frame/commit/871079d2ada73ce20fcccf3aea5f112c24eee2af) by Rijesh Augustine).
 
 ## [v0.10.2](https://github.com/mylonics/struct-frame/releases/tag/v0.10.2) - 2026-07-06
 
 <small>[Compare with v0.10.1](https://github.com/mylonics/struct-frame/compare/v0.10.1...v0.10.2)</small>
 
-### Fixed
+### Bug Fixes
 
-- Fixing wire evolution (#357) ([f4cfe51](https://github.com/mylonics/struct-frame/commit/f4cfe513fbbd207fa44b58d7e90de075738de680) by Rijesh Augustine).
+- **schema:** reject message-level extensions_start with oneofs (#357) ([1265037](https://github.com/mylonics/struct-frame/commit/1265037c98b816385b764e39bd67fb4fb0701fb5) by Rijesh Augustine).
+- **framing:** recover wedged readers and harden sdk transports (#356) ([3bb018e](https://github.com/mylonics/struct-frame/commit/3bb018e62294866ee4d51828e8f5aea6f1712f60) by Rijesh Augustine).
 
 ## [v0.10.1](https://github.com/mylonics/struct-frame/releases/tag/v0.10.1) - 2026-06-26
 
 <small>[Compare with v0.10.0](https://github.com/mylonics/struct-frame/compare/v0.10.0...v0.10.1)</small>
 
+### Features
+
+- **framing:** add try_next drain loop and has_partial to readers (#354) ([95769d7](https://github.com/mylonics/struct-frame/commit/95769d7cb9a85e1ced46a7f18c4b5e364c60cb01) by Rijesh Augustine).
+
 ## [v0.10.0](https://github.com/mylonics/struct-frame/releases/tag/v0.10.0) - 2026-06-20
 
 <small>[Compare with v0.9.9](https://github.com/mylonics/struct-frame/compare/v0.9.9...v0.10.0)</small>
+
+### Features
+
+- **sdk:** add request/response api (#351, #352) ([9fd3c84](https://github.com/mylonics/struct-frame/commit/9fd3c84f3c8172dca77db9924dd93a44a0050a14) by Rijesh Augustine).
 
 ## [v0.9.9](https://github.com/mylonics/struct-frame/releases/tag/v0.9.9) - 2026-06-16
 
 <small>[Compare with v0.9.8](https://github.com/mylonics/struct-frame/compare/v0.9.8...v0.9.9)</small>
 
+### Bug Fixes
+
+- **ts:** return typed arrays from numeric array getters (#349) ([b8c124f](https://github.com/mylonics/struct-frame/commit/b8c124f30749bb721b4e85e7a1b78fb7a5514f3c) by Rijesh Augustine).
+
+### Performance Improvements
+
+- cut copies and allocations on encode and receive paths (#347) ([2d8c717](https://github.com/mylonics/struct-frame/commit/2d8c717500a9854cf257c28493650a4bea887e69) by Rijesh Augustine).
+
 ## [v0.9.8](https://github.com/mylonics/struct-frame/releases/tag/v0.9.8) - 2026-06-15
 
 <small>[Compare with v0.9.7](https://github.com/mylonics/struct-frame/compare/v0.9.7...v0.9.8)</small>
+
+### Bug Fixes
+
+- **framing:** port reader resync to c/py/rust, build js from ts (#345) ([3b2a918](https://github.com/mylonics/struct-frame/commit/3b2a91850fbe21fd9c378463116699f4ffb580a4) by Rijesh Augustine).
 
 ## [v0.9.7](https://github.com/mylonics/struct-frame/releases/tag/v0.9.7) - 2026-06-12
 
 <small>[Compare with v0.9.6](https://github.com/mylonics/struct-frame/compare/v0.9.6...v0.9.7)</small>
 
+### Bug Fixes
+
+- **framing:** resync buffer parsers past garbage and crc failures (#343) ([d77d08f](https://github.com/mylonics/struct-frame/commit/d77d08f725ad9fcb1613ec9014b06868ee2d9f92) by Rijesh Augustine).
+
 ## [v0.9.6](https://github.com/mylonics/struct-frame/releases/tag/v0.9.6) - 2026-06-11
 
 <small>[Compare with v0.9.5](https://github.com/mylonics/struct-frame/compare/v0.9.5...v0.9.6)</small>
+
+### Features
+
+- **framing:** attach diagnostics to results, count failed bytes (#340) ([1073dff](https://github.com/mylonics/struct-frame/commit/1073dff012f396db1ddf3eab5ae7cd9a96b32717) by Rijesh Augustine).
 
 ## [v0.9.5](https://github.com/mylonics/struct-frame/releases/tag/v0.9.5) - 2026-06-10
 
 <small>[Compare with v0.9.4](https://github.com/mylonics/struct-frame/compare/v0.9.4...v0.9.5)</small>
 
+### Code Refactoring
+
+- **cpp:** make sdk transports fully crtp (#338) ([5bb4e74](https://github.com/mylonics/struct-frame/commit/5bb4e7409ad7b2e231786747684466af7394efc2) by Rijesh Augustine).
+
 ## [v0.9.4](https://github.com/mylonics/struct-frame/releases/tag/v0.9.4) - 2026-06-10
 
 <small>[Compare with v0.9.3](https://github.com/mylonics/struct-frame/compare/v0.9.3...v0.9.4)</small>
 
-### Added
+### Features
 
-- Added send results to cpp sdk (#336) ([6127787](https://github.com/mylonics/struct-frame/commit/6127787898d537a9d63cec49a2d0fae54209b82c) by Rijesh Augustine).
+- **sdk:** report bytes written from sdk and transport sends (#336) ([6d1fcc0](https://github.com/mylonics/struct-frame/commit/6d1fcc0cc3ad7e0e61fef9e7dd6b0b3e2a8f8d68) by Rijesh Augustine).
 
 ## [v0.9.3](https://github.com/mylonics/struct-frame/releases/tag/v0.9.3) - 2026-06-09
 
 <small>[Compare with v0.9.2](https://github.com/mylonics/struct-frame/compare/v0.9.2...v0.9.3)</small>
 
-### Fixed
+### Features
 
-- fixing ts tests (#332) ([866cebc](https://github.com/mylonics/struct-frame/commit/866cebce377f8b45545e00089738e9869afcb150) by Rijesh Augustine).
+- **sdk:** forward complete frames with SendDirect in c++ and c# (#334) ([91e34e0](https://github.com/mylonics/struct-frame/commit/91e34e0fe8b0e691eadf21386233954b4c152ac3) by Rijesh Augustine).
+
+### Bug Fixes
+
+- **cli:** return exit codes and fill api baselines (#332, #333) ([54fde67](https://github.com/mylonics/struct-frame/commit/54fde677b8b805bce6e27062dab876080de56d41) by Rijesh Augustine).
 
 ## [v0.9.2](https://github.com/mylonics/struct-frame/releases/tag/v0.9.2) - 2026-06-08
 
 <small>[Compare with v0.9.1](https://github.com/mylonics/struct-frame/compare/v0.9.1...v0.9.2)</small>
 
-### Fixed
+### Bug Fixes
 
-- Fix review regressions in max_size validation and C++ SDK msg_id handling (#330) ([e37b9f1](https://github.com/mylonics/struct-frame/commit/e37b9f12e3ee93745eb39188edeef21217e1fd67) by Rijesh Augustine).
+- accept max_size up to 65535 and keep 16-bit ids in c++ sdk (#330) ([7d90b94](https://github.com/mylonics/struct-frame/commit/7d90b94291c283f89439b031dc4cc45df76fe76d) by Rijesh Augustine).
 
 ## [v0.9.1](https://github.com/mylonics/struct-frame/releases/tag/v0.9.1) - 2026-06-08
 
 <small>[Compare with v0.9.0](https://github.com/mylonics/struct-frame/compare/v0.9.0...v0.9.1)</small>
 
-### Added
+### Features
 
-- Add granular parser error diagnostics and frame status to AccumulatingReader (#328) ([0fd27b7](https://github.com/mylonics/struct-frame/commit/0fd27b709f3b563c021f954e65262663eabecf62) by Copilot).
+- **framing:** add parser diagnostics and frame status (#328) ([e07be98](https://github.com/mylonics/struct-frame/commit/e07be98ceefd11c6d0a9ed751faf0e72da64d7af) by Rijesh Augustine).
 
-### Fixed
+### Code Refactoring
 
-- Fix issues 1-6: comment loops, round-trip guards, dead branch, discriminator enum helpers, shared _check, cross-reference comments (#327) ([8d08149](https://github.com/mylonics/struct-frame/commit/8d08149bdc8eb300b936f787d0f6b5ec50b244d4) by Copilot).
+- **gen:** share discriminator enum helpers across generators (#327) ([2061dc0](https://github.com/mylonics/struct-frame/commit/2061dc05362ae4c8112fa03400863dbe238ece3a) by Rijesh Augustine).
 
 ## [v0.9.0](https://github.com/mylonics/struct-frame/releases/tag/v0.9.0) - 2026-05-29
 
 <small>[Compare with v0.8.5](https://github.com/mylonics/struct-frame/compare/v0.8.5...v0.9.0)</small>
 
-### Added
+### Features
 
-- Add wire-evolution interop scenarios 8–10 to all language runners (#325) ([7e65385](https://github.com/mylonics/struct-frame/commit/7e65385e8a4771430a7ade47a81ce0dec2cf140b) by Copilot).
+- **schema:** add trimmed and length-prefixed variable oneofs (#318) ([2cb3fdc](https://github.com/mylonics/struct-frame/commit/2cb3fdc76d58dcba17836edc4e72977766e71d2e) by Rijesh Augustine).
 
-### Fixed
+### Bug Fixes
 
-- Fix remaining triaged test coverage gaps: equality (all 7 languages), validate, caching (#324) ([14e5637](https://github.com/mylonics/struct-frame/commit/14e5637761f56ce1e0460797e7c2d2469ce3ea14) by Copilot).
-- Fix Python decode validation + add golden decode direction + flip §7/§8 coverage to ✅ (#323) ([14f3141](https://github.com/mylonics/struct-frame/commit/14f314127c978cd7fc8bcbbf6dcd8a13078dcc05) by Copilot).
+- **rust:** honour --equality; test equality, validate and caching (#324) ([c3faf87](https://github.com/mylonics/struct-frame/commit/c3faf87958d65ad655a10a71004b905e404e2cd1) by Rijesh Augustine).
+- **tests:** make python decode checks real; verify golden decode (#323) ([4f94c29](https://github.com/mylonics/struct-frame/commit/4f94c29ca5b8e259f3f7bdf7347da404449c4a17) by Rijesh Augustine).
 
 ## [v0.8.5](https://github.com/mylonics/struct-frame/releases/tag/v0.8.5) - 2026-05-13
 
 <small>[Compare with v0.8.4](https://github.com/mylonics/struct-frame/compare/v0.8.4...v0.8.5)</small>
 
-### Added
+### Performance Improvements
 
-- Added struct-frame copy ([4396518](https://github.com/mylonics/struct-frame/commit/439651888ab425c9e240f7f15d951fbef9582f89) by Rijesh Augustine).
+- avoid payload copies on receive in ts, js and c# ([343df00](https://github.com/mylonics/struct-frame/commit/343df009fcbac565d76ff5667d1f2ca18b3304c0) by Rijesh Augustine).
 
 ## [v0.8.4](https://github.com/mylonics/struct-frame/releases/tag/v0.8.4) - 2026-05-07
 
 <small>[Compare with v0.8.3](https://github.com/mylonics/struct-frame/compare/v0.8.3...v0.8.4)</small>
 
-### Added
+### Features
 
-- added forcing of magic bytes (#314) ([1634e58](https://github.com/mylonics/struct-frame/commit/1634e586a772b885360ff3d386ee0cd9c1e705c2) by Rijesh Augustine).
+- **schema:** allow fixed magic bytes via option magic_bytes (#314) ([3bca871](https://github.com/mylonics/struct-frame/commit/3bca87183fd892d63c50ae7ef835da5b7dc34c5f) by Rijesh Augustine).
 
 ## [v0.8.3](https://github.com/mylonics/struct-frame/releases/tag/v0.8.3) - 2026-05-07
 
 <small>[Compare with v0.8.2](https://github.com/mylonics/struct-frame/compare/v0.8.2...v0.8.3)</small>
 
-### Added
+### Features
 
-- Added extension fields (#312) ([a575980](https://github.com/mylonics/struct-frame/commit/a5759808e814323488fa8d24d762751a0e79a398) by Rijesh Augustine).
-- Add missing test coverage for SDK encoder/parser units (6.1, 6.2) and StructFrameSdk subscribe/dispatch (6.3) (#309) ([a3f1189](https://github.com/mylonics/struct-frame/commit/a3f1189ba9034d02d6a9da1475b23e880d1dfc09) by Copilot).
-- Add --no_packed CLI flag for generating code without packed structs (#307) ([958532f](https://github.com/mylonics/struct-frame/commit/958532fbc0ca62904b0630d86070d58d7bc69af6) by Copilot).
-- Add per-message round-trip test coverage across all five frame profiles for all seven languages (#306) ([5a3fad2](https://github.com/mylonics/struct-frame/commit/5a3fad2ac1194555f0cdc84c19bd2a68642d11c4) by Copilot).
+- **schema:** add extension fields for wire evolution (#312) ([0949768](https://github.com/mylonics/struct-frame/commit/0949768c3cb51a753131f940efb55b61aa3d2b81) by Rijesh Augustine).
+- **sdk:** add js and rust sdks; test sdk units and dispatch (#309) ([4e9a650](https://github.com/mylonics/struct-frame/commit/4e9a65015a6766d21cafff180c1671bc1d535609) by Rijesh Augustine).
+- **cli:** add --no_packed for portable c/c++ output (#307) ([9bcf30d](https://github.com/mylonics/struct-frame/commit/9bcf30ddb96daccd594fa348e41f9e47c9ca8c46) by Rijesh Augustine).
+- **gen:** generate round-trip tests and rename .proto to .sf (#306) ([cc5325b](https://github.com/mylonics/struct-frame/commit/cc5325bb631a95c052b67c7cd5491e582bc0f20a) by Rijesh Augustine).
 
-### Fixed
+### Bug Fixes
 
-- Fix sf_compile.json using original enum name instead of collision-avoided C# name (#311) ([7c1d938](https://github.com/mylonics/struct-frame/commit/7c1d938a341968fcbb610061420ebda6e33d4a03) by Copilot).
+- **gen:** use collision-renamed c# enum names in sf_compile.json (#311) ([dfd236c](https://github.com/mylonics/struct-frame/commit/dfd236c87d501e54b99157987c5a8ff83b3110be) by Rijesh Augustine).
 
 ## [v0.8.2](https://github.com/mylonics/struct-frame/releases/tag/v0.8.2) - 2026-05-06
 
 <small>[Compare with v0.8.1](https://github.com/mylonics/struct-frame/compare/v0.8.1...v0.8.2)</small>
 
-### Fixed
+### Bug Fixes
 
-- Fixing c# sdk generation (#304) ([dfee11d](https://github.com/mylonics/struct-frame/commit/dfee11d0780ac389f38332d5a3f35fa14a9f68be) by Rijesh Augustine).
+- **csharp:** use renamed nested enums in the sdk interface (#304) ([05bcc2c](https://github.com/mylonics/struct-frame/commit/05bcc2cd47242b5d5c63c86daef1215d1b7ae5b8) by Rijesh Augustine).
 
 ## [v0.8.1](https://github.com/mylonics/struct-frame/releases/tag/v0.8.1) - 2026-05-06
 
 <small>[Compare with v0.8.0](https://github.com/mylonics/struct-frame/compare/v0.8.0...v0.8.1)</small>
 
-### Fixed
+### Bug Fixes
 
-- fixed csharp collision fix (#302) ([3827abc](https://github.com/mylonics/struct-frame/commit/3827abc3a21151c2d3b91d2eb49c2e6ce4b6c213) by Rijesh Augustine).
+- **csharp:** rename nested enums that collide with properties (#302) ([71f4b3e](https://github.com/mylonics/struct-frame/commit/71f4b3e602e56651ae53130887b5951dadaaf92a) by Rijesh Augustine).
 
 ## [v0.8.0](https://github.com/mylonics/struct-frame/releases/tag/v0.8.0) - 2026-05-06
 
 <small>[Compare with v0.7.14](https://github.com/mylonics/struct-frame/compare/v0.7.14...v0.8.0)</small>
 
-### Fixed
+### Bug Fixes
 
-- fixing sf generation (#300) ([18f6afb](https://github.com/mylonics/struct-frame/commit/18f6afba35a574203a45928506b90587cfb5b700) by Rijesh Augustine).
+- **gen:** match sf_compile.json symbols to the new namespaces (#300) ([5c0afa5](https://github.com/mylonics/struct-frame/commit/5c0afa5de9b451daa66eea821cbc127a5e95369a) by Rijesh Augustine).
 
 ## [v0.7.14](https://github.com/mylonics/struct-frame/releases/tag/v0.7.14) - 2026-05-06
 
 <small>[Compare with v0.7.13](https://github.com/mylonics/struct-frame/compare/v0.7.13...v0.7.14)</small>
 
-### Added
+### Features
 
-- Added nested enums to cpp (#298) ([b13ce93](https://github.com/mylonics/struct-frame/commit/b13ce93c923a0d167ba9f984d1d267d97def9f6d) by Rijesh Augustine).
+- **schema:** support enums nested inside messages (#298) ([88d0db7](https://github.com/mylonics/struct-frame/commit/88d0db7c52d760e0f7640e344d2d89e0e5e694be) by Rijesh Augustine).
 
 ## [v0.7.13](https://github.com/mylonics/struct-frame/releases/tag/v0.7.13) - 2026-05-04
 
 <small>[Compare with v0.7.12](https://github.com/mylonics/struct-frame/compare/v0.7.12...v0.7.13)</small>
 
-### Added
+### Code Refactoring
 
-- Add tests for nested variable messages, multiple bounded arrays truncation, and mixed fixed + variable fields (section 3.3 coverage) (#295) ([81fd83c](https://github.com/mylonics/struct-frame/commit/81fd83cf2101bf02f9f1b9fabb9d251d1ac254ea) by Copilot).
-
-### Fixed
-
-- Fixing namespacing (#296) ([b56645e](https://github.com/mylonics/struct-frame/commit/b56645ed9f00cf16e44c32a89d616899b211310c) by Rijesh Augustine).
+- **Breaking:** unify namespaces and naming across generated code (#296) ([821a6f4](https://github.com/mylonics/struct-frame/commit/821a6f44eea09d6e0124f6a13e9f6287bf1d4b56) by Rijesh Augustine).
 
 ## [v0.7.12](https://github.com/mylonics/struct-frame/releases/tag/v0.7.12) - 2026-05-01
 
 <small>[Compare with v0.7.11](https://github.com/mylonics/struct-frame/compare/v0.7.11...v0.7.12)</small>
 
-### Added
+### Features
 
-- Added more info to sf_compile.json (#293) ([b5a3cff](https://github.com/mylonics/struct-frame/commit/b5a3cff7f48068188e3a9cb19429c92cfcc7e2d9) by Rijesh Augustine).
-- Add documentation-coverage and test-coverage reference documents (#290) ([c3a42dd](https://github.com/mylonics/struct-frame/commit/c3a42dd51565cabfde0ccb7b45e41325b9ff5066) by Copilot).
+- **gen:** add per-language symbol names to sf_compile.json (#293) ([d24789a](https://github.com/mylonics/struct-frame/commit/d24789a4e4c619728ca497d55989554e783d24af) by Rijesh Augustine).
 
 ## [v0.7.11](https://github.com/mylonics/struct-frame/releases/tag/v0.7.11) - 2026-05-01
 
 <small>[Compare with v0.7.10](https://github.com/mylonics/struct-frame/compare/v0.7.10...v0.7.11)</small>
 
-### Added
+### Features
 
-- Add cross-package includes so language servers can navigate to imported types (#287) ([0ad2fe1](https://github.com/mylonics/struct-frame/commit/0ad2fe1fe76d4663a9c2337db3982934e11197a9) by Copilot).
+- **gen:** emit cross-package includes for language servers (#287) ([3933091](https://github.com/mylonics/struct-frame/commit/3933091867acc58c425a9133ca6e53d85f470f59) by Rijesh Augustine).
 
 ## [v0.7.10](https://github.com/mylonics/struct-frame/releases/tag/v0.7.10) - 2026-05-01
 
 <small>[Compare with v0.7.9](https://github.com/mylonics/struct-frame/compare/v0.7.9...v0.7.10)</small>
 
-### Added
+### Features
 
-- Add Rust implementation: boilerplate SDK, code generator, and test harness (#285) ([b191838](https://github.com/mylonics/struct-frame/commit/b1918387679e640567f8bdeb7ad79117969948da) by Copilot).
+- **rust:** add rust code generator, runtime and test harness (#285) ([a082177](https://github.com/mylonics/struct-frame/commit/a082177b2311032919b12f284ce7ef7287efb1b3) by Rijesh Augustine).
 
-### Fixed
+### Bug Fixes
 
-- Fix C# discriminator enum naming to include package prefix (#279) ([2ec1be5](https://github.com/mylonics/struct-frame/commit/2ec1be5435adb84df98f91638067d0bfcfc01cb4) by Copilot).
-- Fix docs build: override Starlight `social` array with required object format (#282) ([320a817](https://github.com/mylonics/struct-frame/commit/320a817bdbd28246425b917d4596c1e17967fc99) by Copilot).
+- **csharp:** prefix discriminator enums with the package name (#279) ([1d5d6fa](https://github.com/mylonics/struct-frame/commit/1d5d6fa3d640dda0d7b11c9e24568750b24fbd31) by Rijesh Augustine).
 
 ## [v0.7.9](https://github.com/mylonics/struct-frame/releases/tag/v0.7.9) - 2026-03-11
 
 <small>[Compare with v0.7.8](https://github.com/mylonics/struct-frame/compare/v0.7.8...v0.7.9)</small>
 
-### Added
+### Features
 
-- added transports as an option (#277) ([ae749b2](https://github.com/mylonics/struct-frame/commit/ae749b223e735e98f8d1c212e5eed949273d3c4e) by Rijesh Augustine).
-
-### Fixed
-
-- Fix duplicate workflow runs when multi-commit push lands on main (#276) ([a045807](https://github.com/mylonics/struct-frame/commit/a04580709f68f2ee25acb9c0342e59d13bef9d5e) by Copilot).
+- **csharp:** make sdk transports opt-in with --csharp_sdk (#277) ([4b850ef](https://github.com/mylonics/struct-frame/commit/4b850ef911c17c4626b72fbabac8a1b59b7b8e4d) by Rijesh Augustine).
 
 ## [v0.7.8](https://github.com/mylonics/struct-frame/releases/tag/v0.7.8) - 2026-03-11
 
 <small>[Compare with v0.7.7](https://github.com/mylonics/struct-frame/compare/v0.7.7...v0.7.8)</small>
 
+### Code Refactoring
+
+- **csharp:** reorganize the runtime into Framework folders (#273) ([92e8ca9](https://github.com/mylonics/struct-frame/commit/92e8ca9930ee046e3c4cb544497012ff360ac82d) by Rijesh Augustine).
+
 ## [v0.7.7](https://github.com/mylonics/struct-frame/releases/tag/v0.7.7) - 2026-03-10
 
-<small>[Compare with v0.0.52](https://github.com/mylonics/struct-frame/compare/v0.0.52...v0.7.7)</small>
+<small>[Compare with v0.7.6](https://github.com/mylonics/struct-frame/compare/v0.7.6...v0.7.7)</small>
 
-### Added
+### Features
 
-- Add buffer validation and string escaping for security ([0c4a407](https://github.com/mylonics/struct-frame/commit/0c4a407103da8d21e5261f508dc28f11f69d7a77) by copilot-swe-agent[bot]).
-- Add ExtractPayload helper and remove GetMsgId for messages without msgid ([703e3e9](https://github.com/mylonics/struct-frame/commit/703e3e9d874d1ae7374467a942cb16731c6d2781) by copilot-swe-agent[bot]).
-- Add module docstring to GraphQL generator ([461a9d1](https://github.com/mylonics/struct-frame/commit/461a9d19e5e3f1fa669ec7724a9c3222d7c24336) by copilot-swe-agent[bot]).
-- Add missing negative tests to all languages for complete cross-language coverage ([23aa116](https://github.com/mylonics/struct-frame/commit/23aa116b7e9be3fa059bd5eb2319049ef53cd0a7) by copilot-swe-agent[bot]).
-- Add embedded-friendly pseudo code examples to profiling_generic.hpp ([39c41eb](https://github.com/mylonics/struct-frame/commit/39c41eba2f399391ef2111f331a33825098e734f) by copilot-swe-agent[bot]).
-- Add negative tests for all languages (C, TypeScript, JavaScript, C#) ([7473631](https://github.com/mylonics/struct-frame/commit/7473631ad8051f3152272960037ba56ebb485083) by copilot-swe-agent[bot]).
-- Add documentation for negative tests ([e4ef9aa](https://github.com/mylonics/struct-frame/commit/e4ef9aa4ef6189bce686c9b34a12dc6d81a0c600) by copilot-swe-agent[bot]).
-- Add negative tests for C, C++, and Python with test runner integration ([373abad](https://github.com/mylonics/struct-frame/commit/373abad81293d288ea2e8ce368309179d7b341c0) by copilot-swe-agent[bot]).
-- Add three levels of profiling tests: Barebones, Struct-Frame-Generic, and Struct-Frame-Generated ([d95176e](https://github.com/mylonics/struct-frame/commit/d95176e5ad021d0fa6ff772333d4b09ccf0c641c) by copilot-swe-agent[bot]).
-- Add C++ profiling test to test suite that compares packed vs unpacked struct performance ([85e72e2](https://github.com/mylonics/struct-frame/commit/85e72e21da084030eeb9f03f4a7e270c6af6dd3c) by copilot-swe-agent[bot]).
-- Address code review feedback for C# tests ([8fca634](https://github.com/mylonics/struct-frame/commit/8fca6344b985446b88d5c53f7ead3eedbbf34024) by copilot-swe-agent[bot]).
-- Add test generation for Python with --generate_tests flag ([5014762](https://github.com/mylonics/struct-frame/commit/5014762538c567bc3317a4b4f540e86bf7cba0b2) by copilot-swe-agent[bot]).
-- Add auto-test generation for C++ with --generate_tests flag ([98ce290](https://github.com/mylonics/struct-frame/commit/98ce2900e2e79d0ac37a3f2983bbec740a513ef4) by copilot-swe-agent[bot]).
-- Add profiling_tests.hpp with time profiling and round-trip verification tests ([2adf3b5](https://github.com/mylonics/struct-frame/commit/2adf3b5169b4b07f717a57c3b70b1676de3ead0f) by copilot-swe-agent[bot]).
-- Added envelope messages ([2feab85](https://github.com/mylonics/struct-frame/commit/2feab857deeeaf7c2434fe7799a2e2990a43598c) by Rijesh Augustine).
-- Added hashing to prevent unnecessary regeneration ([41b0536](https://github.com/mylonics/struct-frame/commit/41b0536ca7ef35ed784b0ba5d391ce3a3d91ee83) by Rijesh Augustine).
-- Add documentation for enum-to-string conversion feature ([789532c](https://github.com/mylonics/struct-frame/commit/789532c0882ebe8dc3b6d22f28847aea9658fed6) by copilot-swe-agent[bot]).
-- Add enum-to-string conversion functions for all languages ([ee3eb26](https://github.com/mylonics/struct-frame/commit/ee3eb266f19fb4c56a9b46f8eb6f4d5dec6c5a1e) by copilot-swe-agent[bot]).
-- Add C# message registry, deserialization dispatch, and .csproj generation ([f98b130](https://github.com/mylonics/struct-frame/commit/f98b1302fbde4f09a5eda6aaffb25e86cb9bbe29) by copilot-swe-agent[bot]).
-- Add FrameMsgInfo overload for deserialize across all languages ([5507970](https://github.com/mylonics/struct-frame/commit/5507970530c92ec71d6c9bcaf44958fd3cabe98b) by copilot-swe-agent[bot]).
-- Address review feedback: fix output filenames, add magic numbers, update message-definitions, consolidate custom-features ([147ce90](https://github.com/mylonics/struct-frame/commit/147ce908260bad335d16a7f233d964516fa1d178) by copilot-swe-agent[bot]).
-- Added more test data ([b5b7d54](https://github.com/mylonics/struct-frame/commit/b5b7d54e20ab26e3670972e21424d78310aa0e0a) by Rijesh Augustine).
-- added variable tests ([2bf56aa](https://github.com/mylonics/struct-frame/commit/2bf56aa261c16dded9f1359c8d0f4e8c706c3c1c) by Rijesh Augustine).
-- Add review request for @rijesha ([c7c1cc7](https://github.com/mylonics/struct-frame/commit/c7c1cc717e4ec15b29d22c53e18bf0afd2878980) by copilot-swe-agent[bot]).
-- Add 5 variable messages with different fill levels to extended tests ([969d2a5](https://github.com/mylonics/struct-frame/commit/969d2a58fbb30be3f917fb85c894e2cae38676fa) by copilot-swe-agent[bot]).
-- Add 5 variable messages with different fill levels to standard tests across all languages ([e60bfc1](https://github.com/mylonics/struct-frame/commit/e60bfc15ec84d925f638799f09cf5483cc621be5) by copilot-swe-agent[bot]).
-- Add 5 variable messages with different fill levels to standard tests ([4e712e3](https://github.com/mylonics/struct-frame/commit/4e712e38ef74f0120c4e382faa536a9f2ccb8069) by copilot-swe-agent[bot]).
-- Add variable message to JavaScript, C, and C# standard tests ([41d698f](https://github.com/mylonics/struct-frame/commit/41d698f61d42aabff40a054e1a200821b65bfb8c) by copilot-swe-agent[bot]).
-- Add variable message to C++ and TypeScript standard tests ([7e90d4d](https://github.com/mylonics/struct-frame/commit/7e90d4d6bb1f7a029000608f70aeaf1e050c0968) by copilot-swe-agent[bot]).
-- Add variable message to Python standard test data ([dd0dead](https://github.com/mylonics/struct-frame/commit/dd0deade484a68e1f3a504720304687863c1c031) by copilot-swe-agent[bot]).
-- Add variable field message support for all languages ([36db5c9](https://github.com/mylonics/struct-frame/commit/36db5c9be8dc43f1480675ceecbdd29fe5d25b78) by copilot-swe-agent[bot]).
-- Add C#, C, and complete JavaScript magic number support ([287fe6b](https://github.com/mylonics/struct-frame/commit/287fe6bbf1d4ee3b1c42e7e85bb192d3d0bbbc8d) by copilot-swe-agent[bot]).
-- Add TypeScript and JavaScript magic number support ([151fb98](https://github.com/mylonics/struct-frame/commit/151fb98fd56eb1d4c7ede050df105afff69ad32f) by copilot-swe-agent[bot]).
-- Add magic number generation and C++/Python support ([2979ed5](https://github.com/mylonics/struct-frame/commit/2979ed55820c4a0cb202613da979dce812413618) by copilot-swe-agent[bot]).
-- Add comprehensive naming conventions documentation to DEVGUIDE.md ([388ab58](https://github.com/mylonics/struct-frame/commit/388ab58b681c0fc82fa48f08b4c28277219b7c63) by copilot-swe-agent[bot]).
-- Add comprehensive index for naming convention review ([8449fbc](https://github.com/mylonics/struct-frame/commit/8449fbc9c744c3d7e15d2e4e48a217ea6b4d078b) by copilot-swe-agent[bot]).
-- Add visual comparison table for naming conventions ([4db023a](https://github.com/mylonics/struct-frame/commit/4db023a45930af3d8e6138fd15f6ad9ca3b26a81) by copilot-swe-agent[bot]).
-- Add executive summary for naming convention review ([534ce0e](https://github.com/mylonics/struct-frame/commit/534ce0e70c7b104e30422bad4cdf67108f8da3ad) by copilot-swe-agent[bot]).
-- Add comprehensive naming convention review document ([9734256](https://github.com/mylonics/struct-frame/commit/9734256f75328421377989205b10b7d2e6ee6fbd) by copilot-swe-agent[bot]).
-- Added equality function generation ([8501990](https://github.com/mylonics/struct-frame/commit/8501990ecb011b84559fb37f12c64f0bd26f1a5b) by Rijesh Augustine).
-- Add C# test include directory structure ([193336a](https://github.com/mylonics/struct-frame/commit/193336a4756c6df51c930769408f3c630241cc7c) by copilot-swe-agent[bot]).
-- Add Python streaming interface for test messages ([908a45a](https://github.com/mylonics/struct-frame/commit/908a45ad32c633bf2f7d82b6528cf1f11048240f) by copilot-swe-agent[bot]).
-- Add test message data files and update C test codec to use them ([f055de9](https://github.com/mylonics/struct-frame/commit/f055de907455e1a3684e11079507459d8c2615b8) by copilot-swe-agent[bot]).
-- Add C extended message ID test support ([056adde](https://github.com/mylonics/struct-frame/commit/056addec348a2090cc64aeb06810ba5c1df42d0a) by copilot-swe-agent[bot]).
-- Add extended message ID tests for TypeScript, JavaScript, and C# ([aa81449](https://github.com/mylonics/struct-frame/commit/aa814499cc5db08f991ea482bd88b3483e2e5796) by copilot-swe-agent[bot]).
-- Add extended message ID tests with C++ and Python support ([0027eff](https://github.com/mylonics/struct-frame/commit/0027eff03af54c1671a036f55ad15cc876acce87) by copilot-swe-agent[bot]).
-- Add struct_base to index ([45dc7f1](https://github.com/mylonics/struct-frame/commit/45dc7f1ff2ef74b8237090542b99e9f673d0cc14) by Rijesh Augustine).
-- Add class-based message generation to TypeScript and JavaScript generators ([a3a8ef1](https://github.com/mylonics/struct-frame/commit/a3a8ef1b889f9d53b66331a0f4d14dbe5a0e29ad) by copilot-swe-agent[bot]).
-- Add MessageBase class to TypeScript and JavaScript struct_base files ([5d654ef](https://github.com/mylonics/struct-frame/commit/5d654ef5881f56e3cc99b8cd413699287e2b2bf8) by copilot-swe-agent[bot]).
-- Add BufferReader, BufferWriter, and AccumulatingReader to all language boilerplates ([04ac436](https://github.com/mylonics/struct-frame/commit/04ac4363cb34e9a8ba4230120ee641ad2712da3c) by copilot-swe-agent[bot]).
-- Add ByteArray method and union message handling for TS, JS, and C# ([dc5bb03](https://github.com/mylonics/struct-frame/commit/dc5bb03732f7e896d9cc852d5f0720bc93cd3257) by copilot-swe-agent[bot]).
-- Added streaming mode to accumulating buffer ([5a9bbd1](https://github.com/mylonics/struct-frame/commit/5a9bbd128fbadfdb53fd53a9985a9d8f80994bad) by Rijesh Augustine).
-- Added BufferReader and BufferWriter ([629add3](https://github.com/mylonics/struct-frame/commit/629add3aec078395d0f302ceaf11f9f569d91c27) by Rijesh Augustine).
-- Add oneof/union support for TypeScript, JavaScript, and C# generators ([47198a0](https://github.com/mylonics/struct-frame/commit/47198a0f9e2a6cb122e1788650370f27236f4534) by copilot-swe-agent[bot]).
-- Add oneof/union support for Python generator ([d3ebf07](https://github.com/mylonics/struct-frame/commit/d3ebf07b263cd307f6404c6847a23f265a0508a5) by copilot-swe-agent[bot]).
-- Add oneof/union support for C and C++ generators ([57b17c0](https://github.com/mylonics/struct-frame/commit/57b17c0ed73309c6028ec9b65dd16f24eaf110ee) by copilot-swe-agent[bot]).
-- Added union tests ([7c534be](https://github.com/mylonics/struct-frame/commit/7c534be4b36072242ca2ba78478b9c2570a395eb) by Rijesh Augustine).
-- Added msg id and msg size directly into cpp code ([00299b6](https://github.com/mylonics/struct-frame/commit/00299b6de59e6b5c95485173dd4758f62887cc43) by Rijesh Augustine).
-- Add payload type filtering based on package configuration ([a24d62a](https://github.com/mylonics/struct-frame/commit/a24d62ac3e3802ecec70b82ca53b63a2633646b7) by copilot-swe-agent[bot]).
-- Add message ID validation and update generators to use combined 16-bit message IDs ([f7bbcee](https://github.com/mylonics/struct-frame/commit/f7bbceecd36de8463e5d9a20dc3bdc59c1109239) by copilot-swe-agent[bot]).
-- Add asio as git submodule and configure for pip packaging ([a5b0571](https://github.com/mylonics/struct-frame/commit/a5b057188f8c19fdcf3e45ea2e8936aab92000d1) by copilot-swe-agent[bot]).
-- Add generated profile-specific framers and parsers for all profiles (#136) ([064daa7](https://github.com/mylonics/struct-frame/commit/064daa7f95cd677c673e514736af762e439fe2d5) by Copilot).
+- **csharp:** add async sends and optional strict send ordering (#269) ([7912136](https://github.com/mylonics/struct-frame/commit/79121363e49b42ace8e058db217cdb250da144ce) by Rijesh Augustine).
 
-### Fixed
+## [v0.7.6](https://github.com/mylonics/struct-frame/releases/tag/v0.7.6) - 2026-03-09
 
-- fixing issues with using writeAsync and ReadAsync (#266) ([d3b18b6](https://github.com/mylonics/struct-frame/commit/d3b18b6b2289e6c6505777d8615785970a5a763f) by Rijesh Augustine).
-- Fix XML comment formatting in C# generator ([3c2ba91](https://github.com/mylonics/struct-frame/commit/3c2ba918e7311ac9db4e70548a19d11ecaad2d71) by copilot-swe-agent[bot]).
-- Fix XML documentation formatting for GetMsgId ([6d8bb82](https://github.com/mylonics/struct-frame/commit/6d8bb827111c3e8f26bef5ca60aededdea95f083) by copilot-swe-agent[bot]).
-- Fix GetMsgId to throw NotSupportedException for messages without msgid ([af83db2](https://github.com/mylonics/struct-frame/commit/af83db2eed1fdef32c7c04bd4591cd1c06a99db9) by copilot-swe-agent[bot]).
-- Fix naming conventions, optimize dict lookups, simplify field comparison logic ([37ba08e](https://github.com/mylonics/struct-frame/commit/37ba08e5526b153fda2988656bda418d950d19ad) by copilot-swe-agent[bot]).
-- Fix comment loss bug in enum generators and add documentation ([c953b22](https://github.com/mylonics/struct-frame/commit/c953b228f7d5e294ed69401f0c89ec5fae584837) by copilot-swe-agent[bot]).
-- Fix C# negative tests to use correct C# API ([0585105](https://github.com/mylonics/struct-frame/commit/05851059129695a57de5b0e805e879095040f7bf) by copilot-swe-agent[bot]).
-- Fix C negative tests to use correct API signatures ([3e58809](https://github.com/mylonics/struct-frame/commit/3e58809a1cea59efe2b01cfafde802d2a6b70483) by copilot-swe-agent[bot]).
-- Fix negative tests for C++ and Python, verify all tests pass ([4e233bf](https://github.com/mylonics/struct-frame/commit/4e233bf837fa61662ef589cc3ae411bf44dd009a) by copilot-swe-agent[bot]).
-- Fix strncpy size arguments to use sizeof for clarity and correctness ([930bc42](https://github.com/mylonics/struct-frame/commit/930bc4235f697893fe2977b7af5c5a505b6fa01b) by copilot-swe-agent[bot]).
-- Fix Python enum-to-string to properly strip enum name prefix ([95e2c18](https://github.com/mylonics/struct-frame/commit/95e2c18c804951ece7182883f0f3784552cf19ed) by copilot-swe-agent[bot]).
-- fixed another null issue ([7f313e2](https://github.com/mylonics/struct-frame/commit/7f313e2fd2a18fdc8f1c132b47e10bdedb01571a) by Rijesh Augustine).
-- Fixing some c# warnings ([f4d3892](https://github.com/mylonics/struct-frame/commit/f4d3892b62dd1dedf45a9efe5a77a9191d83e626) by Rijesh Augustine).
-- Fix duplicate section heading in language-examples.md ([ed536f2](https://github.com/mylonics/struct-frame/commit/ed536f2512b66353f9acb206f3bf6f22735569ba) by copilot-swe-agent[bot]).
-- Fix TypeScript/JavaScript frame-profiles to use serialize() instead of packVariable() ([1c0a409](https://github.com/mylonics/struct-frame/commit/1c0a4093866e44ea4dd031db0c78ce81f6da0721) by copilot-swe-agent[bot]).
-- Fix C# interface and generator issues for serialize/deserialize ([f0acae3](https://github.com/mylonics/struct-frame/commit/f0acae3b1298d3fb293e63493b057a85f714452f) by copilot-swe-agent[bot]).
-- Fix C++ FrameMsgInfo namespace issue in deserialize overload ([e42086e](https://github.com/mylonics/struct-frame/commit/e42086ecc5cc2187cb1a74de46dfecc0db8e9e74) by copilot-swe-agent[bot]).
-- Fix C++ boilerplate to use serialize/serialized_size ([0c4af59](https://github.com/mylonics/struct-frame/commit/0c4af5925a8ffd83017d39c4b8ac739c4a27b4f3) by copilot-swe-agent[bot]).
-- Fix remaining Python generator issues ([f18adbb](https://github.com/mylonics/struct-frame/commit/f18adbb24cf6b448e1e8d0772bfe65c2fecbcfdf) by copilot-swe-agent[bot]).
-- Fix nested message serialization calls in Python generator ([1912f3a](https://github.com/mylonics/struct-frame/commit/1912f3adfce60405db4ddb6819986483004360ee) by copilot-swe-agent[bot]).
-- Fix ASIO copy behavior - only copy when C++ and --sdk are both set ([733c003](https://github.com/mylonics/struct-frame/commit/733c0033fd527b6b68014d75bc31410f8b594699) by copilot-swe-agent[bot]).
-- Fix code examples to match actual generated code: filenames, class names, imports, methods ([cebb112](https://github.com/mylonics/struct-frame/commit/cebb112a1a70fbe10fdedce8897232c56f8d4de5) by copilot-swe-agent[bot]).
-- Fixed variable messages ([5101df4](https://github.com/mylonics/struct-frame/commit/5101df4729ed86810be830d3d1aa335366923236) by Rijesh Augustine).
-- Fixed struct bracket not closing properly ([cb96dd7](https://github.com/mylonics/struct-frame/commit/cb96dd7009af0ea83cdc4e3866d3ec1042f31338) by Rijesh Augustine).
-- Fix PyPI publish workflow to initialize submodules ([e52a57d](https://github.com/mylonics/struct-frame/commit/e52a57d038c4c93e642f0b8b2efcebe7d787e283) by copilot-swe-agent[bot]).
-- Fix proto file comment to clarify fixed array usage ([6abb639](https://github.com/mylonics/struct-frame/commit/6abb63916aed181c568f591902f96b484f75e9a8) by copilot-swe-agent[bot]).
-- Fix TypeScript/JavaScript class-based generator to use uint16 for counts > 255 ([39bf0be](https://github.com/mylonics/struct-frame/commit/39bf0bec15aabdbe7f0423c14854e249637f6e3f) by copilot-swe-agent[bot]).
-- Fix TypeScript and C# generators for variable messages with strings ([bd2103a](https://github.com/mylonics/struct-frame/commit/bd2103a2469401903312ef43f50aed109c369915) by copilot-swe-agent[bot]).
-- Fix code review comments: use MAX_SIZE constant and improve comments ([3593f9e](https://github.com/mylonics/struct-frame/commit/3593f9ede887a8b73ccb967d30e646e4522cda9e) by copilot-swe-agent[bot]).
-- Fix C boilerplate forward declaration and parameter passing ([549474b](https://github.com/mylonics/struct-frame/commit/549474b68a5740b805bfd428bfed9173fed0fda6) by copilot-swe-agent[bot]).
-- Fix TypeScript compilation issue with cross-package imports ([3047acf](https://github.com/mylonics/struct-frame/commit/3047acf44d1e9777290b05a9ed481f785cc2f951) by copilot-swe-agent[bot]).
-- Fix TypeScript/JavaScript imports and remove naming review docs ([9151b2e](https://github.com/mylonics/struct-frame/commit/9151b2e244c134fac5b33368ce5c6d4d423c82ae) by copilot-swe-agent[bot]).
-- Fix P3: C# boilerplate files now use PascalCase naming ([10c8799](https://github.com/mylonics/struct-frame/commit/10c879987f0fd346a89aace1c2263b089b622160) by copilot-swe-agent[bot]).
-- Fix P2: Rename FrameProfiles.hpp to frame_profiles.hpp for consistency ([fb01445](https://github.com/mylonics/struct-frame/commit/fb01445153d7338a4e73138eaa14c2150c6d61e6) by copilot-swe-agent[bot]).
-- Fix P1: TypeScript/JavaScript use PascalCase for classes and enums ([88da34e](https://github.com/mylonics/struct-frame/commit/88da34ec867d16123ed7ab457f8739b8afef8cf8) by copilot-swe-agent[bot]).
-- fixed python unpacking problem ([b7369d3](https://github.com/mylonics/struct-frame/commit/b7369d3b47cf11a660c965a65cc391dd43b274c5) by Rijesh Augustine).
-- fixed c# issues ([81b0a09](https://github.com/mylonics/struct-frame/commit/81b0a091fc3bc105dc1c000f9e72d4168c266682) by Rijesh Augustine).
-- Fix C++ tests - use std::array instead of switch statement ([8630e77](https://github.com/mylonics/struct-frame/commit/8630e771bcf698e7a922dd422bb25a60d9e7a4ed) by copilot-swe-agent[bot]).
-- Fix C test messages data - now working without JSON ([e570cf0](https://github.com/mylonics/struct-frame/commit/e570cf0b11b8fe4273334b50956950a52989aa42) by copilot-swe-agent[bot]).
-- Fix incorrect "Automatically generated" headers in boilerplate files ([aff3e8e](https://github.com/mylonics/struct-frame/commit/aff3e8ef95f17fbd2b63024fdfc63022cf9e9bab) by copilot-swe-agent[bot]).
-- fixed most issues ([89dfad6](https://github.com/mylonics/struct-frame/commit/89dfad6cac2a2a2f437e818cec936cf90c95f46c) by Rijesh Augustine).
-- Fixed imports ([c321311](https://github.com/mylonics/struct-frame/commit/c32131170099169747271a202dd38eedca17e394) by Rijesh Augustine).
-- Fixed other issues ([404fb66](https://github.com/mylonics/struct-frame/commit/404fb66d9f373293ef3a85fce71e66cfc47d2ee3) by Rijesh Augustine).
-- Fix JS/TS codec tests to use relative imports instead of copying files ([609e6a9](https://github.com/mylonics/struct-frame/commit/609e6a99dc9198235cbdd478a3f90abd7e3fef29) by copilot-swe-agent[bot]).
-- Fixing test issues ([e7b1304](https://github.com/mylonics/struct-frame/commit/e7b130430eb2cddbbb58ff0b379c8e9e053191e7) by Rijesh Augustine).
-- Fix discriminator type to uint16_t when package has package_id ([93a37de](https://github.com/mylonics/struct-frame/commit/93a37deb1ede482d93c98cbac30247c0aae4992a) by copilot-swe-agent[bot]).
-- Fix code review issues - use msg_id class attribute and fix typos ([e50a593](https://github.com/mylonics/struct-frame/commit/e50a5932150fdd29a55b2ecae36f866b66b9d985) by copilot-swe-agent[bot]).
-- Fix Python test to use new union structure ([507f2e6](https://github.com/mylonics/struct-frame/commit/507f2e6dc4796b6758ae1785dd761d30afaa3cd6) by copilot-swe-agent[bot]).
-- Fix C# switch statement to use local message ID values instead of combined constants ([26283f2](https://github.com/mylonics/struct-frame/commit/26283f2fb3e3009ab5728812088f0e417f6c8a80) by copilot-swe-agent[bot]).
-- Fix type consistency issues identified in code review ([c45326c](https://github.com/mylonics/struct-frame/commit/c45326cdb7ffe7a4eb3e19985a00279578c1c460) by copilot-swe-agent[bot]).
-- Fix duplicate entry in .gitmodules ([d816d0b](https://github.com/mylonics/struct-frame/commit/d816d0b7cec68337447432a714c1d379170bb19e) by copilot-swe-agent[bot]).
-- fixed max_observers ([46ccadd](https://github.com/mylonics/struct-frame/commit/46ccadd3e4930f1fcb2ccf7bfdab1f275d7fc567) by Rijesh Augustine).
+<small>[Compare with v0.7.5](https://github.com/mylonics/struct-frame/compare/v0.7.5...v0.7.6)</small>
 
-### Changed
+### Bug Fixes
 
-- Change default: ASIO not copied by default, only with --sdk for C++ ([cef98e8](https://github.com/mylonics/struct-frame/commit/cef98e838aa01246a11d535fbf11b6cd4f38bb20) by copilot-swe-agent[bot]).
-- Changes before error encountered ([5a899c0](https://github.com/mylonics/struct-frame/commit/5a899c0eab6dfcf09b852e7133d320b5697dbb35) by copilot-swe-agent[bot]).
-- Changed construtor use in js and ts ([cd73701](https://github.com/mylonics/struct-frame/commit/cd7370172ba5f87de238c32940c74691c8ec51ba) by Rijesh Augustine).
-- changed magic location in cpp ([89c53eb](https://github.com/mylonics/struct-frame/commit/89c53ebddd6ecb0b8642ac5d318c80deff8a602c) by Rijesh Augustine).
-- Changed to message base for write functions ([7f2a3c3](https://github.com/mylonics/struct-frame/commit/7f2a3c3b26eedab36cc52747e3ffa79f32ba73fa) by Rijesh Augustine).
-- Changed test results exit code ([b212081](https://github.com/mylonics/struct-frame/commit/b212081e74de196f14d8afeb39e0adaa8db62897) by Rijesh Augustine).
+- **csharp:** avoid stalled serial async i/o on windows (#266) ([57f5bae](https://github.com/mylonics/struct-frame/commit/57f5bae75137788a823f2bcbe20d20bbc0d03460) by Rijesh Augustine).
 
-### Removed
+## [v0.7.5](https://github.com/mylonics/struct-frame/releases/tag/v0.7.5) - 2026-02-05
 
-- Remove accidentally committed debug and build files ([abcf412](https://github.com/mylonics/struct-frame/commit/abcf412edaf0abad018f086f831e790ed8d7d45e) by copilot-swe-agent[bot]).
-- Remove unused Optional import from Python standard_test_data.py ([15c40cb](https://github.com/mylonics/struct-frame/commit/15c40cb6603fabe26fcfe9d364e272e3054d80d6) by copilot-swe-agent[bot]).
-- Remove redundant enum-to-string functions from all generators ([473be90](https://github.com/mylonics/struct-frame/commit/473be9009afad5f951679945562daeb7c30a0947) by copilot-swe-agent[bot]).
-- Remove offset parameter from C# Deserialize methods ([18189f6](https://github.com/mylonics/struct-frame/commit/18189f6df606c25c0e4a48414f6ad53c85e71978) by copilot-swe-agent[bot]).
-- Remove separate test file and add variable messages to standard/extended tests ([3935a5d](https://github.com/mylonics/struct-frame/commit/3935a5ddf26a201711d87730319cb81c55cd6125) by copilot-swe-agent[bot]).
-- removed std functional and optional ([71ef0fd](https://github.com/mylonics/struct-frame/commit/71ef0fd8256967aacb279c2ff32afdc8223f77db) by Rijesh Augustine).
-- Remove JSON files and update plugins.py ([ed4a948](https://github.com/mylonics/struct-frame/commit/ed4a948af59805b83cb8e77bc8a9c42bcb50cd59) by copilot-swe-agent[bot]).
-- Removed the frame format generator ([104fedb](https://github.com/mylonics/struct-frame/commit/104fedb686e4bf1dfff0e1b63a149b9f434ae6c9) by Rijesh Augustine).
-- Remove legacy Struct class, use class-based generation, fix ESLint issues ([4d5c902](https://github.com/mylonics/struct-frame/commit/4d5c902ad15f8565ede9376340e82b633b862feb) by copilot-swe-agent[bot]).
-- Remove unused backwards-compatibility code from test_codecs ([c6d92e0](https://github.com/mylonics/struct-frame/commit/c6d92e0d0ac51f1fe0b5632e38c3064a6edc3596) by copilot-swe-agent[bot]).
-- Remove pkg_id parameter from encode functions and add ExtendedMinimal payload type ([d1e2ac7](https://github.com/mylonics/struct-frame/commit/d1e2ac71dce11462c9517c2f6b609444594dd341) by copilot-swe-agent[bot]).
+<small>[Compare with v0.7.4](https://github.com/mylonics/struct-frame/compare/v0.7.4...v0.7.5)</small>
+
+### Bug Fixes
+
+- **csharp:** dedupe payload extraction and fix GetMsgId (#262) ([1be0fa6](https://github.com/mylonics/struct-frame/commit/1be0fa673df277a4250d1ba767c568c9164461fc) by Rijesh Augustine).
+
+## [v0.7.4](https://github.com/mylonics/struct-frame/releases/tag/v0.7.4) - 2026-02-05
+
+<small>[Compare with v0.7.3](https://github.com/mylonics/struct-frame/compare/v0.7.3...v0.7.4)</small>
+
+### Code Refactoring
+
+- improve generator and boilerplate efficiency (#255) ([980c96f](https://github.com/mylonics/struct-frame/commit/980c96fe0b94d8fa9187feffcffdddd889b320ed) by Rijesh Augustine).
+
+## [v0.7.3](https://github.com/mylonics/struct-frame/releases/tag/v0.7.3) - 2026-02-05
+
+<small>[Compare with v0.7.2](https://github.com/mylonics/struct-frame/compare/v0.7.2...v0.7.3)</small>
+
+### Features
+
+- **cpp:** add run_test entry point to generic profiling (#253) ([5bb2df7](https://github.com/mylonics/struct-frame/commit/5bb2df71481ba256fa8e2cc6ccca2f6df3c17a63) by Rijesh Augustine).
+
+## [v0.7.2](https://github.com/mylonics/struct-frame/releases/tag/v0.7.2) - 2026-02-04
+
+<small>[Compare with v0.7.1](https://github.com/mylonics/struct-frame/compare/v0.7.1...v0.7.2)</small>
+
+### Bug Fixes
+
+- **csharp:** read serial data via BaseStream (#249) ([50ab268](https://github.com/mylonics/struct-frame/commit/50ab26884573bde98954d70953266788a4eec07a) by Rijesh Augustine).
+
+## [v0.7.1](https://github.com/mylonics/struct-frame/releases/tag/v0.7.1) - 2026-02-03
+
+<small>[Compare with v0.7.0](https://github.com/mylonics/struct-frame/compare/v0.7.0...v0.7.1)</small>
+
+### Features
+
+- **cpp:** add profiling and verification tests (#242) ([1548556](https://github.com/mylonics/struct-frame/commit/1548556d5f4bafb75c9682ff537ba2d805de2e1c) by Rijesh Augustine).
+
+## [v0.7.0](https://github.com/mylonics/struct-frame/releases/tag/v0.7.0) - 2026-02-02
+
+<small>[Compare with v0.6.3](https://github.com/mylonics/struct-frame/compare/v0.6.3...v0.7.0)</small>
+
+### Features
+
+- add envelope messages (#229) ([8259250](https://github.com/mylonics/struct-frame/commit/8259250e8a5048c2af7e7d1f5a29a7ac4d145057) by Rijesh Augustine).
+- **cli:** skip regeneration when inputs are unchanged (#228) ([dde7e8f](https://github.com/mylonics/struct-frame/commit/dde7e8fac61b3caa57fcc1e68f5e91af3ecfcb6a) by Rijesh Augustine).
+
+### Code Refactoring
+
+- drop enum-to-string helpers where natively supported (#224) ([3675d30](https://github.com/mylonics/struct-frame/commit/3675d3078b04ca9d83b725d9b207a839273b55b8) by Rijesh Augustine).
+
+## [v0.6.3](https://github.com/mylonics/struct-frame/releases/tag/v0.6.3) - 2026-01-20
+
+<small>[Compare with v0.6.2](https://github.com/mylonics/struct-frame/compare/v0.6.2...v0.6.3)</small>
+
+### Features
+
+- add enum-to-string conversion (#220) ([8e7fb7d](https://github.com/mylonics/struct-frame/commit/8e7fb7d518ee43c18d1fc94b6deba1b4a8f21d2b) by Rijesh Augustine).
+
+## [v0.6.2](https://github.com/mylonics/struct-frame/releases/tag/v0.6.2) - 2026-01-15
+
+<small>[Compare with v0.6.1](https://github.com/mylonics/struct-frame/compare/v0.6.1...v0.6.2)</small>
+
+### Bug Fixes
+
+- **csharp:** make sdk profile parameter nullable ([2362fc3](https://github.com/mylonics/struct-frame/commit/2362fc3c0d37c08ce9eb10ed5842f56f63150f6a) by Rijesh Augustine).
+
+## [v0.6.1](https://github.com/mylonics/struct-frame/releases/tag/v0.6.1) - 2026-01-15
+
+<small>[Compare with v0.6.0](https://github.com/mylonics/struct-frame/compare/v0.6.0...v0.6.1)</small>
+
+### Bug Fixes
+
+- **csharp:** enable nullable annotations and fix warnings ([1b9c9b1](https://github.com/mylonics/struct-frame/commit/1b9c9b131f0215691d1023377cbc203fd59450f4) by Rijesh Augustine).
+
+## [v0.6.0](https://github.com/mylonics/struct-frame/releases/tag/v0.6.0) - 2026-01-15
+
+<small>[Compare with v0.5.0](https://github.com/mylonics/struct-frame/compare/v0.5.0...v0.6.0)</small>
+
+### Features
+
+- **csharp:** add message registry, dispatch and csproj output (#212) ([a65aa27](https://github.com/mylonics/struct-frame/commit/a65aa27d327f18f6fa9cefc6dc330f6b755a2122) by Rijesh Augustine).
+
+## [v0.5.0](https://github.com/mylonics/struct-frame/releases/tag/v0.5.0) - 2026-01-15
+
+<small>[Compare with v0.4.0](https://github.com/mylonics/struct-frame/compare/v0.4.0...v0.5.0)</small>
+
+### Features
+
+- **Breaking:** standardise serialize/deserialize api across languages (#206) ([a212e73](https://github.com/mylonics/struct-frame/commit/a212e73603d13d359df36a0f20e66523c2ad4d3c) by Rijesh Augustine).
+
+### Bug Fixes
+
+- **cli:** copy asio only for c++ with --sdk (#208) ([4e65485](https://github.com/mylonics/struct-frame/commit/4e6548592ccc15fb04bc2a4032e5882ed4b78daa) by Rijesh Augustine).
+
+## [v0.4.0](https://github.com/mylonics/struct-frame/releases/tag/v0.4.0) - 2026-01-14
+
+<small>[Compare with v0.3.1](https://github.com/mylonics/struct-frame/compare/v0.3.1...v0.4.0)</small>
+
+### Bug Fixes
+
+- **framing:** encode variable messages at their packed size ([0578bbf](https://github.com/mylonics/struct-frame/commit/0578bbf7049e38015f374b9bb1ba6c908a879251) by Rijesh Augustine).
+
+## [v0.3.1](https://github.com/mylonics/struct-frame/releases/tag/v0.3.1) - 2026-01-14
+
+<small>[Compare with v0.3.0](https://github.com/mylonics/struct-frame/compare/v0.3.0...v0.3.1)</small>
+
+### Other changes
+
+- ci: check out submodules when publishing (#200) ([9a6a686](https://github.com/mylonics/struct-frame/commit/9a6a6866d90f00eb36827fb3cd533cd4d45d7fa1) by Rijesh Augustine).
+
+## [v0.3.0](https://github.com/mylonics/struct-frame/releases/tag/v0.3.0) - 2026-01-14
+
+<small>[Compare with v0.2.0](https://github.com/mylonics/struct-frame/compare/v0.2.0...v0.3.0)</small>
+
+### Features
+
+- support arrays with more than 255 elements (#194) ([3e42cf9](https://github.com/mylonics/struct-frame/commit/3e42cf963a93722fe3386c7fe57918d59834da2c) by Rijesh Augustine).
+- add variable length message encoding (#192) ([d74e3b9](https://github.com/mylonics/struct-frame/commit/d74e3b9923b61456507c4774f02222a3448c31b9) by Rijesh Augustine).
+
+### Code Refactoring
+
+- **csharp:** pack nested structs in place with PackTo ([f49cda4](https://github.com/mylonics/struct-frame/commit/f49cda429c9591427fbe9fabd573b7a185c34a31) by Rijesh Augustine).
+- **sdk:** add msg id and magic accessors to ts/js MessageBase ([7dc51cb](https://github.com/mylonics/struct-frame/commit/7dc51cbeefddd888adf251bad944f3f8e37a4a4f) by Rijesh Augustine).
+- **cpp:** pass magic bytes as MessageBase template parameters ([b75e9ea](https://github.com/mylonics/struct-frame/commit/b75e9ea843dd4298c0e99e5192f86eccbd855dd2) by Rijesh Augustine).
+
+## [v0.2.0](https://github.com/mylonics/struct-frame/releases/tag/v0.2.0) - 2026-01-13
+
+<small>[Compare with v0.1.4](https://github.com/mylonics/struct-frame/compare/v0.1.4...v0.2.0)</small>
+
+### Features
+
+- **Breaking:** seed fletcher-16 checksum with per-message magic numbers (#187) ([646891e](https://github.com/mylonics/struct-frame/commit/646891ed26fc205c968928b3c80300c833ab6bd0) by Rijesh Augustine).
+- **Breaking:** drop underscores from ts/js class names, use camelCase (#185) ([3d4cde3](https://github.com/mylonics/struct-frame/commit/3d4cde34bc9705bde06c3df5d185f529cb33940f) by Rijesh Augustine).
+- **Breaking:** unify naming conventions across languages (#183) ([575716b](https://github.com/mylonics/struct-frame/commit/575716bd76b59c780d28f820c7815f7102f5e78b) by Rijesh Augustine).
+
+## [v0.1.4](https://github.com/mylonics/struct-frame/releases/tag/v0.1.4) - 2026-01-12
+
+<small>[Compare with v0.1.3](https://github.com/mylonics/struct-frame/compare/v0.1.3...v0.1.4)</small>
+
+### Bug Fixes
+
+- **sdk:** drop "automatically generated" boilerplate headers (#174) ([680be2d](https://github.com/mylonics/struct-frame/commit/680be2db1738655ee3cb1bfd41c385b5e66dd679) by Rijesh Augustine).
+
+### Code Refactoring
+
+- **Breaking:** remove the frame format generator ([b591d54](https://github.com/mylonics/struct-frame/commit/b591d543e7f415a66d6fdd1d4594e1f1341090a0) by Rijesh Augustine).
+
+## [v0.1.3](https://github.com/mylonics/struct-frame/releases/tag/v0.1.3) - 2026-01-09
+
+<small>[Compare with v0.1.2](https://github.com/mylonics/struct-frame/compare/v0.1.2...v0.1.3)</small>
+
+### Code Refactoring
+
+- **ts:** type BufferWriter.write on MessageBase ([18279e7](https://github.com/mylonics/struct-frame/commit/18279e7b7f80b228e9cb469e148e8c0bd52b9036) by Rijesh Augustine).
+
+## [v0.1.2](https://github.com/mylonics/struct-frame/releases/tag/v0.1.2) - 2026-01-09
+
+<small>[Compare with v0.1.1](https://github.com/mylonics/struct-frame/compare/v0.1.1...v0.1.2)</small>
+
+### Code Refactoring
+
+- **sdk:** generate class-based ts/js messages (#165) ([44fd5e1](https://github.com/mylonics/struct-frame/commit/44fd5e12d36fdfa4df0bffb7e1d1cafda905d003) by Rijesh Augustine).
+
+## [v0.1.1](https://github.com/mylonics/struct-frame/releases/tag/v0.1.1) - 2026-01-09
+
+<small>[Compare with v0.1.0](https://github.com/mylonics/struct-frame/compare/v0.1.0...v0.1.1)</small>
+
+### Features
+
+- **sdk:** let ts/js BufferWriter.write take a message instance ([302f37a](https://github.com/mylonics/struct-frame/commit/302f37a813c10ab779635aa226e7efdbe703065e) by Rijesh Augustine).
+
+### Code Refactoring
+
+- **js:** consolidate javascript framing boilerplate ([d1af7fd](https://github.com/mylonics/struct-frame/commit/d1af7fd4085935990cb664f2e640f1602089f494) by Rijesh Augustine).
+- **ts:** consolidate typescript framing boilerplate ([b7e0e9c](https://github.com/mylonics/struct-frame/commit/b7e0e9cfaf03a0c9b61ba3cf413a72592d14a4bc) by Rijesh Augustine).
+
+## [v0.1.0](https://github.com/mylonics/struct-frame/releases/tag/v0.1.0) - 2026-01-09
+
+<small>[Compare with v0.0.57](https://github.com/mylonics/struct-frame/compare/v0.0.57...v0.1.0)</small>
+
+### Features
+
+- **sdk:** add buffer reader/writer and accumulating reader (#155) ([10ddf8c](https://github.com/mylonics/struct-frame/commit/10ddf8c03e656589680537914887f4ee0670f0a0) by Rijesh Augustine).
+
+### Bug Fixes
+
+- **sdk:** support union messages in ts, js and c# tests (#152) ([cf92e04](https://github.com/mylonics/struct-frame/commit/cf92e0476f87ac7f3cb71f87bae3f79040e84965) by Rijesh Augustine).
+
+## [v0.0.57](https://github.com/mylonics/struct-frame/releases/tag/v0.0.57) - 2026-01-08
+
+<small>[Compare with v0.0.56](https://github.com/mylonics/struct-frame/compare/v0.0.56...v0.0.57)</small>
+
+### Features
+
+- **cpp:** add BufferReader, BufferWriter and AccumulatingReader ([b14e7ac](https://github.com/mylonics/struct-frame/commit/b14e7acc5d06912b7c9525111933fca23859eae0) by Rijesh Augustine).
+
+### Code Refactoring
+
+- **cpp:** consolidate cpp framing boilerplate ([152bb2a](https://github.com/mylonics/struct-frame/commit/152bb2a8d76254bf848798853bed5a6f76545150) by Rijesh Augustine).
+
+## [v0.0.56](https://github.com/mylonics/struct-frame/releases/tag/v0.0.56) - 2026-01-07
+
+<small>[Compare with v0.0.55](https://github.com/mylonics/struct-frame/compare/v0.0.55...v0.0.56)</small>
+
+### Features
+
+- add oneof/union support with auto discriminator (#147) ([01ab5b7](https://github.com/mylonics/struct-frame/commit/01ab5b7ab7396b141745dd1743077cb35cf1109c) by Rijesh Augustine).
+
+## [v0.0.55](https://github.com/mylonics/struct-frame/releases/tag/v0.0.55) - 2026-01-07
+
+<small>[Compare with v0.0.54](https://github.com/mylonics/struct-frame/compare/v0.0.54...v0.0.55)</small>
+
+### Code Refactoring
+
+- **cpp:** encode messages via MessageBase id and size ([2d650d2](https://github.com/mylonics/struct-frame/commit/2d650d2abb7c60bd7c949af5ba898995c9f14136) by Rijesh Augustine).
+
+## [v0.0.54](https://github.com/mylonics/struct-frame/releases/tag/v0.0.54) - 2026-01-07
+
+<small>[Compare with v0.0.53](https://github.com/mylonics/struct-frame/compare/v0.0.53...v0.0.54)</small>
+
+### Features
+
+- **Breaking:** enforce msg id limits and use 16-bit combined ids (#141) ([4ab7e5e](https://github.com/mylonics/struct-frame/commit/4ab7e5e0781be0a039bd38a0bbe0fe19a943b5f4) by Rijesh Augustine).
+
+### Code Refactoring
+
+- **cpp:** require explicit MaxObservers in sdk observable ([ee90b16](https://github.com/mylonics/struct-frame/commit/ee90b16d0391b82669fd32d168529a8993657a77) by Rijesh Augustine).
+
+## [v0.0.53](https://github.com/mylonics/struct-frame/releases/tag/v0.0.53) - 2026-01-06
+
+<small>[Compare with v0.0.52](https://github.com/mylonics/struct-frame/compare/v0.0.52...v0.0.53)</small>
+
+### Features
+
+- **framing:** add profile-specific framers and parsers (#136) ([978f00e](https://github.com/mylonics/struct-frame/commit/978f00eb634af2d59913a72176d431ffbddb4f35) by Rijesh Augustine).
 
 ## [v0.0.52](https://github.com/mylonics/struct-frame/releases/tag/v0.0.52) - 2026-01-06
 
 <small>[Compare with v0.0.51](https://github.com/mylonics/struct-frame/compare/v0.0.51...v0.0.52)</small>
 
+### Other changes
+
+- ci: add publish and release-to-main workflows ([6369ffd](https://github.com/mylonics/struct-frame/commit/6369ffd249b4924b3fa4adef22988e61f1b35016) by Rijesh Augustine).
+
 ## [v0.0.51](https://github.com/mylonics/struct-frame/releases/tag/v0.0.51) - 2026-01-06
 
-<small>[Compare with first commit](https://github.com/mylonics/struct-frame/compare/9b9977bd29b2acb1bb1681df472b7400349172d2...v0.0.51)</small>
+<small>[Compare with first commit](https://github.com/mylonics/struct-frame/compare/471d19c274873905ff1082925a10be22425aab58...v0.0.51)</small>
 
-### Added
+### Features
 
-- Add automated release pipeline with version bumping and PyPI publishing (#130) ([f289a0c](https://github.com/mylonics/struct-frame/commit/f289a0c10519907a6cb82262d8e01d24f11af4bf) by Copilot).
-- Add minimal frame parsing documentation, examples, and auto-generated helper functions (#123) ([a441990](https://github.com/mylonics/struct-frame/commit/a441990f914e9efc04a1d0ac9306e35c083b09dd) by Copilot).
-- Add C++ buffer parsing API and comprehensive parser feature matrix (#118) ([3da509b](https://github.com/mylonics/struct-frame/commit/3da509baaa63afdd85736c289599ed3238bd3a48) by Copilot).
-- Add Wireshark dissector for struct-frame protocols (#119) ([b9479ae](https://github.com/mylonics/struct-frame/commit/b9479ae12e9befc6813ef8217f9de30650db2868) by Copilot).
-- Add inline frame format helpers to C# tests (#114) ([681cd81](https://github.com/mylonics/struct-frame/commit/681cd8159c365a73d5ec490547f867809b8a6e5f) by Copilot).
-- Add polyglot parser for multi-frame-type streams (#103) ([6420666](https://github.com/mylonics/struct-frame/commit/6420666082a58259b04f209534f850735edcc669) by Copilot).
-- Add intent-based framing profiles and interactive calculator to simplify frame format selection (#99) ([eab5b66](https://github.com/mylonics/struct-frame/commit/eab5b66bee186e404c45c7baf68740c039d2e81f) by Copilot).
-- Add high-level SDK with transport abstraction for TypeScript, Python, C++, and C# (opt-in via flags) (#95) ([ddf3b74](https://github.com/mylonics/struct-frame/commit/ddf3b7490e4c92027e09f79ee1563880ceeefb1b) by Copilot).
-- Added logo ([b301a31](https://github.com/mylonics/struct-frame/commit/b301a317376d47a70f0cf3251721e1fcff6d9a42) by Rijesh Augustine).
-- Added C# tests ([65c7330](https://github.com/mylonics/struct-frame/commit/65c7330fb37a0341adb9200e86c3aefffe534f19) by Rijesh Augustine).
-- Add C# language with tests (#73) ([cb5292a](https://github.com/mylonics/struct-frame/commit/cb5292a28442c0d856c8b21be93e27a9c21266b9) by Copilot).
-- Add boilerplate code generator script and move frame_formats.proto to src (#61) ([c269bf2](https://github.com/mylonics/struct-frame/commit/c269bf29a699d3d88e55f5406aae96149c9ff633) by Copilot).
-- Add separate BasicFrame and BasicFrameWithLen implementations for C and C++ (#52) ([2b4938c](https://github.com/mylonics/struct-frame/commit/2b4938cb6301eea8a4b4745a0603ac7348024d9a) by Copilot).
-- Add frame format definitions proto file (#48) ([021f7fc](https://github.com/mylonics/struct-frame/commit/021f7fc6efd594edbd179ce8f270957c6f41cbe2) by Copilot).
-- Add GitHub Actions workflow to automatically publish wiki on pushes to main (#44) ([9d08404](https://github.com/mylonics/struct-frame/commit/9d084048972736cb76a5dd619cf6a086eca8c70d) by Copilot).
-- Add documentation wiki pages (#42) ([cc97976](https://github.com/mylonics/struct-frame/commit/cc979765589690408e52156a6100e1877dfe8b5f) by Copilot).
-- Add JavaScript as a language target (#38) ([0340272](https://github.com/mylonics/struct-frame/commit/0340272719483556cbdcb7702384996566994d59) by Copilot).
-- Add guard check for module availability in TS array test ([cb405cc](https://github.com/mylonics/struct-frame/commit/cb405cc5e8e449f92d97c92f61bbfebba84445fc) by copilot-swe-agent[bot]).
-- Add encoder/decoder compilation for TypeScript pipe tests ([649aea5](https://github.com/mylonics/struct-frame/commit/649aea5c5ac16e4409e639903a3a8bfd9599ff1f) by copilot-swe-agent[bot]).
-- Address code review comments: use constants and improve formatting ([cc9475c](https://github.com/mylonics/struct-frame/commit/cc9475c590621dd63e80b0305cd14d7ef019deb7) by copilot-swe-agent[bot]).
-- Address code review feedback - improve comments and remove duplicate checks ([a80c781](https://github.com/mylonics/struct-frame/commit/a80c781de265bac718ce262eae7017f3bedeec03) by copilot-swe-agent[bot]).
-- Add explicit permissions to GitHub Actions workflow for security ([f8ccc27](https://github.com/mylonics/struct-frame/commit/f8ccc27e7c856726f60828c913a96560cc2b3c13) by copilot-swe-agent[bot]).
-- Add CI pipeline documentation to README ([8f7edbd](https://github.com/mylonics/struct-frame/commit/8f7edbd24e61196f9c04524deae5961dda310781) by copilot-swe-agent[bot]).
-- Add GitHub Actions workflow for testing pipeline ([381c1af](https://github.com/mylonics/struct-frame/commit/381c1afbf049606785065fea9a02ce8c9372d96a) by copilot-swe-agent[bot]).
-- Address code review feedback ([281551e](https://github.com/mylonics/struct-frame/commit/281551eedb515f2c56c1a535b3e1dc8d10639d60) by copilot-swe-agent[bot]).
-- Add proper C++ test files following same pattern as C/TS/Python tests ([352b9bf](https://github.com/mylonics/struct-frame/commit/352b9bfbbaca441de0c63923b4e098394957d4d6) by copilot-swe-agent[bot]).
-- Add implementation summary and finalize cross-platform tests ([35c06c4](https://github.com/mylonics/struct-frame/commit/35c06c4964106bdad92d815e34fe1be3366b57cb) by copilot-swe-agent[bot]).
-- Address code review feedback and improve cross-platform test ([3f5be2c](https://github.com/mylonics/struct-frame/commit/3f5be2c7d930cb4f4968a7fdab41ad66dc011ebe) by copilot-swe-agent[bot]).
-- Add cross-platform pipe test with C encoder/decoder ([4c0f86c](https://github.com/mylonics/struct-frame/commit/4c0f86c0f2736676b24936a1d6525735a7822831) by copilot-swe-agent[bot]).
-- Add C++ code generation with enum classes and modern C++ style ([fe671ee](https://github.com/mylonics/struct-frame/commit/fe671eecb2899a871b94595d05b66ee706bdb999) by copilot-swe-agent[bot]).
-- Add comprehensive C++ documentation to README ([b847f18](https://github.com/mylonics/struct-frame/commit/b847f182dbdefe7d231d598735bd7c17611aeaef) by copilot-swe-agent[bot]).
-- Add C++ code generator with enum classes and boilerplate files ([04dd66b](https://github.com/mylonics/struct-frame/commit/04dd66bc3960c32542069d93dd55aaadd695a821) by copilot-swe-agent[bot]).
-- Added details on message framinig ([3637b8c](https://github.com/mylonics/struct-frame/commit/3637b8c29abb3795e370ec8287be9ef485d805ca) by Rijesh Augustine).
-- Added flatten keyword ([9a8ea2c](https://github.com/mylonics/struct-frame/commit/9a8ea2c5102b253cf4896059d042189791f48058) by Rijesh Augustine).
-- Added graphql schema generator ([2076d92](https://github.com/mylonics/struct-frame/commit/2076d928b3b4aa778dfe5fd1446d330876b8111e) by Rijesh Augustine).
-- Added python to dict methods ([bae7220](https://github.com/mylonics/struct-frame/commit/bae7220972efb96318f67352624e26ffc97281dd) by Rijesh Augustine).
-- Add comprehensive GitHub Copilot instructions ([d89e963](https://github.com/mylonics/struct-frame/commit/d89e9636892d4c438107af63955c9239731cc4d7) by copilot-swe-agent[bot]).
-- Added custom printing of python messages ([5bcf582](https://github.com/mylonics/struct-frame/commit/5bcf58252dfe04f8ed6ba7ae5d89dd2a26feeb80) by Rijesh Augustine).
-- Added prototype python parser ([db0a265](https://github.com/mylonics/struct-frame/commit/db0a26585f019314adfffab1e0d0d4db5c1311d8) by Rijesh Augustine).
-- Added clang-format file ([4917cf1](https://github.com/mylonics/struct-frame/commit/4917cf18167ad0799d2794c12b2e7a32d8bae641) by Rijesh Augustine).
-- Added start of new generator ([b3cdf77](https://github.com/mylonics/struct-frame/commit/b3cdf77df52a1243fe3a27aac3acec419eb56dfc) by Rijesh Augustine).
+- **framing:** add minimal frame helpers, docs and examples (#123) ([313bd9b](https://github.com/mylonics/struct-frame/commit/313bd9b7377752e6a1224956a8685a2788140fb5) by Rijesh Augustine).
+- **csharp:** generate typed SDK send interface for messages (#122) ([25df500](https://github.com/mylonics/struct-frame/commit/25df500500d1ff08618801bad9fdac13a225015d) by Rijesh Augustine).
+- **cpp:** add buffer parsing API and parser feature matrix (#118) ([b7df6d1](https://github.com/mylonics/struct-frame/commit/b7df6d167c03e8694bbc6b1e8627473ee9bdea1b) by Rijesh Augustine).
+- **wireshark:** add Wireshark dissector for struct-frame (#119) ([6a493ac](https://github.com/mylonics/struct-frame/commit/6a493ac7f224762cc7c25344110ffff8cd285161) by Rijesh Augustine).
+- **framing:** add polyglot parser for multi-frame-type streams (#103) ([43ffab9](https://github.com/mylonics/struct-frame/commit/43ffab9808047d5405cf43de870088767a3c14e6) by Rijesh Augustine).
+- **framing:** add frame profile aliases and restructure docs (#101) ([daba5f2](https://github.com/mylonics/struct-frame/commit/daba5f279b6d84d7daed75b0aff5fa9e56dea29a) by Rijesh Augustine).
+- **sdk:** add high-level SDK with transport abstraction (#95) ([fc7ef90](https://github.com/mylonics/struct-frame/commit/fc7ef900da089380c754bf29c0610db95b011396) by Rijesh Augustine).
+- **schema:** inherit package IDs and resolve cross-package types (#93) ([83be4ae](https://github.com/mylonics/struct-frame/commit/83be4ae946daff143948b8562ea49dce0b6a49ef) by Rijesh Augustine).
+- **schema:** add package IDs for 16-bit message IDs and imports (#89) ([1cf4cc5](https://github.com/mylonics/struct-frame/commit/1cf4cc55ac40db630ca996cd53b1a277c5ab4693) by Rijesh Augustine).
+- **csharp:** add C# code generator and frame parsers (#73) ([57842b5](https://github.com/mylonics/struct-frame/commit/57842b5e76522632b19f5e296570a9833f54cb07) by Rijesh Augustine).
+- **framing:** add boilerplate generator, ship frame_formats.proto (#61) ([dc6fb0f](https://github.com/mylonics/struct-frame/commit/dc6fb0fea1a10fdbb0dcef50b04c3ac561f15f79) by Rijesh Augustine).
+- **framing:** generate frame parsers from proto definitions (#56) ([576a12e](https://github.com/mylonics/struct-frame/commit/576a12e63cfee468e668ce2254228c2961f00199) by Rijesh Augustine).
+- **framing:** add BasicFrame and BasicFrameWithLen for C and C++ (#52) ([3086998](https://github.com/mylonics/struct-frame/commit/3086998f3aa9a15b516c7d7732ac316ed1d37fe3) by Rijesh Augustine).
+- **framing:** add frame format definitions proto file (#48) ([0a747f3](https://github.com/mylonics/struct-frame/commit/0a747f3a0f0d7285ae698f9b2875f6c0aec4aad6) by Rijesh Augustine).
+- **js:** add javascript as a language target (#38) ([d9794c4](https://github.com/mylonics/struct-frame/commit/d9794c47ae6388ddfa5c9d649bfde0ffbbef15f7) by Rijesh Augustine).
+- **ts:** remove typed-struct dependency (#33) ([5bdf319](https://github.com/mylonics/struct-frame/commit/5bdf319a02a2036d1c923ae0a36f00f513e16f09) by Rijesh Augustine).
+- **cpp:** add c++ generator and cross-platform pipe tests (#6, #8) ([e65fe84](https://github.com/mylonics/struct-frame/commit/e65fe846affff511a39c64a102f32eb87fde6438) by Rijesh Augustine).
+- **gen:** add experimental array and string support ([28f42d7](https://github.com/mylonics/struct-frame/commit/28f42d791d4f41d1afd772fefa4ba0c8ae3c5e0c) by Rijesh Augustine).
+- **gen:** add flatten field option ([f8a164f](https://github.com/mylonics/struct-frame/commit/f8a164f15a76af4e0e17a41c29a339168041cd23) by Rijesh Augustine).
+- **graphql:** add graphql schema generator ([d2b2f96](https://github.com/mylonics/struct-frame/commit/d2b2f9668e04f85906669de801a0aa0b47c2df6a) by Rijesh Augustine).
+- **py:** add to_dict() to generated python messages ([7221db6](https://github.com/mylonics/struct-frame/commit/7221db6be4c5bb0448468f69e2bfe59044f0be31) by Rijesh Augustine).
+- **py:** add __str__ to generated python messages ([d6f54e3](https://github.com/mylonics/struct-frame/commit/d6f54e3383f9792c4a46db9412b3cbe181830cc8) by Rijesh Augustine).
+- **py:** add python generator and frame parser ([31dff46](https://github.com/mylonics/struct-frame/commit/31dff46c93b8515134c67d9b3d6a5090c0543961) by Rijesh Augustine).
+- **cpp:** add StructFrameDevice c++ wrapper ([91dc515](https://github.com/mylonics/struct-frame/commit/91dc5158bbedd1f23a727707d573692e8db4ee94) by Rijesh Augustine).
+- **gen:** add --build_c/--build_ts flags and 64-bit integers ([6b5c859](https://github.com/mylonics/struct-frame/commit/6b5c859134c0cfa5ee0d937fd3dc580748c3c57c) by Rijesh Augustine).
+- **gen:** replace nanopb generator with proto-schema-parser ([cfa26f6](https://github.com/mylonics/struct-frame/commit/cfa26f6b2325b53396af04187cc92219edaf1eee) by Rijesh Augustine).
+- initial protoc-based code generator for c and typescript ([471d19c](https://github.com/mylonics/struct-frame/commit/471d19c274873905ff1082925a10be22425aab58) by Rijesh Augustine).
 
-### Fixed
+### Bug Fixes
 
-- Fix multi-message serialization/deserialization across C, C++, Python, JavaScript, TypeScript, and C# (#125) ([62e330c](https://github.com/mylonics/struct-frame/commit/62e330c676fb06f62e4add73f984d978eaba7f4e) by Copilot).
-- Fix documentation to use correct module name and prioritize pip installation (#91) ([1c400ca](https://github.com/mylonics/struct-frame/commit/1c400ca7e9e65971605a3b82efe820a2f1e82da0) by Copilot).
-- fixed docs deploy (#86) ([b49eb9a](https://github.com/mylonics/struct-frame/commit/b49eb9a4a0521f79dfd7c8297bed3211a8266fa1) by Rijesh Augustine).
-- Fix docs build by quoting pip install version constraints (#83) ([427acd9](https://github.com/mylonics/struct-frame/commit/427acd952c5712c141cd01eb42170eeec9286bad) by Copilot).
-- Fix documentation deployment workflow error (#79) ([70ec0f8](https://github.com/mylonics/struct-frame/commit/70ec0f872c54e9ec3f24829bbdfcc1bed3e40ab1) by Copilot).
-- Fixed test reporting issues ([09b177f](https://github.com/mylonics/struct-frame/commit/09b177fe905f3e3dcfb068458e86219cbaafc0ab) by Rijesh Augustine).
-- Fixed c# tests ([ce7fe42](https://github.com/mylonics/struct-frame/commit/ce7fe42b07f2c056e552546d83bb55bad88abe10) by Rijesh Augustine).
-- Fix Publish Wiki workflow by using clone strategy with preprocess (#49) ([99bd87f](https://github.com/mylonics/struct-frame/commit/99bd87f6152df2cea0b657f265615f28728da117) by Copilot).
-- Fix Publish Wiki workflow configuration (#46) ([9a85797](https://github.com/mylonics/struct-frame/commit/9a857979567e22d867e5759114da75658611a9f0) by Copilot).
-- Fix TypeScript cross-platform deserialization test path (#35) ([85c79e9](https://github.com/mylonics/struct-frame/commit/85c79e97d7786a7381485773093a6c8d357ea9fd) by Copilot).
-- fixed tests ([f89a0ad](https://github.com/mylonics/struct-frame/commit/f89a0ad43fc4b732ea4ce905bf31007d1b50ea3c) by Rijesh Augustine).
-- Fix TypeScript test working directory inconsistency (#28) ([a49985d](https://github.com/mylonics/struct-frame/commit/a49985d4743c6a1a830a180094a71c7f60077056) by Copilot).
-- Fixed upload issue ([f9dd3be](https://github.com/mylonics/struct-frame/commit/f9dd3be07dcdbbff831775dd096fec49aedf87fd) by Rijesh Augustine).
-- Fix TypeScript test execution path in run_test_by_type ([5c5ff46](https://github.com/mylonics/struct-frame/commit/5c5ff464886c4ac629bef8a0af71f25f8cb69fc5) by copilot-swe-agent[bot]).
-- Fix TypeScript enum handling and struct array naming ([3619892](https://github.com/mylonics/struct-frame/commit/3619892fc42c36490701840662195779d7a41794) by copilot-swe-agent[bot]).
-- Fix TypeScript array generation and skip basic_types test due to typed-struct library bug ([b4ab68f](https://github.com/mylonics/struct-frame/commit/b4ab68f8fc898f2f8917cda3c4b373de07dbe9b1) by copilot-swe-agent[bot]).
-- Fix TypeScript compilation errors - Buffer.from API and int64/uint64 type swap ([f9e126d](https://github.com/mylonics/struct-frame/commit/f9e126d1597a558d8e474ff2393fcb0d286f71d5) by copilot-swe-agent[bot]).
-- Fix Python cross-language compatibility tests ([751f6af](https://github.com/mylonics/struct-frame/commit/751f6afb82501c40e45eede0a21a8dede74abcde) by copilot-swe-agent[bot]).
-- Fix code review issues and re-enable Python cross-platform tests ([941a56b](https://github.com/mylonics/struct-frame/commit/941a56b272e9cad86ae847642dfb0f07666de740) by copilot-swe-agent[bot]).
-- Fix handling of fixed arrays of nested messages ([e2c9719](https://github.com/mylonics/struct-frame/commit/e2c971944031328ed92bb207978650f5232a7e31) by copilot-swe-agent[bot]).
-- fixing some test issues ([5f5e53b](https://github.com/mylonics/struct-frame/commit/5f5e53b3d11d4233d7dcae28a98f152b69312a0a) by Rijesh Augustine).
-- Fix variable-size strings and add C++ to cross-platform tests ([dabcee3](https://github.com/mylonics/struct-frame/commit/dabcee306039b162798a745fb305825f56b9a90a) by copilot-swe-agent[bot]).
-- Fix Python array generation with proper structured library syntax ([195f914](https://github.com/mylonics/struct-frame/commit/195f9145a0d37e8cf197bcf783518d6e82dafdcb) by copilot-swe-agent[bot]).
-- fixing some cpp issues ([35623bd](https://github.com/mylonics/struct-frame/commit/35623bdd63db6d5ad9972812ad58ff7f449c1641) by Rijesh Augustine).
-- Fix comment about empty structs in C++ generator ([2e62fbf](https://github.com/mylonics/struct-frame/commit/2e62fbf40504744b02c03e1964944114231bed52) by copilot-swe-agent[bot]).
-- Fixed cpp array test ([b45e352](https://github.com/mylonics/struct-frame/commit/b45e352557862490ca86269e239119d0df230bdb) by Rijesh Augustine).
-- fixed debug validate ([f10c2a4](https://github.com/mylonics/struct-frame/commit/f10c2a4c6122552ab2036a73ddf3969f533e57cf) by Rijesh Augustine).
+- fix multi-message serialization across all languages (#125) ([75b03d8](https://github.com/mylonics/struct-frame/commit/75b03d88cbbab5ab16228186fc47725cf0d2cd9e) by Rijesh Augustine).
+- **framing:** fix Bulk, Network and IPC profiles and enable tests (#120) ([373833b](https://github.com/mylonics/struct-frame/commit/373833b452fee96a8197cdf038fe8f6143e2f3f1) by Rijesh Augustine).
+- **gen:** fix C++ and TS frame parser output and add C++ format tests ([bb87dde](https://github.com/mylonics/struct-frame/commit/bb87dde5f2ae963cecf4cbea7b0457f4732c7e31) by Rijesh Augustine).
+- **cpp:** fix struct packing and checksum calculation (#37) ([fc5e20b](https://github.com/mylonics/struct-frame/commit/fc5e20bf4f7422adc5f2f88557e46d2bbc2190ae) by Rijesh Augustine).
+- **tests:** run typescript tests from the compiled output dir (#28) ([e6d3c2e](https://github.com/mylonics/struct-frame/commit/e6d3c2edefe3497d1cc336c5b18a0bc1b8e0dd79) by Rijesh Augustine).
+- **build:** stop force-including boilerplate in the wheel ([8b6e531](https://github.com/mylonics/struct-frame/commit/8b6e5319402127e22c9580beedde05d1dcb40756) by Rijesh Augustine).
+- **ts:** fix typescript generation and tests (#20) ([a91a74e](https://github.com/mylonics/struct-frame/commit/a91a74e11efd327d55383657d725ac0e4cf20757) by Rijesh Augustine).
+- **py:** fix python arrays and cross-compatibility tests (#10) ([8a5a77d](https://github.com/mylonics/struct-frame/commit/8a5a77d3e8f965e43b37c82f094ff2c497980ee4) by Rijesh Augustine).
+- **gen:** only print validation details with --debug ([9f1f494](https://github.com/mylonics/struct-frame/commit/9f1f494af1d585fb53197a4f1691c2a4129a11f3) by Rijesh Augustine).
+- **build:** force-include boilerplate in sdist and wheel ([b2f5896](https://github.com/mylonics/struct-frame/commit/b2f589673a8686df7feb3075d9da920b8ccf9f68) by Rijesh Augustine).
 
-### Changed
+### Code Refactoring
 
-- Changes before error encountered ([8b7cf2c](https://github.com/mylonics/struct-frame/commit/8b7cf2c00cbe845a8558d35a185d9d790ae0a320) by copilot-swe-agent[bot]).
-- Changes ready for testing ([7e90204](https://github.com/mylonics/struct-frame/commit/7e902043f8e70300bea4513134eb5294584ac84f) by Rijesh Augustine).
-
-### Removed
-
-- Remove legacy code and deprecated features (#131) ([894f1f5](https://github.com/mylonics/struct-frame/commit/894f1f58ddd19a96e1b00317a418c715286586f3) by Copilot).
-- Remove hardcoded test values and implement mixed message type testing (all 6 languages complete) (#128) ([1d5ea0c](https://github.com/mylonics/struct-frame/commit/1d5ea0cf386519661f284806f2f5a2c09b523001) by Copilot).
-- Remove legacy compatibility layers and deprecated code (#112) ([31145bc](https://github.com/mylonics/struct-frame/commit/31145bce1ccb580300dcfccce9f279b6997ed440) by Copilot).
-- removed theme overrides ([1e66c26](https://github.com/mylonics/struct-frame/commit/1e66c2677c7edb17b696db78ff234050de26b34e) by Rijesh Augustine).
-- Remove unused boilerplate code, consolidate to frame_parsers_gen files (#63) ([bbbe504](https://github.com/mylonics/struct-frame/commit/bbbe504ec38ce1c7a9c554f1d4a6c0a411c27a3c) by Copilot).
-- Remove typed-struct dependency (#33) ([fc75162](https://github.com/mylonics/struct-frame/commit/fc75162ae47379fcf9b3b23f7bbedad949ac439e) by Copilot).
-- Remove structured-classes from CI dependencies ([ec83663](https://github.com/mylonics/struct-frame/commit/ec83663a01f4186a052b9f944999985ea25bb12f) by copilot-swe-agent[bot]).
-- Remove backup file and add .bak to gitignore ([041b7a4](https://github.com/mylonics/struct-frame/commit/041b7a4d29e4168e9c6ebfba57aaf73567ef7581) by copilot-swe-agent[bot]).
+- **py:** remove deprecated parser options and legacy wording (#131) ([d244e82](https://github.com/mylonics/struct-frame/commit/d244e822fab674db27b0b8957c8c93a2d88d1687) by Rijesh Augustine).
+- **framing:** compose frame formats from generic parts (#116) ([319b824](https://github.com/mylonics/struct-frame/commit/319b8241bb96b8a5f5015d9a3def7306fbd886a1) by Rijesh Augustine).
+- remove legacy compatibility layers (#112, #114) ([32208c4](https://github.com/mylonics/struct-frame/commit/32208c478f1c1b995a7b4aedce8f00ef1e6cc6ac) by Rijesh Augustine).
+- **framing:** split frame parsers into header and payload (#109) ([1c980e8](https://github.com/mylonics/struct-frame/commit/1c980e85e9adbd98928c36f134fb62f5e87f337d) by Rijesh Augustine).
+- **py:** rebuild Python framing as header and payload modules ([19f9198](https://github.com/mylonics/struct-frame/commit/19f91989678e21f65563a757f9fdcc7af5d728ec) by Rijesh Augustine).
+- **tests:** flatten test runner package into runner.py ([2e05d22](https://github.com/mylonics/struct-frame/commit/2e05d221d3e26e2df71ae34b19982ce5c6ee6354) by Rijesh Augustine).
+- **framing:** add GenericFrameParser base classes (#71) ([d108c49](https://github.com/mylonics/struct-frame/commit/d108c494015932fb70657ea860d4a0868ab040f1) by Rijesh Augustine).
+- **framing:** share payload parsing across frame types (#69) ([6e7843d](https://github.com/mylonics/struct-frame/commit/6e7843d8c2b2ea475d0dcf33a7a05a4679f50fb7) by Rijesh Augustine).
+- **Breaking:** **framing:** restructure frames as header + payload type (#67) ([31fa8ec](https://github.com/mylonics/struct-frame/commit/31fa8ec756c785e3d98b900dd61ed1eb0c8317ad) by Rijesh Augustine).
+- **framing:** split boilerplate into a file per frame format (#65) ([2ab8679](https://github.com/mylonics/struct-frame/commit/2ab86792fcda0fc0f3ef70ad29befe259457ea54) by Rijesh Augustine).
+- **framing:** drop unused boilerplate for frame_parsers_gen (#63) ([c805782](https://github.com/mylonics/struct-frame/commit/c805782c2d90a11360c4fc081b03f8367ab6cf5a) by Rijesh Augustine).
+- **ts:** share field generation logic with js generator (#40) ([4800a46](https://github.com/mylonics/struct-frame/commit/4800a46ca230c944c50961b9268e3115bd3e780f) by Rijesh Augustine).
+- **tests:** restructure test runner into config-driven modules ([77f561d](https://github.com/mylonics/struct-frame/commit/77f561d7b0a8a49f7b82147100a3af1802356562) by Rijesh Augustine).
+- **py:** replace structured-classes with the struct module (#16) ([736f124](https://github.com/mylonics/struct-frame/commit/736f1248a5ff55ca60a2491acec9df1daac00250) by Rijesh Augustine).
+- reorganize repository layout (#2) ([144285a](https://github.com/mylonics/struct-frame/commit/144285a2d0122e504b9d289c11abfc64a1132fed) by Rijesh Augustine).
+- **c:** rework parsing around pluggable packet formats ([6fe0c51](https://github.com/mylonics/struct-frame/commit/6fe0c51160500787587c5fb989b26ddb5780feb6) by Rijesh Augustine).
+- **c:** rework framing boilerplate and clean up ts output ([010177b](https://github.com/mylonics/struct-frame/commit/010177bbbcfea76c4fdf28e15c80c57d16e40ca8) by Rijesh Augustine).
