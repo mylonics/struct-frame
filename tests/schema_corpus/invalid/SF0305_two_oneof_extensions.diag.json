@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0305",
+  "col": 5,
+  "hint": null,
+  "length": 10,
+  "line": 9,
+  "message": "only one 'extensions' block is allowed per scope",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

@@ -1,0 +1,5 @@
+package p;
+
+message M @1 [variable envelope] {
+  uint8 a;
+}

@@ -55,6 +55,14 @@ namespace StructFrame.Framing
         private byte _lastSeq;
         private bool _lastSeqValid;
 
+        /// <summary>
+        /// Return system messages (id-0 frames, <see cref="FrameMsgInfo.IsSystem"/>) from
+        /// <see cref="Next"/> and <see cref="PushByte"/> instead of only counting them
+        /// (<see cref="ParserDiagnostics.CntSystemFrames"/>). System messages share the
+        /// profile's sequence space with application frames.
+        /// </summary>
+        public bool DeliverSystemFrames { get; set; }
+
         /// <summary>Creates a reader for the supplied profile.</summary>
         public AccumulatingReader(ProfileConfig config, int bufferSize = 1024, Func<int, MessageInfo?>? getMessageInfo = null)
         {
@@ -155,6 +163,53 @@ namespace StructFrame.Framing
         /// </summary>
         public FrameMsgInfo Next()
         {
+            while (true)
+            {
+                var result = NextFrame();
+                if (result.Valid)
+                {
+                    _diagnostics.CntValidFrames++;
+                    if (result.IsSystem)
+                    {
+                        CountSystemFrame();
+                        if (!DeliverSystemFrames) continue;
+                    }
+                    result.Diagnostics = _diagnostics;
+                }
+                return result;
+            }
+        }
+
+        private void CountSystemFrame()
+        {
+            _diagnostics.CntSystemFrames++;
+        }
+
+        /// <summary>
+        /// Count a complete frame that is skipped whole: a CRC failure, or a rejected system
+        /// message (unknown SYS_MSG_ID or a length outside its limits).
+        /// </summary>
+        private void CountDroppedFrame(FrameMsgInfo result)
+        {
+            if (result.IsSystem && result.Status == FrameMsgStatus.SyncRecovery)
+            {
+                _diagnostics.CntSystemRejected++;
+            }
+            else if (_config.HasCrc)
+            {
+                _diagnostics.CntCrcFailures++;
+            }
+            _diagnostics.CntFailedBytes += result.FrameSize;
+            _diagnostics.CntSyncRecoveries++;
+        }
+
+        private FrameMsgInfo Parse(byte[] buffer, int offset, int length)
+        {
+            return _parser.Parse(buffer, offset, length);
+        }
+
+        private FrameMsgInfo NextFrame()
+        {
             if (_state != State.BufferMode)
                 return FrameMsgInfo.Invalid;
 
@@ -179,7 +234,7 @@ namespace StructFrame.Framing
                 }
                 else
                 {
-                    var result = _parser.Parse(_internalBuffer, 0, _internalDataLen);
+                    var result = Parse(_internalBuffer, 0, _internalDataLen);
 
                     if (result.Status == FrameMsgStatus.WaitingForStart ||
                         (result.Status == FrameMsgStatus.Collecting &&
@@ -192,6 +247,10 @@ namespace StructFrame.Framing
                         // the buffer full). Scan forward for the next start-byte candidate
                         // and discard everything before it — at least one byte,
                         // guaranteeing forward progress.
+                        if (result.IsSystem && result.Status == FrameMsgStatus.WaitingForStart)
+                        {
+                            _diagnostics.CntSystemRejected++;
+                        }
                         int searchLen = _internalDataLen - 1;
                         int found = (searchLen > 0 && _config.NumStartBytes > 0)
                             ? Array.IndexOf(_internalBuffer, _config.ComputedStartByte1, 1, searchLen)
@@ -199,29 +258,37 @@ namespace StructFrame.Framing
                         // No start bytes (e.g. IPC profile): discard one byte at a time so a
                         // single unknown msg_id doesn't drop the rest of the buffered data.
                         int discard = found > 0 ? found : (_config.NumStartBytes == 0 ? 1 : _internalDataLen);
+                        // Bytes already in the internal buffer before this AddData appended to it.
                         int internalPrior = _internalDataLen - _bytesAppendedToInternal;
                         _diagnostics.CntSyncRecoveries++;
                         _diagnostics.CntFailedBytes += discard;
-                        int keep = _internalDataLen - discard;
-                        if (keep > 0)
+                        if (discard >= internalPrior)
+                        {
+                            // Nothing from earlier buffers is left: the rest of the internal buffer
+                            // is a copy of the current buffer from (discard - internalPrior) on, so
+                            // continue there. (Keeping the copy would lose track of where a frame
+                            // completed from it ends in the current buffer.)
+                            _currentOffset += discard - internalPrior;
+                            _internalDataLen = 0;
+                            _bytesAppendedToInternal = 0;
+                        }
+                        else
+                        {
+                            int keep = _internalDataLen - discard;
                             Array.Copy(_internalBuffer, discard, _internalBuffer, 0, keep);
-                        _internalDataLen = keep;
-                        // Only the portion of the discard that reached into this cycle's
-                        // appended bytes reduces the appended count.
-                        if (discard > internalPrior)
-                            _bytesAppendedToInternal -= (discard - internalPrior);
+                            _internalDataLen = keep;
+                        }
                         return StatusResult(FrameMsgStatus.SyncRecovery, discard);
                     }
 
                     if (result.FrameSize > 0)
                     {
-                        // Frame completed (valid or CRC-failed). Advance _currentOffset past the
-                        // bytes in the current buffer that formed the tail of this cross-chunk frame.
-                        if (!result.Valid && _config.HasCrc)
+                        // Frame completed (valid, CRC-failed or a rejected system message). Advance
+                        // _currentOffset past the bytes in the current buffer that formed the tail
+                        // of this cross-chunk frame.
+                        if (!result.Valid)
                         {
-                            _diagnostics.CntCrcFailures++;
-                            _diagnostics.CntFailedBytes += result.FrameSize;
-                            _diagnostics.CntSyncRecoveries++;
+                            CountDroppedFrame(result);
                         }
                         RecordFrameDiagnostics(_internalBuffer, 0, result.Valid);
                         int internalPrior = _internalDataLen - _bytesAppendedToInternal;
@@ -248,11 +315,15 @@ namespace StructFrame.Framing
             if (_currentBuffer == null || _currentOffset >= _currentSize)
                 return FrameMsgInfo.Invalid;
 
-            var parseResult = _parser.Parse(_currentBuffer, _currentOffset, _currentSize - _currentOffset);
+            var parseResult = Parse(_currentBuffer, _currentOffset, _currentSize - _currentOffset);
 
             if (parseResult.Status == FrameMsgStatus.WaitingForStart)
             {
                 // Garbage at current offset. Scan forward for the next start-byte candidate.
+                if (parseResult.IsSystem)
+                {
+                    _diagnostics.CntSystemRejected++;
+                }
                 int oldOffset = _currentOffset;
                 int searchFrom = _currentOffset + 1;
                 int searchLen = _currentSize - searchFrom;
@@ -269,11 +340,10 @@ namespace StructFrame.Framing
 
             if (parseResult.FrameSize > 0)
             {
-                if (!parseResult.Valid && _config.HasCrc)
+                // Complete frame with a bad CRC (or a rejected system message): count it, skip it.
+                if (!parseResult.Valid)
                 {
-                    _diagnostics.CntCrcFailures++;
-                    _diagnostics.CntFailedBytes += parseResult.FrameSize;
-                    _diagnostics.CntSyncRecoveries++;
+                    CountDroppedFrame(parseResult);
                 }
                 RecordFrameDiagnostics(_currentBuffer, _currentOffset, parseResult.Valid);
                 _currentOffset += parseResult.FrameSize;
@@ -370,6 +440,26 @@ namespace StructFrame.Framing
         /// </summary>
         public FrameMsgInfo PushByte(byte b)
         {
+            var result = PushByteInner(b);
+            if (result.Valid)
+            {
+                _diagnostics.CntValidFrames++;
+                if (result.IsSystem)
+                {
+                    CountSystemFrame();
+                    if (!DeliverSystemFrames) return StatusResult(FrameMsgStatus.WaitingForStart);
+                    result.Diagnostics = _diagnostics;
+                }
+                else if (result.Diagnostics.HasValue)
+                {
+                    result.Diagnostics = _diagnostics;
+                }
+            }
+            return result;
+        }
+
+        private FrameMsgInfo PushByteInner(byte b)
+        {
             if (_state == State.Idle || _state == State.BufferMode)
             {
                 _state = State.LookingForStart1;
@@ -402,7 +492,7 @@ namespace StructFrame.Framing
 
                 if (!_config.HasLength && !_config.HasCrc)
                 {
-                    return HandleMinimalMsgId(b);
+                    return SizeMinimalFrame();
                 }
                 else
                 {
@@ -471,43 +561,7 @@ namespace StructFrame.Framing
             {
                 if (!_config.HasLength && !_config.HasCrc)
                 {
-                    byte msgId = _internalBuffer[_config.HeaderSize - 1];
-                    var msgInfo = _getMessageInfo?.Invoke(msgId);
-                    if (msgInfo.HasValue)
-                    {
-                        _expectedFrameSize = _config.HeaderSize + msgInfo.Value.Size;
-
-                        if (_expectedFrameSize > _bufferSize)
-                        {
-                            _diagnostics.CntSyncRecoveries++;
-                            _diagnostics.CntFailedBytes += _internalDataLen;
-                            _state = State.LookingForStart1;
-                            _internalDataLen = 0;
-                            return StatusResult(FrameMsgStatus.SyncRecovery);
-                        }
-
-                        if (msgInfo.Value.Size == 0)
-                        {
-                            var result = new FrameMsgInfo(true, msgId, 0, _expectedFrameSize, _internalBuffer, _config.HeaderSize)
-                            {
-                                FrameData = _internalBuffer.AsMemory(0, _expectedFrameSize)
-                            };
-                            _state = State.LookingForStart1;
-                            _internalDataLen = 0;
-                            _expectedFrameSize = 0;
-                            return AttachDiagnostics(result);
-                        }
-
-                        _state = State.CollectingPayload;
-                    }
-                    else
-                    {
-                        _diagnostics.CntSyncRecoveries++;
-                        _diagnostics.CntFailedBytes += _internalDataLen;
-                        _state = State.LookingForStart1;
-                        _internalDataLen = 0;
-                        return StatusResult(FrameMsgStatus.SyncRecovery);
-                    }
+                    return SizeMinimalFrame();
                 }
                 else
                 {
@@ -532,8 +586,10 @@ namespace StructFrame.Framing
                     // Only count as a length error when the payload is definitively out of
                     // range: strictly below BaseSize (can't even fill the non-variable fields)
                     // or strictly above MaxSize. Variable messages legitimately sit anywhere
-                    // in [BaseSize, MaxSize], so those must NOT increment the counter.
-                    if (_config.HasLength && _getMessageInfo != null)
+                    // in [BaseSize, MaxSize], so those must NOT increment the counter. A system
+                    // message's length is checked once it is complete (CntSystemRejected).
+                    if (_config.HasLength && _getMessageInfo != null &&
+                        !SystemFrames.IsSystemCandidate(_config, _internalBuffer, 0))
                     {
                         int fullMsgId = 0;
                         if (_config.HasPkgId)
@@ -595,50 +651,67 @@ namespace StructFrame.Framing
             return StatusResult(FrameMsgStatus.Collecting);
         }
 
-        private FrameMsgInfo HandleMinimalMsgId(byte msgId)
+        /// <summary>
+        /// Size the frame of a minimal profile once its message id is in. Message id 0 is a
+        /// system message: one more byte (SYS_MSG_ID) gives the size (its fixed fields; without
+        /// a length field there is no tail).
+        /// </summary>
+        private FrameMsgInfo SizeMinimalFrame()
         {
-            var msgInfo = _getMessageInfo?.Invoke(msgId);
-            if (msgInfo.HasValue)
+            int hs = _config.HeaderSize;
+            byte msgId = _internalBuffer[hs - 1];
+            int msgLen;
+            if (msgId == SystemFrames.SystemMsgId)
             {
-                _expectedFrameSize = _config.HeaderSize + msgInfo.Value.Size;
-
-                if (_expectedFrameSize > _bufferSize)
+                if (_internalDataLen < hs + 1)
                 {
-                    _diagnostics.CntSyncRecoveries++;
-                    _diagnostics.CntFailedBytes += _internalDataLen;
-                    _state = State.LookingForStart1;
-                    _internalDataLen = 0;
-                    return StatusResult(FrameMsgStatus.SyncRecovery);
+                    _state = State.CollectingHeader;
+                    return StatusResult(FrameMsgStatus.Collecting);
                 }
-
-                if (msgInfo.Value.Size == 0)
+                var sysInfo = SystemFrames.GetMessageInfo(_internalBuffer[hs]);
+                if (!sysInfo.HasValue)
                 {
-                    var result = new FrameMsgInfo(true, msgId, 0, _expectedFrameSize, _internalBuffer, _config.HeaderSize)
-                    {
-                        FrameData = _internalBuffer.AsMemory(0, _expectedFrameSize)
-                    };
-                    _state = State.LookingForStart1;
-                    _internalDataLen = 0;
-                    _expectedFrameSize = 0;
-                    return AttachDiagnostics(result);
+                    _diagnostics.CntSystemRejected++;
+                    return Resync();
                 }
-
-                _state = State.CollectingPayload;
+                msgLen = 1 + sysInfo.Value.MinSize;
             }
             else
             {
-                _diagnostics.CntSyncRecoveries++;
-                _diagnostics.CntFailedBytes += _internalDataLen;
-                _state = State.LookingForStart1;
-                _internalDataLen = 0;
-                return StatusResult(FrameMsgStatus.SyncRecovery);
+                var msgInfo = _getMessageInfo?.Invoke(msgId);
+                if (!msgInfo.HasValue)
+                {
+                    return Resync();
+                }
+                msgLen = msgInfo.Value.Size;
             }
+
+            _expectedFrameSize = hs + msgLen;
+            if (_expectedFrameSize > _bufferSize)
+            {
+                return Resync();
+            }
+            if (_internalDataLen >= _expectedFrameSize)
+            {
+                return ValidateAndReturn();   // zero-length message
+            }
+            _state = State.CollectingPayload;
             return StatusResult(FrameMsgStatus.Collecting);
+        }
+
+        /// <summary>Discard the frame being collected and look for the next start (stream mode).</summary>
+        private FrameMsgInfo Resync()
+        {
+            _diagnostics.CntSyncRecoveries++;
+            _diagnostics.CntFailedBytes += _internalDataLen;
+            _state = State.LookingForStart1;
+            _internalDataLen = 0;
+            return StatusResult(FrameMsgStatus.SyncRecovery);
         }
 
         private FrameMsgInfo ValidateAndReturn()
         {
-            var result = _parser.Parse(_internalBuffer, 0, _internalDataLen);
+            var result = Parse(_internalBuffer, 0, _internalDataLen);
 
             _state = State.LookingForStart1;
             _internalDataLen = 0;
@@ -646,6 +719,8 @@ namespace StructFrame.Framing
 
             if (result.Valid)
             {
+                // Check for a sequence gap (profiles that carry a sequence number). System
+                // messages share the sequence space of application frames.
                 if (_config.HasSeq)
                 {
                     byte seq = _internalBuffer[_config.NumStartBytes];
@@ -663,17 +738,13 @@ namespace StructFrame.Framing
             }
             else
             {
-                if (_config.HasCrc)
+                // Invalid frame: a CRC failure or a rejected system message (which keeps its
+                // SyncRecovery status).
+                if (!(result.IsSystem && result.Status == FrameMsgStatus.SyncRecovery))
                 {
-                    _diagnostics.CntCrcFailures++;
-                    result.Status = FrameMsgStatus.CrcFailure;
+                    result.Status = _config.HasCrc ? FrameMsgStatus.CrcFailure : FrameMsgStatus.SyncRecovery;
                 }
-                else
-                {
-                    result.Status = FrameMsgStatus.SyncRecovery;
-                }
-                _diagnostics.CntFailedBytes += result.FrameSize;
-                _diagnostics.CntSyncRecoveries++;
+                CountDroppedFrame(result);
             }
 
             if (result.FrameSize > 0)
@@ -699,12 +770,15 @@ namespace StructFrame.Framing
         // Record per-frame diagnostics for a complete frame consumed in buffer mode,
         // matching the stream-mode (PushByte) counter semantics:
         //  - CntLenErrors when the header length is outside [MinSize, Size]
-        //  - CntSeqGaps on valid frames for profiles that carry a sequence number
+        //  - CntSeqGaps on valid frames (system messages included) for profiles that carry a
+        //    sequence number
         // `frame`/`frameOffset` locate the first byte of the frame (start bytes included).
         private void RecordFrameDiagnostics(byte[]? frame, int frameOffset, bool valid)
         {
             if (frame == null) return;
-            if (_config.HasLength && _getMessageInfo != null)
+            // A system message's length is checked when it is parsed (CntSystemRejected).
+            if (_config.HasLength && _getMessageInfo != null &&
+                !SystemFrames.IsSystemCandidate(_config, frame, frameOffset))
             {
                 int lenOffset = frameOffset + _config.NumStartBytes;
                 if (_config.HasSeq) lenOffset++;

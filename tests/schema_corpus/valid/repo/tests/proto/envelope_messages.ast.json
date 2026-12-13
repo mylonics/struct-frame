@@ -1,0 +1,2385 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 6,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 6
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 7,
+      "inline": false,
+      "ir_text": "// Command Messages - These are the individual command types",
+      "pos": {
+       "col": 1,
+       "line": 7
+      },
+      "text": "/// Command Messages - These are the individual command types"
+     },
+     {
+      "doc": true,
+      "end_line": 8,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 8
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 9,
+      "inline": false,
+      "ir_text": "// ADC (Analog-to-Digital Converter) Command",
+      "pos": {
+       "col": 1,
+       "line": 9
+      },
+      "text": "/// ADC (Analog-to-Digital Converter) Command"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 21,
+     "line": 10
+    },
+    "text": "112",
+    "value": "112"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "channel",
+     "name_pos": {
+      "col": 9,
+      "line": 11
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 11
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 11
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sample_rate",
+     "name_pos": {
+      "col": 10,
+      "line": 12
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 12
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 12
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "enable",
+     "name_pos": {
+      "col": 8,
+      "line": 13
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 13
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 13
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    }
+   ],
+   "name": "ADCCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 10
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 16,
+      "inline": false,
+      "ir_text": "// DAC (Digital-to-Analog Converter) Command",
+      "pos": {
+       "col": 1,
+       "line": 16
+      },
+      "text": "/// DAC (Digital-to-Analog Converter) Command"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 21,
+     "line": 17
+    },
+    "text": "113",
+    "value": "113"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "channel",
+     "name_pos": {
+      "col": 9,
+      "line": 18
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 18
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 18
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "output_value",
+     "name_pos": {
+      "col": 10,
+      "line": 19
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 19
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 19
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "enable",
+     "name_pos": {
+      "col": 8,
+      "line": 20
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 20
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 20
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    }
+   ],
+   "name": "DACCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 17
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 23,
+      "inline": false,
+      "ir_text": "// Motor Control Command",
+      "pos": {
+       "col": 1,
+       "line": 23
+      },
+      "text": "/// Motor Control Command"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 24
+    },
+    "text": "114",
+    "value": "114"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "speed",
+     "name_pos": {
+      "col": 9,
+      "line": 25
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 25
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 25
+      },
+      "size": null,
+      "spelled": "int16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "direction",
+     "name_pos": {
+      "col": 9,
+      "line": 26
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 26
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 26
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "brake",
+     "name_pos": {
+      "col": 8,
+      "line": 27
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 27
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 27
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    }
+   ],
+   "name": "MotorCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 24
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 30,
+      "inline": false,
+      "ir_text": "// Sensor Read Command",
+      "pos": {
+       "col": 1,
+       "line": 30
+      },
+      "text": "/// Sensor Read Command"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 28,
+     "line": 31
+    },
+    "text": "115",
+    "value": "115"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sensor_id",
+     "name_pos": {
+      "col": 9,
+      "line": 32
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 32
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 32
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "interval_ms",
+     "name_pos": {
+      "col": 10,
+      "line": 33
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 33
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 33
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "SensorReadCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 31
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "envelope",
+     "node": "Attribute",
+     "pos": {
+      "col": 31,
+      "line": 41
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 36,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 36
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 37,
+      "inline": false,
+      "ir_text": "// Envelope Message - Wraps all command types for unified handling",
+      "pos": {
+       "col": 1,
+       "line": 37
+      },
+      "text": "/// Envelope Message - Wraps all command types for unified handling"
+     },
+     {
+      "doc": true,
+      "end_line": 38,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 38
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 39,
+      "inline": false,
+      "ir_text": "// CommandEnvelope is a container message that can hold any of the above commands.",
+      "pos": {
+       "col": 1,
+       "line": 39
+      },
+      "text": "/// CommandEnvelope is a container message that can hold any of the above commands."
+     },
+     {
+      "doc": true,
+      "end_line": 40,
+      "inline": false,
+      "ir_text": "// The is_envelope option enables special SDK helper methods for wrapping/unwrapping.",
+      "pos": {
+       "col": 1,
+       "line": 40
+      },
+      "text": "/// The is_envelope option enables special SDK helper methods for wrapping/unwrapping."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 26,
+     "line": 41
+    },
+    "text": "200",
+    "value": "200"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 42,
+        "inline": false,
+        "ir_text": "// Envelope-level fields (metadata about the command)",
+        "pos": {
+         "col": 3,
+         "line": 42
+        },
+        "text": "/// Envelope-level fields (metadata about the command)"
+       }
+      ]
+     },
+     "default": null,
+     "name": "sequence_number",
+     "name_pos": {
+      "col": 10,
+      "line": 43
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 43
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 43
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "priority",
+     "name_pos": {
+      "col": 9,
+      "line": 44
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 44
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 44
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "run_immediately",
+     "name_pos": {
+      "col": 8,
+      "line": 45
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 45
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 45
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 47,
+        "inline": false,
+        "ir_text": "// Union of all command types - exactly one will be populated",
+        "pos": {
+         "col": 3,
+         "line": 47
+        },
+        "text": "/// Union of all command types - exactly one will be populated"
+       },
+       {
+        "doc": true,
+        "end_line": 48,
+        "inline": false,
+        "ir_text": "// The auto-discriminator uses the message ID of the wrapped command",
+        "pos": {
+         "col": 3,
+         "line": 48
+        },
+        "text": "/// The auto-discriminator uses the message ID of the wrapped command"
+       }
+      ]
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "command",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 49
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "adc",
+       "name_pos": {
+        "col": 16,
+        "line": 50
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 50
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "ADCCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 50
+        },
+        "size": null,
+        "spelled": "ADCCommand"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "dac",
+       "name_pos": {
+        "col": 16,
+        "line": 51
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 51
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "DACCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 51
+        },
+        "size": null,
+        "spelled": "DACCommand"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "motor",
+       "name_pos": {
+        "col": 18,
+        "line": 52
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 52
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "MotorCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 52
+        },
+        "size": null,
+        "spelled": "MotorCommand"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "sensor",
+       "name_pos": {
+        "col": 23,
+        "line": 53
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 53
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SensorReadCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 53
+        },
+        "size": null,
+        "spelled": "SensorReadCommand"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "CommandEnvelope",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 41
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 57,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 57
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 58,
+      "inline": false,
+      "ir_text": "// Response Messages",
+      "pos": {
+       "col": 1,
+       "line": 58
+      },
+      "text": "/// Response Messages"
+     },
+     {
+      "doc": true,
+      "end_line": 59,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 59
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 60,
+      "inline": false,
+      "ir_text": "// Generic response status",
+      "pos": {
+       "col": 1,
+       "line": 60
+      },
+      "text": "/// Generic response status"
+     }
+    ]
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "SUCCESS",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 62
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 13,
+       "line": 62
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 63
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 11,
+       "line": 63
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "BUSY",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 64
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 64
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "INVALID",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 65
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 13,
+       "line": 65
+      },
+      "text": "3",
+      "value": "3"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "ResponseStatus",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 61
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 68,
+      "inline": false,
+      "ir_text": "// ADC Response",
+      "pos": {
+       "col": 1,
+       "line": 68
+      },
+      "text": "/// ADC Response"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 22,
+     "line": 69
+    },
+    "text": "212",
+    "value": "212"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "channel",
+     "name_pos": {
+      "col": 9,
+      "line": 70
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 70
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 70
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 10,
+      "line": 71
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 71
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 71
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 18,
+      "line": 72
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 72
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "ResponseStatus",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 72
+      },
+      "size": null,
+      "spelled": "ResponseStatus"
+     }
+    }
+   ],
+   "name": "ADCResponse",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 69
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 75,
+      "inline": false,
+      "ir_text": "// DAC Response",
+      "pos": {
+       "col": 1,
+       "line": 75
+      },
+      "text": "/// DAC Response"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 22,
+     "line": 76
+    },
+    "text": "213",
+    "value": "213"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "channel",
+     "name_pos": {
+      "col": 9,
+      "line": 77
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 77
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 77
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 18,
+      "line": 78
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 78
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "ResponseStatus",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 78
+      },
+      "size": null,
+      "spelled": "ResponseStatus"
+     }
+    }
+   ],
+   "name": "DACResponse",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 76
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 81,
+      "inline": false,
+      "ir_text": "// Motor Response",
+      "pos": {
+       "col": 1,
+       "line": 81
+      },
+      "text": "/// Motor Response"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 24,
+     "line": 82
+    },
+    "text": "214",
+    "value": "214"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "actual_speed",
+     "name_pos": {
+      "col": 9,
+      "line": 83
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 83
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 83
+      },
+      "size": null,
+      "spelled": "int16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 18,
+      "line": 84
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 84
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "ResponseStatus",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 84
+      },
+      "size": null,
+      "spelled": "ResponseStatus"
+     }
+    }
+   ],
+   "name": "MotorResponse",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 82
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 87,
+      "inline": false,
+      "ir_text": "// Sensor Response",
+      "pos": {
+       "col": 1,
+       "line": 87
+      },
+      "text": "/// Sensor Response"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 25,
+     "line": 88
+    },
+    "text": "215",
+    "value": "215"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sensor_id",
+     "name_pos": {
+      "col": 9,
+      "line": 89
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 89
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 89
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 9,
+      "line": 90
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 90
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 90
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 18,
+      "line": 91
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 91
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "ResponseStatus",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 91
+      },
+      "size": null,
+      "spelled": "ResponseStatus"
+     }
+    }
+   ],
+   "name": "SensorResponse",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 88
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "envelope",
+     "node": "Attribute",
+     "pos": {
+      "col": 32,
+      "line": 98
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 94,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 94
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 95,
+      "inline": false,
+      "ir_text": "// Response Envelope",
+      "pos": {
+       "col": 1,
+       "line": 95
+      },
+      "text": "/// Response Envelope"
+     },
+     {
+      "doc": true,
+      "end_line": 96,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 96
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 97,
+      "inline": false,
+      "ir_text": "// ResponseEnvelope wraps all response types",
+      "pos": {
+       "col": 1,
+       "line": 97
+      },
+      "text": "/// ResponseEnvelope wraps all response types"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 27,
+     "line": 98
+    },
+    "text": "250",
+    "value": "250"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 99,
+        "inline": false,
+        "ir_text": "// Envelope-level fields",
+        "pos": {
+         "col": 3,
+         "line": 99
+        },
+        "text": "/// Envelope-level fields"
+       }
+      ]
+     },
+     "default": null,
+     "name": "sequence_number",
+     "name_pos": {
+      "col": 10,
+      "line": 100
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 100
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 100
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "timestamp_ms",
+     "name_pos": {
+      "col": 10,
+      "line": 101
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 101
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 101
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 103,
+        "inline": false,
+        "ir_text": "// Union of all response types",
+        "pos": {
+         "col": 3,
+         "line": 103
+        },
+        "text": "/// Union of all response types"
+       }
+      ]
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "response",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 104
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "adc",
+       "name_pos": {
+        "col": 17,
+        "line": 105
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 105
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "ADCResponse",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 105
+        },
+        "size": null,
+        "spelled": "ADCResponse"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "dac",
+       "name_pos": {
+        "col": 17,
+        "line": 106
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 106
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "DACResponse",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 106
+        },
+        "size": null,
+        "spelled": "DACResponse"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "motor",
+       "name_pos": {
+        "col": 19,
+        "line": 107
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 107
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "MotorResponse",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 107
+        },
+        "size": null,
+        "spelled": "MotorResponse"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "sensor",
+       "name_pos": {
+        "col": 20,
+        "line": 108
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 108
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SensorResponse",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 108
+        },
+        "size": null,
+        "spelled": "SensorResponse"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "ResponseEnvelope",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 98
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 112,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 112
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 113,
+      "inline": false,
+      "ir_text": "// Field-Order Discriminator Envelope Test",
+      "pos": {
+       "col": 1,
+       "line": 113
+      },
+      "text": "/// Field-Order Discriminator Envelope Test"
+     },
+     {
+      "doc": true,
+      "end_line": 114,
+      "inline": false,
+      "ir_text": "// These inner types intentionally have NO msgid, so the auto-discriminator",
+      "pos": {
+       "col": 1,
+       "line": 114
+      },
+      "text": "/// These inner types intentionally have NO msgid, so the auto-discriminator"
+     },
+     {
+      "doc": true,
+      "end_line": 115,
+      "inline": false,
+      "ir_text": "// falls back to field_order - this exercises the SDK interface enum naming fix.",
+      "pos": {
+       "col": 1,
+       "line": 115
+      },
+      "text": "/// falls back to field_order - this exercises the SDK interface enum naming fix."
+     },
+     {
+      "doc": true,
+      "end_line": 116,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 116
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 117,
+      "inline": false,
+      "ir_text": "// Payload type without msgid - forces field_order discriminator",
+      "pos": {
+       "col": 1,
+       "line": 117
+      },
+      "text": "/// Payload type without msgid - forces field_order discriminator"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "channel",
+     "name_pos": {
+      "col": 9,
+      "line": 119
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 119
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 119
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 9,
+      "line": 120
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 120
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 120
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "flags",
+     "name_pos": {
+      "col": 9,
+      "line": 121
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 121
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 121
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "RawSamplePayload",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 118
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 124,
+      "inline": false,
+      "ir_text": "// Config payload without msgid - forces field_order discriminator",
+      "pos": {
+       "col": 1,
+       "line": 124
+      },
+      "text": "/// Config payload without msgid - forces field_order discriminator"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "setting_id",
+     "name_pos": {
+      "col": 9,
+      "line": 126
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 126
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 126
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "setting_value",
+     "name_pos": {
+      "col": 10,
+      "line": 127
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 127
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 127
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "RawConfigPayload",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 125
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "envelope",
+     "node": "Attribute",
+     "pos": {
+      "col": 31,
+      "line": 134
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 130,
+      "inline": false,
+      "ir_text": "// Envelope wrapping payloads that have no msgid.",
+      "pos": {
+       "col": 1,
+       "line": 130
+      },
+      "text": "/// Envelope wrapping payloads that have no msgid."
+     },
+     {
+      "doc": true,
+      "end_line": 131,
+      "inline": false,
+      "ir_text": "// Since neither RawSamplePayload nor RawConfigPayload has a msgid,",
+      "pos": {
+       "col": 1,
+       "line": 131
+      },
+      "text": "/// Since neither RawSamplePayload nor RawConfigPayload has a msgid,"
+     },
+     {
+      "doc": true,
+      "end_line": 132,
+      "inline": false,
+      "ir_text": "// the auto-discriminator uses field_order, generating a discriminator enum.",
+      "pos": {
+       "col": 1,
+       "line": 132
+      },
+      "text": "/// the auto-discriminator uses field_order, generating a discriminator enum."
+     },
+     {
+      "doc": true,
+      "end_line": 133,
+      "inline": false,
+      "ir_text": "// This is the scenario that exposed the enum naming bug in SdkInterface.cs.",
+      "pos": {
+       "col": 1,
+       "line": 133
+      },
+      "text": "/// This is the scenario that exposed the enum naming bug in SdkInterface.cs."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 26,
+     "line": 134
+    },
+    "text": "300",
+    "value": "300"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "priority",
+     "name_pos": {
+      "col": 9,
+      "line": 135
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 135
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 135
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "timestamp_us",
+     "name_pos": {
+      "col": 10,
+      "line": 136
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 136
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 136
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "payload",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 138
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "sample",
+       "name_pos": {
+        "col": 22,
+        "line": 139
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 139
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "RawSamplePayload",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 139
+        },
+        "size": null,
+        "spelled": "RawSamplePayload"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "config",
+       "name_pos": {
+        "col": 22,
+        "line": 140
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 140
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "RawConfigPayload",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 140
+        },
+        "size": null,
+        "spelled": "RawConfigPayload"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "RawDataEnvelope",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 134
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Test file for envelope/container message feature",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Test file for envelope/container message feature"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// Demonstrates the is_envelope option for wrapping multiple message types",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// Demonstrates the is_envelope option for wrapping multiple message types"
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "envelope_test",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 4
+  }
+ },
+ "path": null
+}

@@ -1,0 +1,1234 @@
+{
+ "ir": {
+  "documentation_hash": "c47fc0c867d992cdaa5f16f727de5a5bf7184aa4938ac6560ec6bfcd09de1549",
+  "package_imports": {},
+  "packages": [
+   {
+    "consts": {},
+    "enums": {},
+    "file_docs": {
+     "wire_evolution_v2.sf": [
+      "// Wire-evolution interop fixture \u2014 *version 2* (adds extension fields/variants).",
+      "//",
+      "// This is the \"newer\" half of a paired schema set used to test genuine",
+      "// cross-version extension interop.  It is generated into its own package",
+      "// (`wire_evolution_v2`) so that the v2 side is truly unaware that it is talking",
+      "// to a v1 peer \u2014 it simply uses the canonical `option extensions_start`",
+      "// mechanism to append extension fields/variants after the base portion.",
+      "//",
+      "// The base fields/variants, message ids, and oneof base variants are identical",
+      "// to `wire_evolution_v1.sf`.  v2 additionally declares `extensions_start` plus",
+      "// the extension fields (crc_seed, ext_timestamp) and extension oneof variants",
+      "// (cmd_c/cmd_d, second_ext).  Because extension fields are excluded from the",
+      "// magic-byte computation, a v1 and v2 build of the same message agree on magic",
+      "// bytes \u2014 which is what lets a v1 receiver validate the base portion of a v2",
+      "// frame using the frame length field to skip the trailing extension bytes.",
+      "//"
+     ]
+    },
+    "messages": {
+     "BaseCommandA": {
+      "_class": "Message",
+      "base_size": 6,
+      "comments": [
+       "// ============================================================================",
+       "// Shared sub-message types used inside oneofs",
+       "// ============================================================================"
+      ],
+      "default_bytes": {
+       "hex": "000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "flags_a": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "flags_a",
+        "number": 2,
+        "package": "wire_evolution_v2",
+        "size": 2,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "value_a": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value_a",
+        "number": 1,
+        "package": "wire_evolution_v2",
+        "size": 4,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Shared sub-message types used inside oneofs",
+       "// ============================================================================"
+      ],
+      "magic_bytes": [
+       11,
+       17
+      ],
+      "magic_bytes_override": null,
+      "min_size": 6,
+      "name": "BaseCommandA",
+      "oneofs": {},
+      "package": "wire_evolution_v2",
+      "size": 6,
+      "source_file": "wire_evolution_v2.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "BaseCommandB": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [],
+      "default_bytes": {
+       "hex": "000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "active_b": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "active_b",
+        "number": 2,
+        "package": "wire_evolution_v2",
+        "size": 1,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "value_b": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value_b",
+        "number": 1,
+        "package": "wire_evolution_v2",
+        "size": 2,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       14,
+       19
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "BaseCommandB",
+      "oneofs": {},
+      "package": "wire_evolution_v2",
+      "size": 3,
+      "source_file": "wire_evolution_v2.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "BaseExtensionMessage": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// ============================================================================",
+       "// Scenario 1 \u2014 standard message with top-level extension field (fixed base)",
+       "// ============================================================================"
+      ],
+      "default_bytes": {
+       "hex": "00000092100000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": 3,
+      "fields": {
+       "crc_seed": {
+        "_class": "Field",
+        "comments": [
+         "// Schema default: an older (v1) sender never transmits this field, so a v2",
+         "// receiver decoding a base-only frame should fill it with 4242, not 0 --",
+         "// exercises requirement 11 (nonzero defaults for older payloads)."
+        ],
+        "default": 4242,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": true,
+        "leading_comments": [
+         "// Schema default: an older (v1) sender never transmits this field, so a v2",
+         "// receiver decoding a base-only frame should fill it with 4242, not 0 --",
+         "// exercises requirement 11 (nonzero defaults for older payloads)."
+        ],
+        "max_size": null,
+        "name": "crc_seed",
+        "number": 3,
+        "package": "wire_evolution_v2",
+        "size": 4,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "header": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "header",
+        "number": 1,
+        "package": "wire_evolution_v2",
+        "size": 2,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "seq": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "seq",
+        "number": 2,
+        "package": "wire_evolution_v2",
+        "size": 1,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 1,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Scenario 1 \u2014 standard message with top-level extension field (fixed base)",
+       "// ============================================================================"
+      ],
+      "magic_bytes": [
+       7,
+       11
+      ],
+      "magic_bytes_override": null,
+      "min_size": 7,
+      "name": "BaseExtensionMessage",
+      "oneofs": {},
+      "package": "wire_evolution_v2",
+      "size": 7,
+      "source_file": "wire_evolution_v2.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "ExtCommandC": {
+      "_class": "Message",
+      "base_size": 5,
+      "comments": [
+       "// Extension oneof variants \u2014 older (v1) receivers treat these as unknown."
+      ],
+      "default_bytes": {
+       "hex": "0000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "mode_c": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "mode_c",
+        "number": 2,
+        "package": "wire_evolution_v2",
+        "size": 1,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "value_c": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value_c",
+        "number": 1,
+        "package": "wire_evolution_v2",
+        "size": 4,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Extension oneof variants \u2014 older (v1) receivers treat these as unknown."
+      ],
+      "magic_bytes": [
+       12,
+       21
+      ],
+      "magic_bytes_override": null,
+      "min_size": 5,
+      "name": "ExtCommandC",
+      "oneofs": {},
+      "package": "wire_evolution_v2",
+      "size": 5,
+      "source_file": "wire_evolution_v2.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "ExtCommandD": {
+      "_class": "Message",
+      "base_size": 8,
+      "comments": [],
+      "default_bytes": {
+       "hex": "0000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "value_d": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "double",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value_d",
+        "number": 1,
+        "package": "wire_evolution_v2",
+        "size": 8,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       10,
+       10
+      ],
+      "magic_bytes_override": null,
+      "min_size": 8,
+      "name": "ExtCommandD",
+      "oneofs": {},
+      "package": "wire_evolution_v2",
+      "size": 8,
+      "source_file": "wire_evolution_v2.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "MultiOneOfExtensionMessage": {
+      "_class": "Message",
+      "base_size": 15,
+      "comments": [
+       "// ============================================================================",
+       "// Scenario 4 \u2014 two oneofs, only the second has an extension variant",
+       "// ============================================================================"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "priority": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "priority",
+        "number": 1,
+        "package": "wire_evolution_v2",
+        "size": 1,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 4,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Scenario 4 \u2014 two oneofs, only the second has an extension variant",
+       "// ============================================================================"
+      ],
+      "magic_bytes": [
+       125,
+       252
+      ],
+      "magic_bytes_override": null,
+      "min_size": 15,
+      "name": "MultiOneOfExtensionMessage",
+      "oneofs": {
+       "base_union": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 6,
+        "comments": [],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": null,
+        "field_order": [
+         "first_a",
+         "first_b"
+        ],
+        "fields": {
+         "first_a": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BaseCommandA",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "first_a",
+          "number": 1,
+          "package": "wire_evolution_v2",
+          "size": 6,
+          "size_option": null,
+          "source_file": "wire_evolution_v2.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "wire_evolution_v2",
+          "type_ref": {
+           "message": null,
+           "name": "BaseCommandA",
+           "package": "wire_evolution_v2",
+           "ref": "message"
+          }
+         },
+         "first_b": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BaseCommandB",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "first_b",
+          "number": 2,
+          "package": "wire_evolution_v2",
+          "size": 3,
+          "size_option": null,
+          "source_file": "wire_evolution_v2.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "wire_evolution_v2",
+          "type_ref": {
+           "message": null,
+           "name": "BaseCommandB",
+           "package": "wire_evolution_v2",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "base_union",
+        "package": "wire_evolution_v2",
+        "size": 6,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          6,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "first_a",
+          6
+         ],
+         [
+          2,
+          "first_b",
+          3
+         ]
+        ]
+       },
+       "ext_union": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 6,
+        "comments": [],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": 2,
+        "field_order": [
+         "second_a",
+         "second_ext"
+        ],
+        "fields": {
+         "second_a": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BaseCommandA",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "second_a",
+          "number": 1,
+          "package": "wire_evolution_v2",
+          "size": 6,
+          "size_option": null,
+          "source_file": "wire_evolution_v2.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "wire_evolution_v2",
+          "type_ref": {
+           "message": null,
+           "name": "BaseCommandA",
+           "package": "wire_evolution_v2",
+           "ref": "message"
+          }
+         },
+         "second_ext": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "ExtCommandC",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": true,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "second_ext",
+          "number": 2,
+          "package": "wire_evolution_v2",
+          "size": 5,
+          "size_option": null,
+          "source_file": "wire_evolution_v2.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "wire_evolution_v2",
+          "type_ref": {
+           "message": null,
+           "name": "ExtCommandC",
+           "package": "wire_evolution_v2",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "ext_union",
+        "package": "wire_evolution_v2",
+        "size": 6,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          6,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          5,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "second_a",
+          6
+         ],
+         [
+          2,
+          "second_ext",
+          5
+         ]
+        ]
+       }
+      },
+      "package": "wire_evolution_v2",
+      "size": 15,
+      "source_file": "wire_evolution_v2.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "OneOfExtensionMessage": {
+      "_class": "Message",
+      "base_size": 8,
+      "comments": [
+       "// ============================================================================",
+       "// Scenario 3 \u2014 single oneof with base + extension variants",
+       "// ============================================================================"
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "device_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "device_id",
+        "number": 1,
+        "package": "wire_evolution_v2",
+        "size": 1,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 3,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Scenario 3 \u2014 single oneof with base + extension variants",
+       "// ============================================================================"
+      ],
+      "magic_bytes": [
+       254,
+       127
+      ],
+      "magic_bytes_override": null,
+      "min_size": 10,
+      "name": "OneOfExtensionMessage",
+      "oneofs": {
+       "command": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 6,
+        "comments": [],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": 3,
+        "field_order": [
+         "cmd_a",
+         "cmd_b",
+         "cmd_c",
+         "cmd_d"
+        ],
+        "fields": {
+         "cmd_a": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BaseCommandA",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "cmd_a",
+          "number": 1,
+          "package": "wire_evolution_v2",
+          "size": 6,
+          "size_option": null,
+          "source_file": "wire_evolution_v2.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "wire_evolution_v2",
+          "type_ref": {
+           "message": null,
+           "name": "BaseCommandA",
+           "package": "wire_evolution_v2",
+           "ref": "message"
+          }
+         },
+         "cmd_b": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BaseCommandB",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "cmd_b",
+          "number": 2,
+          "package": "wire_evolution_v2",
+          "size": 3,
+          "size_option": null,
+          "source_file": "wire_evolution_v2.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "wire_evolution_v2",
+          "type_ref": {
+           "message": null,
+           "name": "BaseCommandB",
+           "package": "wire_evolution_v2",
+           "ref": "message"
+          }
+         },
+         "cmd_c": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "ExtCommandC",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": true,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "cmd_c",
+          "number": 3,
+          "package": "wire_evolution_v2",
+          "size": 5,
+          "size_option": null,
+          "source_file": "wire_evolution_v2.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "wire_evolution_v2",
+          "type_ref": {
+           "message": null,
+           "name": "ExtCommandC",
+           "package": "wire_evolution_v2",
+           "ref": "message"
+          }
+         },
+         "cmd_d": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "ExtCommandD",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": true,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "cmd_d",
+          "number": 4,
+          "package": "wire_evolution_v2",
+          "size": 8,
+          "size_option": null,
+          "source_file": "wire_evolution_v2.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "wire_evolution_v2",
+          "type_ref": {
+           "message": null,
+           "name": "ExtCommandD",
+           "package": "wire_evolution_v2",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "command",
+        "package": "wire_evolution_v2",
+        "size": 8,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          6,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          5,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          8,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "cmd_a",
+          6
+         ],
+         [
+          2,
+          "cmd_b",
+          3
+         ],
+         [
+          3,
+          "cmd_c",
+          5
+         ],
+         [
+          4,
+          "cmd_d",
+          8
+         ]
+        ]
+       }
+      },
+      "package": "wire_evolution_v2",
+      "size": 10,
+      "source_file": "wire_evolution_v2.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "VariableExtensionMessage": {
+      "_class": "Message",
+      "base_size": 34,
+      "comments": [
+       "// ============================================================================",
+       "// Scenario 2 \u2014 variable-length message with top-level extension fields.",
+       "// ext_note is deliberately a count-prefixed (variable string) extension AFTER",
+       "// a fixed extension: a base-only v1 frame forces receivers to skip multiple",
+       "// extension fields, including one whose length prefix is entirely absent.",
+       "// ============================================================================"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000003f420f00046e6f6e6500000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": 3,
+      "fields": {
+       "ext_note": {
+        "_class": "Field",
+        "comments": [],
+        "default": "none",
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": true,
+        "leading_comments": [],
+        "max_size": 8,
+        "name": "ext_note",
+        "number": 4,
+        "package": "wire_evolution_v2",
+        "size": 9,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "ext_timestamp": {
+        "_class": "Field",
+        "comments": [],
+        "default": 999999,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": true,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "ext_timestamp",
+        "number": 3,
+        "package": "wire_evolution_v2",
+        "size": 4,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "node_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "node_id",
+        "number": 1,
+        "package": "wire_evolution_v2",
+        "size": 1,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "readings": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 16,
+        "name": "readings",
+        "number": 2,
+        "package": "wire_evolution_v2",
+        "size": 33,
+        "size_option": null,
+        "source_file": "wire_evolution_v2.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 2,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Scenario 2 \u2014 variable-length message with top-level extension fields.",
+       "// ext_note is deliberately a count-prefixed (variable string) extension AFTER",
+       "// a fixed extension: a base-only v1 frame forces receivers to skip multiple",
+       "// extension fields, including one whose length prefix is entirely absent.",
+       "// ============================================================================"
+      ],
+      "magic_bytes": [
+       7,
+       9
+      ],
+      "magic_bytes_override": null,
+      "min_size": 2,
+      "name": "VariableExtensionMessage",
+      "oneofs": {},
+      "package": "wire_evolution_v2",
+      "size": 47,
+      "source_file": "wire_evolution_v2.sf",
+      "trailing_comments": [],
+      "variable": true
+     }
+    },
+    "name": "wire_evolution_v2",
+    "package_id": null,
+    "package_id_explicit": false,
+    "services": {}
+   }
+  ],
+  "schema_hash": "f8bf775db59d19e147f66d9ef8e3e3e544a8cb13751587a1a3e6130eb911e0fa"
+ },
+ "outputs": {
+  "c/structframe_all.h": "8e2a42047dc2ba7db8eae808441e744adf6cac07e7ce1028b58b5476eac51cf8",
+  "c/test_roundtrip_wire_evolution_v2.c": "52d77c58abff75162f7016105a09a66981b26a3a211a2c9b3fe3e70baac13d51",
+  "c/wire_evolution_v2.structframe.h": "b008a15927833634410a56936be82a2b25402e908664dbd5a18ade19c52a2958",
+  "c/wire_evolution_v2.tests.h": "d55f58c6c651715e50b35842f08a9eb70d489e95e81808f5be50378ab4493a30",
+  "cpp/structframe_all.hpp": "ee6b3d42bcf2ea6676cc280da107b88906e78b9ae34c706bc3ef42ef9c4daeaf",
+  "cpp/test_roundtrip_wire_evolution_v2.cpp": "d79fb0529d221d8de1b57e5ad3d9ce99e36f80e213a5f3ccdf1c4be6213bea12",
+  "cpp/wire_evolution_v2.structframe.hpp": "3ffc6b5b3aed5559d6fe545da915c0748799633f389f4edfc11c20e972977cc2",
+  "cpp/wire_evolution_v2.tests.hpp": "d5a26deaabb4ab601a6052a942fbd20d7d0564028da37fbb5fec6663e3adb539",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "csharp/WireEvolutionV2/Constants.cs": "f35eb277193cda1081c439acbe5b4b375a1e8235bdafdbe32941f1755f55cba9",
+  "csharp/WireEvolutionV2/Enums/MultiOneOfExtensionMessageBaseUnionField.cs": "39bad7e949a6a35db1c2f4110bbd6c61d0a6a19e1c1fc0eeeb1a279fe68cd0db",
+  "csharp/WireEvolutionV2/Enums/MultiOneOfExtensionMessageExtUnionField.cs": "5970697ab16a434109447fae9ecd353f38e9c4a023ff035886c73cd530e43ded",
+  "csharp/WireEvolutionV2/Enums/OneOfExtensionMessageCommandField.cs": "95a677e0405a9c3864a88f3ecf6e1fca615dcf495fec9c442448fd2818b9dc20",
+  "csharp/WireEvolutionV2/MessageDefinitions.cs": "454f03870c736a5ea47c3be1400af6ad23a27dbe1263e2e8357b6d11f0030549",
+  "csharp/WireEvolutionV2/Messages/BaseCommandA.cs": "b2ab76ba8767c87d5f82e55db6aac1f52a88527bf2ac2e0a30d1c20db4f1e68b",
+  "csharp/WireEvolutionV2/Messages/BaseCommandB.cs": "59d8dfdf9f9d5923d753f8fe83ffbf384b7112f684f9a65907b339a5b3cab8ae",
+  "csharp/WireEvolutionV2/Messages/BaseExtensionMessage.cs": "0d7100f6e8e0edb2e45b5ae59a986f66db73f33fff97487ec1c0c85f158b98d4",
+  "csharp/WireEvolutionV2/Messages/ExtCommandC.cs": "9f3f88b2acfea4cbe6f346c54fce49a059c121dfe3557ccb3d1a9e30fbf9a1db",
+  "csharp/WireEvolutionV2/Messages/ExtCommandD.cs": "6badf659cf8516edced4ccd3fb0bee08c0f4fb35b990238dc4770ea537cceecb",
+  "csharp/WireEvolutionV2/Messages/MultiOneOfExtensionMessage.cs": "b777b00f97a51bf94c9af50071f40ebad18f18d522285b3f6c4810e96bca98b8",
+  "csharp/WireEvolutionV2/Messages/OneOfExtensionMessage.cs": "276dc48370a5f6d4ad83909128892f5f28691fd767ea3e5971f25a4c37c4d2b8",
+  "csharp/WireEvolutionV2/Messages/VariableExtensionMessage.cs": "3f089dfc4b502c7c9d628b5c5a7c05e0f8f387e80e3cd13d456e85e5b5b9f345",
+  "csharp/WireEvolutionV2/SdkInterface.cs": "185abce0119041464430f947f648a792b652660fa80e82d810f987d8fca1cbe7",
+  "csharp/WireEvolutionV2/test_roundtrip_wire_evolution_v2.cs": "32e294f7fb2569e7182e86ff9c6a2e8c2956b26afc1d383cca2cc6999b98550c",
+  "gql/schema.graphql": "8df8352e5b1ffeabb1554e3cc49305b843b7290dfc8f0a3fa0ff6f2b8184ec84",
+  "gql/wire_evolution_v2.graphql": "ac4dd4c6512abd0cd1e103212982d7e14f88d2dba580eed24fee4dc241eb7939",
+  "js/test_roundtrip_wire_evolution_v2.js": "7c206c6d07cdd6dc85c24b0f613c08d346a8d6fc6e3c44da4fbf5aa4aab4f3fe",
+  "js/wire-evolution-v2.structframe.js": "837a4ac6fe5e1706e288882b0b27dab73bfac0a838d42f608b824f4c35c80364",
+  "py/structframe/wire_evolution_v2.py": "593b76ae421acd71554b86f82adf08ed9733d75badfa98a408927c087e8210c2",
+  "py/structframe/wire_evolution_v2_tests.py": "9d693e1cec0782ba22f5c6d7a67f71034f0738b2459a1e50d506a11c69e9ed45",
+  "py/test_roundtrip_wire_evolution_v2.py": "0b21e03dffb917e51a96131ee8f5c39f5bbd874ab4745f8c4c984ba4393cc9f9",
+  "rust/Cargo.toml": "378cc98619eb3a1d8a649eca0aca654886efda1acaf5a7d3148c49ebfcc38fc1",
+  "rust/test_roundtrip_wire_evolution_v2.rs": "eac2a4e0c2df5388df75b208c9146b4b05681df88e570e7b026bc6e34f0cdbcb",
+  "rust/wire_evolution_v2.structframe.rs": "e994246c67b66a21f960db53c93a706ab62511f7c3ac910c7a38a4d4e217fdb9",
+  "sf_compile.json": "97f7511dbe4963d7fda1c356f66c9026d87ecf3bc7ef81a1d91202532bbc3a8f",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/test_roundtrip_wire_evolution_v2.ts": "bd1857c6085417ebc89c743c51e2bf49ba4f1c7b462fe78bf87b45d30c55d9dc",
+  "ts/wire-evolution-v2.structframe.ts": "d67e85a025bf1472184d7a48fd540e97e67811ea6150b655958357f0688b83c0"
+ },
+ "outputs_no_packed": {
+  "c/structframe_all.h": "8e2a42047dc2ba7db8eae808441e744adf6cac07e7ce1028b58b5476eac51cf8",
+  "c/test_roundtrip_wire_evolution_v2.c": "52d77c58abff75162f7016105a09a66981b26a3a211a2c9b3fe3e70baac13d51",
+  "c/wire_evolution_v2.structframe.h": "f41614b8e2ac913b419c6c28509090c253cf52246c007e54856783cdb71e6715",
+  "c/wire_evolution_v2.tests.h": "d55f58c6c651715e50b35842f08a9eb70d489e95e81808f5be50378ab4493a30",
+  "cpp/structframe_all.hpp": "ee6b3d42bcf2ea6676cc280da107b88906e78b9ae34c706bc3ef42ef9c4daeaf",
+  "cpp/test_roundtrip_wire_evolution_v2.cpp": "d79fb0529d221d8de1b57e5ad3d9ce99e36f80e213a5f3ccdf1c4be6213bea12",
+  "cpp/wire_evolution_v2.structframe.hpp": "44a5a658ec10f5744ed3fe59b24d9600580f4fab9ec2a783939ff06051476794",
+  "cpp/wire_evolution_v2.tests.hpp": "d5a26deaabb4ab601a6052a942fbd20d7d0564028da37fbb5fec6663e3adb539",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "csharp/WireEvolutionV2/Constants.cs": "bf4ce033ac190da0d2acd3bca6b4576d293af1abe1c9d1fc716df772356df6ac",
+  "csharp/WireEvolutionV2/Enums/MultiOneOfExtensionMessageBaseUnionField.cs": "39bad7e949a6a35db1c2f4110bbd6c61d0a6a19e1c1fc0eeeb1a279fe68cd0db",
+  "csharp/WireEvolutionV2/Enums/MultiOneOfExtensionMessageExtUnionField.cs": "5970697ab16a434109447fae9ecd353f38e9c4a023ff035886c73cd530e43ded",
+  "csharp/WireEvolutionV2/Enums/OneOfExtensionMessageCommandField.cs": "95a677e0405a9c3864a88f3ecf6e1fca615dcf495fec9c442448fd2818b9dc20",
+  "csharp/WireEvolutionV2/MessageDefinitions.cs": "056300ce3bffd84b11bd08d3336f058cdc6281dace7a4116ec70ba230fd88829",
+  "csharp/WireEvolutionV2/Messages/BaseCommandA.cs": "b2fec5c6e9299a8e7bfa60ec5aa43b26d06719621454a15771b1de1db7c07157",
+  "csharp/WireEvolutionV2/Messages/BaseCommandB.cs": "f44925e8c28aa1cb19538807536a3ce6f3798a845e662e85b53ff4103153fb3e",
+  "csharp/WireEvolutionV2/Messages/BaseExtensionMessage.cs": "2836c9b0eb2f5f5c54dfe0d02c890b7c7f92b21e522bf4b6fcfd8e41685fe4c0",
+  "csharp/WireEvolutionV2/Messages/ExtCommandC.cs": "a3ed973aad3775010580fe51e5a3facfe376ae1534073c2aec9f74245fdd5281",
+  "csharp/WireEvolutionV2/Messages/ExtCommandD.cs": "39a273ac9bf72bcc76f66bdd5d8a5dd747970a13f07bcafe6434ac8bd27666b1",
+  "csharp/WireEvolutionV2/Messages/MultiOneOfExtensionMessage.cs": "b25f3a71ccc6310adaa47fec9c326203886e15baa88b86f18d09a3ac89f35466",
+  "csharp/WireEvolutionV2/Messages/OneOfExtensionMessage.cs": "36ccf9605f3868241b9e1df7fdf53e22fb15d4e77f026a4505268bbe1cc290aa",
+  "csharp/WireEvolutionV2/Messages/VariableExtensionMessage.cs": "3f089dfc4b502c7c9d628b5c5a7c05e0f8f387e80e3cd13d456e85e5b5b9f345",
+  "csharp/WireEvolutionV2/SdkInterface.cs": "185abce0119041464430f947f648a792b652660fa80e82d810f987d8fca1cbe7",
+  "csharp/WireEvolutionV2/test_roundtrip_wire_evolution_v2.cs": "32e294f7fb2569e7182e86ff9c6a2e8c2956b26afc1d383cca2cc6999b98550c",
+  "gql/schema.graphql": "8df8352e5b1ffeabb1554e3cc49305b843b7290dfc8f0a3fa0ff6f2b8184ec84",
+  "gql/wire_evolution_v2.graphql": "ac4dd4c6512abd0cd1e103212982d7e14f88d2dba580eed24fee4dc241eb7939",
+  "js/test_roundtrip_wire_evolution_v2.js": "7c206c6d07cdd6dc85c24b0f613c08d346a8d6fc6e3c44da4fbf5aa4aab4f3fe",
+  "js/wire-evolution-v2.structframe.js": "6ee32720ba97ef5a8259ffc18dace9172fa504567501339cdc956a50c768b338",
+  "py/structframe/wire_evolution_v2.py": "f72b348d4401ea083269dab42c4781fd15c7f0a71da58e0ac892ee105513f580",
+  "py/structframe/wire_evolution_v2_tests.py": "9d693e1cec0782ba22f5c6d7a67f71034f0738b2459a1e50d506a11c69e9ed45",
+  "py/test_roundtrip_wire_evolution_v2.py": "0b21e03dffb917e51a96131ee8f5c39f5bbd874ab4745f8c4c984ba4393cc9f9",
+  "rust/Cargo.toml": "378cc98619eb3a1d8a649eca0aca654886efda1acaf5a7d3148c49ebfcc38fc1",
+  "rust/test_roundtrip_wire_evolution_v2.rs": "eac2a4e0c2df5388df75b208c9146b4b05681df88e570e7b026bc6e34f0cdbcb",
+  "rust/wire_evolution_v2.structframe.rs": "b3540eeb3b630fce87b1732efc2baeec517cea796dac18b34ae7ad3bfdeea668",
+  "sf_compile.json": "13937bda15346070ff262e61a596bde2346de2df32d2c5ebfe8357b2d5ade301",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/test_roundtrip_wire_evolution_v2.ts": "bd1857c6085417ebc89c743c51e2bf49ba4f1c7b462fe78bf87b45d30c55d9dc",
+  "ts/wire-evolution-v2.structframe.ts": "a7364a73992e94b075027944c1dc9c8e1bc3b3c13f4661285055323248a6c20f"
+ },
+ "schema": "tests/proto/wire_evolution_v2.sf"
+}

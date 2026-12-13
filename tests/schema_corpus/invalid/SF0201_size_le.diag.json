@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0201",
+  "col": 17,
+  "hint": "sizes have no '<=': vector<T, N> holds up to N elements, array<T, N> exactly N",
+  "length": 1,
+  "line": 4,
+  "message": "expected a size, found '<'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

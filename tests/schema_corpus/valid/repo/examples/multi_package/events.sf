@@ -1,0 +1,11 @@
+/// Event messages that use a type from another package.
+
+package events @3;
+
+import "common_defs.sf";
+
+message SystemEvent @1 {
+  fixed_string<32> event_name;
+  Priority priority;  /// declared in package "common"
+  string<128> description;
+}

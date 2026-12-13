@@ -1,0 +1,204 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 22,
+     "line": 7
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "event_name",
+     "name_pos": {
+      "col": 20,
+      "line": 8
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 8
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 8
+       },
+       "text": "32",
+       "value": "32"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 9,
+        "inline": true,
+        "ir_text": "// declared in package \"common\"",
+        "pos": {
+         "col": 23,
+         "line": 9
+        },
+        "text": "/// declared in package \"common\""
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "priority",
+     "name_pos": {
+      "col": 12,
+      "line": 9
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Priority",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 9
+      },
+      "size": null,
+      "spelled": "Priority"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "description",
+     "name_pos": {
+      "col": 15,
+      "line": 10
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 10
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 10
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 10
+       },
+       "text": "128",
+       "value": "128"
+      },
+      "spelled": "string"
+     }
+    }
+   ],
+   "name": "SystemEvent",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 7
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Event messages that use a type from another package.",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Event messages that use a type from another package."
+  }
+ ],
+ "imports": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "common_defs.sf",
+   "pos": {
+    "col": 1,
+    "line": 5
+   }
+  }
+ ],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 17,
+    "line": 3
+   },
+   "text": "3",
+   "value": "3"
+  },
+  "name": "events",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 3
+  }
+ },
+ "path": null
+}

@@ -1,0 +1,7 @@
+package p;
+
+message Status {
+  option msgid = 1;
+  uint8 a = 1;
+  repeated uint8 data = 2;
+}

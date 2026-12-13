@@ -1,0 +1,4 @@
+package p;
+
+const uint8 A = 1;
+const uint8 A = 2;

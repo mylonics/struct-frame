@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0301",
+  "col": 1,
+  "hint": "this looks like the old proto-style syntax; convert it with: struct-frame migrate FILE --in-place",
+  "length": 6,
+  "line": 3,
+  "message": "'option' statements are not part of the struct-frame language (use 'package NAME @ID;' for a package id)",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

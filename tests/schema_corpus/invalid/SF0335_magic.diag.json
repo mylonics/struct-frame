@@ -1,0 +1,52 @@
+[
+ {
+  "code": "SF0335",
+  "col": 23,
+  "hint": null,
+  "length": 1,
+  "line": 3,
+  "message": "magic needs exactly two bytes, e.g. [magic = [0xA3, 0x7F]]",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0335",
+  "col": 24,
+  "hint": "zero is reserved: it is the seed of messages the receiver does not know",
+  "length": 1,
+  "line": 7,
+  "message": "magic bytes must be non-zero",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0335",
+  "col": 27,
+  "hint": null,
+  "length": 1,
+  "line": 11,
+  "message": "magic byte 300 is out of range (1..255)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0335",
+  "col": 24,
+  "hint": null,
+  "length": 1,
+  "line": 15,
+  "message": "magic bytes must be integers",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0335",
+  "col": 23,
+  "hint": null,
+  "length": 1,
+  "line": 19,
+  "message": "magic needs exactly two bytes, e.g. [magic = [0xA3, 0x7F]]",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

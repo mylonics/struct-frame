@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0346",
+  "col": 10,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "field 'a' is declared twice in message M",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0346",
+  "col": 3,
+  "hint": null,
+  "length": 1,
+  "line": 6,
+  "message": "oneof 'a' is declared twice in message M",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0346",
+  "col": 3,
+  "hint": null,
+  "length": 1,
+  "line": 12,
+  "message": "enum 'K' is declared twice in message M",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

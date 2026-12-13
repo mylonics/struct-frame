@@ -121,6 +121,60 @@ structframe::sdk::StructFrameSdkT<structframe::ProfileBulkConfig>
     bulk_sdk(&transport, &get_message_info);
 ```
 
+## Heartbeat
+
+The SDK can own a [node](/struct-frame/extended-features/heartbeat/) (`sf_node.hpp`): give
+`StructFrameSdkT` a peer-table size as its last template argument. System messages such as
+heartbeats then go to the node before any subscriber sees a frame, application frames are
+dispatched as before, and `Send` numbers them from the node's sequence counter (shared with its
+heartbeats) and writes the node's ids. The node writes through the SDK's transport. Nothing
+reads a clock: call `Poll` regularly with a millisecond tick.
+
+```cpp no-compile
+using Sdk = structframe::sdk::StructFrameSdkT<structframe::ProfileNetworkConfig, 2048, 16, 512, 64,
+                                              MyTransport, /*NodeMaxPeers=*/8>;
+
+structframe::sdk::SdkNodeConfig node;
+node.sys_id = 1;
+node.comp_id = 1;
+node.wire_hash = mypkg::WIRE_HASH;
+node.heartbeat.enabled = true;
+node.heartbeat.interval_ms = 500;
+Sdk sdk(&transport, &get_message_info, node);
+
+structframe::NodeCallbacks events;  // plain function pointers; ctx is passed back
+events.on_peer_up = [](void*, const structframe::Peer& p) { printf("up %u/%u\n", p.sys_id, p.comp_id); };
+events.on_peer_down = [](void*, const structframe::Peer& p) { printf("down %u/%u\n", p.sys_id, p.comp_id); };
+sdk.SetNodeEvents(events);
+sdk.SetClock([](void*) { return tick_ms; });  // time stamp for received heartbeats
+
+for (;;) {
+    sdk.Poll(tick_ms);                  // peer timeouts, then a heartbeat when one is due
+    sdk.Send(status);                   // next sequence number, the node's sys/comp ids
+    sdk.Send(status, 7, 9, 9);          // explicit seq/sys/comp: bypasses the node's counter
+}
+```
+
+- `sdk.Node()` is the `SystemNode`: its `peers()`, `state`, `heartbeat` settings and
+  `send_system()`.
+- `sdk.Diagnostics()` returns the reader diagnostics (`cnt_crc_failures`, `cnt_seq_gaps`,
+  `cnt_valid_frames`, ...); with a node they also include `rx_bytes`, `rx_frames`, `tx_bytes`,
+  `tx_frames` and `peers_dropped`.
+- Without a node (the default) the SDK works as before: `Send` writes sequence 0 unless you pass
+  `seq`/`sys_id`/`comp_id`, `Poll` does nothing, and system messages are counted
+  (`cnt_system_frames`) but not given to subscribers.
+- Received bytes are parsed by an `AccumulatingReader` with a `MaxBuffer`-byte buffer, so a
+  frame split across reads is reassembled and corrupt input is resynchronised.
+
+The SDK's node answers Pings by itself (`sdk.Node().respond_to_ping`, on by default). The C++
+SDK has no latency or link-test helper of its own: build the sans-IO classes on `sdk.Node()`
+instead, `structframe::LatencyProbe<Sdk::NodeType>` (`sf_latency.hpp`) to measure round-trip
+times, and `structframe::LinkTestResponder<Sdk::NodeType>` / `LinkTestRunner<Sdk::NodeType>`
+(`sf_link_test.hpp`) to serve or run throughput and integrity tests. They register handlers and
+a poller with the node, so `sdk.Feed(...)` and `sdk.Poll(tick_ms)` drive them; give the probe
+and the runner a microsecond clock function (`uint64_t (*)(void* ctx)`), and keep each object
+alive, at a fixed address, as long as the SDK runs.
+
 ## Transports (Full SDK)
 
 ### Serial

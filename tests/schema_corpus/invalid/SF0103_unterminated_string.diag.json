@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0103",
+  "col": 21,
+  "hint": "close it with \"",
+  "length": 1,
+  "line": 3,
+  "message": "unterminated string literal",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0202",
+  "col": 28,
+  "hint": null,
+  "length": 1,
+  "line": 3,
+  "message": "expected ';', found 'const'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

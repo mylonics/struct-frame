@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0341",
+  "col": 3,
+  "hint": "enum values must be unique",
+  "length": 1,
+  "line": 6,
+  "message": "C = 1 reuses the value of B",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

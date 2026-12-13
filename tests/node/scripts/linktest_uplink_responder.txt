@@ -1,0 +1,23 @@
+# Link-test responder, UPLINK: the initiator sends; the responder counts with the exact algorithm
+# (received, lost, duplicate, reordered, corrupted, 256-number window: a frame older than the
+# window counts as a duplicate) and answers Stop with a LinkTestReport. A repeated Stop resends
+# the report. Only the session's peer and test id count.
+profile network
+node sys=2 comp=1
+linktest_responder
+feed 100 907800010115000000209001000000000000341200001000000005000000b119  # LinkTestStart from 1/1
+feed 110 9078000101160000002200000000056b8eb7f02588f086ec74c78efadce2ba41fb  # LinkTestData from 1/1 data seq=0
+feed 111 9078010101160000002201000000052c6e5310b6f4deb53f191e200a0b2b73dc35  # LinkTestData from 1/1 data seq=1
+feed 112 907802010116000000220200000005bcfcf459cd33c98c95c5f620c7f45aa4de78  # LinkTestData from 1/1 data seq=2
+feed 113 907804010116000000220400000005e54c537c3f48105fd803b06719d3c8746fc1  # LinkTestData from 1/1 data seq=4
+feed 114 907805010116000000220400000005e54c537c3f48105fd803b06719d3c87470e0  # LinkTestData from 1/1 data seq=4
+feed 115 907806010116000000220300000005c339eb3aefeca0f63db1181eaee3bff25889  # LinkTestData from 1/1 data seq=3
+feed 116 9078070101160000002205000000054b3aa47c0e2b61f34cf5b1ab7fedbdf14c5f  # LinkTestData from 1/1 data seq=5 corrupted
+feed 117 907808010116000000222c01000005c1321e978e667657607d29e625724cfcc01c  # LinkTestData from 1/1 data seq=300
+feed 118 907809010116000000222800000005e6c278fae3a5f91bf2de8739dc6bcbac8c4e  # LinkTestData from 1/1 data seq=40
+feed 119 90780a010116000000222d00000005ce5558ccbb432383436cd27511fc5ecca66a  # LinkTestData from 1/1 data seq=45
+feed 120 90780b010116000000222c000000058b83f2ace94c0ae6d5f9f6d02dd5dd4e2045  # LinkTestData from 1/1 data seq=44
+feed 121 90780c010116000000222d01000009fb421b3fa4bfa040ef54adb19aac60984e51  # LinkTestData from 1/1 data seq=301
+feed 122 90780d070116000000222e01000005a53f21e4d51d6e8ed9aba6d57d92aeb3df81  # LinkTestData from 7/1 data seq=302
+feed 123 90780e01010200000023053e5e  # LinkTestStop from 1/1
+feed 124 90780f01010200000023053f69  # LinkTestStop from 1/1 repeated: the report again

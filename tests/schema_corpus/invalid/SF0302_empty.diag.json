@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0302",
+  "col": 1,
+  "hint": null,
+  "length": 1,
+  "line": 2,
+  "message": "empty schema: expected 'package NAME;'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

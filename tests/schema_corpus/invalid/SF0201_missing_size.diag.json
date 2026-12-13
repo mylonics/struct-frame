@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0201",
+  "col": 17,
+  "hint": null,
+  "length": 1,
+  "line": 4,
+  "message": "expected a size (an integer or a constant), found ';'",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0201",
+  "col": 18,
+  "hint": null,
+  "length": 1,
+  "line": 4,
+  "message": "expected a type, found '>'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

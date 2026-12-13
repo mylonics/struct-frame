@@ -1,0 +1,247 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "IDLE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 7
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 7
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ACTIVE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 8
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 11,
+       "line": 9
+      },
+      "text": "2",
+      "value": "2"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "Status",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 6
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 12,
+      "inline": false,
+      "ir_text": "// msgid 100: this package inherits its importer's pkgid, so its ids share the",
+      "pos": {
+       "col": 1,
+       "line": 12
+      },
+      "text": "/// msgid 100: this package inherits its importer's pkgid, so its ids share the"
+     },
+     {
+      "doc": true,
+      "end_line": 13,
+      "inline": false,
+      "ir_text": "// importer's id space. 1 would collide with pkg_test_messages.PackageTestMessage.",
+      "pos": {
+       "col": 1,
+       "line": 13
+      },
+      "text": "/// importer's id space. 1 would collide with pkg_test_messages.PackageTestMessage."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 20,
+     "line": 14
+    },
+    "text": "100",
+    "value": "100"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "seconds",
+     "name_pos": {
+      "col": 10,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "nanoseconds",
+     "name_pos": {
+      "col": 10,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    }
+   ],
+   "name": "Timestamp",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 14
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Common types that can be imported by other proto files",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Common types that can be imported by other proto files"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// Note: No pkgid defined here - will inherit from importing file",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// Note: No pkgid defined here - will inherit from importing file"
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "common_types",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 4
+  }
+ },
+ "path": null
+}

@@ -11,6 +11,7 @@ use crate::payload_types::{
     PayloadConfig, PAYLOAD_DEFAULT_CONFIG, PAYLOAD_EXTENDED_CONFIG,
     PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG, PAYLOAD_MINIMAL_CONFIG,
 };
+use crate::system_frames;
 
 /// Profile configuration - combines a HeaderConfig with a PayloadConfig.
 #[derive(Debug, Clone, Copy)]
@@ -94,7 +95,7 @@ pub const PROFILE_NETWORK_CONFIG: ProfileConfig =
 // =============================================================================
 
 /// Max representable payload length for a given number of length bytes.
-fn max_payload_for_length_bytes(length_bytes: u8) -> usize {
+pub(crate) fn max_payload_for_length_bytes(length_bytes: u8) -> usize {
     match length_bytes {
         1 => 255,
         2 => 65535,
@@ -419,12 +420,39 @@ pub fn parse_with_crc(
         return FrameMsgInfo { status: FrameMsgStatus::Collecting, ..FrameMsgInfo::invalid() };
     }
 
+    // Message id 0 (package 0) carries a system message: the first payload byte is its
+    // SYS_MSG_ID, which selects the magic bytes and the allowed length.
+    let sys_info = if msg_id == system_frames::SYSTEM_MSG_ID {
+        let info = if msg_len >= 1 {
+            system_frames::message_info(buffer[header_size] as u16)
+                .filter(|info| msg_len - 1 >= info.min_size && msg_len - 1 <= info.size)
+        } else {
+            None
+        };
+        if info.is_none() {
+            // Rejected: dropped whole (the length field keeps the framing aligned).
+            return FrameMsgInfo {
+                msg_len,
+                frame_size: total_size,
+                status: FrameMsgStatus::SyncRecovery,
+                is_system: true,
+                ..FrameMsgInfo::invalid()
+            };
+        }
+        info
+    } else {
+        None
+    };
+
     // Verify CRC (extension-aware)
     if config.payload.has_crc {
         let crc_len = total_size - crc_start - footer_size;
-        let (magic1, magic2, base_size) = match get_message_info(msg_id) {
-            Some(info) => (info.magic1, info.magic2, info.base_size),
-            None => (0, 0, msg_len),
+        let (magic1, magic2, base_size) = match sys_info {
+            Some(info) => (info.magic1, info.magic2, msg_len),
+            None => match get_message_info(msg_id) {
+                Some(info) => (info.magic1, info.magic2, info.base_size),
+                None => (0, 0, msg_len),
+            },
         };
         let ck = if config.payload.has_length && base_size < msg_len {
             let overhead_in_crc = crc_len - msg_len;
@@ -454,8 +482,13 @@ pub fn parse_with_crc(
         }
     }
 
-    // Extract payload bytes
-    let msg_data = buffer[header_size..header_size + msg_len].to_vec();
+    // Extract payload bytes (a system message's start after its SYS_MSG_ID byte)
+    let (msg_id, data_start, msg_len) = if sys_info.is_some() {
+        (buffer[header_size] as u16, header_size + 1, msg_len - 1)
+    } else {
+        (msg_id, header_size, msg_len)
+    };
+    let msg_data = buffer[data_start..data_start + msg_len].to_vec();
 
     FrameMsgInfo {
         valid: true,
@@ -468,6 +501,7 @@ pub fn parse_with_crc(
         component_id: comp_id,
         msg_data,
         variable_encoding: Some(config.payload.has_length),
+        is_system: sys_info.is_some(),
         ..Default::default()
     }
 }
@@ -503,22 +537,43 @@ pub fn parse_minimal(
     }
 
     // Read message ID
-    let msg_id = buffer[idx] as u16;
+    let mut msg_id = buffer[idx] as u16;
+    let mut data_start = header_size;
+    let is_system = msg_id == system_frames::SYSTEM_MSG_ID;
 
-    // Get message length from callback
-    let info = match get_message_info(msg_id) {
-        Some(info) => info,
-        None => return FrameMsgInfo { status: FrameMsgStatus::WaitingForStart, ..FrameMsgInfo::invalid() },
+    let msg_len = if is_system {
+        // A system message: the next byte is its SYS_MSG_ID, which gives the size. Without a
+        // length field there is no tail: the payload is exactly the fixed fields.
+        if buffer.len() < data_start + 1 {
+            return FrameMsgInfo { status: FrameMsgStatus::Collecting, ..FrameMsgInfo::invalid() };
+        }
+        msg_id = buffer[data_start] as u16;
+        data_start += 1;
+        match system_frames::message_info(msg_id) {
+            Some(info) => info.min_size,
+            None => {
+                return FrameMsgInfo {
+                    status: FrameMsgStatus::WaitingForStart,
+                    is_system: true,
+                    ..FrameMsgInfo::invalid()
+                }
+            }
+        }
+    } else {
+        // Get message length from callback
+        match get_message_info(msg_id) {
+            Some(info) => info.size,
+            None => return FrameMsgInfo { status: FrameMsgStatus::WaitingForStart, ..FrameMsgInfo::invalid() },
+        }
     };
-    let msg_len = info.size;
-    let total_size = header_size + msg_len;
+    let total_size = data_start + msg_len;
 
     if buffer.len() < total_size {
         return FrameMsgInfo { status: FrameMsgStatus::Collecting, ..FrameMsgInfo::invalid() };
     }
 
     // Extract payload bytes
-    let msg_data = buffer[header_size..header_size + msg_len].to_vec();
+    let msg_data = buffer[data_start..total_size].to_vec();
 
     FrameMsgInfo {
         valid: true,
@@ -527,6 +582,7 @@ pub fn parse_minimal(
         frame_size: total_size,
         msg_data,
         variable_encoding: Some(false),
+        is_system,
         ..Default::default()
     }
 }
@@ -809,11 +865,17 @@ pub struct BufferReader {
     config: ProfileConfig,
     data: Vec<u8>,
     offset: usize,
+    deliver_system_frames: bool,
 }
 
 impl BufferReader {
     pub fn new(config: ProfileConfig, data: Vec<u8>) -> Self {
-        BufferReader { config, data, offset: 0 }
+        BufferReader { config, data, offset: 0, deliver_system_frames: false }
+    }
+
+    /// Return system messages (`is_system`) from `next()` instead of skipping them.
+    pub fn set_deliver_system_frames(&mut self, deliver: bool) {
+        self.deliver_system_frames = deliver;
     }
 
     /// Get the next frame event from the buffer.
@@ -829,6 +891,16 @@ impl BufferReader {
     ///       if f.valid { handle(f); } // else CrcFailure or SyncRecovery
     ///   }
     pub fn next(&mut self, get_message_info: &dyn Fn(u16) -> Option<MessageInfo>) -> Option<FrameMsgInfo> {
+        loop {
+            let result = self.next_event(get_message_info)?;
+            if result.valid && result.is_system && !self.deliver_system_frames {
+                continue;
+            }
+            return Some(result);
+        }
+    }
+
+    fn next_event(&mut self, get_message_info: &dyn Fn(u16) -> Option<MessageInfo>) -> Option<FrameMsgInfo> {
         if self.offset >= self.data.len() {
             return None;
         }
@@ -844,8 +916,8 @@ impl BufferReader {
             return Some(result);
         }
 
-        // Complete-but-invalid frame (CRC failure): surface it and skip past it,
-        // so frames after a corrupt one are still delivered.
+        // Complete-but-invalid frame (CRC failure, rejected system message): surface it and
+        // skip past it, so frames after a corrupt one are still delivered.
         if result.frame_size > 0 {
             self.offset += result.frame_size;
             return Some(result);
@@ -933,6 +1005,8 @@ pub struct AccumulatingReader {
     partial_pending: bool,
     /// Message-info function used by `frames()`, `next_frame()` and `push()`.
     message_info: Option<MessageInfoFn>,
+    /// System messages (id-0 frames) are counted and skipped unless `deliver_system_frames`.
+    deliver_system_frames: bool,
 }
 
 /// Iterator over the frames buffered in an `AccumulatingReader`; see `AccumulatingReader::frames`.
@@ -959,7 +1033,14 @@ impl AccumulatingReader {
             last_seq: None,
             partial_pending: false,
             message_info: None,
+            deliver_system_frames: false,
         }
+    }
+
+    /// Return system messages (`is_system`) from `next()`/`push_byte()` instead of only
+    /// counting them (`cnt_system_frames`).
+    pub fn set_deliver_system_frames(&mut self, deliver: bool) {
+        self.deliver_system_frames = deliver;
     }
 
     /// A reader that remembers the message-info function (normally the generated
@@ -1001,6 +1082,11 @@ impl AccumulatingReader {
     /// Get a snapshot of the current diagnostic counters.
     pub fn diagnostics(&self) -> ParserDiagnostics {
         self.diagnostics
+    }
+
+    /// The profile this reader parses.
+    pub fn config(&self) -> &ProfileConfig {
+        &self.config
     }
 
     /// Reset all diagnostic counters to zero.
@@ -1124,8 +1210,8 @@ impl AccumulatingReader {
     /// such a claim. The caller resyncs immediately, as a byte-by-byte parser would, instead of
     /// waiting for the buffer to fill with good data behind the bogus header.
     fn claims_oversize_frame(&self) -> bool {
-        let cfg = &self.config;
         let buf = self.buf();
+        let cfg = &self.config;
         if !cfg.payload.has_length || buf.len() < cfg.header_size() {
             return false;
         }
@@ -1144,7 +1230,8 @@ impl AccumulatingReader {
     /// Increment cnt_len_errors when the frame at the buffer head carries a length
     /// field outside the [min_size, size] range for its message — matching the
     /// stream-mode counter semantics of the other language parsers.
-    /// A8: mirrors the C++ / TS check — only errors on out-of-range lengths.
+    /// A8: mirrors the C++ / TS check — only errors on out-of-range lengths. A system
+    /// message's (id 0) length is checked when it is parsed (cnt_system_rejected).
     fn record_len_error_if_any(&mut self, get_message_info: &dyn Fn(u16) -> Option<MessageInfo>) {
         if !self.starts_with_possible_frame() || !self.config.payload.has_length {
             return;
@@ -1177,6 +1264,9 @@ impl AccumulatingReader {
         }
         if buf.len() > id_offset {
             full_msg_id |= buf[id_offset] as u16;
+            if full_msg_id == system_frames::SYSTEM_MSG_ID {
+                return;
+            }
             if let Some(info) = get_message_info(full_msg_id) {
                 if msg_len > info.size || msg_len < info.min_size {
                     self.diagnostics.cnt_len_errors += 1;
@@ -1205,8 +1295,13 @@ impl AccumulatingReader {
     }
 
     /// Returns the number of bytes to drain to re-align the buffer to the next
-    /// possible start-byte position (0 means "wait for more data").
+    /// possible start-byte position (0 means "wait for more data"). Message id 0 is never
+    /// looked up in `get_message_info` (a frame that reaches this point with id 0 is a
+    /// rejected system message on a minimal profile, sized like an unknown id).
     fn bytes_to_drain_for_resync(&self, get_message_info: &dyn Fn(u16) -> Option<MessageInfo>) -> usize {
+        let get_message_info = |id: u16| {
+            if id == system_frames::SYSTEM_MSG_ID { None } else { get_message_info(id) }
+        };
         let buf = self.buf();
         if buf.is_empty() {
             return 0;
@@ -1415,17 +1510,31 @@ impl AccumulatingReader {
             r.diagnostics = Some(self.diagnostics);
             return Some(r);
         }
-        Some(self.parse_with_status(get_message_info))
+        let result = self.parse_with_status(get_message_info);
+        if result.valid && result.is_system && !self.deliver_system_frames {
+            let mut r = FrameMsgInfo::invalid();
+            r.status = FrameMsgStatus::WaitingForStart;
+            r.diagnostics = Some(self.diagnostics);
+            return Some(r);
+        }
+        Some(result)
     }
 
     /// Get the next complete frame, or None if not enough data yet.
     /// Automatically re-synchronizes past noise or partial frames.
+    /// System messages are returned (`is_system`) only after `set_deliver_system_frames(true)`;
+    /// otherwise they are counted (`cnt_system_frames`) and skipped.
     pub fn next(&mut self, get_message_info: &dyn Fn(u16) -> Option<MessageInfo>) -> Option<FrameMsgInfo> {
-        let result = self.parse_with_status(get_message_info);
-        if result.valid || result.frame_size > 0 || result.status == FrameMsgStatus::SyncRecovery {
-            Some(result)
-        } else {
-            None
+        loop {
+            let result = self.parse_with_status(get_message_info);
+            if result.valid && result.is_system && !self.deliver_system_frames {
+                continue;
+            }
+            return if result.valid || result.frame_size > 0 || result.status == FrameMsgStatus::SyncRecovery {
+                Some(result)
+            } else {
+                None
+            };
         }
     }
 
@@ -1451,8 +1560,13 @@ impl AccumulatingReader {
 
         if result.valid {
             let frame_size = result.frame_size;
+            self.diagnostics.cnt_valid_frames += 1;
+            if result.is_system {
+                self.diagnostics.cnt_system_frames += 1;
+            }
 
-            // Check for sequence gap on profiles that carry a sequence number
+            // Check for sequence gap on profiles that carry a sequence number. System
+            // messages share the sequence space of application frames.
             if self.config.payload.has_seq {
                 let seq = self.buf()[self.config.header.num_start_bytes as usize];
                 if let Some(last) = self.last_seq {
@@ -1470,9 +1584,12 @@ impl AccumulatingReader {
             return result;
         }
 
-        // Complete-but-invalid frame (e.g. CRC failure): surface it and advance.
+        // Complete-but-invalid frame (a CRC failure, or a rejected system message: unknown
+        // SYS_MSG_ID or a length outside its limits): surface it and advance past it.
         if result.frame_size > 0 {
-            if result.status == FrameMsgStatus::CrcFailure {
+            if result.is_system && result.status == FrameMsgStatus::SyncRecovery {
+                self.diagnostics.cnt_system_rejected += 1;
+            } else if self.config.payload.has_crc {
                 self.diagnostics.cnt_crc_failures += 1;
             }
             self.diagnostics.cnt_failed_bytes += result.frame_size as u32;
@@ -1496,7 +1613,12 @@ impl AccumulatingReader {
             return result;
         }
 
+        // Not a frame start, or an unknown message id (a system message with an unknown
+        // SYS_MSG_ID on a minimal profile is counted as rejected, then resynced like any).
         let bytes_to_drain = self.bytes_to_drain_for_resync(get_message_info);
+        if bytes_to_drain > 0 && result.is_system {
+            self.diagnostics.cnt_system_rejected += 1;
+        }
         if bytes_to_drain == 0 {
             if let Some(mut sync) = self.forced_resync_if_full() {
                 sync.diagnostics = Some(self.diagnostics);

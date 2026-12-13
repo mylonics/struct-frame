@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0334",
+  "col": 28,
+  "hint": "one of: auto, msgid, field_order, none",
+  "length": 10,
+  "line": 4,
+  "message": "invalid discriminator 'fieldorder' (did you mean 'field_order'?)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0334",
+  "col": 28,
+  "hint": "one of: auto, msgid, field_order, none",
+  "length": 4,
+  "line": 7,
+  "message": "invalid discriminator 'msgi' (did you mean 'msgid'?)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0334",
+  "col": 28,
+  "hint": "one of: auto, msgid, field_order, none",
+  "length": 1,
+  "line": 10,
+  "message": "invalid discriminator '3'",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

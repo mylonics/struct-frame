@@ -1,0 +1,529 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "BIG",
+   "name_pos": {
+    "col": 13,
+    "line": 3
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "uint8",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 3
+    },
+    "size": null,
+    "spelled": "uint8"
+   },
+   "value": {
+    "node": "IntLit",
+    "pos": {
+     "col": 19,
+     "line": 3
+    },
+    "text": "300",
+    "value": "300"
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "NEG",
+   "name_pos": {
+    "col": 12,
+    "line": 4
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 4
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "int8",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 4
+    },
+    "size": null,
+    "spelled": "int8"
+   },
+   "value": {
+    "node": "Neg",
+    "operand": {
+     "node": "IntLit",
+     "pos": {
+      "col": 19,
+      "line": 4
+     },
+     "text": "129",
+     "value": "129"
+    },
+    "pos": {
+     "col": 18,
+     "line": 4
+    }
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "HUGE",
+   "name_pos": {
+    "col": 13,
+    "line": 5
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 5
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "float",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 5
+    },
+    "size": null,
+    "spelled": "float"
+   },
+   "value": {
+    "node": "FloatLit",
+    "pos": {
+     "col": 20,
+     "line": 5
+    },
+    "text": "1e39",
+    "value": 1e+39
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "HUGE_NEG",
+   "name_pos": {
+    "col": 13,
+    "line": 6
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 6
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "float",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 6
+    },
+    "size": null,
+    "spelled": "float"
+   },
+   "value": {
+    "node": "Neg",
+    "operand": {
+     "node": "FloatLit",
+     "pos": {
+      "col": 25,
+      "line": 6
+     },
+     "text": "3.5e38",
+     "value": 3.5e+38
+    },
+    "pos": {
+     "col": 24,
+     "line": 6
+    }
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "A",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 7,
+       "line": 9
+      },
+      "text": "256",
+      "value": "256"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "B",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 10
+     },
+     "value": {
+      "node": "Neg",
+      "operand": {
+       "node": "IntLit",
+       "pos": {
+        "col": 8,
+        "line": 10
+       },
+       "text": "1",
+       "value": "1"
+      },
+      "pos": {
+       "col": 7,
+       "line": 10
+      }
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "E",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 8
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 12,
+     "line": 13
+    },
+    "text": "70000",
+    "value": "70000"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "a",
+     "name_pos": {
+      "col": 19,
+      "line": 14
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 14
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 14
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 14
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 14
+       },
+       "text": "0",
+       "value": "0"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "b",
+     "name_pos": {
+      "col": 24,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 15
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 15
+       },
+       "text": "65536",
+       "value": "65536"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "c",
+     "name_pos": {
+      "col": 19,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 16
+       },
+       "text": "0",
+       "value": "0"
+      },
+      "spelled": "fixed_string"
+     }
+    }
+   ],
+   "name": "M",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 13
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 12,
+     "line": 19
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [
+      {
+       "name": "max_size",
+       "node": "Attribute",
+       "pos": {
+        "col": 12,
+        "line": 20
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 23,
+         "line": 20
+        },
+        "text": "0",
+        "value": "0"
+       }
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "o",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 20
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "x",
+       "name_pos": {
+        "col": 11,
+        "line": 21
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 21
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "uint8",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 21
+        },
+        "size": null,
+        "spelled": "uint8"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "N",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 19
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

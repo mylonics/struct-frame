@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0401",
+  "col": 12,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "id of message M must be an integer, not a number",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0401",
+  "col": 16,
+  "hint": null,
+  "length": 1,
+  "line": 6,
+  "message": "array length must be an integer, not a number",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0401",
+  "col": 12,
+  "hint": null,
+  "length": 1,
+  "line": 7,
+  "message": "'-' needs a number, not a string",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

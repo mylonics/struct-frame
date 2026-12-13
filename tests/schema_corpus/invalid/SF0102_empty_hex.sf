@@ -1,0 +1,3 @@
+package p;
+
+const uint8 A = 0x;

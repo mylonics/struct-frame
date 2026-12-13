@@ -1,0 +1,10 @@
+# A full peer table: a new peer beyond max_peers is ignored and counted in peers_dropped.
+profile network
+node sys=1 comp=1
+heartbeat interval=100 max_peers=2 enabled=0
+feed 100 90780002011300000001000000000000000000000000640001000000b0d4  # heartbeat from 2/1 seq=0 counter=0 uptime_ms=0 interval_ms=100
+feed 110 90780003011300000001000000000000000000000000640001000000b1ef  # heartbeat from 3/1 seq=0 counter=0 uptime_ms=0 interval_ms=100
+feed 120 90780004011300000001000000000000000000000000640001000000b20a  # heartbeat from 4/1 seq=0 counter=0 uptime_ms=0 interval_ms=100
+feed 130 907801040113000000010a0000000100000000000000640001000000befe  # heartbeat from 4/1 seq=1 counter=1 uptime_ms=10 interval_ms=100
+feed 140 90780102011300000001280000000100000000000000640001000000da20  # heartbeat from 2/1 seq=1 counter=1 uptime_ms=40 interval_ms=100
+peers

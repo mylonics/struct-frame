@@ -1,0 +1,17 @@
+# LinkTestStart answers: TOO_LARGE for a payload above this profile's LinkTestData tail limit
+# (Standard: 255 - 1 - 5 = 249), UNSUPPORTED for an unknown mode, BUSY while a session runs (a
+# repeat of the same Start is re-acked OK), and a Start for another node is ignored. A session
+# the initiator abandons ends after duration_ms + 2 s without data.
+profile standard
+node sys=2 comp=1
+linktest_responder
+feed 10 9071150020000000000000000000000000fa00000001000000be8b  # LinkTestStart from 2/1
+feed 20 9071150020000000000000000000000000f900000002030000c196  # LinkTestStart from 2/1
+feed 30 907115002000000000f401000000000000f900000003000000b4c6  # LinkTestStart from 2/1
+feed 40 907115002000000000f401000000000000f900000003000000b4c6  # LinkTestStart from 2/1 repeat
+feed 50 90711500200000000000000000000000000800000004000000cf29  # LinkTestStart from 2/1
+feed 60 90711500200000000000000000000000000800000006000900da59  # LinkTestStart from 2/1 for node 9
+poll 2530
+feed 2540 90711500200000000000000000000000000800000005000000d02f  # LinkTestStart from 2/1 still busy
+poll 5100
+feed 5110 90711500200000000000000000000000000800000007000000d23b  # LinkTestStart from 2/1

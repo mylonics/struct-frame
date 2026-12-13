@@ -1,0 +1,13 @@
+# Write failure: a heartbeat the link refuses is skipped, not retried; its counter is used up
+# (the peer sees it as lost) and no sequence number is used.
+profile network
+node sys=1 comp=1
+heartbeat interval=100
+poll 0
+writefail 1
+poll 100
+poll 150
+poll 200
+writefail 1
+send 4 aa
+send 4 bb

@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0201",
+  "col": 24,
+  "hint": null,
+  "length": 8,
+  "line": 3,
+  "message": "expected ',' or ']', found 'envelope'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

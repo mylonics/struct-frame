@@ -25,6 +25,12 @@ namespace StructFrame.Framing
         }
 
         /// <summary>
+        /// Return system messages (id-0 frames, <see cref="FrameMsgInfo.IsSystem"/>) from
+        /// <see cref="Next"/> instead of skipping them.
+        /// </summary>
+        public bool DeliverSystemFrames { get; set; }
+
+        /// <summary>
         /// Set the buffer to read from.
         /// </summary>
         public void SetBuffer(byte[] buffer, int offset, int size)
@@ -47,6 +53,16 @@ namespace StructFrame.Framing
         /// </summary>
         public FrameMsgInfo Next()
         {
+            while (true)
+            {
+                var result = NextFrame();
+                if (result.Valid && result.IsSystem && !DeliverSystemFrames) continue;  // a hidden system message
+                return result;
+            }
+        }
+
+        private FrameMsgInfo NextFrame()
+        {
             if (_buffer == null || _offset >= _size)
             {
                 return FrameMsgInfo.Invalid;
@@ -56,8 +72,9 @@ namespace StructFrame.Framing
 
             if (result.FrameSize > 0)
             {
-                // Advance past the frame whether valid (good frame) or not (CRC failure).
-                // CRC-failed frames are returned once to the caller with Status=CrcFailure.
+                // Advance past the frame whether valid (good frame) or not (CRC failure, or a
+                // rejected system message). Such frames are returned once to the caller with
+                // Status=CrcFailure / SyncRecovery.
                 _offset += result.FrameSize;
             }
             else if (result.Status == FrameMsgStatus.WaitingForStart)

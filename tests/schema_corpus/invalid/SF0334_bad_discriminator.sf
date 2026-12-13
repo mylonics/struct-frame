@@ -1,0 +1,13 @@
+package p;
+
+message M @1 {
+  oneof a [discriminator = fieldorder] {
+    uint8 x;
+  }
+  oneof b [discriminator = "msgi"] {
+    uint8 y;
+  }
+  oneof c [discriminator = 3] {
+    uint8 z;
+  }
+}

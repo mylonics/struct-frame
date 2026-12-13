@@ -1,0 +1,15 @@
+[package]
+name = "sf_node_harness"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "struct_frame_sdk"
+path = "../../../src/struct_frame/boilerplate/rust/lib.rs"
+
+[[bin]]
+name = "sf_node_harness"
+path = "src/main.rs"
+
+[workspace]

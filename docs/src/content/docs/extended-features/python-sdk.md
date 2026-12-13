@@ -128,3 +128,32 @@ asyncio.run(main())
 ```
 
 `AsyncStructFrameSdk` (in `struct_frame_sdk.async_struct_frame_sdk`) mirrors `StructFrameSdk` with awaitable `request()` and `send()`.
+
+## Heartbeat
+
+Give the SDK a `node` and it owns a [`SystemNode`](/struct-frame/extended-features/heartbeat/):
+received bytes go through it, so heartbeats and other system messages are handled before your
+subscriptions see anything; a background thread (an asyncio task for `AsyncStructFrameSdk`)
+runs its timers; and `send` numbers your messages from the node's sequence counter, shared with
+its heartbeats. Without `node` the SDK behaves as before.
+
+```python
+from structframe import frame_profiles, robot
+from structframe.system_node import HeartbeatConfig
+from structframe.struct_frame_sdk import SdkNodeConfig, StructFrameSdk, StructFrameSdkConfig
+
+sdk = StructFrameSdk(StructFrameSdkConfig(
+    transport=transport,
+    profile=frame_profiles.PROFILE_NETWORK_CONFIG,
+    get_message_info=robot.get_message_info,
+    node=SdkNodeConfig(sys_id=1, comp_id=1, wire_hash=robot.WIRE_HASH,
+                       heartbeat=HeartbeatConfig(enabled=True, interval_ms=500)),
+))
+sdk.node.events.on_peer_down = lambda peer: print("lost", peer.sys_id)
+with sdk:
+    sdk.send(robot.Status(battery=87))      # takes the node's next sequence number
+    print(sdk.diagnostics.cnt_valid_frames, [p.sys_id for p in sdk.node.peers])
+```
+
+Passing `seq`, `sys_id` or `comp_id` to `send` writes them as given and bypasses the node's
+counter.

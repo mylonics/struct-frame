@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0102",
+  "col": 17,
+  "hint": null,
+  "length": 2,
+  "line": 3,
+  "message": "invalid number literal '0x'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

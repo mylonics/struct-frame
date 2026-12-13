@@ -1,0 +1,8 @@
+# requires: initiator
+# Link-test initiator: a non-OK ack fails the session.
+profile network
+node sys=1 comp=1
+runner
+linktest_start mode=1 test_id=2 payload_size=2000
+feed 10 90780002010500000021000401004f88  # LinkTestAck from 2/1 other test id: ignored
+feed 11 907801020105000000210004020253a0  # LinkTestAck from 2/1

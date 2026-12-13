@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0407",
+  "col": 17,
+  "hint": null,
+  "length": 1,
+  "line": 8,
+  "message": "'x' is given twice in a struct value",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0407",
+  "col": 39,
+  "hint": null,
+  "length": 1,
+  "line": 9,
+  "message": "'x' is given twice in a struct value",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

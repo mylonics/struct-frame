@@ -15,6 +15,13 @@ project's wire-format regression suite — equivalent to a Protocol Buffers
 | `extended_bulk.bin` | `tests/py/test_extended.py` | `bulk` |
 | `extended_network.bin` | `tests/py/test_extended.py` | `network` |
 | `variable_bulk.bin` | `tests/py/test_variable_flag.py` | `bulk` |
+| `system_basic.bin` | `tests/test_system_frames.py` (conformance § 9.3 vectors) | `standard` |
+| `system_tiny.bin` | `tests/test_system_frames.py` (conformance § 9.3 vectors) | `sensor` |
+| `system_ipc.bin` | `tests/test_system_frames.py` (conformance § 9.3 vectors) | `ipc` |
+| `mixed_network_system.bin` | `tests/fuzz/corpus.py` `system_stream` | `network` |
+
+The `system_*` files hold system messages: message-id-0 frames of the profile whose payload
+starts with the system message id (conformance § 9).
 
 ## How they are used
 

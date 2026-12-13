@@ -1,0 +1,15 @@
+package p;
+
+message M @1 {
+  extensions {
+    uint8 a;
+  }
+}
+
+message N @2 {
+  oneof o {
+    extensions {
+      uint8 x;
+    }
+  }
+}

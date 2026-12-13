@@ -1,0 +1,12 @@
+# State changes, and schema mismatches: reported once per change of the peer's hash, never
+# when either side's hash is 0.
+profile network
+node sys=1 comp=1 wire_hash=0xAABBCCDD
+feed 100 907800020113000000010000000000000000ddccbbaa640001000000be3c  # heartbeat from 2/1 seq=0 counter=0 uptime_ms=0 state=0 wire_hash=2864434397 interval_ms=100
+feed 200 907801020113000000016400000001000000ddccbbaa640001000100253c  # heartbeat from 2/1 seq=1 counter=1 uptime_ms=100 state=1 wire_hash=2864434397 interval_ms=100
+feed 300 90780202011300000001c80000000200000011111111640001000100c19a  # heartbeat from 2/1 seq=2 counter=2 uptime_ms=200 state=1 wire_hash=286331153 interval_ms=100
+feed 400 907803020113000000012c010000030000001111111164000100020029ad  # heartbeat from 2/1 seq=3 counter=3 uptime_ms=300 state=2 wire_hash=286331153 interval_ms=100
+feed 500 907804020113000000019001000004000000000000006400010002004bdf  # heartbeat from 2/1 seq=4 counter=4 uptime_ms=400 state=2 wire_hash=0 interval_ms=100
+feed 600 90780502011300000001f40100000500000022222222640001000200396f  # heartbeat from 2/1 seq=5 counter=5 uptime_ms=500 state=2 wire_hash=572662306 interval_ms=100
+feed 700 907800040113000000010000000000000000333333336400010000007e68  # heartbeat from 4/1 seq=0 counter=0 uptime_ms=0 wire_hash=858993459 interval_ms=100
+peers

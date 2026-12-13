@@ -1,0 +1,384 @@
+{
+ "ir": {
+  "documentation_hash": "06f0bb364b46848530206cbe398eb81ad6b9b0dc046df1e33d458f92ae29c509",
+  "package_imports": {
+   "events": [
+    "common"
+   ]
+  },
+  "packages": [
+   {
+    "consts": {},
+    "enums": {
+     "Priority": {
+      "_class": "Enum",
+      "comments": [],
+      "data": {
+       "CRITICAL": [
+        3,
+        []
+       ],
+       "HIGH": [
+        2,
+        []
+       ],
+       "LOW": [
+        0,
+        []
+       ],
+       "MEDIUM": [
+        1,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "CRITICAL": [],
+       "HIGH": [],
+       "LOW": [],
+       "MEDIUM": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [],
+      "message": null,
+      "name": "Priority",
+      "package": "common",
+      "size": 1,
+      "source_file": "common_defs.sf",
+      "trailing_comments": []
+     }
+    },
+    "file_docs": {
+     "common_defs.sf": [
+      "// Common definitions that can be reused across packages."
+     ]
+    },
+    "messages": {
+     "Timestamp": {
+      "_class": "Message",
+      "base_size": 12,
+      "comments": [],
+      "default_bytes": {
+       "hex": "000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "nanoseconds": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "nanoseconds",
+        "number": 2,
+        "package": "common",
+        "size": 4,
+        "size_option": null,
+        "source_file": "common_defs.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "seconds": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint64",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "seconds",
+        "number": 1,
+        "package": "common",
+        "size": 8,
+        "size_option": null,
+        "source_file": "common_defs.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 1,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       19,
+       31
+      ],
+      "magic_bytes_override": null,
+      "min_size": 12,
+      "name": "Timestamp",
+      "oneofs": {},
+      "package": "common",
+      "size": 12,
+      "source_file": "common_defs.sf",
+      "trailing_comments": [],
+      "variable": false
+     }
+    },
+    "name": "common",
+    "package_id": 1,
+    "package_id_explicit": true,
+    "services": {}
+   },
+   {
+    "consts": {},
+    "enums": {},
+    "file_docs": {
+     "events.sf": [
+      "// Event messages that use a type from another package."
+     ]
+    },
+    "messages": {
+     "SystemEvent": {
+      "_class": "Message",
+      "base_size": 162,
+      "comments": [],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "description": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 128,
+        "name": "description",
+        "number": 3,
+        "package": "events",
+        "size": 129,
+        "size_option": null,
+        "source_file": "events.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "event_name": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "event_name",
+        "number": 1,
+        "package": "events",
+        "size": 32,
+        "size_option": 32,
+        "source_file": "events.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "priority": {
+        "_class": "Field",
+        "comments": [
+         "// declared in package \"common\""
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Priority",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "priority",
+        "number": 2,
+        "package": "events",
+        "size": 1,
+        "size_option": null,
+        "source_file": "events.sf",
+        "trailing_comments": [
+         "// declared in package \"common\""
+        ],
+        "type_message": null,
+        "type_package": "common",
+        "type_ref": {
+         "message": null,
+         "name": "Priority",
+         "package": "common",
+         "ref": "enum"
+        }
+       }
+      },
+      "id": 1,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       43,
+       84
+      ],
+      "magic_bytes_override": null,
+      "min_size": 162,
+      "name": "SystemEvent",
+      "oneofs": {},
+      "package": "events",
+      "size": 162,
+      "source_file": "events.sf",
+      "trailing_comments": [],
+      "variable": false
+     }
+    },
+    "name": "events",
+    "package_id": 3,
+    "package_id_explicit": true,
+    "services": {}
+   }
+  ],
+  "schema_hash": "32a164325640c049a16dc9dedcc00c623117b276a49c75fe7a99a6e2e6b4f770"
+ },
+ "outputs": {
+  "c/common.structframe.h": "60e7cb68991d40b3dae3fa27c6eca29470ba0b93d4d26b28070a02d7a90b6ca6",
+  "c/common.tests.h": "78483c5be431895557225c98ba99964725a3a9b331c935d4bd8823ffbd8a451d",
+  "c/events.structframe.h": "c242cbb7427e9e2a05d1891e7c784d5e43cfa8b93623f51f6cbd77d89509a5f7",
+  "c/events.tests.h": "815959bcdd021195df7228fdb968eeb1857612c54ece7f3eccbe932c561e196f",
+  "c/structframe_all.h": "2269f6c9cef5841635d4aa931024b5a06d6bc4a243f3a5b046c3573fb8a075f8",
+  "c/test_roundtrip_common.c": "9d620b8b793ccf352188b0b765fa4b1431232b2d22b3c536fdc4943c4294eb77",
+  "c/test_roundtrip_events.c": "1646ae40ee0e92fd1f16397b10f5f11ca0909b0c5340ef36f65802f4513ced48",
+  "cpp/common.structframe.hpp": "1d5ea5bd76e693a7f7f80100533035ccb67917e65f6b5599072015fd3d1566c5",
+  "cpp/common.tests.hpp": "ab503d86c41aa9c32bbf433f2f3c9555809bf0494b2a0fac75dd931292909b7a",
+  "cpp/events.structframe.hpp": "8d31436f8de9092879c425250d7fd79e9a80bf6a6fbebb28c810c083328b2fd2",
+  "cpp/events.tests.hpp": "48fb8ded08492ffc0528b1dad6dd658dc19638e96095763e0a2626543bd99c70",
+  "cpp/structframe_all.hpp": "cb36581c61da16f9956ebff3a1759d6ed868c0082a589ca020a9bddfaa35c1a3",
+  "cpp/test_roundtrip_common.cpp": "4b888c2e167413a711dd2c20e405d306f3a3f68d7f7aedd71e313b64ffe3bf5a",
+  "cpp/test_roundtrip_events.cpp": "4e6dd864afef463d40f5d3febba66cefb0fc9129761788339b4bfdae8521448e",
+  "csharp/Common/Constants.cs": "bb0eb8adf32d2df1c0ec6adc0178465f4c839509bf1ae69331317b66ed1f7470",
+  "csharp/Common/Enums/Priority.cs": "d8a805222d47fbf05064f637a994d091db288ef08f1ada8ac16ea6924e25cc89",
+  "csharp/Common/MessageDefinitions.cs": "844344c793fbc1effc68d646635773e143ff120c9f73a19c5343f8d4992e95e4",
+  "csharp/Common/Messages/Timestamp.cs": "abd133b06dda21f0cb2dd94febc23175c0e79242d91a25666bb1f9991ad84926",
+  "csharp/Common/PackageInfo.cs": "1f3d0c62e921cc6b5bb21b5bdbbc42ef6e85966923748451d0c178c47ba4be2e",
+  "csharp/Common/SdkInterface.cs": "417f79cf9269955d1722ecc2ad078e5e586bd395f2144d1c814ca69a2727a93b",
+  "csharp/Common/test_roundtrip_common.cs": "1013c1a3347547c849f1b9c0919053404da78a3590668fe1f66faa5e7b0a1ae4",
+  "csharp/Events/Constants.cs": "8a11755eb77e26e593ad8647f54f6542d6f32a4851aed4a19b1f91459d8ebc6e",
+  "csharp/Events/MessageDefinitions.cs": "29256ebf1d81e7878f13ca7607468bddd9234d9babfa903d933445b224e5af89",
+  "csharp/Events/Messages/SystemEvent.cs": "b4e1fbd9f2b5e57eae82018112b1345fb17a9e84d9888a9f33fd1c2068963dee",
+  "csharp/Events/PackageInfo.cs": "125ac9780c7f4488798457d9e6b97c7db1b2861638fc62306ffa0f037fea4941",
+  "csharp/Events/SdkInterface.cs": "051ae73324db651010e172865828dc36cb0f3663c3bd923242455e2538719bb0",
+  "csharp/Events/test_roundtrip_events.cs": "db66fa6effea4366866a6aa4915246240c77d1f7d006ac06453275d5a1290b7f",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/common.graphql": "37725c8ddca2f263a779e91b6472baf7af2971fe6c5fd831fb487125c6c97201",
+  "gql/events.graphql": "d56a77c2adf2c66b47b7c8bd67a5d400a68252460aad86fdae7459e9d2674b81",
+  "gql/schema.graphql": "e2ae59b0839ffd730314e66979058b8f22dee6a6948b09cb5c3bec43aeb70a08",
+  "js/common.structframe.js": "475a24638c3326b8f58f676415ffc79f2f565968d5bdbbe78604df48771dfd9d",
+  "js/events.structframe.js": "fc320952bf7c0b7e52622e99a4149158e5047c430d6f4fd39dcfdac515fd2a8a",
+  "js/test_roundtrip_common.js": "ea6065c726990b92f87ca963abc309bd3b729d3f3df32075fb55e49d6a3970cd",
+  "js/test_roundtrip_events.js": "25866e1ce37c5a1b01caf21e6a311ac5bc073489be33ebec587aafe55ce45d9c",
+  "py/structframe/common.py": "964f9876599d15e0f1f33bd5c45c73d588a080a4f417de129ae167119e470b5d",
+  "py/structframe/common_tests.py": "d7b0b6330757adf0f5866b72e0cd4ef4a409c3ea0c867353000baf54d9f6d345",
+  "py/structframe/events.py": "e5ec63c78b4fa515bc49b53cb5756bc14457b8b863ea1211d16b475b6a348edd",
+  "py/structframe/events_tests.py": "ebc6df6d21b67dde3bd72d3b0e76d41277ef2e248453144c49da7e68f1cde61d",
+  "py/test_roundtrip_common.py": "5df16411e5260e6eba88397b6b72981d063d8391b3072433cb3a670511927cea",
+  "py/test_roundtrip_events.py": "931021173f8016fd66e7cba6096b6ec6c91fcc13da93f5f21404bcd388bedea9",
+  "rust/Cargo.toml": "36a6609275a9812e3985a79fecdec11021347a3326bbcf2219ec9cbe3685c24e",
+  "rust/common.structframe.rs": "7102888878f5ddd91f945aff2ae5253f22611af31138bf2662d687fecc5029bb",
+  "rust/events.structframe.rs": "e81174344dd24fd9863ae341c0db38fecbbee5d38c241c0b11a7b4413b32837c",
+  "rust/test_roundtrip_common.rs": "65a5a05b368943c9432f1883c49b2a94733a3bb569e9ae303f6dc9645287d55d",
+  "rust/test_roundtrip_events.rs": "6ecd4676475189513cba8ddb9e7679dba1cd40c92f03aa5ae8646f24fe7985cf",
+  "sf_compile.json": "f5551e7967efd1ce8576b2f749568581e0ed735e53a7f217d49f0d18ed53ce96",
+  "ts/common.structframe.ts": "a0de2ee609dfdaf07424ce2e6f0b39c2223a981c0db32bc005b218bc9cd8cb4d",
+  "ts/events.structframe.ts": "72df6f843b02fb97d9c2a3a27c6036a42353bfbc440e4cac96d7b5ce1117a846",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/test_roundtrip_common.ts": "127a66b7df9ff7143fea790105fe143e7be39a66875fc4a91e6f7db62314e641",
+  "ts/test_roundtrip_events.ts": "3fa5900b2ba024c8dcf68062b7930e4e1711091c877918ef7d21b4a59c46c4b3"
+ },
+ "outputs_no_packed": {
+  "c/common.structframe.h": "98d1eff05f70c863bb3928ed15534010c59b1d1eb2b741fcd9f1c803943a975a",
+  "c/common.tests.h": "78483c5be431895557225c98ba99964725a3a9b331c935d4bd8823ffbd8a451d",
+  "c/events.structframe.h": "c498c523af1f44850b3c89807005670a8bf84fe661270a6ed8e0561c7718b868",
+  "c/events.tests.h": "815959bcdd021195df7228fdb968eeb1857612c54ece7f3eccbe932c561e196f",
+  "c/structframe_all.h": "2269f6c9cef5841635d4aa931024b5a06d6bc4a243f3a5b046c3573fb8a075f8",
+  "c/test_roundtrip_common.c": "9d620b8b793ccf352188b0b765fa4b1431232b2d22b3c536fdc4943c4294eb77",
+  "c/test_roundtrip_events.c": "1646ae40ee0e92fd1f16397b10f5f11ca0909b0c5340ef36f65802f4513ced48",
+  "cpp/common.structframe.hpp": "c253dbef8f8a68b5223b4b55f7a8186e6804dfe5d40d83e94e1be9082b8b6e60",
+  "cpp/common.tests.hpp": "ab503d86c41aa9c32bbf433f2f3c9555809bf0494b2a0fac75dd931292909b7a",
+  "cpp/events.structframe.hpp": "d9577a019bc3f34059f7d3201faae0ed91f350ce500f9cd2f43d86ca92061ec0",
+  "cpp/events.tests.hpp": "48fb8ded08492ffc0528b1dad6dd658dc19638e96095763e0a2626543bd99c70",
+  "cpp/structframe_all.hpp": "cb36581c61da16f9956ebff3a1759d6ed868c0082a589ca020a9bddfaa35c1a3",
+  "cpp/test_roundtrip_common.cpp": "4b888c2e167413a711dd2c20e405d306f3a3f68d7f7aedd71e313b64ffe3bf5a",
+  "cpp/test_roundtrip_events.cpp": "4e6dd864afef463d40f5d3febba66cefb0fc9129761788339b4bfdae8521448e",
+  "csharp/Common/Constants.cs": "6db53d6e422aec49b247ab2f15e9284cae70bdc175e35c3ca812a58a52155141",
+  "csharp/Common/Enums/Priority.cs": "d8a805222d47fbf05064f637a994d091db288ef08f1ada8ac16ea6924e25cc89",
+  "csharp/Common/MessageDefinitions.cs": "844344c793fbc1effc68d646635773e143ff120c9f73a19c5343f8d4992e95e4",
+  "csharp/Common/Messages/Timestamp.cs": "91c38714e815e62e93a72d36f129b62f22e90e9e01656ddb9e580f499ba9d2c1",
+  "csharp/Common/PackageInfo.cs": "1f3d0c62e921cc6b5bb21b5bdbbc42ef6e85966923748451d0c178c47ba4be2e",
+  "csharp/Common/SdkInterface.cs": "417f79cf9269955d1722ecc2ad078e5e586bd395f2144d1c814ca69a2727a93b",
+  "csharp/Common/test_roundtrip_common.cs": "1013c1a3347547c849f1b9c0919053404da78a3590668fe1f66faa5e7b0a1ae4",
+  "csharp/Events/Constants.cs": "3ef2e6ccd19dc74b8c89ff611d73e014bbe75bc7a35538e8728e857720936e32",
+  "csharp/Events/MessageDefinitions.cs": "bd27c36ff9a431e82bd0402ab614c7396434e432bde18c192087ca70e7a50615",
+  "csharp/Events/Messages/SystemEvent.cs": "f9488ab4e2b3117d4d1849597d18bd54ea34d2d57753af5f66e43b0a13dc1d58",
+  "csharp/Events/PackageInfo.cs": "125ac9780c7f4488798457d9e6b97c7db1b2861638fc62306ffa0f037fea4941",
+  "csharp/Events/SdkInterface.cs": "051ae73324db651010e172865828dc36cb0f3663c3bd923242455e2538719bb0",
+  "csharp/Events/test_roundtrip_events.cs": "db66fa6effea4366866a6aa4915246240c77d1f7d006ac06453275d5a1290b7f",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/common.graphql": "37725c8ddca2f263a779e91b6472baf7af2971fe6c5fd831fb487125c6c97201",
+  "gql/events.graphql": "d56a77c2adf2c66b47b7c8bd67a5d400a68252460aad86fdae7459e9d2674b81",
+  "gql/schema.graphql": "e2ae59b0839ffd730314e66979058b8f22dee6a6948b09cb5c3bec43aeb70a08",
+  "js/common.structframe.js": "8229b88cdcce3fd687686cd9d32c20ca044f93fd19e9e7f5cf8e87db1b32ef5b",
+  "js/events.structframe.js": "63a2b3cdabfec692a873584a558a4b9b3b05c9d6758da7fa7d7de53031b2ab5e",
+  "js/test_roundtrip_common.js": "ea6065c726990b92f87ca963abc309bd3b729d3f3df32075fb55e49d6a3970cd",
+  "js/test_roundtrip_events.js": "25866e1ce37c5a1b01caf21e6a311ac5bc073489be33ebec587aafe55ce45d9c",
+  "py/structframe/common.py": "7bab4d5e5e8bb1c288c22b6bce3c9d9d7398b186b3e6dd2c16f22078ff02d205",
+  "py/structframe/common_tests.py": "d7b0b6330757adf0f5866b72e0cd4ef4a409c3ea0c867353000baf54d9f6d345",
+  "py/structframe/events.py": "4a2ad55cf57988ebd0a8f6ba2db2bb0b2122498e69e797a46babc7ed77c2c300",
+  "py/structframe/events_tests.py": "ebc6df6d21b67dde3bd72d3b0e76d41277ef2e248453144c49da7e68f1cde61d",
+  "py/test_roundtrip_common.py": "5df16411e5260e6eba88397b6b72981d063d8391b3072433cb3a670511927cea",
+  "py/test_roundtrip_events.py": "931021173f8016fd66e7cba6096b6ec6c91fcc13da93f5f21404bcd388bedea9",
+  "rust/Cargo.toml": "36a6609275a9812e3985a79fecdec11021347a3326bbcf2219ec9cbe3685c24e",
+  "rust/common.structframe.rs": "23988a6d0324abca075b8a1ceaaeecdf3331ee0150d48c3f4fc4715d80ac651b",
+  "rust/events.structframe.rs": "808d141a17049a46116d82cf291d10da2c3c6224f928a7845ca64e0b7fb231e7",
+  "rust/test_roundtrip_common.rs": "65a5a05b368943c9432f1883c49b2a94733a3bb569e9ae303f6dc9645287d55d",
+  "rust/test_roundtrip_events.rs": "6ecd4676475189513cba8ddb9e7679dba1cd40c92f03aa5ae8646f24fe7985cf",
+  "sf_compile.json": "0f7e01de5d4e80f7f7097e695f9c2a75edc8abdb0a05cb120e4939f07a1be322",
+  "ts/common.structframe.ts": "b5a54ab1ed0cb43b645defd5612ff325777336414a58c1a0369e5b2cc989a05b",
+  "ts/events.structframe.ts": "82d89ed6fb96442aa2be3f67ef5f3d32196c9ef99ce19cdf2ecc6aa41676357d",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/test_roundtrip_common.ts": "127a66b7df9ff7143fea790105fe143e7be39a66875fc4a91e6f7db62314e641",
+  "ts/test_roundtrip_events.ts": "3fa5900b2ba024c8dcf68062b7930e4e1711091c877918ef7d21b4a59c46c4b3"
+ },
+ "schema": "examples/multi_package/events.sf"
+}

@@ -1,0 +1,23 @@
+# Link-test responder, DOWNLINK: the responder sends the data from poll, paced at rate_hz, up to
+# frame_count; a frame the link refuses is retried on the next poll, never skipped. Stop ends the
+# session without a report (the initiator counted). Unpaced (rate 0) it sends at most 32 frames
+# per poll.
+profile network
+node sys=2 comp=1
+linktest_responder
+feed 100 907800010115000000200500000000000000030000000400640001010000370f  # LinkTestStart from 1/1
+poll 100
+poll 105
+poll 110
+poll 125
+poll 129
+writefail 1
+poll 130
+poll 131
+poll 200
+poll 300
+feed 310 90780101010200000023012dc3  # LinkTestStop from 1/1
+feed 320 907802010115000000202800000000000000030000000100000002010000f615  # LinkTestStart from 1/1
+poll 320
+poll 321
+poll 322

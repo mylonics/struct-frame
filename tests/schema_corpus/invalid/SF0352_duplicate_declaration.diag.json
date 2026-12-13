@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0352",
+  "col": 1,
+  "hint": null,
+  "length": 4,
+  "line": 7,
+  "message": "enum 'E' is declared twice in package p",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0352",
+  "col": 1,
+  "hint": null,
+  "length": 7,
+  "line": 15,
+  "message": "message 'S' is declared twice in package p",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

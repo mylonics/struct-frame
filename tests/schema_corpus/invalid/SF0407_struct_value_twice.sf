@@ -1,0 +1,10 @@
+package p;
+
+struct P {
+  uint8 x;
+}
+
+message M @1 {
+  P p = { x: 1, x: 2 };
+  array<P, 2> ps = [{ x: 1 }, { x: 1, x: 3 }];
+}

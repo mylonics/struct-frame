@@ -1,0 +1,15 @@
+# Peer timeout: a peer is down when more than k x its advertised interval has passed since its
+# last heartbeat. Exactly k x interval is still up; one millisecond later is down. A heartbeat
+# brings it back up. A peer that advertises interval 0 never times out.
+profile network
+node sys=1 comp=1
+heartbeat interval=100 k=3 enabled=0
+feed 1000 90780002011300000001000000000000000000000000640001000000b0d4  # heartbeat from 2/1 seq=0 counter=0 uptime_ms=0 interval_ms=100
+feed 1000 907800030113000000010000000000000000000000000000010000004dcf  # heartbeat from 3/1 seq=0 counter=0 uptime_ms=0 interval_ms=0
+poll 1300
+peers
+poll 1301
+peers
+poll 9999
+feed 10000 90780102011300000001282300000100000000000000640001000000fdb9  # heartbeat from 2/1 seq=1 counter=1 uptime_ms=9000 interval_ms=100
+peers

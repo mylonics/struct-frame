@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0302",
+  "col": 1,
+  "hint": null,
+  "length": 7,
+  "line": 2,
+  "message": "only one 'package' declaration is allowed per file",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

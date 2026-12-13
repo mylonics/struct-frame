@@ -1,0 +1,144 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "B",
+   "name_pos": {
+    "col": 13,
+    "line": 3
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "bytes",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 3
+    },
+    "size": null,
+    "spelled": "bytes"
+   },
+   "value": {
+    "node": "StrLit",
+    "pos": {
+     "col": 17,
+     "line": 3
+    },
+    "text": "\"x\"",
+    "value": "x"
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "S",
+   "name_pos": {
+    "col": 23,
+    "line": 4
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 4
+   },
+   "type": {
+    "container": "fixed_string",
+    "element": null,
+    "name": "fixed_string",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 4
+    },
+    "size": {
+     "node": "IntLit",
+     "pos": {
+      "col": 20,
+      "line": 4
+     },
+     "text": "4",
+     "value": "4"
+    },
+    "spelled": "fixed_string"
+   },
+   "value": {
+    "node": "StrLit",
+    "pos": {
+     "col": 27,
+     "line": 4
+    },
+    "text": "\"abc\"",
+    "value": "abc"
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "M",
+   "name_pos": {
+    "col": 12,
+    "line": 5
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 5
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "Mode",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 5
+    },
+    "size": null,
+    "spelled": "Mode"
+   },
+   "value": {
+    "node": "IntLit",
+    "pos": {
+     "col": 16,
+     "line": 5
+    },
+    "text": "1",
+    "value": "1"
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

@@ -1,0 +1,804 @@
+{
+ "ir": {
+  "documentation_hash": "93cc2d88a10bcc85f4ff0da4bc2fba7a0c8c9c8b8b569ad05ee657c3f24e8760",
+  "package_imports": {},
+  "packages": [
+   {
+    "consts": {},
+    "enums": {
+     "SensorStatus": {
+      "_class": "Enum",
+      "comments": [
+       "/* Enum for sensor status */"
+      ],
+      "data": {
+       "ERROR": [
+        2,
+        []
+       ],
+       "OFFLINE": [
+        0,
+        []
+       ],
+       "ONLINE": [
+        1,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "ERROR": [],
+       "OFFLINE": [],
+       "ONLINE": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [
+       "/* Enum for sensor status */"
+      ],
+      "message": null,
+      "name": "SensorStatus",
+      "package": "sensor_data",
+      "size": 1,
+      "source_file": "example.sf",
+      "trailing_comments": []
+     }
+    },
+    "file_docs": {
+     "example.sf": [
+      "// Example struct-frame file demonstrating syntax"
+     ]
+    },
+    "messages": {
+     "Container": {
+      "_class": "Message",
+      "base_size": 456,
+      "comments": [],
+      "default_bytes": {
+       "hex": "0100000000756e6b6e6f776e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "reading": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "SensorReading",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "reading",
+        "number": 1,
+        "package": "sensor_data",
+        "size": 226,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "sensor_data",
+        "type_ref": {
+         "message": null,
+         "name": "SensorReading",
+         "package": "sensor_data",
+         "ref": "message"
+        }
+       }
+      },
+      "id": 2,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       66,
+       226
+      ],
+      "magic_bytes_override": null,
+      "min_size": 230,
+      "name": "Container",
+      "oneofs": {
+       "payload": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 226,
+        "comments": [],
+        "discriminator_mode": "auto",
+        "discriminator_type": "msgid",
+        "extensions_start": null,
+        "field_order": [
+         "sensor",
+         "device"
+        ],
+        "fields": {
+         "device": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "DeviceStatus",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "device",
+          "number": 2,
+          "package": "sensor_data",
+          "size": 12,
+          "size_option": null,
+          "source_file": "example.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "sensor_data",
+          "type_ref": {
+           "message": null,
+           "name": "DeviceStatus",
+           "package": "sensor_data",
+           "ref": "message"
+          }
+         },
+         "sensor": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SensorReading",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "sensor",
+          "number": 1,
+          "package": "sensor_data",
+          "size": 226,
+          "size_option": null,
+          "source_file": "example.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "sensor_data",
+          "type_ref": {
+           "message": null,
+           "name": "SensorReading",
+           "package": "sensor_data",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "payload",
+        "package": "sensor_data",
+        "size": 226,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "variable": true,
+        "variant_extra": [
+         [
+          226,
+          {
+           "hex": "0100000000756e6b6e6f776e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+         ],
+         [
+          4,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "sensor",
+          226
+         ],
+         [
+          3,
+          "device",
+          12
+         ]
+        ]
+       }
+      },
+      "package": "sensor_data",
+      "size": 456,
+      "source_file": "example.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "DeviceStatus": {
+      "_class": "Message",
+      "base_size": 4,
+      "comments": [
+       "// Wire-evolution example: v2 adds extension fields without breaking v1 receivers",
+       "// Override CRC seed for schema compatibility"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": 4,
+      "fields": {
+       "cpu_temp": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": true,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "cpu_temp",
+        "number": 5,
+        "package": "sensor_data",
+        "size": 4,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "device_id": {
+        "_class": "Field",
+        "comments": [
+         "// Base fields (always on the wire)"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Base fields (always on the wire)"
+        ],
+        "max_size": null,
+        "name": "device_id",
+        "number": 1,
+        "package": "sensor_data",
+        "size": 1,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "error_flags": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "error_flags",
+        "number": 3,
+        "package": "sensor_data",
+        "size": 2,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "status_code": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "status_code",
+        "number": 2,
+        "package": "sensor_data",
+        "size": 1,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "uptime_seconds": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": true,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "uptime_seconds",
+        "number": 4,
+        "package": "sensor_data",
+        "size": 4,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 3,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Wire-evolution example: v2 adds extension fields without breaking v1 receivers"
+      ],
+      "magic_bytes": [
+       163,
+       127
+      ],
+      "magic_bytes_override": [
+       163,
+       127
+      ],
+      "min_size": 12,
+      "name": "DeviceStatus",
+      "oneofs": {},
+      "package": "sensor_data",
+      "size": 12,
+      "source_file": "example.sf",
+      "trailing_comments": [
+       "// Override CRC seed for schema compatibility"
+      ],
+      "variable": false
+     },
+     "JobMessage": {
+      "_class": "Message",
+      "base_size": 228,
+      "comments": [
+       "// Oneof-level extensions example"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "run_immediately": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "run_immediately",
+        "number": 1,
+        "package": "sensor_data",
+        "size": 1,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 4,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Oneof-level extensions example"
+      ],
+      "magic_bytes": [
+       62,
+       70
+      ],
+      "magic_bytes_override": null,
+      "min_size": 228,
+      "name": "JobMessage",
+      "oneofs": {
+       "job": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 226,
+        "comments": [],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": 2,
+        "field_order": [
+         "sensor_job",
+         "device_job"
+        ],
+        "fields": {
+         "device_job": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "DeviceStatus",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": true,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "device_job",
+          "number": 2,
+          "package": "sensor_data",
+          "size": 12,
+          "size_option": null,
+          "source_file": "example.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "sensor_data",
+          "type_ref": {
+           "message": null,
+           "name": "DeviceStatus",
+           "package": "sensor_data",
+           "ref": "message"
+          }
+         },
+         "sensor_job": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SensorReading",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "sensor_job",
+          "number": 1,
+          "package": "sensor_data",
+          "size": 226,
+          "size_option": null,
+          "source_file": "example.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "sensor_data",
+          "type_ref": {
+           "message": null,
+           "name": "SensorReading",
+           "package": "sensor_data",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "job",
+        "package": "sensor_data",
+        "size": 226,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          226,
+          {
+           "hex": "0100000000756e6b6e6f776e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+         ],
+         [
+          4,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "sensor_job",
+          226
+         ],
+         [
+          2,
+          "device_job",
+          12
+         ]
+        ]
+       }
+      },
+      "package": "sensor_data",
+      "size": 228,
+      "source_file": "example.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "SensorReading": {
+      "_class": "Message",
+      "base_size": 226,
+      "comments": [],
+      "default_bytes": {
+       "hex": "0100000000756e6b6e6f776e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "data": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 200,
+        "name": "data",
+        "number": 4,
+        "package": "sensor_data",
+        "size": 201,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "name": {
+        "_class": "Field",
+        "comments": [],
+        "default": "unknown",
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "name",
+        "number": 3,
+        "package": "sensor_data",
+        "size": 16,
+        "size_option": 16,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "status": {
+        "_class": "Field",
+        "comments": [],
+        "default": "ONLINE",
+        "default_numeric": 1,
+        "element_size": null,
+        "field_type": "SensorStatus",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "status",
+        "number": 1,
+        "package": "sensor_data",
+        "size": 1,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "sensor_data",
+        "type_ref": {
+         "message": null,
+         "name": "SensorStatus",
+         "package": "sensor_data",
+         "ref": "enum"
+        }
+       },
+       "timestamp": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "timestamp",
+        "number": 5,
+        "package": "sensor_data",
+        "size": 4,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": 0.0,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "sensor_data",
+        "size": 4,
+        "size_option": null,
+        "source_file": "example.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 1,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       54,
+       175
+      ],
+      "magic_bytes_override": null,
+      "min_size": 26,
+      "name": "SensorReading",
+      "oneofs": {},
+      "package": "sensor_data",
+      "size": 226,
+      "source_file": "example.sf",
+      "trailing_comments": [],
+      "variable": true
+     }
+    },
+    "name": "sensor_data",
+    "package_id": 1,
+    "package_id_explicit": true,
+    "services": {}
+   }
+  ],
+  "schema_hash": "bb1101dc082d03eedf00610b1ac46906532e0588585316466244f9ef2496072e"
+ },
+ "outputs": {
+  "c/sensor_data.structframe.h": "f2364ac368b9b1042994d45dfa7e7655d262a15356247fadcecc565167b96be0",
+  "c/sensor_data.tests.h": "8d0fe4552037e09e80c09131964d47a4bb23b64cee0576d1e187d80461b8a20e",
+  "c/structframe_all.h": "323d2bcd5f619ea1bd6db96b6583dc791ceaa3640dafaa99625cdf7a0fe4d355",
+  "c/test_roundtrip_sensor_data.c": "8e1dc3ab4ab9a3ad53c73bd0b3a78f349d6d0dda20745142139e718117f8c6f7",
+  "cpp/sensor_data.structframe.hpp": "1f53266821c80c24b02ce22a9a8c08fa6a93e1950df7d604cf5b3b48e573a413",
+  "cpp/sensor_data.tests.hpp": "728a9528ff0c8c6c91db73709667937b2803fd27ae1e903b182183c1d4e57da3",
+  "cpp/structframe_all.hpp": "6c5090c8ae4e7a3666cbb33103da98f3b3f7dc6c4bb29bf206f282e653581f10",
+  "cpp/test_roundtrip_sensor_data.cpp": "97947047ea457bb61188a4259935b8d75c916f41a562efebafaff1c4b91975f3",
+  "csharp/SensorData/Constants.cs": "756a71db1e113e8d79925888876c5164efefaec89dc51292cf68cb9284fb12a2",
+  "csharp/SensorData/Enums/JobMessageJobField.cs": "ea9bde0a928da8358fe6221ec333605d6291b5172f6bd2dfd9c9c27cabd8f5a5",
+  "csharp/SensorData/Enums/SensorStatus.cs": "fb512456903036bdff4b8b38ef196f85af52bcc729f5839982f04689251ee7b9",
+  "csharp/SensorData/MessageDefinitions.cs": "c41224303af6ea74d436287a1277a40dd303028b64aea031e2df79f7e35425ad",
+  "csharp/SensorData/Messages/Container.cs": "39a03ee7acf0540fa60dda03937baf1cf8b3e0bf3d506cae57dae6ad2c79f95f",
+  "csharp/SensorData/Messages/DeviceStatus.cs": "dc148b4ecd823c9adbccc869d7764e39ec9b75e9401d2760d3ae0d12c27435df",
+  "csharp/SensorData/Messages/JobMessage.cs": "e994a933e95873c82564bf86adc657efde229cc3acee531c7ff6066792e7e31f",
+  "csharp/SensorData/Messages/SensorReading.cs": "685315e67d2a66593b46514cc8f627be0f20332ee8f099409d642fcd4c20cdf7",
+  "csharp/SensorData/PackageInfo.cs": "db999dc20e68e5c330b10285e38f79ba9f91d9198f0dc2e70fffd008f781c8ae",
+  "csharp/SensorData/SdkInterface.cs": "db6398d039c7b85941380eab172052c279e0a698fd3c0f51eded881e6fe3420f",
+  "csharp/SensorData/test_roundtrip_sensor_data.cs": "5cb39a017fe48464595fe09de4c7d51e87e0998b63389dd38951366bc40fd34c",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/schema.graphql": "ae6cf87682e94a92d11a5afc0e61c4bc6673b248cb7a29a7c5b19b563596ec18",
+  "gql/sensor_data.graphql": "705006dc6f6a5f5922c125bce76e90347e2d410ace5853f196f937d3c11cc006",
+  "js/sensor-data.structframe.js": "376e49f687a40942b23bea7b5810355a236d78477cd309f5cc67b53163a8f279",
+  "js/test_roundtrip_sensor_data.js": "a4eaa9d6ae83d4559982b3474f2b4a8d5a4da17a62de0a785253aafd6f263249",
+  "py/structframe/sensor_data.py": "16085ccc95e92d41d426974643a45c743713a6b7b6abfd18cdf8d3410120f493",
+  "py/structframe/sensor_data_tests.py": "78676b24988f2860e2bbaae8f2d1d1d1deabf3eb8589ff7fe21d6c7e8d0493e4",
+  "py/test_roundtrip_sensor_data.py": "a3b249f32cdff40c5e3e2fadfe9f219df7f7794e7061284bb56c324ba7b1be3e",
+  "rust/Cargo.toml": "6019c0907affc3f8a7039f4337271eecf41f077e2dda4c9977295568b277e808",
+  "rust/sensor_data.structframe.rs": "cfaec37e363c6dbada53bdd54bd7f008cd72397bbb80f4f54efcc5d3dfa91717",
+  "rust/test_roundtrip_sensor_data.rs": "372a1d7cbb6c42ac00a9459146825df3d7acbfc0e03030e1a9ebcce74e30f9d4",
+  "sf_compile.json": "7b18e9cd2f0704d5926e69fa73706c84e1ceddf75c496d24291372f04aa853af",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/sensor-data.structframe.ts": "a4e8a50a397b738d33b186c01a1f23b945a9f5ca2b1b2df320ad0cb5c803b370",
+  "ts/test_roundtrip_sensor_data.ts": "0a7ada228faa118cf55c598884817f4d21c0de65f12af0ad340501b40ce28df1"
+ },
+ "outputs_no_packed": {
+  "c/sensor_data.structframe.h": "61355108925a9e550ff4dabe35a39de4300a570e3cd003ae91675b2a7a61897a",
+  "c/sensor_data.tests.h": "8d0fe4552037e09e80c09131964d47a4bb23b64cee0576d1e187d80461b8a20e",
+  "c/structframe_all.h": "323d2bcd5f619ea1bd6db96b6583dc791ceaa3640dafaa99625cdf7a0fe4d355",
+  "c/test_roundtrip_sensor_data.c": "8e1dc3ab4ab9a3ad53c73bd0b3a78f349d6d0dda20745142139e718117f8c6f7",
+  "cpp/sensor_data.structframe.hpp": "c3b97459d53f54ebe49d4b1b99a1a64e5b4cfc3465a917485a35228c49a115ec",
+  "cpp/sensor_data.tests.hpp": "728a9528ff0c8c6c91db73709667937b2803fd27ae1e903b182183c1d4e57da3",
+  "cpp/structframe_all.hpp": "6c5090c8ae4e7a3666cbb33103da98f3b3f7dc6c4bb29bf206f282e653581f10",
+  "cpp/test_roundtrip_sensor_data.cpp": "97947047ea457bb61188a4259935b8d75c916f41a562efebafaff1c4b91975f3",
+  "csharp/SensorData/Constants.cs": "8da7610b70c8f261c969aaeecae69d36eae2ef6f95c56d148d4932ca7815bfa0",
+  "csharp/SensorData/Enums/JobMessageJobField.cs": "ea9bde0a928da8358fe6221ec333605d6291b5172f6bd2dfd9c9c27cabd8f5a5",
+  "csharp/SensorData/Enums/SensorStatus.cs": "fb512456903036bdff4b8b38ef196f85af52bcc729f5839982f04689251ee7b9",
+  "csharp/SensorData/MessageDefinitions.cs": "e1cfa09cc0401f843040288471bdb9c14b6537d02e18955dc12b37a8e2818cfa",
+  "csharp/SensorData/Messages/Container.cs": "39a03ee7acf0540fa60dda03937baf1cf8b3e0bf3d506cae57dae6ad2c79f95f",
+  "csharp/SensorData/Messages/DeviceStatus.cs": "a240c531fe3e0f1fc394995d23d119aa0b2c926d0f70cb08fa0f6b32687d82a2",
+  "csharp/SensorData/Messages/JobMessage.cs": "c29a06a06e9e47d907146b8c088cb9ff8e590b1d9bed5e0e1c3a852d690439c3",
+  "csharp/SensorData/Messages/SensorReading.cs": "685315e67d2a66593b46514cc8f627be0f20332ee8f099409d642fcd4c20cdf7",
+  "csharp/SensorData/PackageInfo.cs": "db999dc20e68e5c330b10285e38f79ba9f91d9198f0dc2e70fffd008f781c8ae",
+  "csharp/SensorData/SdkInterface.cs": "db6398d039c7b85941380eab172052c279e0a698fd3c0f51eded881e6fe3420f",
+  "csharp/SensorData/test_roundtrip_sensor_data.cs": "5cb39a017fe48464595fe09de4c7d51e87e0998b63389dd38951366bc40fd34c",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/schema.graphql": "ae6cf87682e94a92d11a5afc0e61c4bc6673b248cb7a29a7c5b19b563596ec18",
+  "gql/sensor_data.graphql": "705006dc6f6a5f5922c125bce76e90347e2d410ace5853f196f937d3c11cc006",
+  "js/sensor-data.structframe.js": "aa61b06df3e9d6d850ddb01fa3a810344925fadb456a42c6bc9e9778f5c5878a",
+  "js/test_roundtrip_sensor_data.js": "a4eaa9d6ae83d4559982b3474f2b4a8d5a4da17a62de0a785253aafd6f263249",
+  "py/structframe/sensor_data.py": "982ab03ff2d49a9bda39b2ac5fe1f4a49c99fc915732855a60e1fd8b123e2c9f",
+  "py/structframe/sensor_data_tests.py": "78676b24988f2860e2bbaae8f2d1d1d1deabf3eb8589ff7fe21d6c7e8d0493e4",
+  "py/test_roundtrip_sensor_data.py": "a3b249f32cdff40c5e3e2fadfe9f219df7f7794e7061284bb56c324ba7b1be3e",
+  "rust/Cargo.toml": "6019c0907affc3f8a7039f4337271eecf41f077e2dda4c9977295568b277e808",
+  "rust/sensor_data.structframe.rs": "e6e9e7bc3c37504a241e73a2f0401c45a4022816f783d3fd16b703bd683f8b7d",
+  "rust/test_roundtrip_sensor_data.rs": "372a1d7cbb6c42ac00a9459146825df3d7acbfc0e03030e1a9ebcce74e30f9d4",
+  "sf_compile.json": "057631fa9dfe760dce34aa5d85ac0d2c0b4381c933c9624e0335f27a1319a73c",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/sensor-data.structframe.ts": "da4f04564e26baf096a6c54e61d8a8c4128cfb6d90fe9a5da5a8296e5b3c76a4",
+  "ts/test_roundtrip_sensor_data.ts": "0a7ada228faa118cf55c598884817f4d21c0de65f12af0ad340501b40ce28df1"
+ },
+ "schema": "editors/vscode/examples/example.sf"
+}

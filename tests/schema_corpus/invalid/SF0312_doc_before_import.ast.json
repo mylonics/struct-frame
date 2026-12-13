@@ -1,0 +1,47 @@
+{
+ "dangling": [],
+ "decls": [],
+ "header": [],
+ "imports": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 3,
+      "inline": false,
+      "ir_text": "// the common types",
+      "pos": {
+       "col": 1,
+       "line": 3
+      },
+      "text": "/// the common types"
+     }
+    ]
+   },
+   "node": "ImportDecl",
+   "path": "../valid/syntax/common.sf",
+   "pos": {
+    "col": 1,
+    "line": 4
+   }
+  }
+ ],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

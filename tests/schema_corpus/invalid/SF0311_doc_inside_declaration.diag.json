@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0311",
+  "col": 9,
+  "hint": "move it to the line above the declaration",
+  "length": 3,
+  "line": 4,
+  "message": "doc comment inside a declaration documents nothing",
+  "severity": "warning",
+  "stage": "parse"
+ }
+]

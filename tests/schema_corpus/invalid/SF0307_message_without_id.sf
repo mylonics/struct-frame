@@ -1,0 +1,9 @@
+package p;
+
+message M {
+  uint8 a;
+}
+
+message N {
+  uint8 b;
+}

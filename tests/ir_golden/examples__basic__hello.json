@@ -1,0 +1,312 @@
+{
+ "ir": {
+  "documentation_hash": "2175ab150dd7d492c6fab74247108a3974fce38fd65d8deb939a475ad284276b",
+  "package_imports": {},
+  "packages": [
+   {
+    "consts": {},
+    "enums": {
+     "VehicleType": {
+      "_class": "Enum",
+      "comments": [],
+      "data": {
+       "FIXED_WING": [
+        1,
+        []
+       ],
+       "QUADCOPTER": [
+        2,
+        []
+       ],
+       "UNKNOWN": [
+        0,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "FIXED_WING": [],
+       "QUADCOPTER": [],
+       "UNKNOWN": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [],
+      "message": null,
+      "name": "VehicleType",
+      "package": "hello",
+      "size": 1,
+      "source_file": "hello.sf",
+      "trailing_comments": []
+     }
+    },
+    "file_docs": {
+     "hello.sf": [
+      "// Minimal schema used by the hello.c, hello.py and hello.ts examples."
+     ]
+    },
+    "messages": {
+     "Heartbeat": {
+      "_class": "Message",
+      "base_size": 2,
+      "comments": [],
+      "default_bytes": {
+       "hex": "0000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "id",
+        "number": 1,
+        "package": "hello",
+        "size": 1,
+        "size_option": null,
+        "source_file": "hello.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "type": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "VehicleType",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "type",
+        "number": 2,
+        "package": "hello",
+        "size": 1,
+        "size_option": null,
+        "source_file": "hello.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "hello",
+        "type_ref": {
+         "message": null,
+         "name": "VehicleType",
+         "package": "hello",
+         "ref": "enum"
+        }
+       }
+      },
+      "id": 2,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       17,
+       19
+      ],
+      "magic_bytes_override": null,
+      "min_size": 2,
+      "name": "Heartbeat",
+      "oneofs": {},
+      "package": "hello",
+      "size": 2,
+      "source_file": "hello.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "Pose": {
+      "_class": "Message",
+      "base_size": 12,
+      "comments": [],
+      "default_bytes": {
+       "hex": "000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "pitch": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "pitch",
+        "number": 1,
+        "package": "hello",
+        "size": 4,
+        "size_option": null,
+        "source_file": "hello.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "sample": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "sample",
+        "number": 3,
+        "package": "hello",
+        "size": 4,
+        "size_option": null,
+        "source_file": "hello.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "yaw_rate": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "yaw_rate",
+        "number": 2,
+        "package": "hello",
+        "size": 4,
+        "size_option": null,
+        "source_file": "hello.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 1,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       27,
+       55
+      ],
+      "magic_bytes_override": null,
+      "min_size": 12,
+      "name": "Pose",
+      "oneofs": {},
+      "package": "hello",
+      "size": 12,
+      "source_file": "hello.sf",
+      "trailing_comments": [],
+      "variable": false
+     }
+    },
+    "name": "hello",
+    "package_id": null,
+    "package_id_explicit": false,
+    "services": {}
+   }
+  ],
+  "schema_hash": "0755f6f15c7b6713077f6535ab44d554e90941b4a396c59dea3a84f0ded3b109"
+ },
+ "outputs": {
+  "c/hello.structframe.h": "1c7a19137f924d8532efb06137f54b11fafd3478b7d9fae232a6dec1edabf0ee",
+  "c/hello.tests.h": "c180bbf7c144e0dd145c906a7172804f1372b6b6afb3a8d98a60cb711f40736a",
+  "c/structframe_all.h": "0fadb16f3b704c93c2a96b23454e26f47743bbd786976415c50694fc3b9ad134",
+  "c/test_roundtrip_hello.c": "3aad232f9ca294e5d2c841e7491194ba6a553812fac6f4549ccb4270d5bb806c",
+  "cpp/hello.structframe.hpp": "b62058c6361687ac70c6e008be53343c5265edc53073354b729e083adf210ec5",
+  "cpp/hello.tests.hpp": "8519bf1ec7e2fb730633730c9b69a199a2a4aabb4f5cb745a79cf099e4417321",
+  "cpp/structframe_all.hpp": "dad91b9ca285559ba64d375b562628d231e66a93031de16d01281b769033ece5",
+  "cpp/test_roundtrip_hello.cpp": "478a7ea6c4b73b85552a2da702a02ad0046b5ebf728a3a1be75fc5cfad5d6b54",
+  "csharp/Hello/Constants.cs": "ef2c58e6e15c70ed0aca164aa0f2204c89faaaddcbf9323886a57c88b37f269f",
+  "csharp/Hello/Enums/VehicleType.cs": "0f72424e01fb250a1dd8bd16120bafe73b090637bc8bfc09c37d375f21560b92",
+  "csharp/Hello/MessageDefinitions.cs": "6fabed81c85b111654d33c90d253abd87d02db4cc9150060fc834a753377a02e",
+  "csharp/Hello/Messages/Heartbeat.cs": "9a0fa4fdb88d55ec9fe3186b7490624f8a41b257b0f89d1158388241e27a488e",
+  "csharp/Hello/Messages/Pose.cs": "daa19d3d4b0359081f1411a01572fcf6132e3df0d06b4866e9fbc669d10a0f38",
+  "csharp/Hello/SdkInterface.cs": "5404a6f5dfb88d100c38c91e0369b53e39e6be6f7420737901625ac8b87eab42",
+  "csharp/Hello/test_roundtrip_hello.cs": "cde0cf2dedc9e058bc33ffa2cff87012fd555cb573d9c5a45e09faa8662d1c73",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/hello.graphql": "ff511bcbfaf824b96b9edf7d0a6656533956f3eea204d2fa8f0ccd431abf615f",
+  "gql/schema.graphql": "35e39760554708e08d6107cb539852b614cdc7d0748a4081c07af02dbdbda71c",
+  "js/hello.structframe.js": "ef52d0037cacd8a486226558355431a04f341ec903f2661da3b88b55e6d1780a",
+  "js/test_roundtrip_hello.js": "4c2d4ef561f79651334c34c5f8c303c0895f2be73f4df1bd1356841c55bf004a",
+  "py/structframe/hello.py": "3d902b7d600e9b6d9335c5a5d61a9f8d5291bd445739d46c64aa202ddb9b660e",
+  "py/structframe/hello_tests.py": "737a75179381fb145757e8eb6424c50be9a6a87b3f16f832f804cb94791d2ddd",
+  "py/test_roundtrip_hello.py": "6311c6a0dc445be7dccadfeabe12f9ba59971529523d82b0d5a96c4498295c74",
+  "rust/Cargo.toml": "b1116ef19d0df129f76a5e1384c42eabea49d07867d90c77e89d1f04a22bf70b",
+  "rust/hello.structframe.rs": "a326c0dc9e27260d0262cf14a6447ba7aaa183bbccc8b99d89abfef4b270ca6a",
+  "rust/test_roundtrip_hello.rs": "bee9041af2c492301cb39afa04ad7435ad88cb85ff4d2aad87b428f52ed160a4",
+  "sf_compile.json": "0704a7576cdcf0b2dcd0d84f3d7f65a9ca59fc476a3b018bc8f6288e24c7220d",
+  "ts/hello.structframe.ts": "f58497a440a56dadb9bc15c5072270c8464b85908c7397d070086ecb6c13ad14",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/test_roundtrip_hello.ts": "25cb66a4cb03cc82d26538c6572c779c0354cf72f00aa596f8e896dfeb514956"
+ },
+ "outputs_no_packed": {
+  "c/hello.structframe.h": "f72d33380dcb38fb2e8b7e68a322e0e8d9a5fafe2ebc274332b389da40169a57",
+  "c/hello.tests.h": "c180bbf7c144e0dd145c906a7172804f1372b6b6afb3a8d98a60cb711f40736a",
+  "c/structframe_all.h": "0fadb16f3b704c93c2a96b23454e26f47743bbd786976415c50694fc3b9ad134",
+  "c/test_roundtrip_hello.c": "3aad232f9ca294e5d2c841e7491194ba6a553812fac6f4549ccb4270d5bb806c",
+  "cpp/hello.structframe.hpp": "620c4c9e4ef0437985d6e892fdf238caa21b029430dd9159f7bd528392d77534",
+  "cpp/hello.tests.hpp": "8519bf1ec7e2fb730633730c9b69a199a2a4aabb4f5cb745a79cf099e4417321",
+  "cpp/structframe_all.hpp": "dad91b9ca285559ba64d375b562628d231e66a93031de16d01281b769033ece5",
+  "cpp/test_roundtrip_hello.cpp": "478a7ea6c4b73b85552a2da702a02ad0046b5ebf728a3a1be75fc5cfad5d6b54",
+  "csharp/Hello/Constants.cs": "7ac15ea6936467be9d2b4b488caa3530b20c07e2292041b2278b1506f1428b61",
+  "csharp/Hello/Enums/VehicleType.cs": "0f72424e01fb250a1dd8bd16120bafe73b090637bc8bfc09c37d375f21560b92",
+  "csharp/Hello/MessageDefinitions.cs": "6fabed81c85b111654d33c90d253abd87d02db4cc9150060fc834a753377a02e",
+  "csharp/Hello/Messages/Heartbeat.cs": "595ef77a90dc18dfe1d5e3b501e225e44765f632f3c1dbe09ff7baeef8314522",
+  "csharp/Hello/Messages/Pose.cs": "6134907a7609361e4f5807f6ca92643c80aa958781ff9b4df624421e9af2ce00",
+  "csharp/Hello/SdkInterface.cs": "5404a6f5dfb88d100c38c91e0369b53e39e6be6f7420737901625ac8b87eab42",
+  "csharp/Hello/test_roundtrip_hello.cs": "cde0cf2dedc9e058bc33ffa2cff87012fd555cb573d9c5a45e09faa8662d1c73",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/hello.graphql": "ff511bcbfaf824b96b9edf7d0a6656533956f3eea204d2fa8f0ccd431abf615f",
+  "gql/schema.graphql": "35e39760554708e08d6107cb539852b614cdc7d0748a4081c07af02dbdbda71c",
+  "js/hello.structframe.js": "4b8810d5c9d972bbd808d519201b5fb4935cc375d79f9c9e4c69b3d1aad58591",
+  "js/test_roundtrip_hello.js": "4c2d4ef561f79651334c34c5f8c303c0895f2be73f4df1bd1356841c55bf004a",
+  "py/structframe/hello.py": "041f9459e05a6dc2a0ce7708ddf8a11be828d77559b5957a18da0dfb04cbf70f",
+  "py/structframe/hello_tests.py": "737a75179381fb145757e8eb6424c50be9a6a87b3f16f832f804cb94791d2ddd",
+  "py/test_roundtrip_hello.py": "6311c6a0dc445be7dccadfeabe12f9ba59971529523d82b0d5a96c4498295c74",
+  "rust/Cargo.toml": "b1116ef19d0df129f76a5e1384c42eabea49d07867d90c77e89d1f04a22bf70b",
+  "rust/hello.structframe.rs": "c339fc64c53da7dbcf02eb4f334e5194681c49c12d17165f0cf2faa7257169e4",
+  "rust/test_roundtrip_hello.rs": "bee9041af2c492301cb39afa04ad7435ad88cb85ff4d2aad87b428f52ed160a4",
+  "sf_compile.json": "3389411fe7e851d9d473a9aa079aa9ba06dc6d5a9de0d6af6e1461b9147c4cde",
+  "ts/hello.structframe.ts": "9ea7833c95ec817accaa873d436a63b390c6aa064031a1414681261b8dcc02ee",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/test_roundtrip_hello.ts": "25cb66a4cb03cc82d26538c6572c779c0354cf72f00aa596f8e896dfeb514956"
+ },
+ "schema": "examples/basic/hello.sf"
+}

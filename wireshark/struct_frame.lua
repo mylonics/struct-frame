@@ -10,7 +10,8 @@
 --
 -- Usage:
 --   The dissector will automatically decode struct-frame protocols
---   based on the start bytes (0x90 for Basic, 0x70-0x78 for Tiny)
+--   based on the start bytes (0x90 for Basic, 0x70-0x78 for Tiny). Message id 0 (package
+--   id 0) is a struct-frame system message; its first payload byte names it.
 
 -- Protocol definition
 local struct_frame_proto = Proto("struct_frame", "Struct Frame Protocol")
@@ -31,6 +32,7 @@ local f_length_lo = ProtoField.uint8("struct_frame.length_lo", "Length Low", bas
 local f_length_hi = ProtoField.uint8("struct_frame.length_hi", "Length High", base.DEC)
 local f_package_id = ProtoField.uint8("struct_frame.package_id", "Package ID", base.DEC)
 local f_message_id = ProtoField.uint8("struct_frame.message_id", "Message ID", base.DEC)
+local f_system_msg_id = ProtoField.uint8("struct_frame.system_msg_id", "System Message ID", base.HEX)
 local f_payload = ProtoField.bytes("struct_frame.payload", "Payload Data")
 local f_crc1 = ProtoField.uint8("struct_frame.crc1", "CRC Byte 1", base.HEX)
 local f_crc2 = ProtoField.uint8("struct_frame.crc2", "CRC Byte 2", base.HEX)
@@ -39,7 +41,7 @@ local f_crc_status = ProtoField.string("struct_frame.crc_status", "CRC Status")
 struct_frame_proto.fields = {
     f_start1, f_start2, f_header_type, f_payload_type, f_profile_name,
     f_sequence, f_system_id, f_component_id, f_length, f_length_lo, f_length_hi,
-    f_package_id, f_message_id, f_payload, f_crc1, f_crc2, f_crc_status
+    f_package_id, f_message_id, f_system_msg_id, f_payload, f_crc1, f_crc2, f_crc_status
 }
 
 -- Payload type mapping (offset from 0x70 base)
@@ -62,6 +64,24 @@ local profile_names = {
     ["NoneMinimal"] = "IPC (Trusted Inter-Process)",
     ["BasicExtended"] = "Bulk (Large Data Transfers)",
     ["BasicExtendedMultiSystemStream"] = "Network (Multi-Node Mesh)"
+}
+
+-- System messages travel as message id 0 (package id 0) of any payload type; the first
+-- payload byte is the system message id (sf_system.sf). Their checksum magic comes from that
+-- built-in schema, so it needs no preference.
+-- tests/test_builtin_sync.py keeps this table in step with the schema.
+local system_messages = {
+    [0x01] = { "Heartbeat", 58, 250 },
+    [0x02] = { "LinkStats", 88, 134 },
+    [0x10] = { "Ping", 28, 82 },
+    [0x11] = { "Pong", 25, 56 },
+    [0x20] = { "LinkTestStart", 70, 72 },
+    [0x21] = { "LinkTestAck", 11, 22 },
+    [0x22] = { "LinkTestData", 9, 15 },
+    [0x23] = { "LinkTestStop", 2, 2 },
+    [0x24] = { "LinkTestReport", 107, 39 },
+    [0x30] = { "RpcRequest", 31, 99 },
+    [0x31] = { "RpcResponse", 24, 68 }
 }
 
 -- Payload structure definitions
@@ -320,8 +340,21 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
     -- Message ID
     if offset + 1 > length then return end
     local msg_id = buffer(offset, 1):uint()
-    subtree:add(f_message_id, buffer(offset, 1))
+    local msg_item = subtree:add(f_message_id, buffer(offset, 1))
     offset = offset + 1
+
+    -- Message id 0 of package 0 is a system message: the first payload byte names it.
+    local is_system = msg_id == 0 and pkg_id_value == 0
+    local sys_msg_id = nil
+    local system_message = nil
+    if is_system then
+        if offset + 1 > length then return end
+        sys_msg_id = buffer(offset, 1):uint()
+        system_message = system_messages[sys_msg_id]
+        msg_item:append_text(" (system message)")
+        subtree:add(f_system_msg_id, buffer(offset, 1)):append_text(
+            system_message and (" (" .. system_message[1] .. ")") or " (unknown system message)")
+    end
     
     -- Payload data
     local expected_payload_len = payload_length or (length - offset)
@@ -337,10 +370,12 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
             return
         end
         
-        if payload_length > 0 then
-            subtree:add(f_payload, buffer(offset, payload_length))
-            offset = offset + payload_length
+        -- The SYS_MSG_ID byte of a system message is shown as its own field.
+        local skip = is_system and 1 or 0
+        if payload_length > skip then
+            subtree:add(f_payload, buffer(offset + skip, payload_length - skip))
         end
+        offset = offset + payload_length
     else
         -- Minimal format - payload extends to end (minus CRC if present)
         local remaining = length - offset
@@ -348,8 +383,11 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
             remaining = remaining - 2
         end
         
+        local skip = is_system and 1 or 0
+        if remaining > skip then
+            subtree:add(f_payload, buffer(offset + skip, remaining - skip))
+        end
         if remaining > 0 then
-            subtree:add(f_payload, buffer(offset, remaining))
             offset = offset + remaining
         end
     end
@@ -368,7 +406,12 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
         if crc_start_offset then
             local crc_data_len = offset - crc_start_offset
             local crc_data = buffer(crc_start_offset, crc_data_len)
-            local magic1, magic2 = lookup_magic(pkg_id_value, msg_id)
+            local magic1, magic2
+            if is_system then
+                if system_message then magic1, magic2 = system_message[2], system_message[3] end
+            else
+                magic1, magic2 = lookup_magic(pkg_id_value, msg_id)
+            end
             local calc_crc1, calc_crc2 = fletcher16(crc_data, magic1, magic2)
             
             if calc_crc1 == received_crc1 and calc_crc2 == received_crc2 then
@@ -376,9 +419,9 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
             elseif magic1 == nil then
                 -- The checksum depends on schema-derived magic bytes we were not
                 -- given, so a mismatch proves nothing about the frame.
-                subtree:add(f_crc_status, string.format(
-                    "Unverified (no magic bytes configured for package %d, message %d)",
-                    pkg_id_value, msg_id)):set_generated()
+                subtree:add(f_crc_status, is_system and "Unverified (unknown system message)"
+                    or string.format("Unverified (no magic bytes configured for package %d, message %d)",
+                                     pkg_id_value, msg_id)):set_generated()
             else
                 subtree:add(f_crc_status, string.format("Invalid (expected: 0x%02X 0x%02X)", calc_crc1, calc_crc2)):set_generated()
             end
@@ -388,7 +431,12 @@ function struct_frame_proto.dissector(buffer, pinfo, tree)
     end
     
     -- Update info column
-    pinfo.cols.info = string.format("%s - Msg ID: %d", display_name, msg_id)
+    if is_system then
+        pinfo.cols.info = string.format("%s - System message: %s", display_name,
+            system_message and system_message[1] or string.format("unknown 0x%02X", sys_msg_id))
+    else
+        pinfo.cols.info = string.format("%s - Msg ID: %d", display_name, msg_id)
+    end
 end
 
 -- Register the dissector

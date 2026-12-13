@@ -1,0 +1,4 @@
+package p;
+
+const string NAME = "robot;
+const uint8 B = 1;

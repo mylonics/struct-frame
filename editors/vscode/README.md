@@ -4,107 +4,107 @@ VS Code language support for [struct-frame](https://github.com/mylonics/struct-f
 
 The extension is developed in the struct-frame repository
 ([`editors/vscode`](https://github.com/mylonics/struct-frame/tree/main/editors/vscode)) and reads its
-language rules (primitive types, option names, accepted values and limits) from the compiler itself.
+language rules (primitive types, containers, attributes, accepted values and limits) from the compiler itself.
 Each extension version matches the struct-frame release with the same version number.
 
 ## Features
 
-- **Syntax Highlighting**: messages, enums, primitive types, keywords, comments, field options and string literals
-- **Diagnostics**: the schema rules the compiler enforces, as you type. These cover option names and values, `size`/`max_size`/`element_size` limits, msgid and pkgid ranges, duplicate message ids across imports, field numbering, oneof discriminators and sizes, enum value ranges, magic bytes, extension anchors and default values. Unknown option names are warnings, for forward compatibility.
-- **Go-to-Definition**: jump to a message or enum definition, including across imported files and into generated code
-- **Autocomplete**: context-aware suggestions:
-  - top-level keywords (`message`, `enum`, `package`, `import`, `option`, `repeated`, `oneof`)
-  - field types: every primitive type plus the messages and enums from the current file and its imports
-  - inside `[...]`: the field options that apply to the field's type
-  - after `option`: the options for the current scope (file, message, oneof or enum)
-- **Hover Documentation**: types, options, discriminator modes and keywords. With a `sf_compile.json` catalog it also shows message sizes, magic bytes and the generated files.
-- **Document Symbols / Outline**: all messages and enums with their fields and enum values
+The language server parses schemas with a TypeScript port of the compiler's own front end
+(`src/struct_frame/schema/`), so it reads the struct-frame language exactly as the compiler does
+and reports the same errors, with the same codes and positions.
 
-## struct-frame Syntax
+- **Syntax highlighting** for the struct-frame language: declarations, message ids, attributes,
+  primitive and container types, defaults, doc comments and string escapes. Old proto-style
+  keywords (`option`, `repeated`) are marked as deprecated. The same grammar highlights the
+  ` ```sf ` blocks of the documentation.
+- **Diagnostics** as you type: every syntax and declaration error of the compiler (`SF0101`–`SF0407`:
+  unknown or misspelled attributes, sizes, defaults of the wrong type, duplicate names, enum values,
+  extension blocks, reserved message ids such as `@0` or `@256`, ...), with the compiler's hints.
+  On top of those, the editor checks unknown field types, duplicate message ids and message ids
+  out of range for a package with an id.
+- **Quick fixes**: apply a "did you mean" suggestion, add a free message id, give `string` a
+  capacity, insert a missing `;`.
+- **Migrate legacy file**: a file in the old proto-style syntax gets a notice and a quick fix that
+  converts it with `struct-frame migrate` (see `structFrameLs.compilerCommand`). The edit can be undone.
+- **Autocomplete** by context: declarations at the top level (`message` with the next free id),
+  field types (primitives and their short names, `vector<T, N>`, `fixed_string<N>`, ..., and the
+  structs, messages and enums of the file and its imports), attributes inside `[...]` for the
+  declaration they belong to, discriminator modes, enum members and constants as defaults, constants
+  as sizes, and import paths.
+- **Hover** for types, containers, attributes, discriminator modes, keywords, message ids (with the
+  wire id), enum entries, constants and oneofs (with the discriminator the compiler picks). With a
+  `sf_compile.json` catalog it also shows message sizes, magic bytes and the generated files.
+- **Go to definition** for types, constants and enum members (also across imports), import paths,
+  and from a declaration into the generated code.
+- **Find references** and **rename** for structs, messages, enums, constants and enum entries,
+  across the workspace. Renaming a struct or message that other messages embed warns first: a
+  type's name feeds the magic bytes of every message that embeds it, so the rename changes them.
+- **Outline, folding and workspace symbols.**
 
-struct-frame uses a protobuf-like syntax:
+## The struct-frame language
 
 ```sf
-package sensor_data;
+/// Robot telemetry.
+package sensor_data @1;
 
-option pkgid = 1;
+const uint8 NAME_LEN = 16;
 
 enum SensorStatus {
   OFFLINE = 0;
-  ONLINE  = 1;
-  ERROR   = 2;
+  ONLINE = 1;
+  ERROR = 2;
 }
 
-message SensorReading {
-  option msgid = 1;
-  option variable = true;
-  option magic_bytes = "0xA3, 0x7F";
-
-  SensorStatus status    = 1 [default=ONLINE];
-  float        value     = 2 [default=0.0];
-  string       name      = 3 [size=16, default="unknown"];
-  repeated uint8 data    = 4 [max_size=200];
-  uint32       timestamp = 5;
+struct Position {
+  double lat;
+  double lon;
 }
 
-message DeviceStatus {
-  option msgid = 3;
-  uint8 device_id = 1;
+message SensorReading @1 [variable, magic = [0xA3, 0x7F]] {
+  SensorStatus           status = ONLINE;
+  float                  value  = 0.0;
+  fixed_string<NAME_LEN> name   = "unknown";
+  vector<uint8, 200>     data;
+  Position               pos;
+  uint32                 timestamp;
+
+  extensions {
+    uint32 uptime_seconds;
+  }
 }
 
-message Container {
-  option msgid = 2;
-  option variable = true;
-  SensorReading reading = 1;
-
-  oneof payload {
-    option variable = true;
-    SensorReading sensor = 1;
-    DeviceStatus  device = 2;
+message Container @2 [variable] {
+  oneof payload [discriminator = field_order] {
+    SensorReading sensor;
+    Position      position;
   }
 }
 ```
 
-**Primitive types**: `int8`, `int16`, `int32`, `int64`, `uint8`, `uint16`, `uint32`, `uint64`, `float`, `double`, `bool`, `string`, `bytes`
+- **Messages** have an id after `@` (1–65535, or 1–255 when the package has an id; the wire id is
+  then `(package id << 8) | id`). The low byte of an id must be non-zero: id 0 carries struct-frame's
+  system messages. **Structs** have no id and are only embedded.
+- **Primitive types**: `uint8`/`u8`, `int8`/`i8`, `uint16`/`u16`, `int16`/`i16`, `uint32`/`u32`,
+  `int32`/`i32`, `uint64`/`u64`, `int64`/`i64`, `float`/`f32`, `double`/`f64`, `bool`.
+- **Sized types**: `fixed_string<N>` / `string<N>`, `fixed_bytes<N>` / `bytes<N>`, `array<T, N>` /
+  `vector<T, N>` (short names `fstring`, `fbytes`, `arr`, `vec`). N is an integer or a constant.
+- **Defaults** follow the field name: `uint32 retry_ms = 1000;`. **Attributes** go in `[...]`:
+  `variable`, `envelope`, `magic` (messages), `flatten` (fields), `discriminator`, `variable`,
+  `max_size`, `min_size` (oneofs), `idempotent` (rpcs).
+- **Extensions** blocks hold fields, variants or enum entries added in a later revision.
 
-**Field options** (in `[...]`, also written `(sf.size)` or `(struct_frame.size)`): `size`, `max_size`, `element_size`, `flatten`, `default`
-
-**File option**: `pkgid`
-
-**Message options**: `msgid`, `variable`, `discriminator`, `is_envelope` (alias `envelope`), `magic_bytes`, `extensions_start`
-
-**Oneof options**: `discriminator` (`auto`, `msgid`, `field_order`, `none`), `variable`, `max_size`, `min_size`, `extensions_start`
-
-**Enum option**: `extensions_start`
-
-### Message IDs
-
-Without `option pkgid`, a message id is `msgid` (0–65535). With `option pkgid = P`, `msgid` must be
-0–255 and the id on the wire is `(P << 8) | msgid`. A file without its own pkgid inherits the pkgid of
-the file that imports it.
-
-### Default values
-
-`default` is an initialization and decode-fallback value. It does not change wire layout, field size
-or magic bytes. It is supported on integer types, `bool`, `float`, `double`, enum members, and fixed or
-bounded strings and bytes:
-
-```sf
-enum State { IDLE = 0; READY = 1; }
-
-message Defaults {
-  State state = 1 [default=READY];
-  bool enabled = 2 [default=true];
-  string label = 3 [size=16, default="ready"];
-}
-```
-
-Defaults are not supported on repeated fields, message-typed fields or fields inside a `oneof`.
+The full reference is the
+[Message Definitions](https://struct-frame.mylonics.com/basic-usage/message-definitions/) page.
+Convert a schema in the old proto-style syntax with `struct-frame migrate FILE --in-place` (or the
+quick fix).
 
 ## Settings
 
 - `structFrameLs.compileConfigPath`: path to the `sf_compile.json` catalog the compiler writes
   (see `--catalog-path`). It can be relative to the workspace root or absolute. Default: `sf_compile.json`.
+- `structFrameLs.compilerCommand`: the struct-frame command line, for example `struct-frame`
+  (default) or `python -m struct_frame`. The "Migrate legacy file" action runs `<command> migrate -`
+  on the file's text; it needs the `migrate` extra (`pip install "struct-frame[migrate]"`).
 
 ## Development
 
@@ -124,6 +124,16 @@ The language tables come from `src/struct_frame/language_facts.py` through the g
 tables, run `python src/struct_frame/language_facts.py --write` from the repository root, then add hover
 text for any new name in `server/src/docs.ts`. The tests check that every name is documented and that
 the server reports no errors on any schema in the repository that the compiler accepts.
+
+The parser in `server/src/sfparse/` is a port of the compiler's Python front end and must match it
+exactly: `npm test` compares it with the syntax trees and diagnostics that
+`tests/schema_corpus/generate.py` records from Python (see `server/src/sfparse/README.md`). After
+changing the Python front end or a schema in the repository, run
+`PYTHONPATH=src python tests/schema_corpus/generate.py --write` from the repository root.
+
+The highlighting tests tokenize `server/src/__tests__/fixtures/highlight.sf` with vscode-textmate and
+compare the result with `highlight.tokens.json`; accept an intended grammar change with
+`UPDATE_SNAPSHOTS=1 npm test`.
 
 ## License
 

@@ -24,6 +24,10 @@ def main() -> int:
                 "corrupt": corpus.corrupted_stream(profile, count=12, seed=seed)[0],
                 "noisy": corpus.noisy_stream(profile, count=12, seed=seed),
             }
+            if profile in corpus.SYSTEM_PROFILES:
+                # System messages (id-0 frames) between application frames, with rejected
+                # id-0 frames, so the fuzzer reaches the system-message paths of the reader.
+                streams["system"] = corpus.system_stream(profile, count=12, seed=seed)[0]
             for kind, data in streams.items():
                 (out / f"{profile}_{kind}_{seed}.bin").write_bytes(data[:4096])
                 n += 1

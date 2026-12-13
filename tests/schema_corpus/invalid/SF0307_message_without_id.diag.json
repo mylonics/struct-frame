@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0307",
+  "col": 9,
+  "hint": "use 'struct' for a type that is only embedded in other messages; if this file uses the old syntax: this looks like the old proto-style syntax; convert it with: struct-frame migrate FILE --in-place",
+  "length": 1,
+  "line": 3,
+  "message": "message M needs an id: message M @ID { ... }",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0307",
+  "col": 9,
+  "hint": "use 'struct' for a type that is only embedded in other messages",
+  "length": 1,
+  "line": 7,
+  "message": "message N needs an id: message N @ID { ... }",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

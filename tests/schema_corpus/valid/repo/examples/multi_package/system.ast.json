@@ -1,0 +1,224 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 20,
+     "line": 14
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "uptime_seconds",
+     "name_pos": {
+      "col": 10,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sensors_online",
+     "name_pos": {
+      "col": 9,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "Heartbeat",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 14
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Entry point that pulls every package together. Compile this file:",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Entry point that pulls every package together. Compile this file:"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 3,
+   "inline": false,
+   "ir_text": "//   python -m struct_frame examples/multi_package/system.sf --build_py --py_path out/",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "text": "///   python -m struct_frame examples/multi_package/system.sf --build_py --py_path out/"
+  },
+  {
+   "doc": true,
+   "end_line": 4,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 4
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 5,
+   "inline": false,
+   "ir_text": "// Each imported file is parsed too. When more than one package is compiled,",
+   "pos": {
+    "col": 1,
+    "line": 5
+   },
+   "text": "/// Each imported file is parsed too. When more than one package is compiled,"
+  },
+  {
+   "doc": true,
+   "end_line": 6,
+   "inline": false,
+   "ir_text": "// every package needs its own `option pkgid` (or inherits its importer's), and",
+   "pos": {
+    "col": 1,
+    "line": 6
+   },
+   "text": "/// every package needs its own `option pkgid` (or inherits its importer's), and"
+  },
+  {
+   "doc": true,
+   "end_line": 7,
+   "inline": false,
+   "ir_text": "// the resulting 16-bit message ids, (pkgid << 8) | msgid, must be unique.",
+   "pos": {
+    "col": 1,
+    "line": 7
+   },
+   "text": "/// the resulting 16-bit message ids, (pkgid << 8) | msgid, must be unique."
+  }
+ ],
+ "imports": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "events.sf",
+   "pos": {
+    "col": 1,
+    "line": 11
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "sensor_messages.sf",
+   "pos": {
+    "col": 1,
+    "line": 12
+   }
+  }
+ ],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 17,
+    "line": 9
+   },
+   "text": "4",
+   "value": "4"
+  },
+  "name": "system",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 9
+  }
+ },
+ "path": null
+}

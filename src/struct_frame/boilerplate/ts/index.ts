@@ -65,6 +65,7 @@ export {
 export type { FrameProfileConfig, EncodeOptions, MessageInfo, GetMessageInfo } from './frame-profiles';
 export {
     // Profile helper functions
+    createProfileConfig,
     profileHeaderSize,
     profileFooterSize,
     profileOverhead,
@@ -85,3 +86,39 @@ export {
     AccumulatingReaderState,
 } from './frame-profiles';
 export type { ParserDiagnostics } from './frame-profiles';
+
+// System messages - struct-frame's own messages (message id 0 of any profile)
+export type { SystemMessage, SystemEncodeOptions } from './system-frames';
+export {
+    SYSTEM_MSG_ID,
+    MAX_TAIL as SYSTEM_MAX_TAIL,
+    TAIL_MESSAGES as SYSTEM_TAIL_MESSAGES,
+    tailLimit as systemTailLimit,
+    systemMessageInfo,
+    systemMessageClass,
+    encodeSystemMessage,
+    decodeSystemMessage,
+} from './system-frames';
+export * as sfSystem from './sf-system.structframe';
+
+// SystemNode - a link endpoint with the heartbeat service (conformance section 9.5)
+export type { NodeEvents, NodeDiagnostics, SystemHandler, SystemNodeOptions } from './system-node';
+export { SystemNode, Peer, HeartbeatConfig, u32Diff } from './system-node';
+
+// Latency probe - round-trip times with Ping/Pong (conformance section 9.6)
+export type { ClockUs, LatencyReport, LatencyProbeOptions } from './latency';
+export { LatencyProbe, summarize as summarizeLatency, percentile, formatLatencyReport } from './latency';
+
+// Link tests - throughput and integrity sessions (conformance section 9.7)
+export type { LinkTestState, LinkTestStartOptions } from './link-test';
+export {
+    prbs,
+    splitmix32,
+    LinkTestCounter,
+    LinkTestResponder,
+    LinkTestRunner,
+    LinkTestResult,
+    LINK_TEST_WINDOW,
+    LINK_TEST_MAX_BURST,
+    LINK_TEST_IDLE_GRACE_MS,
+} from './link-test';

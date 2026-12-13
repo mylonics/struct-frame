@@ -1,0 +1,95 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "A",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 4
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 7,
+       "line": 4
+      },
+      "text": "0",
+      "value": "0"
+     }
+    }
+   ],
+   "ext_blank_before": false,
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "C",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 5,
+      "line": 9
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 9,
+       "line": 9
+      },
+      "text": "6",
+      "value": "6"
+     }
+    }
+   ],
+   "ext_pos": {
+    "col": 3,
+    "line": 8
+   },
+   "name": "E",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

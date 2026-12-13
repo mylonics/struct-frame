@@ -1,0 +1,15 @@
+# Application frames and system messages share one sequence space, sending and receiving: the
+# node numbers both from one counter, and a gap is found across both.
+profile network
+node sys=1 comp=1
+heartbeat interval=100
+poll 0
+send 4 01
+send 1 0102030405060708
+poll 100
+send 4 02
+feed 10 90780002010100000410bd53  # application message 4 seq=0
+feed 20 90780102011300000001000000000000000000000000640001000000b1f0  # heartbeat from 2/1 seq=1 counter=0 uptime_ms=0 interval_ms=100
+feed 30 907802020120000002000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f646d  # application message 2 seq=2
+feed 40 90780402011300000001140000000100000000000000640001000000c9e4  # heartbeat from 2/1 seq=4 counter=1 uptime_ms=20 interval_ms=100
+feed 50 90780502010100000411c388  # application message 4 seq=5

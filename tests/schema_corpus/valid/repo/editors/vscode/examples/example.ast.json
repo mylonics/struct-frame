@@ -1,0 +1,1021 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 5,
+      "inline": false,
+      "ir_text": "/* Enum for sensor status */",
+      "pos": {
+       "col": 1,
+       "line": 5
+      },
+      "text": "/** Enum for sensor status */"
+     }
+    ]
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "OFFLINE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 7
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 13,
+       "line": 7
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ONLINE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 8
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 11,
+       "line": 9
+      },
+      "text": "2",
+      "value": "2"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "SensorStatus",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 6
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 27,
+      "line": 12
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 24,
+     "line": 12
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "name": "ONLINE",
+      "node": "NameRef",
+      "pos": {
+       "col": 25,
+       "line": 13
+      }
+     },
+     "name": "status",
+     "name_pos": {
+      "col": 16,
+      "line": 13
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 13
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "SensorStatus",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 13
+      },
+      "size": null,
+      "spelled": "SensorStatus"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "node": "FloatLit",
+      "pos": {
+       "col": 17,
+       "line": 14
+      },
+      "text": "0.0",
+      "value": 0.0
+     },
+     "name": "value",
+     "name_pos": {
+      "col": 9,
+      "line": 14
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 14
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 14
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "node": "StrLit",
+      "pos": {
+       "col": 27,
+       "line": 15
+      },
+      "text": "\"unknown\"",
+      "value": "unknown"
+     },
+     "name": "name",
+     "name_pos": {
+      "col": 20,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 15
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "data",
+     "name_pos": {
+      "col": 22,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 16
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 16
+       },
+       "text": "200",
+       "value": "200"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "timestamp",
+     "name_pos": {
+      "col": 10,
+      "line": 17
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 17
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 17
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    }
+   ],
+   "name": "SensorReading",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 12
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 23,
+      "line": 20
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 20,
+     "line": 20
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "reading",
+     "name_pos": {
+      "col": 17,
+      "line": 21
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 21
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "SensorReading",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 21
+      },
+      "size": null,
+      "spelled": "SensorReading"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "variable",
+       "node": "Attribute",
+       "pos": {
+        "col": 18,
+        "line": 23
+       },
+       "value": null
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "payload",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 23
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "sensor",
+       "name_pos": {
+        "col": 19,
+        "line": 24
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 24
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SensorReading",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 24
+        },
+        "size": null,
+        "spelled": "SensorReading"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "device",
+       "name_pos": {
+        "col": 18,
+        "line": 25
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 25
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "DeviceStatus",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 25
+        },
+        "size": null,
+        "spelled": "DeviceStatus"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "Container",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 20
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "magic",
+     "node": "Attribute",
+     "pos": {
+      "col": 26,
+      "line": 30
+     },
+     "value": {
+      "items": [
+       {
+        "node": "IntLit",
+        "pos": {
+         "col": 35,
+         "line": 30
+        },
+        "text": "0xA3",
+        "value": "163"
+       },
+       {
+        "node": "IntLit",
+        "pos": {
+         "col": 41,
+         "line": 30
+        },
+        "text": "0x7F",
+        "value": "127"
+       }
+      ],
+      "node": "ArrayLit",
+      "pos": {
+       "col": 34,
+       "line": 30
+      }
+     }
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": true,
+      "end_line": 30,
+      "inline": true,
+      "ir_text": "// Override CRC seed for schema compatibility",
+      "pos": {
+       "col": 51,
+       "line": 30
+      },
+      "text": "/// Override CRC seed for schema compatibility"
+     }
+    ],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 29,
+      "inline": false,
+      "ir_text": "// Wire-evolution example: v2 adds extension fields without breaking v1 receivers",
+      "pos": {
+       "col": 1,
+       "line": 29
+      },
+      "text": "/// Wire-evolution example: v2 adds extension fields without breaking v1 receivers"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 30
+    },
+    "text": "3",
+    "value": "3"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 31,
+        "inline": false,
+        "ir_text": "// Base fields (always on the wire)",
+        "pos": {
+         "col": 3,
+         "line": 31
+        },
+        "text": "/// Base fields (always on the wire)"
+       }
+      ]
+     },
+     "default": null,
+     "name": "device_id",
+     "name_pos": {
+      "col": 9,
+      "line": 32
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 32
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 32
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status_code",
+     "name_pos": {
+      "col": 9,
+      "line": 33
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 33
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 33
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "error_flags",
+     "name_pos": {
+      "col": 10,
+      "line": 34
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 34
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 34
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "fields": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": [
+         {
+          "doc": false,
+          "end_line": 37,
+          "inline": false,
+          "ir_text": null,
+          "pos": {
+           "col": 5,
+           "line": 37
+          },
+          "text": "// Extension fields: present in v2+ firmware; older receivers zero-fill on reception"
+         }
+        ]
+       },
+       "default": null,
+       "name": "uptime_seconds",
+       "name_pos": {
+        "col": 12,
+        "line": 38
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 38
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "uint32",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 38
+        },
+        "size": null,
+        "spelled": "uint32"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "cpu_temp",
+       "name_pos": {
+        "col": 11,
+        "line": 39
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 39
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "float",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 39
+        },
+        "size": null,
+        "spelled": "float"
+       }
+      }
+     ],
+     "node": "ExtensionsBlock",
+     "pos": {
+      "col": 3,
+      "line": 36
+     }
+    }
+   ],
+   "name": "DeviceStatus",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 30
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 43,
+      "inline": false,
+      "ir_text": "// Oneof-level extensions example",
+      "pos": {
+       "col": 1,
+       "line": 43
+      },
+      "text": "/// Oneof-level extensions example"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 21,
+     "line": 44
+    },
+    "text": "4",
+    "value": "4"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "run_immediately",
+     "name_pos": {
+      "col": 8,
+      "line": 45
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 45
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 45
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 14,
+        "line": 47
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 30,
+         "line": 47
+        }
+       }
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_blank_before": false,
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": {
+      "col": 5,
+      "line": 49
+     },
+     "ext_variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": [
+         {
+          "doc": false,
+          "end_line": 50,
+          "inline": false,
+          "ir_text": null,
+          "pos": {
+           "col": 7,
+           "line": 50
+          },
+          "text": "// Extension variants: older receivers see an unknown discriminator and skip"
+         }
+        ]
+       },
+       "default": null,
+       "name": "device_job",
+       "name_pos": {
+        "col": 20,
+        "line": 51
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 7,
+        "line": 51
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "DeviceStatus",
+        "node": "TypeRef",
+        "pos": {
+         "col": 7,
+         "line": 51
+        },
+        "size": null,
+        "spelled": "DeviceStatus"
+       }
+      }
+     ],
+     "name": "job",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 47
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "sensor_job",
+       "name_pos": {
+        "col": 19,
+        "line": 48
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 48
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SensorReading",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 48
+        },
+        "size": null,
+        "spelled": "SensorReading"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "JobMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 44
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Example struct-frame file demonstrating syntax",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Example struct-frame file demonstrating syntax"
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 22,
+    "line": 3
+   },
+   "text": "1",
+   "value": "1"
+  },
+  "name": "sensor_data",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 3
+  }
+ },
+ "path": null
+}

@@ -75,6 +75,12 @@ export interface FrameParserDiagnostics {
     cntFailedBytes: number;
     cntLenErrors: number;
     cntSeqGaps: number;
+    /** Valid system messages (id-0 frames) received, whether delivered or hidden. */
+    cntSystemFrames: number;
+    /** Id-0 frames dropped because their SYS_MSG_ID is unknown or their length is outside the message's limits. */
+    cntSystemRejected: number;
+    /** Valid frames received (application frames and system messages, whether or not system messages are delivered). */
+    cntValidFrames: number;
 }
 
 // Parse result interface
@@ -91,6 +97,19 @@ export interface FrameMsgInfo {
      * undefined when unknown. Lets deserialize() avoid guessing from the length.
      */
     variableEncoding?: boolean;
+    /** Sequence number, for profiles that carry one. */
+    sequence?: number;
+    /** Sender system id, for profiles that carry one. */
+    systemId?: number;
+    /** Sender component id, for profiles that carry one. */
+    componentId?: number;
+    /** Package id, for profiles with a package id (also the high byte of msgId). */
+    packageId?: number;
+    /**
+     * True for a system message (an id-0 frame): msgId is then the system message id
+     * (SYS_MSG_ID, see system-frames.ts) and msgData starts after that byte.
+     */
+    isSystem?: boolean;
     diagnostics?: FrameParserDiagnostics;
 }
 

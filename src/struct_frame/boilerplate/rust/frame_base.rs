@@ -88,6 +88,9 @@ pub struct FrameMsgInfo {
     pub variable_encoding: Option<bool>,
     /// Status indicating the reason this result is not valid (only meaningful when valid is false).
     pub status: FrameMsgStatus,
+    /// True for a system message (an id-0 frame): `msg_id` is then the system message id
+    /// (SYS_MSG_ID, see `system_frames`) and `msg_data` starts after that byte.
+    pub is_system: bool,
     /// Diagnostics snapshot at the moment this result was produced. Only populated by
     /// `AccumulatingReader::push_byte()` (mirrors the other six languages' push_byte
     /// contract, where every result -- valid or not -- carries a diagnostics snapshot).
@@ -138,9 +141,21 @@ pub struct ParserDiagnostics {
     pub cnt_len_errors: u32,
 
     /// Number of sequence-number gaps detected.
-    /// Only incremented on profiles that carry a sequence field (e.g. ProfileNetwork).
+    /// Only incremented on profiles that carry a sequence field (e.g. ProfileNetwork). System
+    /// messages share the sequence space of application frames.
     /// Indicates dropped packets.
     pub cnt_seq_gaps: u32,
+
+    /// Number of valid system messages (id-0 frames) received, delivered or hidden.
+    pub cnt_system_frames: u32,
+
+    /// Number of id-0 frames dropped because their SYS_MSG_ID is unknown or their length is
+    /// outside the message's limits.
+    pub cnt_system_rejected: u32,
+
+    /// Number of valid frames received: application frames and system messages, whether or
+    /// not system messages are delivered.
+    pub cnt_valid_frames: u32,
 }
 
 /// Message metadata used for parsing (size + magic numbers)

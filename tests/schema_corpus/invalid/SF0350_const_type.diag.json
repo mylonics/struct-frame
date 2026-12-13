@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0350",
+  "col": 7,
+  "hint": null,
+  "length": 5,
+  "line": 3,
+  "message": "constant B must have a primitive or string type",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0350",
+  "col": 7,
+  "hint": null,
+  "length": 12,
+  "line": 4,
+  "message": "constant S must have a primitive or string type",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0350",
+  "col": 7,
+  "hint": null,
+  "length": 4,
+  "line": 5,
+  "message": "constant M must have a primitive or string type",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

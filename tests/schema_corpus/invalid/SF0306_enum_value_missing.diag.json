@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0306",
+  "col": 3,
+  "hint": "write A = N; (enum values are always explicit)",
+  "length": 1,
+  "line": 4,
+  "message": "enum entry 'A' needs a value",
+  "severity": "error",
+  "stage": "parse"
+ }
+]
