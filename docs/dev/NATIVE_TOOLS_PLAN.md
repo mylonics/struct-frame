@@ -4,7 +4,7 @@ This is the working plan for the struct-frame native tools. It is written so an 
 can pick up the next phase without the conversation that produced it. Read sections 1 to 4 before
 starting any phase.
 
-- Last updated: 2026-12-01 (E implemented; see 6.10).
+- Last updated: 2026-12-13 (F1, F2 and A6 implemented; see 9.5 and 10.1).
 - Base commit: `6c5730d` on branch `new_version` (feat!: native schema language, defaults, system
   frames and wire hash). C2 is commit `36c385c`; E is on top of it.
 
@@ -38,10 +38,10 @@ and the cross-language node test harness that RPC reuses.
 | C | Built-in `sf_system` schema, system frames on start byte `0x79`, `WIRE_HASH`, vectors, goldens, fuzz, Wireshark, docs | Done; framing replaced by C2 |
 | C2 | System messages carried as application message id 0 in any profile | Done (C# not compiled; see 5.6) |
 | E | `SystemNode` runtime + heartbeat, 7 languages | Done (C# not compiled; see 6.10) |
-| **F1** | Ping responder (7) + latency initiator (5 host languages) | **Next** |
-| D | RPC: `service` codegen, server (7), client (5 host languages) | Not started; `service` is error `SF0390` in `schema/lower.py:657` |
-| F2 | PRBS, throughput/integrity, `struct-frame link-test` CLI | Not started |
-| A6 | VS Code extension parser port | Not started |
+| F1 | Ping responder (7) + latency initiator (5 host languages) | Done (C# not compiled; see 9.5) |
+| **D** | RPC: `service` codegen, server (7), client (5 host languages) | **Next**; `service` is error `SF0390` in `schema/lower.py:657` |
+| F2 | PRBS, throughput/integrity, `struct-frame link-test` CLI | Done (C# not compiled; see 9.5) |
+| A6 | VS Code extension parser port | Done (see 10.1) |
 
 Language terms used below:
 
@@ -978,6 +978,43 @@ Throughput, computed by the initiator from the report:
 
 **Docs:** `extended-features/link-tests.md`, and `reference/cli-reference.md`.
 
+### 9.5 As built for F1 and F2 (2026-12-13)
+
+F1 and F2 were built together (D was skipped; nothing in F needs RPC). Specified in conformance
+§ 9.6-9.7; Python reference `latency.py`, `link_test.py`, `link_session.py`.
+
+- **Ping responder on by default** (`respond_to_ping`); the **link-test responder is opt-in**
+  (`LinkTestResponder(node)`), because it lets a peer flood the link.
+- **Node hooks:** `register(sys_msg_id, handler, capability)` and `add_poller(fn)`; `poll` runs
+  timeouts, heartbeat, then pollers. C/C++ use fixed tables (`SF_NODE_MAX_HANDLERS`,
+  `SF_NODE_MAX_POLLERS`). One handler per id; the later registration wins (a responder and a
+  runner on one node both want LinkTestData).
+- **Clocks:** the node stays clock-free; the probe and the runner take a `clock_us` callable;
+  responders use the node's ms × 1000 for receive times.
+- **Probe:** a Ping is recorded as outstanding *before* it is written (an in-process link can
+  answer inside the write); a Pong from a non-target node is ignored when the target is set.
+- **Sessions:** an identical repeated Start is re-acked OK (a lost Ack); a repeated Stop resends
+  the last UPLINK report; the data sender sends at most 32 frames per poll unpaced; refused
+  ECHO frames are dropped (show as loss).
+- **C responder** sends from the node's tx buffer: `sf_node_set_tx_buffer` /
+  `SF_NODE_TX_BUF_FOR_TAIL(n)`; with the 64-byte default it advertises and accepts at most
+  47 payload bytes on Network (TOO_LARGE above). C++ probes are bounded (`MaxOutstanding`,
+  `MaxSamples`).
+- **Number formatting:** drivers print mean/jitter as Python `%.3f` (round half to even); JS
+  and C# needed a helper because `toFixed` / `"F3"` round ties differently.
+- **SDK helpers:** Python `sdk.latency()` (sync and async) and `LinkSession`; TS/JS
+  `sdk.latency()`; C# `sdk.LatencyAsync()`; C++/Rust use the classes with the SDK's node.
+- **CLI:** `src/struct_frame/link_cli.py` + `struct_frame/runtime.py`. Extra schemes beyond the
+  plan: `udp-listen://` and `ws-listen://` (the server sides of UDP and WebSocket). `serve` and
+  `monitor` on `tcp-listen://` take one client after another. JSON output has a `schema`
+  version (1). The serial PTY test runs on Linux only (macOS hangs on a closed PTY master).
+- **Relay tests:** every host-language initiator against the Python and C responders, all three
+  modes, plus a faulty-link accounting test.
+- **Follow-ups:** the C# F1/F2 code (and its `LatencyAsync`) was never compiled — run
+  `tests/test_node_cross_lang.py`, `test_relay_harness.py` and `test_csharp_sdk_node.py` with
+  dotnet, and add a `LatencyAsync` test there; no relay test pairs an initiator with the JS,
+  C++, Rust or C# *responders* (only Python and C), though those pass the node scripts.
+
 ---
 
 ## 10. Phase A6: VS Code extension parser
@@ -1001,6 +1038,25 @@ new syntax.
     embeds it.
 - **Tests:** `npm test` (`lsp.test.ts`). The `publish-vscode.yml` lockstep publishing is
   unchanged.
+
+### 10.1 As built (2026-12-13)
+
+- `editors/vscode/server/src/sfparse/`: lexer, parser, AST, diagnostics and `check.ts`, a port of
+  every semantic check in `lower.py`; the TS side reports every SF code Python has. Unknown
+  types and duplicate ids (which Python reports without an SF code) use editor codes
+  `sf-unknown-type`, `sf-duplicate-id`, `sf-id-range`, `sf-name-collision`.
+- Shared corpus `tests/schema_corpus/{valid,invalid}` (121 schemas) with `generate.py
+  --write/--check` and `tests/test_schema_corpus.py`. `valid/repo/` holds **copies** of every
+  repo schema, so editing a repo schema needs `python tests/schema_corpus/generate.py --write`.
+- `server.ts` rewritten on the AST (`analysis.ts`, `compileConfig.ts`); `parser.ts` removed.
+  New grammar with vscode-textmate token snapshot tests; Shiki registration in
+  `docs/astro.config.mjs` (docs build not run here).
+- "Migrate legacy file" quick fix runs `<structFrameLs.compilerCommand> migrate -`; renaming an
+  embedded struct/message warns when it changes magic bytes.
+- `language_facts.py` exports `attribute_order`.
+- **Front-end nits found (unchanged):** SF0334 prints a Python repr for non-string
+  discriminators; `_attrs` can report SF0401 twice; SF0331 only fires when the first
+  occurrence was valid. The TS port copies the last two.
 
 ---
 

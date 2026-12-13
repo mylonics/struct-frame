@@ -26,6 +26,20 @@
  *   node.feed(rx, rx_len, now_ms, [](const structframe::FrameMsgInfo& f) { ... });
  *   node.poll(now_ms);
  *
+ * System-message dispatch (on_system below): Heartbeat and LinkStats always go to the node's
+ * heartbeat service. Every other SYS_MSG_ID goes to the handler registered for it
+ * (register_handler; one handler per id, a later registration replaces an earlier one, as in
+ * Python's SystemNode.register), else a Ping to the built-in responder (respond_to_ping, on by
+ * default; it answers with a Pong and reads no clock), else to callbacks.on_system. So the
+ * services (LatencyProbe in sf_latency.hpp, LinkTestResponder / LinkTestRunner in
+ * sf_link_test.hpp) and the application's own handlers share one table: the application keeps
+ * the ids no service claims (vendor ids 0xF0-0xFF, RPC, ...) through register_handler or
+ * on_system, and may take over an id (e.g. Ping) by registering its own handler. A responder
+ * and a runner on the same node both claim LinkTestData; the one created last receives it.
+ * Services also add a timer callback (add_poller) that poll() runs after the heartbeat. Both
+ * tables are fixed arrays (SF_NODE_MAX_HANDLERS, SF_NODE_MAX_POLLERS); services remove their
+ * entries when they are destroyed.
+ *
  * The node needs the system-frame support: it does not compile with SF_DISABLE_SYSTEM_FRAMES.
  */
 
@@ -40,6 +54,17 @@
 #if !SF_SYSTEM_FRAMES_ENABLED
 #error "sf_node.hpp needs system frames (heartbeats are system messages): do not define SF_DISABLE_SYSTEM_FRAMES"
 #endif
+
+/* Handlers of system messages a node can hold (register_handler). The services use up to 7:
+ * LatencyProbe 1, LinkTestResponder 3, LinkTestRunner 3. */
+#ifndef SF_NODE_MAX_HANDLERS
+#define SF_NODE_MAX_HANDLERS 8
+#endif
+/* Timer callbacks a node can hold (add_poller); LinkTestResponder and LinkTestRunner use one each. */
+#ifndef SF_NODE_MAX_POLLERS
+#define SF_NODE_MAX_POLLERS 4
+#endif
+static_assert(SF_NODE_MAX_HANDLERS >= 1 && SF_NODE_MAX_POLLERS >= 1, "node tables need at least one entry");
 
 namespace structframe {
 
@@ -84,6 +109,16 @@ struct NodeCallbacks {
   void (*on_system)(void* ctx, const FrameMsgInfo& frame, uint32_t now_ms) = nullptr;
 };
 
+/**
+ * Handler of one system message (register_handler): the frame (decode its fixed fields with
+ * msg.deserialize(frame)), its raw tail and the time given to feed(). The frame is valid until
+ * the handler returns.
+ */
+using SystemHandlerFn = void (*)(void* ctx, const FrameMsgInfo& frame, const uint8_t* tail, size_t tail_size,
+                                 uint32_t now_ms);
+/** A timer callback (add_poller), run by every poll() after the heartbeat. */
+using PollerFn = void (*)(void* ctx, uint32_t now_ms);
+
 /** Heartbeat service settings. enabled controls sending only; peers are always tracked. */
 struct HeartbeatConfig {
   bool enabled = false;
@@ -118,6 +153,7 @@ class SystemNode {
 
  public:
   using Reader = AccumulatingReader<Config, BufferSize, GetMessageInfoFn>;
+  using config_type = Config;
 
   /** Node identity; the node's frames carry them on profiles that have the fields. */
   uint8_t sys_id;
@@ -132,6 +168,8 @@ class SystemNode {
   NodeCallbacks callbacks;
   /** Run-time limit of the peer table, at most MaxPeers. */
   size_t max_peers = MaxPeers;
+  /** The built-in Ping responder (conformance 9.6); it reads no clock. */
+  bool respond_to_ping = true;
 
   SystemNode(GetMessageInfoFn get_message_info, const NodeCallbacks& cb, uint8_t sys = 0, uint8_t comp = 0,
              uint32_t hash = 0, const HeartbeatConfig& hb = HeartbeatConfig{})
@@ -145,12 +183,61 @@ class SystemNode {
   uint8_t capabilities() const {
     uint8_t caps = 0;
     if (heartbeat.stats_every > 0) caps |= static_cast<uint8_t>(sf_system::Capability::LinkStats);
+    for (size_t i = 0; i < handler_count_; i++) caps |= handlers_[i].capability;
     return caps;
   }
 
   /** True when a message for (target_sys, target_comp) is for this node; 0 is a wildcard. */
   bool addressed_to_me(uint8_t target_sys, uint8_t target_comp) const {
     return (target_sys == 0 || target_sys == sys_id) && (target_comp == 0 || target_comp == comp_id);
+  }
+
+  /**
+   * Route system message sys_msg_id to fn(ctx, frame, tail, tail_size, now_ms), replacing an
+   * earlier handler of that id; capability is added to the heartbeat flags. Returns false for
+   * Heartbeat and LinkStats (the node handles them) and when SF_NODE_MAX_HANDLERS are in use.
+   */
+  bool register_handler(uint8_t sys_msg_id, SystemHandlerFn fn, void* ctx, uint8_t capability = 0) {
+    if (fn == nullptr || sys_msg_id == sf_system::Heartbeat::MSG_ID || sys_msg_id == sf_system::LinkStats::MSG_ID)
+      return false;
+    size_t i = 0;
+    while (i < handler_count_ && handlers_[i].sys_msg_id != sys_msg_id) i++;
+    if (i == handler_count_) {
+      if (handler_count_ >= SF_NODE_MAX_HANDLERS) return false;
+      handler_count_++;
+    }
+    handlers_[i] = Handler{sys_msg_id, capability, fn, ctx};
+    return true;
+  }
+
+  /** Remove the handler of sys_msg_id if it is still the one registered with ctx. */
+  void unregister_handler(uint8_t sys_msg_id, void* ctx) {
+    for (size_t i = 0; i < handler_count_; i++) {
+      if (handlers_[i].sys_msg_id == sys_msg_id && handlers_[i].ctx == ctx) {
+        for (size_t j = i + 1; j < handler_count_; j++) handlers_[j - 1] = handlers_[j];
+        handler_count_--;
+        return;
+      }
+    }
+  }
+
+  /** Call fn(ctx, now_ms) from every poll(), after the heartbeat, in the order added. False
+   * when SF_NODE_MAX_POLLERS are in use. */
+  bool add_poller(PollerFn fn, void* ctx) {
+    if (fn == nullptr || poller_count_ >= SF_NODE_MAX_POLLERS) return false;
+    pollers_[poller_count_++] = Poller{fn, ctx};
+    return true;
+  }
+
+  /** Remove a poller added with (fn, ctx). */
+  void remove_poller(PollerFn fn, void* ctx) {
+    for (size_t i = 0; i < poller_count_; i++) {
+      if (pollers_[i].fn == fn && pollers_[i].ctx == ctx) {
+        for (size_t j = i + 1; j < poller_count_; j++) pollers_[j - 1] = pollers_[j];
+        poller_count_--;
+        return;
+      }
+    }
   }
 
   // -- transmit -------------------------------------------------------------------------
@@ -257,7 +344,7 @@ class SystemNode {
 
   // -- timers ---------------------------------------------------------------------------
 
-  /** Run the node's timers: peer timeouts, then the heartbeat. */
+  /** Run the node's timers: peer timeouts, then the heartbeat, then the services' pollers. */
   void poll(uint32_t now_ms) {
     const int64_t k = heartbeat.timeout_factor;
     for (size_t i = 0; i < peer_count_; i++) {
@@ -267,6 +354,12 @@ class SystemNode {
         if (callbacks.on_peer_down) callbacks.on_peer_down(callbacks.ctx, peer);
       }
     }
+    poll_heartbeat(now_ms);
+    for (size_t i = 0; i < poller_count_; i++) pollers_[i].fn(pollers_[i].ctx, now_ms);
+  }
+
+ private:
+  void poll_heartbeat(uint32_t now_ms) {
     if (!heartbeat.enabled) return;
     if (!started_) {
       started_ = true;
@@ -282,6 +375,8 @@ class SystemNode {
       hb_next_ += heartbeat.interval_ms;
     }
   }
+
+ public:
 
   // -- state ----------------------------------------------------------------------------
 
@@ -359,11 +454,39 @@ class SystemNode {
         if (callbacks.on_link_stats) callbacks.on_link_stats(callbacks.ctx, *peer, peer->last_link_stats);
         return;
       }
-      // Services (Ping, RPC, link test) add their SYS_MSG_IDs here.
       default:
-        if (callbacks.on_system) callbacks.on_system(callbacks.ctx, frame, now_ms);
-        return;
+        break;
     }
+    for (size_t i = 0; i < handler_count_; i++) {
+      if (handlers_[i].sys_msg_id == frame.msg_id) {
+        size_t tail_size = 0;
+        const uint8_t* tail = system_frames::tail(frame, tail_size);
+        handlers_[i].fn(handlers_[i].ctx, frame, tail, tail_size, now_ms);
+        return;
+      }
+    }
+    if (frame.msg_id == sf_system::Ping::MSG_ID && respond_to_ping) {
+      answer_ping(frame);
+      return;
+    }
+    if (callbacks.on_system) callbacks.on_system(callbacks.ctx, frame, now_ms);
+  }
+
+  /* Answer a Ping for this node with a Pong echoing its time, sequence and padding (an empty
+   * tail when the padding does not fit this profile's Pong). */
+  void answer_ping(const FrameMsgInfo& frame) {
+    sf_system::Ping ping;
+    ping.deserialize(frame);
+    if (!addressed_to_me(ping.target_sys, ping.target_comp)) return;
+    size_t tail_size = 0;
+    const uint8_t* tail = system_frames::tail(frame, tail_size);
+    const size_t limit = system_frames::tail_limit<Config>(sf_system::Pong::MSG_ID);
+    sf_system::Pong pong{};
+    pong.t_send_us = ping.t_send_us;
+    pong.seq = ping.seq;
+    pong.max_tail = static_cast<uint16_t>(limit);
+    if (tail_size > limit) tail_size = 0;
+    send_system(pong, tail_size ? tail : nullptr, tail_size);
   }
 
   void on_heartbeat(uint8_t sys, uint8_t comp, const sf_system::Heartbeat& hb, uint32_t now_ms) {
@@ -429,7 +552,22 @@ class SystemNode {
     if (heartbeat.stats_every > 0 && counter % heartbeat.stats_every == 0) send_system(link_stats());
   }
 
+  struct Handler {
+    uint8_t sys_msg_id;
+    uint8_t capability;
+    SystemHandlerFn fn;
+    void* ctx;
+  };
+  struct Poller {
+    PollerFn fn;
+    void* ctx;
+  };
+
   Reader reader_;
+  Handler handlers_[SF_NODE_MAX_HANDLERS]{};
+  size_t handler_count_ = 0;
+  Poller pollers_[SF_NODE_MAX_POLLERS]{};
+  size_t poller_count_ = 0;
   Peer peers_[MaxPeers]{};
   size_t peer_count_ = 0;
   uint8_t tx_seq_ = 0;

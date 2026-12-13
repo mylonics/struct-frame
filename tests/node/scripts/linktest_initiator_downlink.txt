@@ -1,0 +1,29 @@
+# requires: initiator
+# Link-test initiator, DOWNLINK and ECHO: the initiator counts the data (receive times from its
+# microsecond clock) and stop finishes at once with its own report.
+profile network
+node sys=1 comp=1
+runner target_sys=2 target_comp=1
+linktest_start mode=1 test_id=8 seed=21 payload_size=5 frame_count=6
+feed 10 907800020105000000210004080056a4  # LinkTestAck from 2/1
+clock_us 1000
+feed 20 90780102010b000000220000000008debad71bebc6f0  # LinkTestData from 2/1 data seq=0
+clock_us 1250
+feed 21 90780202010b0000002202000000086b6f520a6ff9e4  # LinkTestData from 2/1 data seq=2
+clock_us 1500
+feed 22 90780302010b000000220100000008232415096821e8  # LinkTestData from 2/1 data seq=1
+clock_us 1750
+feed 23 90780402010b0000002202000000086b6f520a6ffb0c  # LinkTestData from 2/1 data seq=2
+clock_us 2000
+feed 24 90780502010b00000022050000000819e40bcb0a3736  # LinkTestData from 2/1 data seq=5 corrupted
+clock_us 9000
+linktest_stop
+runner target_sys=2 target_comp=1
+linktest_start mode=2 test_id=9 seed=21 payload_size=5 frame_count=2
+feed 30 90780702010500000021000409005e0a  # LinkTestAck from 2/1
+poll 31
+clock_us 20000
+feed 32 90780802010b000000220000000009c98877c5432995  # LinkTestData from 2/1 data seq=0
+clock_us 20001
+feed 33 90780902010b0000002201000000098e459c11815c29  # LinkTestData from 2/1 data seq=1
+linktest_stop

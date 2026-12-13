@@ -1,4 +1,5 @@
-/* SystemNode (C): one endpoint of a struct-frame link, with the heartbeat service. */
+/* SystemNode (C): one endpoint of a struct-frame link, with the heartbeat service and the
+ * built-in Ping responder. */
 /*
  * The node is sans-IO, header-only and allocates nothing. It owns an accumulating_reader_t
  * (system messages delivered), the transmit sequence counter and the node's (sys_id, comp_id);
@@ -11,22 +12,32 @@
  * Application frames go to callbacks.on_frame (sf_node_feed) or are returned
  * (sf_node_push_byte); system messages go to the node's services. The heartbeat service sends
  * Heartbeat (and optionally LinkStats) every interval_ms once enabled, and tracks the
- * heartbeats of the peers it hears whether or not it sends its own. The behaviour is specified
- * in conformance section 9.5; every runtime implements it identically
- * (tests/test_node_cross_lang.py compares them).
+ * heartbeats of the peers it hears whether or not it sends its own. The Ping responder (on by
+ * default, node->respond_to_ping) answers every Ping addressed to this node with a Pong; it
+ * reads no clock. Other services (sf_link_test.h's responder, your own) plug in with
+ * sf_node_register (a handler per system message, with capability bits for the heartbeat)
+ * and sf_node_add_poller (a timer callback run by sf_node_poll after the heartbeat). The
+ * behaviour is specified in conformance sections 9.5 and 9.6; every runtime implements it
+ * identically (tests/test_node_cross_lang.py compares them).
  *
  * Storage, all provided by the caller:
  *   - the reader's internal buffer (holds a partial frame between feeds; at least the largest
  *     frame the node must receive),
  *   - the peer table (sf_peer_t[max_peers]; a new peer when it is full is counted in
  *     peers_dropped and ignored),
- *   - the sf_node_t itself, which embeds a transmit buffer of SF_NODE_TX_BUF bytes.
+ *   - the sf_node_t itself, which embeds a transmit buffer of SF_NODE_TX_BUF bytes,
+ *   - optionally a larger transmit buffer (sf_node_set_tx_buffer).
  *
  * Transmit buffer: SF_NODE_TX_BUF (default 64) fits every frame the node sends by itself
  * (Heartbeat, LinkStats) on every profile. sf_node_send and sf_node_send_system encode into
- * it and return false when the frame does not fit; define SF_NODE_TX_BUF larger before
- * including this header, or use sf_node_send_ext / sf_node_send_system_ext with a scratch
- * buffer of your own, for larger application messages or system-message tails.
+ * the node's transmit buffer and return false when the frame does not fit. For larger
+ * application messages or system-message tails (Pong echoes of padded Pings, link-test data)
+ * give the node a larger buffer with sf_node_set_tx_buffer (SF_NODE_TX_BUF_FOR_TAIL(n) bytes
+ * fit any system message with an n-byte tail on every profile), define SF_NODE_TX_BUF larger
+ * before including this header, or use sf_node_send_ext / sf_node_send_system_ext with a
+ * scratch buffer of your own. The services never send a frame that does not fit: the Ping
+ * responder then answers with an empty tail, and sf_node_tail_capacity() (the smaller of the
+ * profile's tail limit and what the buffer holds) is the max_tail they advertise.
  *
  * Minimal use:
  *   static uint8_t rx_buf[512];
@@ -79,12 +90,26 @@ extern "C" {
 #error "SF_NODE_TX_BUF must fit a LinkStats frame (52 bytes)"
 #endif
 
-/* Handlers of other system messages a node can hold (sf_node_register). */
+/* Bytes of a transmit buffer that fits any system message with a tail_size-byte tail on every
+ * profile (11 bytes of framing at most, the SYS_MSG_ID byte, and 14 fixed bytes, the most of
+ * the messages that take a tail). SF_NODE_TX_BUF_FOR_TAIL(SF_SYSTEM_FRAME_MAX_TAIL) fits all. */
+#define SF_NODE_TX_BUF_FOR_TAIL(tail_size) ((size_t)(tail_size) + 11u + 1u + 14u)
+
+/* Handlers of other system messages a node can hold (sf_node_register). The link-test
+ * responder (sf_link_test.h) uses 3. */
 #ifndef SF_NODE_MAX_HANDLERS
 #define SF_NODE_MAX_HANDLERS 4
 #endif
 #if SF_NODE_MAX_HANDLERS < 1
 #error "SF_NODE_MAX_HANDLERS must be at least 1"
+#endif
+
+/* Timer callbacks a node can hold (sf_node_add_poller). The link-test responder uses 1. */
+#ifndef SF_NODE_MAX_POLLERS
+#define SF_NODE_MAX_POLLERS 2
+#endif
+#if SF_NODE_MAX_POLLERS < 1
+#error "SF_NODE_MAX_POLLERS must be at least 1"
 #endif
 
 /* Signed a - b of two u32 values (times or counters that may have wrapped). */
@@ -169,6 +194,14 @@ typedef struct sf_node_handler {
     void* ctx;
 } sf_node_handler_t;
 
+/* Timer callback of a service, called by every sf_node_poll after the heartbeat. */
+typedef void (*sf_node_poller_fn)(void* ctx, struct sf_node* node, uint32_t now_ms);
+
+typedef struct sf_node_poller {
+    sf_node_poller_fn fn;
+    void* ctx;
+} sf_node_poller_t;
+
 /* Reader diagnostics plus the node's own counters (a snapshot). */
 typedef struct sf_node_diagnostics {
     frame_parser_diagnostics_t reader;
@@ -191,6 +224,7 @@ typedef struct sf_node {
     uint8_t comp_id;
     uint32_t wire_hash;
     uint8_t state;             /* a NodeState value, NODE_STATE_BOOT initially */
+    bool respond_to_ping;      /* the built-in Ping responder; true initially */
 
     sf_peer_t* peers;          /* in the order they were first heard */
     size_t peer_count;
@@ -210,7 +244,11 @@ typedef struct sf_node {
 
     sf_node_handler_t handlers[SF_NODE_MAX_HANDLERS];
     size_t handler_count;
+    sf_node_poller_t pollers[SF_NODE_MAX_POLLERS];
+    size_t poller_count;
 
+    uint8_t* tx_ext;           /* the caller's transmit buffer (sf_node_set_tx_buffer), or NULL */
+    size_t tx_ext_size;
     uint8_t tx[SF_NODE_TX_BUF];
 } sf_node_t;
 
@@ -238,6 +276,7 @@ static inline void sf_node_init(sf_node_t* node, const profile_config_t* config,
     node->comp_id = comp_id;
     node->wire_hash = wire_hash;
     node->state = (uint8_t)NODE_STATE_BOOT;
+    node->respond_to_ping = true;
     node->peers = peers;
     node->max_peers = peers ? max_peers : 0;
 }
@@ -277,6 +316,50 @@ static inline bool sf_node_register(sf_node_t* node, uint8_t sys_msg_id, sf_node
     node->handlers[i].fn = fn;
     node->handlers[i].ctx = ctx;
     return true;
+}
+
+/* Call fn(ctx, node, now_ms) from every sf_node_poll, after the heartbeat (in the order the
+ * pollers were added). False when SF_NODE_MAX_POLLERS are in use. */
+static inline bool sf_node_add_poller(sf_node_t* node, sf_node_poller_fn fn, void* ctx) {
+    if (fn == NULL || node->poller_count >= SF_NODE_MAX_POLLERS) return false;
+    node->pollers[node->poller_count].fn = fn;
+    node->pollers[node->poller_count].ctx = ctx;
+    node->poller_count++;
+    return true;
+}
+
+/* Encode the node's frames into buffer (size bytes, the caller's storage, which must outlive
+ * the node's use of it) instead of the embedded SF_NODE_TX_BUF bytes; NULL goes back to the
+ * embedded buffer. False (nothing changed) when size is smaller than SF_NODE_TX_BUF. */
+static inline bool sf_node_set_tx_buffer(sf_node_t* node, uint8_t* buffer, size_t size) {
+    if (buffer != NULL && size < SF_NODE_TX_BUF) return false;
+    node->tx_ext = buffer;
+    node->tx_ext_size = buffer ? size : 0;
+    return true;
+}
+
+/* The node's transmit buffer and its size. A service may place a system message's tail in it
+ * at profile_header_size(config) + 1 + the message's fixed size before sf_node_send_system. */
+static inline uint8_t* sf_node_tx_buffer(sf_node_t* node, size_t* size) {
+    if (node->tx_ext != NULL) {
+        *size = node->tx_ext_size;
+        return node->tx_ext;
+    }
+    *size = sizeof(node->tx);
+    return node->tx;
+}
+
+/* Largest tail of system message sys_msg_id the node can send: the profile's tail limit
+ * (profile_system_tail_limit), or less when the node's transmit buffer holds less. */
+static inline size_t sf_node_tail_capacity(sf_node_t* node, uint8_t sys_msg_id) {
+    message_info_t info;
+    size_t size, overhead;
+    size_t limit = profile_system_tail_limit(node->config, sys_msg_id);
+    (void)sf_node_tx_buffer(node, &size);
+    if (limit == 0 || !sf_system_frame_message_info(sys_msg_id, &info)) return 0;
+    overhead = (size_t)profile_overhead(node->config) + 1 + info.min_size;
+    if (size <= overhead) return 0;
+    return size - overhead < limit ? size - overhead : limit;
 }
 
 /* The peer heard as (sys_id, comp_id), or NULL. */
@@ -351,7 +434,9 @@ static inline bool sf_node_send_ext(sf_node_t* node, uint8_t* buffer, size_t buf
 static inline bool sf_node_send(sf_node_t* node, uint16_t msg_id, const uint8_t* payload, size_t payload_size) {
     message_info_t info;
     if (node->message_info == NULL || !node->message_info(msg_id, &info)) return false;
-    return sf_node_send_ext(node, node->tx, sizeof(node->tx), msg_id, payload, payload_size,
+    size_t size;
+    uint8_t* buffer = sf_node_tx_buffer(node, &size);
+    return sf_node_send_ext(node, buffer, size, msg_id, payload, payload_size,
                             info.base_size < payload_size ? info.base_size : payload_size,
                             info.magic1, info.magic2);
 }
@@ -368,11 +453,12 @@ static inline bool sf_node_send_system_ext(sf_node_t* node, uint8_t* buffer, siz
     return _sf_node_emit(node, buffer, len);
 }
 
-/* sf_node_send_system_ext through the node's SF_NODE_TX_BUF buffer. */
+/* sf_node_send_system_ext through the node's transmit buffer (sf_node_tx_buffer). */
 static inline bool sf_node_send_system(sf_node_t* node, uint8_t sys_msg_id, const uint8_t* fixed,
                                        size_t fixed_size, const uint8_t* tail, size_t tail_size) {
-    return sf_node_send_system_ext(node, node->tx, sizeof(node->tx), sys_msg_id, fixed, fixed_size,
-                                   tail, tail_size);
+    size_t size;
+    uint8_t* buffer = sf_node_tx_buffer(node, &size);
+    return sf_node_send_system_ext(node, buffer, size, sys_msg_id, fixed, fixed_size, tail, tail_size);
 }
 
 /* Send a Heartbeat message as given (sf_node_poll sends the node's own). */
@@ -447,6 +533,27 @@ static inline void _sf_node_on_heartbeat(sf_node_t* node, uint8_t sys_id, uint8_
     }
 }
 
+/* The built-in Ping responder: a Ping for this node is answered with a Pong echoing its time,
+ * sequence and padding (an empty tail when the padding does not fit), max_tail set to
+ * sf_node_tail_capacity(Pong). */
+static inline void _sf_node_answer_ping(sf_node_t* node, const frame_msg_info_t* frame) {
+    SfSystemPing ping;
+    SfSystemPong pong;
+    uint8_t fixed[SF_SYSTEM_PONG_MAX_SIZE];
+    size_t tail_size, limit, n;
+    const uint8_t* tail = sf_system_frame_tail(frame, &tail_size);
+    SfSystemPing_deserialize(frame->msg_data, frame->msg_len, &ping);
+    if (!sf_node_addressed_to_me(node, ping.target_sys, ping.target_comp)) return;
+    limit = sf_node_tail_capacity(node, SF_SYSTEM_PONG_MSG_ID);
+    SfSystemPong_init(&pong);
+    pong.t_send_us = ping.t_send_us;
+    pong.seq = ping.seq;
+    pong.max_tail = (uint16_t)limit;
+    n = SfSystemPong_serialize(&pong, fixed);
+    if (tail_size > limit) tail_size = 0;
+    sf_node_send_system(node, SF_SYSTEM_PONG_MSG_ID, fixed, n, tail_size ? tail : NULL, tail_size);
+}
+
 static inline void _sf_node_on_system(sf_node_t* node, const frame_msg_info_t* frame, uint32_t now_ms) {
     size_t i;
     if (frame->msg_id == SF_SYSTEM_HEARTBEAT_MSG_ID) {
@@ -468,9 +575,10 @@ static inline void _sf_node_on_system(sf_node_t* node, const frame_msg_info_t* f
                 if (node->handlers[i].fn) {
                     node->handlers[i].fn(node->handlers[i].ctx, node, frame, tail, tail_size, now_ms);
                 }
-                break;
+                return;
             }
         }
+        if (frame->msg_id == SF_SYSTEM_PING_MSG_ID && node->respond_to_ping) _sf_node_answer_ping(node, frame);
     }
 }
 
@@ -550,19 +658,8 @@ static inline void _sf_node_send_heartbeat(sf_node_t* node, uint32_t now_ms) {
     }
 }
 
-/* Run the node's timers: peer timeouts (in table order), then the heartbeat. */
-static inline void sf_node_poll(sf_node_t* node, uint32_t now_ms) {
+static inline void _sf_node_poll_heartbeat(sf_node_t* node, uint32_t now_ms) {
     const sf_heartbeat_config_t* cfg = &node->heartbeat;
-    int64_t k = (int64_t)cfg->timeout_factor;
-    size_t i;
-    for (i = 0; i < node->peer_count; i++) {
-        sf_peer_t* peer = &node->peers[i];
-        if (peer->up && peer->interval_ms != 0 &&
-            (int64_t)sf_u32_diff(now_ms, peer->last_ms) > k * (int64_t)peer->interval_ms) {
-            peer->up = false;
-            if (node->cb.on_peer_down) node->cb.on_peer_down(node->cb.ctx, peer);
-        }
-    }
     if (!cfg->enabled) return;
     if (!node->hb_started) {
         node->hb_started = true;
@@ -576,6 +673,25 @@ static inline void sf_node_poll(sf_node_t* node, uint32_t now_ms) {
         node->hb_next = now_ms + cfg->interval_ms;   /* no burst catch-up */
     } else {
         node->hb_next += cfg->interval_ms;           /* no drift */
+    }
+}
+
+/* Run the node's timers: peer timeouts (in table order), then the heartbeat, then the
+ * services' pollers. */
+static inline void sf_node_poll(sf_node_t* node, uint32_t now_ms) {
+    int64_t k = (int64_t)node->heartbeat.timeout_factor;
+    size_t i;
+    for (i = 0; i < node->peer_count; i++) {
+        sf_peer_t* peer = &node->peers[i];
+        if (peer->up && peer->interval_ms != 0 &&
+            (int64_t)sf_u32_diff(now_ms, peer->last_ms) > k * (int64_t)peer->interval_ms) {
+            peer->up = false;
+            if (node->cb.on_peer_down) node->cb.on_peer_down(node->cb.ctx, peer);
+        }
+    }
+    _sf_node_poll_heartbeat(node, now_ms);
+    for (i = 0; i < node->poller_count; i++) {
+        node->pollers[i].fn(node->pollers[i].ctx, node, now_ms);
     }
 }
 

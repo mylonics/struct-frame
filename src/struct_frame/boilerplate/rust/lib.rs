@@ -8,6 +8,8 @@ pub mod frame_profiles;
 pub mod struct_frame_sdk;
 pub mod system_frames;
 pub mod system_node;
+pub mod latency;
+pub mod link_test;
 #[allow(unused_imports, dead_code, non_camel_case_types)]
 pub mod sf_system;
 

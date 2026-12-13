@@ -2,8 +2,10 @@
  *
  * Runs an sf_node_t on the Network profile with heartbeats enabled over binary stdin/stdout,
  * using the real monotonic clock, and prints its events on stderr (one line each, the node
- * driver's "event ..." format, tests/node/README.md). Used by tests/harness/relay.py; mirrors
- * tests/harness/py/sf_node_harness.py.
+ * driver's "event ..." format, tests/node/README.md). It answers Pings and serves link tests
+ * (sf_link_test_responder_t), the Python harness's default mode; the C runtime has no
+ * initiator, so the Python harness's latency/linktest modes are rejected. Used by
+ * tests/harness/relay.py; mirrors tests/harness/py/sf_node_harness.py.
  *
  * POSIX: one thread, poll() on stdin with a 2 ms timeout. Windows: a reader thread feeds the
  * node under a critical section while the main thread polls every 2 ms. */
@@ -16,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "sf_link_test.h"
 #include "sf_node.h"
 
 #ifdef _WIN32
@@ -77,8 +80,10 @@ static void on_schema_mismatch(void* ctx, const sf_peer_t* p, uint32_t h) {
 }
 
 static uint8_t rx_buffer[2048];
+static uint8_t tx_buffer[SF_NODE_TX_BUF_FOR_TAIL(SF_SYSTEM_FRAME_MAX_TAIL)];
 static sf_peer_t peers[16];
 static sf_node_t node;
+static sf_link_test_responder_t responder;
 
 /* Milliseconds since start, wrapped to u32. */
 #ifdef _WIN32
@@ -164,8 +169,9 @@ static int run(void) {
 
 int main(int argc, char** argv) {
     sf_node_callbacks_t cb;
-    if (argc < 4) {
-        fprintf(stderr, "usage: sf_node_harness <sys> <comp> <interval_ms> [k]\n");
+    if (argc < 4 || argc > 5) {
+        fprintf(stderr, "usage: sf_node_harness <sys> <comp> <interval_ms> [k]"
+                        " (the C runtime has no latency/linktest initiator modes)\n");
         return 64;
     }
 #ifdef _WIN32
@@ -190,5 +196,7 @@ int main(int argc, char** argv) {
     node.heartbeat.interval_ms = (uint16_t)atoi(argv[3]);
     node.heartbeat.timeout_factor = argc > 4 ? (uint32_t)atoi(argv[4]) : 3;
     sf_node_set_state(&node, (uint8_t)NODE_STATE_ACTIVE);
+    sf_node_set_tx_buffer(&node, tx_buffer, sizeof tx_buffer);
+    if (!sf_link_test_responder_init(&responder, &node)) return 1;
     return run();
 }

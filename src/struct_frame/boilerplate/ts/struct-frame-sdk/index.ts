@@ -13,4 +13,5 @@ export {
   MessageCodec,
   SendOptions,
   SdkNodeOptions,
+  LatencyOptions,
 } from './struct-frame-sdk';

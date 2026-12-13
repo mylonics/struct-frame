@@ -12,10 +12,13 @@
 #include <iostream>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
 
+#include "sf_latency.hpp"
+#include "sf_link_test.hpp"
 #include "sf_node.hpp"
 
 #ifdef _WIN32
@@ -112,6 +115,29 @@ static uint64_t get(const std::map<std::string, uint64_t>& m, const char* key, u
 }
 
 static int fail_writes = 0;
+static uint64_t clock_now_us = 0;
+static uint64_t clock_us(void*) { return clock_now_us; }
+
+static void print_latency(const LatencyReport& r) {
+  line("latency %" PRIu32 " %" PRIu32 " %" PRIu32 " %" PRIu32 " %" PRIu64 " %" PRIu64 " %.3f %" PRIu64 " %" PRIu64
+       " %" PRIu64 " %.3f",
+       r.sent, r.received, r.lost, r.late, r.min_us, r.max_us, r.mean_us, r.p50_us, r.p95_us, r.p99_us, r.jitter_us);
+}
+
+static void print_done(const char* state, const LinkTestResult& res) {
+  if (!res.has_report) {
+    line("event linktest_done %s %u", state, res.status);
+    return;
+  }
+  const sf_system::LinkTestReport& r = res.report;
+  line("event linktest_done %s %u %" PRIu32 " %" PRIu32 " %" PRIu32 " %" PRIu32 " %" PRIu32 " %" PRIu64 " %" PRIu32
+       " %" PRIu32 " %" PRIu32,
+       state, res.status, static_cast<uint32_t>(r.frames_received), static_cast<uint32_t>(r.frames_corrupted),
+       static_cast<uint32_t>(r.frames_lost), static_cast<uint32_t>(r.frames_duplicate),
+       static_cast<uint32_t>(r.frames_reordered), static_cast<uint64_t>(r.bytes_received),
+       static_cast<uint32_t>(r.first_to_last_us), static_cast<uint32_t>(r.crc_failures),
+       static_cast<uint32_t>(r.sync_recoveries));
+}
 
 static bool write_cb(void*, const uint8_t* data, size_t len) {
   std::string s = fail_writes > 0 ? "blocked " : "tx ";
@@ -174,6 +200,10 @@ static void run(const Script& script, size_t first, const std::map<std::string, 
                                     static_cast<uint8_t>(get(node_args, "comp", 0)),
                                     static_cast<uint32_t>(get(node_args, "wire_hash", 0)), hb);
   node.max_peers = get(hb_args, "max_peers", 16);
+  using NodeT = decltype(node);
+  std::optional<LatencyProbe<NodeT>> probe;
+  std::optional<LinkTestResponder<NodeT>> responder;
+  std::optional<LinkTestRunner<NodeT>> runner;
 
   for (size_t i = first; i < script.size(); i++) {
     const auto& w = script[i];
@@ -203,6 +233,59 @@ static void run(const Script& script, size_t first, const std::map<std::string, 
         case 5: send_app<App5>(node, payload); break;
         default: std::fprintf(stderr, "unknown message %s\n", w[1].c_str()); std::exit(2);
       }
+    } else if (cmd == "clock_us") {
+      clock_now_us = num(w.at(1));
+    } else if (cmd == "pingresp") {
+      node.respond_to_ping = num(w.at(1)) != 0;
+    } else if (cmd == "probe") {
+      auto a = kv(w);
+      probe.reset();
+      probe.emplace(node, clock_us, nullptr, static_cast<uint8_t>(get(a, "target_sys", 0)),
+                    static_cast<uint8_t>(get(a, "target_comp", 0)), static_cast<size_t>(get(a, "padding", 0)),
+                    get(a, "timeout_us", 1000000));
+      if (!probe->ok()) {
+        std::fprintf(stderr, "padding exceeds the Ping tail limit\n");
+        std::exit(2);
+      }
+      probe->on_pong = [](void*, uint32_t seq, uint64_t rtt) { line("event pong %" PRIu32 " %" PRIu64, seq, rtt); };
+    } else if (cmd == "ping") {
+      probe.value().send();
+    } else if (cmd == "expire") {
+      probe.value().expire();
+    } else if (cmd == "latency") {
+      print_latency(probe.value().report());
+    } else if (cmd == "linktest_responder") {
+      responder.reset();
+      responder.emplace(node);
+    } else if (cmd == "runner") {
+      auto a = kv(w);
+      runner.reset();
+      runner.emplace(node, clock_us, nullptr, static_cast<uint8_t>(get(a, "target_sys", 0)),
+                     static_cast<uint8_t>(get(a, "target_comp", 0)));
+      runner->callbacks.ctx = &*runner;
+      runner->callbacks.on_ack = [](void*, uint8_t status, uint16_t max_tail) {
+        line("event linktest_ack %u %u", status, max_tail);
+      };
+      runner->callbacks.on_done = [](void* c, const LinkTestResult& res) {
+        print_done(LinkTestState_to_string(static_cast<LinkTestRunner<NodeT>*>(c)->state()), res);
+      };
+    } else if (cmd == "linktest_start") {
+      auto a = kv(w);
+      runner.value().start(static_cast<uint8_t>(get(a, "mode", 0)), static_cast<uint8_t>(get(a, "test_id", 1)),
+                           static_cast<uint32_t>(get(a, "seed", 1)), static_cast<uint16_t>(get(a, "payload_size", 64)),
+                           static_cast<uint32_t>(get(a, "frame_count", 0)),
+                           static_cast<uint32_t>(get(a, "duration_ms", 0)),
+                           static_cast<uint16_t>(get(a, "rate_hz", 0)));
+    } else if (cmd == "linktest_stop") {
+      runner.value().stop();
+    } else if (cmd == "prbs") {
+      const uint32_t n = static_cast<uint32_t>(num(w.at(4)));
+      std::vector<uint8_t> buf(n);
+      prbs(static_cast<uint32_t>(num(w.at(1))), static_cast<uint8_t>(num(w.at(2))), static_cast<uint32_t>(num(w.at(3))),
+           buf.data(), n);
+      std::string s = "prbs ";
+      append_hex(s, buf.data(), n);
+      out += s + '\n';
     } else if (cmd == "peers") {
       for (size_t j = 0; j < node.peer_count(); j++) {
         const Peer& p = node.peers()[j];

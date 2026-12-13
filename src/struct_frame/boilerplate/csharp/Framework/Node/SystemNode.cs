@@ -171,6 +171,8 @@ namespace StructFrame.Node
         // Handlers of other system messages, by SYS_MSG_ID, with the capability bits they add.
         private readonly Dictionary<ushort, (SystemMessageHandler Handler, byte Capability)> _handlers =
             new Dictionary<ushort, (SystemMessageHandler Handler, byte Capability)>();
+        // The services' timer callbacks, run by Poll after the heartbeat.
+        private readonly List<Action<uint>> _pollers = new List<Action<uint>>();
         private byte _txSeq;
         private ulong _txFrames;
         private ulong _txBytes;
@@ -229,6 +231,11 @@ namespace StructFrame.Node
         public IReadOnlyList<Peer> Peers => _peers;
         /// <summary>Capacity of the peer table.</summary>
         public int MaxPeers { get; }
+        /// <summary>
+        /// Answer Pings for this node with a Pong (conformance section 9.6; default true). The
+        /// responder reads no clock. A handler registered for Ping replaces it.
+        /// </summary>
+        public bool RespondToPing { get; set; } = true;
 
         // The node's reader, for an owner that shares it (the SDK resets it on close).
         internal AccumulatingReader Reader => _reader;
@@ -252,12 +259,18 @@ namespace StructFrame.Node
             (targetSys == 0 || targetSys == SysId) && (targetComp == 0 || targetComp == CompId);
 
         /// <summary>
-        /// Route system message <paramref name="sysMsgId"/> to <paramref name="handler"/>;
-        /// <paramref name="capability"/> is added to the heartbeat flags.
+        /// Route system message <paramref name="sysMsgId"/> to <paramref name="handler"/> (replacing
+        /// an earlier handler of that id); <paramref name="capability"/> is added to the heartbeat flags.
         /// </summary>
         public void Register(ushort sysMsgId, SystemMessageHandler handler, byte capability = 0)
         {
             _handlers[sysMsgId] = (handler, capability);
+        }
+
+        /// <summary>Call <paramref name="poller"/>(nowMs) from every <see cref="Poll"/>, after the heartbeat.</summary>
+        public void AddPoller(Action<uint> poller)
+        {
+            _pollers.Add(poller);
         }
 
         // -- transmit -------------------------------------------------------------------------
@@ -351,6 +364,20 @@ namespace StructFrame.Node
             {
                 entry.Handler(frame, message, tail, nowMs);
             }
+            else if (frame.MsgId == SfSystem.Ping.MsgId && RespondToPing)
+            {
+                AnswerPing((SfSystem.Ping)message, tail);
+            }
+        }
+
+        // Answer a Ping for this node with a Pong echoing its time, sequence and padding (an empty
+        // tail when the padding does not fit this profile's Pong).
+        private void AnswerPing(SfSystem.Ping ping, byte[] tail)
+        {
+            if (!AddressedToMe(ping.TargetSys, ping.TargetComp)) return;
+            int limit = SystemFrames.TailLimit(Config, SfSystem.Pong.MsgId);
+            var pong = new SfSystem.Pong { TSendUs = ping.TSendUs, Seq = ping.Seq, MaxTail = (ushort)limit };
+            SendSystem(pong, tail.Length <= limit ? tail : Array.Empty<byte>());
         }
 
         private Peer? Find(byte sysId, byte compId)
@@ -416,7 +443,7 @@ namespace StructFrame.Node
 
         // -- timers ---------------------------------------------------------------------------
 
-        /// <summary>Run the node's timers: peer timeouts, then the heartbeat.</summary>
+        /// <summary>Run the node's timers: peer timeouts, then the heartbeat, then the services' pollers.</summary>
         public void Poll(uint nowMs)
         {
             long k = Heartbeat.TimeoutFactor;
@@ -428,6 +455,12 @@ namespace StructFrame.Node
                     Events.OnPeerDown?.Invoke(peer);
                 }
             }
+            PollHeartbeat(nowMs);
+            foreach (Action<uint> poller in _pollers.ToArray()) poller(nowMs);
+        }
+
+        private void PollHeartbeat(uint nowMs)
+        {
             HeartbeatConfig hb = Heartbeat;
             if (!hb.Enabled) return;
             if (!_started)

@@ -366,6 +366,75 @@ namespace StructFrame.Sdk
 
         private uint NowMs() => unchecked((uint)_clock.ElapsedMilliseconds);
 
+        // The SDK's monotonic microsecond clock (TimeSpan ticks are 100 ns).
+        private ulong NowUs() => (ulong)(_clock.Elapsed.Ticks / 10);
+
+        /// <summary>
+        /// Measure round-trip times through the SDK's node with <paramref name="count"/> Pings sent
+        /// <paramref name="intervalMs"/> apart (a <see cref="LatencyProbe"/>), then wait up to
+        /// <paramref name="timeoutMs"/> for the last answers. Every node answers Pings by default
+        /// (<see cref="SystemNode.RespondToPing"/>). Pings unanswered after <paramref name="timeoutMs"/>
+        /// count as lost. While the SDK is not connected (no poll timer) this call also polls the node.
+        /// The probe replaces any Pong handler registered on the node.
+        /// </summary>
+        /// <param name="count">Pings to send.</param>
+        /// <param name="intervalMs">Milliseconds between Pings.</param>
+        /// <param name="padding">Bytes of padding in each Ping's tail (echoed in the Pong when it fits).</param>
+        /// <param name="targetSys">System id of the node that should answer (0 = any).</param>
+        /// <param name="targetComp">Component id of the node that should answer (0 = any).</param>
+        /// <param name="timeoutMs">How long a Ping may stay unanswered.</param>
+        /// <param name="ct">Cancellation token.</param>
+        /// <returns>The round-trip statistics.</returns>
+        /// <exception cref="InvalidOperationException">The SDK owns no node (<see cref="StructFrameSdkConfig.Node"/>).</exception>
+        public async Task<LatencyReport> LatencyAsync(int count = 10, int intervalMs = 100, int padding = 0,
+                                                      byte targetSys = 0, byte targetComp = 0, int timeoutMs = 1000,
+                                                      CancellationToken ct = default)
+        {
+            SystemNode node = _node ?? throw new InvalidOperationException(
+                "LatencyAsync needs an SDK that owns a node (StructFrameSdkConfig.Node)");
+            LatencyProbe probe;
+            lock (_nodeLock)
+            {
+                probe = new LatencyProbe(node, NowUs, targetSys, targetComp, padding, (ulong)Math.Max(0, timeoutMs) * 1000UL);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                // The node's write is synchronous: send from the thread pool, as SendAsync does.
+                await Task.Run(() =>
+                {
+                    lock (_nodeLock)
+                    {
+                        probe.Send();
+                    }
+                }, ct).ConfigureAwait(false);
+                if (i + 1 < count) await RunNodeForAsync(intervalMs, null, ct).ConfigureAwait(false);
+            }
+            await RunNodeForAsync(timeoutMs, () => probe.Outstanding == 0, ct).ConfigureAwait(false);
+            lock (_nodeLock)
+            {
+                probe.Expire();
+                return probe.Report();
+            }
+        }
+
+        // Wait up to ms milliseconds, or until `until` (checked with the node's lock held) is true.
+        // Polls the node itself while the poll timer is not running. Returns whether `until` held.
+        private async Task<bool> RunNodeForAsync(int ms, Func<bool>? until, CancellationToken ct)
+        {
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            while (true)
+            {
+                lock (_nodeLock)
+                {
+                    if (until != null && until()) return true;
+                    if (_pollTimer == null && _node != null) _node.Poll(NowMs());
+                }
+                long left = ms - elapsed.ElapsedMilliseconds;
+                if (left <= 0) return false;
+                await Task.Delay((int)Math.Min(2, left), ct).ConfigureAwait(false);
+            }
+        }
+
         private void PollFromTimer()
         {
             try

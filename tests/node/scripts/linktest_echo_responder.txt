@@ -1,0 +1,11 @@
+# Link-test responder, ECHO: each data frame of the session is sent back unchanged; Stop ends it.
+profile network
+node sys=2 comp=1
+linktest_responder
+feed 10 907800010115000000200000000000000000090000000600000003020000d9fa  # LinkTestStart from 1/1
+feed 20 90780101010c000000220000000003f92fd4f023146fad  # LinkTestData from 1/1 data seq=0
+feed 21 90780201010c000000220100000003f071f4a8a5af9f86  # LinkTestData from 1/1 data seq=1
+feed 22 90780301010c000000220200000003db8156ca3b313844  # LinkTestData from 1/1 data seq=2
+feed 30 90780401010c000000220300000003441d2a4cce00f72d  # LinkTestData from 1/1 data seq=3 corrupted
+feed 40 907805010102000000230333f5  # LinkTestStop from 1/1
+feed 50 90780601010c00000022040000000315ea208db324d890  # LinkTestData from 1/1 after Stop: ignored

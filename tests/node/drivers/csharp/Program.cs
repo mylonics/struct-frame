@@ -87,6 +87,35 @@ internal static class Program
 
     private static string Inv(FormattableString s) => FormattableString.Invariant(s);
 
+    // Python's "%.3f" of a non-negative finite double: the exact binary value rounded half to
+    // even (string.Format's "F3" rounds an exact tie away from zero).
+    private static string Fixed3(double value)
+    {
+        long bits = BitConverter.DoubleToInt64Bits(value);
+        int exp = (int)((bits >> 52) & 0x7FF);
+        ulong mant = (ulong)bits & 0xFFFFFFFFFFFFFUL;
+        if (exp == 0) exp = 1; else mant |= 1UL << 52;
+        int shift = 1075 - exp;                           // value = mant / 2^shift
+        ulong scaled = mant * 1000UL;                     // < 2^63
+        ulong q;
+        if (shift <= 0)
+        {
+            q = scaled << -shift;                         // integral (values here stay far below 2^64)
+        }
+        else if (shift >= 64)
+        {
+            q = 0;                                        // value * 1000 < 1/2
+        }
+        else
+        {
+            q = scaled >> shift;
+            ulong rem = scaled - (q << shift);
+            ulong half = 1UL << (shift - 1);
+            if (rem > half || (rem == half && (q & 1) == 1)) q++;
+        }
+        return Inv($"{q / 1000}.{q % 1000:D3}");
+    }
+
     private static int Main()
     {
         string text;
@@ -101,6 +130,9 @@ internal static class Program
         var hbArgs = new Dictionary<string, long>();
         SystemNode? node = null;
         int fail = 0;
+        ulong clockUs = 0;
+        LatencyProbe? probe = null;
+        LinkTestRunner? runner = null;
 
         bool Write(byte[] frame)
         {
@@ -185,6 +217,78 @@ internal static class Program
                     int id = (int)ParseNum(words[1]);
                     var entry = Table[id];
                     node.Send(new AppMessage((ushort)id, Convert.FromHexString(words[2]), entry.Magic1, entry.Magic2));
+                }
+                else if (cmd == "clock_us")
+                {
+                    clockUs = (ulong)ParseNum(words[1]);
+                }
+                else if (cmd == "pingresp")
+                {
+                    node.RespondToPing = ParseNum(words[1]) != 0;
+                }
+                else if (cmd == "probe")
+                {
+                    var a = Kv(words, 1);
+                    probe = new LatencyProbe(node, () => clockUs, (byte)Get(a, "target_sys", 0), (byte)Get(a, "target_comp", 0),
+                                             (int)Get(a, "padding", 0), (ulong)Get(a, "timeout_us", 1_000_000));
+                    probe.OnPong = (seq, rtt) => output.Add(Inv($"event pong {seq} {rtt}"));
+                }
+                else if (cmd == "ping")
+                {
+                    probe!.Send();
+                }
+                else if (cmd == "expire")
+                {
+                    probe!.Expire();
+                }
+                else if (cmd == "latency")
+                {
+                    LatencyReport r = probe!.Report();
+                    output.Add(Inv($"latency {r.Sent} {r.Received} {r.Lost} {r.Late} {r.MinUs} {r.MaxUs} ") + Fixed3(r.MeanUs) +
+                               Inv($" {r.P50Us} {r.P95Us} {r.P99Us} ") + Fixed3(r.JitterUs));
+                }
+                else if (cmd == "linktest_responder")
+                {
+                    _ = new LinkTestResponder(node);
+                }
+                else if (cmd == "runner")
+                {
+                    var a = Kv(words, 1);
+                    var created = new LinkTestRunner(node, () => clockUs, (byte)Get(a, "target_sys", 0), (byte)Get(a, "target_comp", 0));
+                    created.OnAckReceived = (status, maxTail) => output.Add(Inv($"event linktest_ack {(int)status} {maxTail}"));
+                    created.OnDone = res =>
+                    {
+                        string state = created.State.ToString().ToLowerInvariant();
+                        StructFrame.SfSystem.LinkTestReport? r = res.Report;
+                        if (r == null)
+                        {
+                            output.Add(Inv($"event linktest_done {state} {(int)res.Status}"));
+                        }
+                        else
+                        {
+                            output.Add(Inv($"event linktest_done {state} {(int)res.Status} {r.FramesReceived} ") +
+                                       Inv($"{r.FramesCorrupted} {r.FramesLost} {r.FramesDuplicate} {r.FramesReordered} ") +
+                                       Inv($"{r.BytesReceived} {r.FirstToLastUs} {r.CrcFailures} {r.SyncRecoveries}"));
+                        }
+                    };
+                    runner = created;
+                }
+                else if (cmd == "linktest_start")
+                {
+                    var a = Kv(words, 1);
+                    runner!.Start((StructFrame.SfSystem.LinkTestMode)(byte)Get(a, "mode", 0), (byte)Get(a, "test_id", 1),
+                                  (uint)Get(a, "seed", 1), (ushort)Get(a, "payload_size", 64), (uint)Get(a, "frame_count", 0),
+                                  (uint)Get(a, "duration_ms", 0), (ushort)Get(a, "rate_hz", 0));
+                }
+                else if (cmd == "linktest_stop")
+                {
+                    runner!.Stop();
+                }
+                else if (cmd == "prbs")
+                {
+                    byte[] pattern = LinkTestPrbs.Prbs((uint)ParseNum(words[1]), (byte)ParseNum(words[2]),
+                                                       (uint)ParseNum(words[3]), (int)ParseNum(words[4]));
+                    output.Add("prbs " + Hex(pattern, 0, pattern.Length));
                 }
                 else if (cmd == "peers")
                 {

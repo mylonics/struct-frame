@@ -17,7 +17,7 @@ use crate::frame_base::{FrameMsgInfo, MessageInfo, ParserDiagnostics, StructFram
 use crate::frame_profiles::{
     encode_message_crc_ext, encode_message_minimal, AccumulatingReader, MessageInfoFn, ProfileConfig,
 };
-use crate::sf_system::{self, Capability, Heartbeat, LinkStats, NodeState, PROTOCOL_VERSION};
+use crate::sf_system::{self, Capability, Heartbeat, LinkStats, NodeState, Ping, Pong, PROTOCOL_VERSION};
 use crate::system_frames;
 
 /// Signed `a - b` of two u32 values (times or counters that may have wrapped).
@@ -155,6 +155,9 @@ pub struct NodeDiagnostics {
 /// Handlers are `Send` so a node whose `NodeIo` is `Send` can move between threads.
 pub type SystemHandler<I> = Box<dyn FnMut(&mut SystemNode<I>, &FrameMsgInfo, u32) + Send>;
 
+/// Timer callback of a service: `(node, now_ms)`, run by every `poll` after the heartbeat.
+pub type SystemPoller<I> = Box<dyn FnMut(&mut SystemNode<I>, u32) + Send>;
+
 struct Registration<I: NodeIo> {
     sys_msg_id: u16,
     capability: u8,
@@ -180,6 +183,10 @@ pub struct SystemNode<I: NodeIo> {
     peers: Vec<Peer>,
     max_peers: usize,
     handlers: Vec<Registration<I>>,
+    pollers: Vec<Option<SystemPoller<I>>>,
+    /// Answer Pings for this node with Pongs (conformance § 9.6; on by default). A handler
+    /// registered for `Ping` replaces the built-in responder.
+    pub respond_to_ping: bool,
     tx_buf: Vec<u8>,
     tx_seq: u8,
     tx_frames: u32,
@@ -212,6 +219,8 @@ impl<I: NodeIo> SystemNode<I> {
             peers: Vec::new(),
             max_peers: settings.max_peers,
             handlers: Vec::new(),
+            pollers: Vec::new(),
+            respond_to_ping: true,
             tx_buf: Vec::new(),
             tx_seq: 0,
             tx_frames: 0,
@@ -265,6 +274,17 @@ impl<I: NodeIo> SystemNode<I> {
     pub fn register(&mut self, sys_msg_id: u16, capability: u8, handler: SystemHandler<I>) {
         self.handlers.retain(|r| r.sys_msg_id != sys_msg_id);
         self.handlers.push(Registration { sys_msg_id, capability, handler: Some(handler) });
+    }
+
+    /// Call `poller(node, now_ms)` from every `poll`, after the heartbeat (in the order the
+    /// pollers were added).
+    pub fn add_poller(&mut self, poller: SystemPoller<I>) {
+        self.pollers.push(Some(poller));
+    }
+
+    /// The profile this node runs on.
+    pub fn config(&self) -> &ProfileConfig {
+        &self.config
     }
 
     // -- transmit -------------------------------------------------------------------------
@@ -359,6 +379,11 @@ impl<I: NodeIo> SystemNode<I> {
             }
         } else if sf_system::get_message_info(frame.msg_id).is_some() {
             let Some(i) = self.handlers.iter().position(|r| r.sys_msg_id == frame.msg_id) else {
+                if frame.msg_id == Ping::MSG_ID && self.respond_to_ping {
+                    if let Some((ping, tail)) = system_frames::decode::<Ping>(frame) {
+                        self.answer_ping(&ping, &tail);
+                    }
+                }
                 return;
             };
             // The handler gets the node mutably, so it is taken out while it runs.
@@ -369,6 +394,18 @@ impl<I: NodeIo> SystemNode<I> {
                 }
             }
         }
+    }
+
+    /// Answer a Ping for this node with a Pong echoing its time, sequence and padding (an
+    /// empty tail when the padding does not fit this profile's Pong).
+    fn answer_ping(&mut self, ping: &Ping, tail: &[u8]) {
+        if !self.addressed_to_me(ping.target_sys, ping.target_comp) {
+            return;
+        }
+        let limit = system_frames::tail_limit(&self.config, Pong::MSG_ID);
+        let pong = Pong { t_send_us: ping.t_send_us, seq: ping.seq, max_tail: limit as u16 };
+        let tail: &[u8] = if tail.len() <= limit { tail } else { &[] };
+        self.send_system(&pong, tail);
     }
 
     fn find(&self, key: (u8, u8)) -> Option<usize> {
@@ -423,7 +460,7 @@ impl<I: NodeIo> SystemNode<I> {
 
     // -- timers ---------------------------------------------------------------------------
 
-    /// Run the node's timers: peer timeouts, then the heartbeat.
+    /// Run the node's timers: peer timeouts, then the heartbeat, then the services' pollers.
     pub fn poll(&mut self, now_ms: u32) {
         let k = self.heartbeat.timeout_factor as i64;
         for peer in self.peers.iter_mut() {
@@ -435,6 +472,19 @@ impl<I: NodeIo> SystemNode<I> {
                 self.io.on_peer_down(peer);
             }
         }
+        self.poll_heartbeat(now_ms);
+        // A poller gets the node mutably, so it is taken out while it runs; pollers added
+        // meanwhile first run at the next poll.
+        let count = self.pollers.len();
+        for i in 0..count {
+            if let Some(mut poller) = self.pollers[i].take() {
+                poller(self, now_ms);
+                self.pollers[i] = Some(poller);
+            }
+        }
+    }
+
+    fn poll_heartbeat(&mut self, now_ms: u32) {
         let hb = self.heartbeat;
         if !hb.enabled {
             return;

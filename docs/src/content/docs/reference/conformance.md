@@ -449,3 +449,75 @@ never times out. Then the poll runs the heartbeat schedule above.
 
 `tests/node/` replays the same scripts through every runtime's node and compares the
 transcripts (`tests/test_node_cross_lang.py`).
+
+### 9.6 Latency (Ping/Pong)
+
+**Responder.** A node answers a `Ping` whose `(target_sys, target_comp)` addresses it (0 is a
+wildcard in each field) with a `Pong` carrying the Ping's `t_send_us` and `seq` unchanged,
+`max_tail` = the profile's tail limit for `Pong` (§ 9.1), and the Ping's tail when it fits that
+limit, else an empty tail. The responder reads no clock. It is on by default.
+
+**Probe.** An initiator sends Pings with `seq` counting from 0 (u32) and `t_send_us` from its
+own microsecond clock, and records each as outstanding before writing it. A Pong whose `seq`
+is outstanding gives `rtt = now − t_send_us` (never below 0); a Pong for any other `seq`
+counts as *late*. With a non-zero target, Pongs from other nodes are ignored. Pings outstanding
+longer than the timeout count as *lost* when the probe expires them. The report is computed
+over the round-trip times:
+
+- `min`, `max`, `mean` (arithmetic);
+- `p50`, `p95`, `p99` by nearest rank: sort ascending, take index `ceil(p/100 × n) − 1`;
+- `jitter`: the mean of `|rtt[i] − rtt[i−1]|` over the received Pings in `seq` order (0 with
+  fewer than two).
+
+### 9.7 Link tests
+
+**Pattern.** Data frame `seq` of a session carries `prbs(seed, test_id, seq, payload_size)`:
+
+```
+splitmix32(x): x = x + 0x9E3779B9; x ^= x >> 16; x *= 0x85EBCA6B; x ^= x >> 13;
+               x *= 0xC2B2AE35; x ^= x >> 16                     (all mod 2^32)
+x = splitmix32(splitmix32(seed ^ test_id) ^ seq), or 0x9E3779B9 if that is 0
+byte i:        x ^= x << 13; x ^= x >> 17; x ^= x << 5; output x & 0xFF   (mod 2^32)
+```
+
+`prbs(1, 2, 3, 8)` is `5E DD 6F C3 59 98 A6 37`; `tests/test_link_test.py` pins more.
+
+**Session.**
+
+1. The initiator sends `LinkTestStart`. The responder answers `LinkTestAck` with `max_tail` =
+   its tail limit for `LinkTestData`, and `status`: `BUSY` if another session runs (an
+   identical repeat of the running session's Start from the same node is acked `OK`),
+   `UNSUPPORTED` for an unknown mode, `TOO_LARGE` if `payload_size` exceeds `max_tail`, else
+   `OK`, which starts the session. Starts for another node are ignored.
+2. Data frames are `LinkTestData{seq from 0, test_id}` with the pattern as their tail. The
+   sending side (initiator in `UPLINK` and `ECHO`, responder in `DOWNLINK`) sends from its
+   poll, paced so frame `n` is due at `start + n × 1000 / rate_hz` ms (`rate_hz` 0: as fast as
+   the link accepts, at most 32 frames per poll), until `frame_count` frames or `duration_ms`
+   have passed (0 = unlimited). A frame the link refuses is retried, never skipped. In `ECHO`
+   the responder sends each data frame of the session back unchanged.
+3. `LinkTestStop{test_id}` ends the session. In `UPLINK` the responder answers with its
+   `LinkTestReport` (and resends it if the Stop is repeated); in the other modes the initiator
+   computes the report itself. A responder ends a session on its own after
+   `duration_ms + 2000` ms without data.
+
+**Counting**, on the receiving side, for each data frame of the session (matching `test_id`
+and sender), with `highest` starting at −1 and a window of the 256 sequence numbers ending at
+`highest`:
+
+1. A tail different from the pattern: `corrupted += 1`; nothing else changes.
+2. `seq > highest`: `missing += seq − highest − 1`, mark `seq`, `highest = seq`.
+3. Inside the window and not marked: `reordered += 1`, `missing −= 1`, mark it.
+4. Inside the window and marked, or older than the window: `duplicate += 1`; stop.
+5. After 2 or 3: `received += 1`, `bytes_received +=` the frame's size on the wire, and the
+   receive time is recorded (first and last; `first_to_last_us` is their difference). A
+   responder uses its millisecond time × 1000.
+
+At the end, `lost = missing`, plus `frame_count − (highest + 1)` when `frame_count` was set and
+larger; `crc_failures` and `sync_recoveries` are the receiver's diagnostics since the session
+started. Throughput is `bytes_received × 10⁶ / first_to_last_us` B/s (frames/s likewise;
+goodput uses `frames_received × payload_size`). An integrity run passes when nothing was
+corrupted, lost or duplicated.
+
+`tests/node/` checks these rules in every runtime with scripted sessions, and
+`tests/test_relay_harness.py` runs every initiator against the Python and C responders through
+a faulty relay.

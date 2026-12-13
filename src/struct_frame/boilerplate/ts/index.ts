@@ -104,3 +104,21 @@ export * as sfSystem from './sf-system.structframe';
 // SystemNode - a link endpoint with the heartbeat service (conformance section 9.5)
 export type { NodeEvents, NodeDiagnostics, SystemHandler, SystemNodeOptions } from './system-node';
 export { SystemNode, Peer, HeartbeatConfig, u32Diff } from './system-node';
+
+// Latency probe - round-trip times with Ping/Pong (conformance section 9.6)
+export type { ClockUs, LatencyReport, LatencyProbeOptions } from './latency';
+export { LatencyProbe, summarize as summarizeLatency, percentile, formatLatencyReport } from './latency';
+
+// Link tests - throughput and integrity sessions (conformance section 9.7)
+export type { LinkTestState, LinkTestStartOptions } from './link-test';
+export {
+    prbs,
+    splitmix32,
+    LinkTestCounter,
+    LinkTestResponder,
+    LinkTestRunner,
+    LinkTestResult,
+    LINK_TEST_WINDOW,
+    LINK_TEST_MAX_BURST,
+    LINK_TEST_IDLE_GRACE_MS,
+} from './link-test';

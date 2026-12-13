@@ -192,3 +192,47 @@ def test_async_sdks_exchange_heartbeats(pkg):
     ups, seqs = asyncio.run(run())
     assert ups == [1]
     assert seqs == [i & 0xFF for i in range(len(seqs))] and len(seqs) >= 2
+
+
+def test_sync_sdk_latency(pkg):
+    ta, tb = _loopback_pair(pkg)
+    a, b = _sdk(pkg, ta, 1), _sdk(pkg, tb, 2)
+    with a, b:
+        report = a.latency(count=5, interval_ms=5, padding=8, target=(2, 1))
+    assert (report.sent, report.received, report.lost) == (5, 5, 0)
+    assert report.min_us >= 0 and report.max_us < 1_000_000
+
+
+def test_async_sdk_latency(pkg):
+    class ALoop(pkg.BaseAsyncTransport):
+        def __init__(self):
+            super().__init__()
+            self.peer = None
+
+        async def connect(self):
+            pass
+
+        async def disconnect(self):
+            pass
+
+        async def send(self, data):
+            if self.peer:
+                self.peer._handle_data(bytes(data))
+            return len(data)
+
+    async def run():
+        ta, tb = ALoop(), ALoop()
+        ta.peer, tb.peer = tb, ta
+        mk = lambda t, s: pkg.AsyncSdk(pkg.AsyncConfig(
+            transport=t, profile=pkg.fp.PROFILE_NETWORK_CONFIG, get_message_info=pkg.hello.get_message_info,
+            node=pkg.NodeConfig(sys_id=s, comp_id=1, poll_interval=0.005)))
+        a, b = mk(ta, 1), mk(tb, 2)
+        await a.connect()
+        await b.connect()
+        report = await a.latency(count=4, interval_ms=5, target=(2, 1))
+        await a.disconnect()
+        await b.disconnect()
+        return report
+
+    report = asyncio.run(run())
+    assert (report.sent, report.received, report.lost) == (4, 4, 0)

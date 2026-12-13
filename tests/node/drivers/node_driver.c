@@ -3,12 +3,15 @@
  * The script and transcript formats are specified in tests/node/README.md; every language's
  * driver must print the same transcript for the same script (tests/test_node_cross_lang.py).
  * With the argument `push_byte` the node is fed byte by byte (sf_node_push_byte) instead of
- * through sf_node_feed; the transcript must not change. */
+ * through sf_node_feed; the transcript must not change. The C runtime has responders only: the
+ * initiator commands (probe, ping, expire, latency, runner, linktest_start, linktest_stop) are
+ * rejected, and the scripts that use them start with `# requires: initiator`. */
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "sf_link_test.h"
 #include "sf_node.h"
 
 /* Application messages: id -> (size, magic1, magic2), as in tests/fuzz/corpus.py. */
@@ -229,6 +232,10 @@ int main(int argc, char** argv) {
     settings_defaults(&hb_args);
 
     static uint8_t rx_buffer[2048];
+    /* Fits every system message the profile can carry, as in the Python reference. */
+    static uint8_t tx_buffer[SF_NODE_TX_BUF_FOR_TAIL(SF_SYSTEM_FRAME_MAX_TAIL)];
+    static sf_link_test_responder_t responder;
+    bool responder_on = false;
     sf_peer_t* peers = NULL;
     sf_node_t* node = NULL;
     sf_node_callbacks_t cb = sf_node_callbacks_empty();
@@ -291,6 +298,7 @@ int main(int argc, char** argv) {
             node->heartbeat.node_type = (uint8_t)hb_args.node_type;
             node->heartbeat.stats_every = (uint32_t)hb_args.stats_every;
             node->heartbeat.timeout_factor = (uint32_t)hb_args.k;
+            sf_node_set_tx_buffer(node, tx_buffer, sizeof tx_buffer);
         }
         if (!strcmp(cmd, "state")) {
             if (nargs < 1) die("state needs a value", NULL);
@@ -329,6 +337,30 @@ int main(int argc, char** argv) {
                 uint8_t frame[512];
                 sf_node_send_ext(node, frame, sizeof frame, id, bytes, len, len, info.magic1, info.magic2);
             }
+        } else if (!strcmp(cmd, "clock_us")) {
+            if (nargs < 1) die("clock_us needs a value", NULL);
+            (void)num(args[0]);   /* only the initiators read it */
+        } else if (!strcmp(cmd, "pingresp")) {
+            if (nargs < 1) die("pingresp needs 0 or 1", NULL);
+            node->respond_to_ping = num(args[0]) != 0;
+        } else if (!strcmp(cmd, "linktest_responder")) {
+            if (responder_on) die("linktest_responder given twice", NULL);
+            if (!sf_link_test_responder_init(&responder, node)) die("no free handler slots", NULL);
+            responder_on = true;
+        } else if (!strcmp(cmd, "prbs")) {
+            if (nargs < 4) die("prbs needs seed test_id seq n", NULL);
+            size_t len = (size_t)num(args[3]);
+            uint8_t* pattern = (uint8_t*)malloc(len ? len : 1);
+            if (!pattern) die("out of memory", NULL);
+            sf_prbs((uint32_t)num(args[0]), (uint32_t)num(args[1]), (uint32_t)num(args[2]), pattern, len);
+            printf("prbs ");
+            print_hex(pattern, len);
+            printf("\n");
+            free(pattern);
+        } else if (!strcmp(cmd, "probe") || !strcmp(cmd, "ping") || !strcmp(cmd, "expire") ||
+                   !strcmp(cmd, "latency") || !strcmp(cmd, "runner") || !strcmp(cmd, "linktest_start") ||
+                   !strcmp(cmd, "linktest_stop")) {
+            die("the C runtime has no initiator:", cmd);
         } else if (!strcmp(cmd, "peers")) {
             for (size_t i = 0; i < node->peer_count; i++) {
                 const sf_peer_t* p = &node->peers[i];

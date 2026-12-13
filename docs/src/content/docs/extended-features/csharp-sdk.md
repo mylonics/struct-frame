@@ -392,6 +392,19 @@ counter. Node events run on the receive thread or the timer with the node's lock
 them short and do not wait on a send inside them. `NodeDiagnostics` adds the node's rx/tx and
 peer counters to the reader's.
 
+Every node answers Pings (`Node.RespondToPing`, on by default). With a node, `LatencyAsync`
+measures round-trip times: it sends `count` Pings `intervalMs` apart through a `LatencyProbe`,
+waits up to `timeoutMs` for the last Pongs and returns a `LatencyReport` (sent, received, lost,
+late, min/max/mean, p50/p95/p99 and jitter, in microseconds). For link tests, create a
+`LinkTestResponder(sdk.Node)` on the serving side and drive a `LinkTestRunner` on the other; both
+are sans-IO classes in `StructFrame.Node` that run inside the SDK's node (lock the node through
+the SDK's calls, as above).
+
+```csharp no-compile
+LatencyReport r = await sdk.LatencyAsync(count: 20, intervalMs: 10, padding: 16, targetSys: 2, targetComp: 1);
+Console.WriteLine($"p50 {r.P50Us} us, p99 {r.P99Us} us, lost {r.Lost}");
+```
+
 ## .NET Platform Support
 
 The generated `StructFrame.csproj` targets `net10.0`, and .NET 11 and later apps consume that build as is. To build for other frameworks, pass `-p:TargetFrameworks=net11.0` (plural: NuGet restore ignores a global `TargetFramework`, so `-p:TargetFramework` fails with NETSDK1005), or set `TargetFramework` or `TargetFrameworks` (for example `net10.0;net11.0`) in a `Directory.Build.props` in the consuming repository. Only `net10.0` is built and tested.

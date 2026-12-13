@@ -18,7 +18,7 @@
 import type { FrameMsgInfo } from './frame-base';
 import { AccumulatingReader, encodeMessage } from './frame-profiles';
 import type { FrameProfileConfig, GetMessageInfo, ParserDiagnostics } from './frame-profiles';
-import { decodeSystemMessage, encodeSystemMessage, systemMessageClass } from './system-frames';
+import { decodeSystemMessage, encodeSystemMessage, systemMessageClass, tailLimit } from './system-frames';
 import type { SystemMessage } from './system-frames';
 import type { MessageBase } from './struct-base';
 import * as sf from './sf-system.structframe';
@@ -87,7 +87,8 @@ export interface NodeDiagnostics extends ParserDiagnostics {
 
 /**
  * Handler of a system message other than Heartbeat and LinkStats (see SystemNode.register).
- * A `capability` property is added to the heartbeat flags.
+ * A `capability` property (or the capability given to register) is added to the heartbeat
+ * flags.
  */
 export interface SystemHandler {
     (frame: FrameMsgInfo, message: SystemMessage, tail: Uint8Array, nowMs: number): void;
@@ -132,8 +133,13 @@ export class SystemNode {
     private startMs = 0;
     private hbCounter = 0;
     private hbNext = 0;
-    // Handlers of other system messages, by SYS_MSG_ID.
+    // Handlers of other system messages, by SYS_MSG_ID, their capability bits, and the
+    // services' timer callbacks.
     private readonly handlers = new Map<number, SystemHandler>();
+    private readonly handlerCapabilities = new Map<number, number>();
+    private readonly pollers: Array<(nowMs: number) => void> = [];
+    /** The built-in Ping responder (conformance section 9.6); it reads no clock. */
+    respondToPing = true;
 
     constructor(
         config: FrameProfileConfig,
@@ -158,7 +164,9 @@ export class SystemNode {
     get capabilities(): number {
         let caps = 0;
         if (this.heartbeat.statsEvery > 0) caps |= sf.Capability.LinkStats;
-        for (const handler of this.handlers.values()) caps |= handler.capability ?? 0;
+        for (const [sysMsgId, handler] of this.handlers) {
+            caps |= (this.handlerCapabilities.get(sysMsgId) ?? 0) | (handler.capability ?? 0);
+        }
         return caps;
     }
 
@@ -168,9 +176,19 @@ export class SystemNode {
             (targetComp === 0 || targetComp === this.compId);
     }
 
-    /** Route system message `sysMsgId` to `handler(frame, message, tail, nowMs)`. */
-    register(sysMsgId: number, handler: SystemHandler): void {
+    /**
+     * Route system message `sysMsgId` to `handler(frame, message, tail, nowMs)` (replacing an
+     * earlier handler of that id). `capability` (or a `capability` property on the handler) is
+     * added to the heartbeat flags.
+     */
+    register(sysMsgId: number, handler: SystemHandler, capability = 0): void {
         this.handlers.set(sysMsgId, handler);
+        this.handlerCapabilities.set(sysMsgId, capability);
+    }
+
+    /** Call `poller(nowMs)` from every poll, after the heartbeat. */
+    addPoller(poller: (nowMs: number) => void): void {
+        this.pollers.push(poller);
     }
 
     // -- transmit -------------------------------------------------------------------------
@@ -239,8 +257,24 @@ export class SystemNode {
                 this.events.onLinkStats?.(peer, message as sf.LinkStats);
             }
         } else {
-            this.handlers.get(frame.msgId)?.(frame, message, tail, nowMs);
+            const handler = this.handlers.get(frame.msgId);
+            if (handler !== undefined) {
+                handler(frame, message, tail, nowMs);
+            } else if (frame.msgId === sf.Ping._msgid && this.respondToPing) {
+                this.answerPing(message as sf.Ping, tail);
+            }
         }
+    }
+
+    /**
+     * Answer a Ping for this node with a Pong echoing its time, sequence and padding (an empty
+     * tail when the padding does not fit this profile's Pong).
+     */
+    private answerPing(ping: sf.Ping, tail: Uint8Array): void {
+        if (!this.addressedToMe(ping.targetSys, ping.targetComp)) return;
+        const limit = tailLimit(this.config, sf.Pong._msgid);
+        this.sendSystem(new sf.Pong({ tSendUs: ping.tSendUs, seq: ping.seq, maxTail: limit }),
+            tail.length <= limit ? tail : new Uint8Array(0));
     }
 
     private find(sysId: number, compId: number): Peer | undefined {
@@ -298,17 +332,22 @@ export class SystemNode {
 
     // -- timers ---------------------------------------------------------------------------
 
-    /** Run the node's timers: peer timeouts, then the heartbeat. */
+    /** Run the node's timers: peer timeouts, then the heartbeat, then the services. */
     poll(nowMs: number): void {
         nowMs = nowMs >>> 0;
-        const hb = this.heartbeat;
-        const k = hb.timeoutFactor;
+        const k = this.heartbeat.timeoutFactor;
         for (const peer of this.peers) {
             if (peer.up && peer.intervalMs && u32Diff(nowMs, peer.lastMs) > k * peer.intervalMs) {
                 peer.up = false;
                 this.events.onPeerDown?.(peer);
             }
         }
+        this.pollHeartbeat(nowMs);
+        for (const poller of [...this.pollers]) poller(nowMs);
+    }
+
+    private pollHeartbeat(nowMs: number): void {
+        const hb = this.heartbeat;
         if (!hb.enabled) return;
         if (!this.started) {
             this.started = true;

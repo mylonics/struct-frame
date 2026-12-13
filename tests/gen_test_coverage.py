@@ -145,13 +145,13 @@ _SDK_COUNT_CLAIMS: list[dict] = [
         "display": "TypeScript test_sdk.ts assert assertions",
         "path": "tests/ts/test_sdk.ts",
         "pattern": r"assert\(",
-        "expected": 43,
+        "expected": 47,
     },
     {
         "display": "JavaScript test_sdk.js assert assertions",
         "path": "tests/js/test_sdk.js",
         "pattern": r"assert\(",
-        "expected": 43,
+        "expected": 47,
     },
     {
         "display": "C# TestSdkSubscribe.cs Assert assertions",

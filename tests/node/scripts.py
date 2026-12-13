@@ -19,6 +19,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src" / "struct_frame" / "boilerplate" / "py"))
 
 import frame_profiles as fp  # noqa: E402
+import link_test as lt  # noqa: E402
 import sf_system as sf  # noqa: E402
 import system_frames  # noqa: E402
 
@@ -61,6 +62,28 @@ class Script:
                                "serialize": lambda self: payload})()
         frame = fp.encode_message(self.config, msg, seq=seq, sys_id=sys_id, comp_id=comp_id)
         return self.add(f"feed {now} {frame.hex()}  # application message {msg_id} seq={seq}")
+
+    def msg(self, now: int, message, tail: bytes = b"", seq: int = 0, sys_id: int = 2,
+            comp_id: int = 1, note: str = "") -> "Script":
+        """Feed any system message from a peer."""
+        frame = system_frames.encode(self.config, message, tail=tail, seq=seq, sys_id=sys_id,
+                                     comp_id=comp_id)
+        return self.add(f"feed {now} {frame.hex()}  # {type(message).__name__} from {sys_id}/{comp_id}"
+                        f"{' ' + note if note else ''}")
+
+    def data(self, now: int, seed: int, test_id: int, data_seq: int, size: int, corrupt: bool = False,
+             **kw) -> "Script":
+        """Feed a LinkTestData frame (``seq=`` in ``kw`` is the frame's header sequence)."""
+        tail = bytearray(lt.prbs(seed, test_id, data_seq, size))
+        if corrupt:
+            tail[0] ^= 0xFF
+        kw.setdefault("note", f"data seq={data_seq}{' corrupted' if corrupt else ''}")
+        return self.msg(now, sf.LinkTestData(seq=data_seq, test_id=test_id), bytes(tail), **kw)
+
+    def requires(self, feature: str) -> "Script":
+        """Mark the script as needing a feature only some runtimes have (C has no initiators)."""
+        self.lines.insert(0, f"# requires: {feature}")
+        return self
 
     def text(self) -> str:
         return "\n".join(self.lines) + "\n"
@@ -262,9 +285,229 @@ Frames split across feeds, and several frames in one feed.""")
     return s
 
 
+def ping_responder():
+    s = Script("network", """
+Ping responder (on by default, reads no clock): a Ping for this node (or for any node) is
+answered with a Pong echoing its time, sequence and padding, and max_tail set to this
+profile's Pong tail limit. A Ping for another node is ignored; with the responder off nothing
+is answered.""")
+    s.add("node sys=3 comp=4")
+    s.msg(10, sf.Ping(t_send_us=123456789012, seq=7, target_sys=0, target_comp=0), b"abc", seq=0)
+    s.msg(20, sf.Ping(t_send_us=5, seq=8, target_sys=3, target_comp=4), bytes(range(40)), seq=1)
+    s.msg(30, sf.Ping(t_send_us=6, seq=9, target_sys=3, target_comp=0), seq=2)
+    s.msg(40, sf.Ping(t_send_us=7, seq=10, target_sys=9, target_comp=0), seq=3, note="for node 9")
+    s.msg(50, sf.Ping(t_send_us=8, seq=11, target_sys=3, target_comp=5), seq=4, note="for 3/5")
+    s.add("pingresp 0")
+    s.msg(60, sf.Ping(t_send_us=9, seq=12), seq=5, note="responder off")
+    s.add("pingresp 1")
+    s.add("writefail 1")
+    s.msg(70, sf.Ping(t_send_us=10, seq=13), seq=6, note="answer refused by the link")
+    s.msg(80, sf.Ping(t_send_us=11, seq=14), seq=7)
+    return s
+
+
+def ping_ipc():
+    s = Script("ipc", """
+Ping on a profile without a length field: no padding travels, the Pong says max_tail 0.""")
+    s.add("node sys=1 comp=1")
+    s.msg(10, sf.Ping(t_send_us=99, seq=1))
+    return s
+
+
+def latency_probe():
+    s = Script("network", """
+Latency probe: Pings carry the probe's microsecond clock; each Pong gives rtt = now - t_send_us.
+A Pong for a sequence number never sent, counted already or expired is late; an unanswered
+Ping past timeout_us is lost at expire. Pongs from a node other than the target are ignored.
+Report: nearest-rank percentiles, mean, jitter = mean |rtt[i] - rtt[i-1]| in sequence order.""")
+    s.requires("initiator")
+    s.add("node sys=1 comp=1")
+    s.add("probe target_sys=2 target_comp=1 padding=4 timeout_us=50000")
+    times = [1000, 2000, 3000, 4000, 5000, 6000]
+    rtts = [300, 250, 400, 0, 1200, 275]          # seq 3 is never answered
+    for seq, t in enumerate(times):
+        s.add(f"clock_us {t}").add("ping")
+    for seq, (t, rtt) in enumerate(zip(times, rtts)):
+        if seq == 3:
+            continue
+        s.add(f"clock_us {t + rtt}")
+        s.msg(10 + seq, sf.Pong(t_send_us=t, seq=seq, max_tail=1024), bytes(range(4)), seq=seq)
+    s.msg(30, sf.Pong(t_send_us=1000, seq=0), seq=10, note="a duplicate: late")
+    s.msg(31, sf.Pong(t_send_us=1, seq=77), seq=11, note="never sent: late")
+    s.msg(32, sf.Pong(t_send_us=2000, seq=1), sys_id=5, seq=12, note="from another node: ignored")
+    s.add("clock_us 60000").add("expire")
+    s.add("clock_us 61000")
+    s.msg(40, sf.Pong(t_send_us=4000, seq=3), seq=13, note="after it expired: late")
+    s.add("latency")
+    return s
+
+
+def latency_wrap():
+    s = Script("network", """
+Latency statistics on even and odd counts, and a single answer (jitter 0).""")
+    s.requires("initiator")
+    s.add("node sys=1 comp=1")
+    s.add("probe")
+    s.add("clock_us 10").add("ping").add("clock_us 1010")
+    s.msg(1, sf.Pong(t_send_us=10, seq=0))
+    s.add("latency")
+    for seq, rtt in enumerate([7, 3, 9, 1, 5, 11, 13, 2], start=1):
+        s.add(f"clock_us {seq * 100}").add("ping").add(f"clock_us {seq * 100 + rtt}")
+        s.msg(2 + seq, sf.Pong(t_send_us=seq * 100, seq=seq), seq=seq)
+    s.add("latency")
+    return s
+
+
+def linktest_uplink_responder():
+    s = Script("network", """
+Link-test responder, UPLINK: the initiator sends; the responder counts with the exact algorithm
+(received, lost, duplicate, reordered, corrupted, 256-number window: a frame older than the
+window counts as a duplicate) and answers Stop with a LinkTestReport. A repeated Stop resends
+the report. Only the session's peer and test id count.""")
+    s.add("node sys=2 comp=1")
+    s.add("linktest_responder")
+    seed, tid, size = 0x1234, 5, 16
+    s.msg(100, sf.LinkTestStart(frame_count=400, seed=seed, payload_size=size, test_id=tid, mode=0), sys_id=1)
+    t = 110
+    for seq in (0, 1, 2, 4):
+        s.data(t, seed, tid, seq, size, sys_id=1, seq=seq); t += 1
+    s.data(t, seed, tid, 4, size, sys_id=1, seq=5); t += 1            # duplicate
+    s.data(t, seed, tid, 3, size, sys_id=1, seq=6); t += 1            # reordered
+    s.data(t, seed, tid, 5, size, corrupt=True, sys_id=1, seq=7); t += 1
+    s.data(t, seed, tid, 300, size, sys_id=1, seq=8); t += 1          # 295 missing
+    s.data(t, seed, tid, 40, size, sys_id=1, seq=9); t += 1           # older than the window
+    s.data(t, seed, tid, 45, size, sys_id=1, seq=10); t += 1          # inside it: reordered
+    s.data(t, seed, tid, 44, size, sys_id=1, seq=11); t += 1          # at the window edge: duplicate
+    s.data(t, seed, 9, 301, size, sys_id=1, seq=12, ); t += 1         # another test id: ignored
+    s.data(t, seed, tid, 302, size, sys_id=7, seq=13); t += 1         # another node: ignored
+    s.msg(t, sf.LinkTestStop(test_id=tid), sys_id=1, seq=14); t += 1
+    s.msg(t, sf.LinkTestStop(test_id=tid), sys_id=1, seq=15, note="repeated: the report again")
+    return s
+
+
+def linktest_start_answers():
+    s = Script("standard", """
+LinkTestStart answers: TOO_LARGE for a payload above this profile's LinkTestData tail limit
+(Standard: 255 - 1 - 5 = 249), UNSUPPORTED for an unknown mode, BUSY while a session runs (a
+repeat of the same Start is re-acked OK), and a Start for another node is ignored. A session
+the initiator abandons ends after duration_ms + 2 s without data.""")
+    s.add("node sys=2 comp=1")
+    s.add("linktest_responder")
+    s.msg(10, sf.LinkTestStart(payload_size=250, test_id=1, mode=0))
+    s.msg(20, sf.LinkTestStart(payload_size=249, test_id=2, mode=3))
+    s.msg(30, sf.LinkTestStart(payload_size=249, test_id=3, mode=0, duration_ms=500))
+    s.msg(40, sf.LinkTestStart(payload_size=249, test_id=3, mode=0, duration_ms=500), note="repeat")
+    s.msg(50, sf.LinkTestStart(payload_size=8, test_id=4, mode=0))
+    s.msg(60, sf.LinkTestStart(payload_size=8, test_id=6, mode=0, target_sys=9), note="for node 9")
+    s.add("poll 2530")                       # 2500 after the last activity: still running
+    s.msg(2540, sf.LinkTestStart(payload_size=8, test_id=5, mode=0), note="still busy")
+    s.add("poll 5100")                       # > 500 + 2000 idle: the session ended
+    s.msg(5110, sf.LinkTestStart(payload_size=8, test_id=7, mode=0))
+    return s
+
+
+def linktest_downlink_responder():
+    s = Script("network", """
+Link-test responder, DOWNLINK: the responder sends the data from poll, paced at rate_hz, up to
+frame_count; a frame the link refuses is retried on the next poll, never skipped. Stop ends the
+session without a report (the initiator counted). Unpaced (rate 0) it sends at most 32 frames
+per poll.""")
+    s.add("node sys=2 comp=1")
+    s.add("linktest_responder")
+    s.msg(100, sf.LinkTestStart(frame_count=5, seed=3, payload_size=4, rate_hz=100, test_id=1, mode=1), sys_id=1)
+    for t in (100, 105, 110, 125, 129):
+        s.add(f"poll {t}")
+    s.add("writefail 1").add("poll 130").add("poll 131").add("poll 200").add("poll 300")
+    s.msg(310, sf.LinkTestStop(test_id=1), sys_id=1, seq=1)
+    s.msg(320, sf.LinkTestStart(frame_count=40, seed=3, payload_size=1, test_id=2, mode=1), sys_id=1, seq=2)
+    s.add("poll 320").add("poll 321").add("poll 322")
+    return s
+
+
+def linktest_echo_responder():
+    s = Script("network", """
+Link-test responder, ECHO: each data frame of the session is sent back unchanged; Stop ends it.""")
+    s.add("node sys=2 comp=1")
+    s.add("linktest_responder")
+    s.msg(10, sf.LinkTestStart(seed=9, payload_size=6, test_id=3, mode=2), sys_id=1)
+    for seq in range(3):
+        s.data(20 + seq, 9, 3, seq, 6, sys_id=1, seq=seq + 1)
+    s.data(30, 9, 3, 3, 6, corrupt=True, sys_id=1, seq=4)
+    s.msg(40, sf.LinkTestStop(test_id=3), sys_id=1, seq=5)
+    s.data(50, 9, 3, 4, 6, sys_id=1, seq=6, note="after Stop: ignored")
+    return s
+
+
+def linktest_initiator_uplink():
+    s = Script("network", """
+Link-test initiator, UPLINK: start sends LinkTestStart; after an OK ack the node's poll sends
+the data; stop sends LinkTestStop and the result arrives with the responder's report.""")
+    s.requires("initiator")
+    s.add("node sys=1 comp=1")
+    s.add("runner target_sys=2 target_comp=1")
+    s.add("linktest_start mode=0 test_id=4 seed=11 payload_size=3 frame_count=3 rate_hz=0")
+    s.add("poll 5")                                          # no ack yet: nothing sent
+    s.msg(10, sf.LinkTestAck(max_tail=1024, test_id=4, status=0))
+    s.add("poll 11").add("poll 12").add("linktest_stop")
+    s.msg(20, sf.LinkTestReport(bytes_received=60, frames_received=3, first_to_last_us=2000, test_id=4),
+          sys_id=5, note="from another node: ignored")
+    s.msg(30, sf.LinkTestReport(bytes_received=60, frames_received=3, first_to_last_us=2000, test_id=4), seq=1)
+    return s
+
+
+def linktest_initiator_failed():
+    s = Script("network", """
+Link-test initiator: a non-OK ack fails the session.""")
+    s.requires("initiator")
+    s.add("node sys=1 comp=1")
+    s.add("runner")
+    s.add("linktest_start mode=1 test_id=2 payload_size=2000")
+    s.msg(10, sf.LinkTestAck(max_tail=1024, test_id=1, status=0), note="other test id: ignored")
+    s.msg(11, sf.LinkTestAck(max_tail=1024, test_id=2, status=2), seq=1)
+    return s
+
+
+def linktest_initiator_downlink():
+    s = Script("network", """
+Link-test initiator, DOWNLINK and ECHO: the initiator counts the data (receive times from its
+microsecond clock) and stop finishes at once with its own report.""")
+    s.requires("initiator")
+    s.add("node sys=1 comp=1")
+    s.add("runner target_sys=2 target_comp=1")
+    s.add("linktest_start mode=1 test_id=8 seed=21 payload_size=5 frame_count=6")
+    s.msg(10, sf.LinkTestAck(max_tail=1024, test_id=8, status=0))
+    for i, seq in enumerate((0, 2, 1, 2, 5)):
+        s.add(f"clock_us {1000 + 250 * i}")
+        s.data(20 + i, 21, 8, seq, 5, seq=1 + i, corrupt=(i == 4))
+    s.add("clock_us 9000").add("linktest_stop")
+    s.add("runner target_sys=2 target_comp=1")
+    s.add("linktest_start mode=2 test_id=9 seed=21 payload_size=5 frame_count=2")
+    s.msg(30, sf.LinkTestAck(max_tail=1024, test_id=9, status=0), seq=7)
+    s.add("poll 31")
+    for seq in range(2):
+        s.add(f"clock_us {20000 + seq}")
+        s.data(32 + seq, 21, 9, seq, 5, seq=8 + seq)
+    s.add("linktest_stop")
+    return s
+
+
+def prbs_vectors():
+    s = Script("standard", """
+PRBS known answers (tests/test_link_test.py pins the same values).""")
+    for args in ((0, 0, 0, 16), (1, 2, 3, 8), (0xFFFFFFFF, 255, 0xFFFFFFFF, 12), (0x9E3779B9, 0, 0, 4),
+                 (12345, 7, 1000, 33)):
+        s.add("prbs " + " ".join(str(a) for a in args))
+    return s
+
+
 SCENARIOS = {f.__name__: f for f in (cadence, timeout_boundary, restarts, wraps, state_and_schema,
                                      link_stats, full_table, write_failure, no_ids, ipc,
-                                     shared_sequence, corrupted, chunked)}
+                                     shared_sequence, corrupted, chunked, ping_responder, ping_ipc,
+                                     latency_probe, latency_wrap, linktest_uplink_responder,
+                                     linktest_start_answers, linktest_downlink_responder,
+                                     linktest_echo_responder, linktest_initiator_uplink,
+                                     linktest_initiator_failed, linktest_initiator_downlink,
+                                     prbs_vectors)}
 
 
 def scripts() -> dict:

@@ -12,6 +12,7 @@ import {
   encodeMessage,
 } from '../frame-profiles';
 import { NodeEvents, SystemNode, SystemNodeOptions } from '../system-node';
+import { ClockUs, LatencyProbe, LatencyReport, usToBigInt } from '../latency';
 
 /**
  * Message handler callback type
@@ -47,6 +48,16 @@ export interface SdkNodeOptions extends SystemNodeOptions {
   pollIntervalMs?: number;
   /** Millisecond clock for feed/poll (default: performance.now() since the SDK was created). */
   clock?: () => number;
+}
+
+/** Options of StructFrameSdk.latency. */
+export interface LatencyOptions {
+  /** [sys, comp] of the node that should answer; [0, 0] (the default) lets any node answer. */
+  target?: readonly [number, number];
+  /** A Ping unanswered this long is lost (default 1000 ms). */
+  timeoutMs?: number;
+  /** Microsecond clock of the round trips (default: performance.now() x 1000). */
+  clockUs?: ClockUs;
 }
 
 /**
@@ -144,6 +155,38 @@ export class StructFrameSdk {
   /** The SDK's SystemNode (peers, events, state, diagnostics), when configured with `node`. */
   get node(): SystemNode | undefined {
     return this._node;
+  }
+
+  /**
+   * Measure round-trip times with Ping/Pong (conformance section 9.6) through the SDK's node:
+   * send `count` Pings `intervalMs` apart, each with `padding` bytes of tail, wait for the
+   * answers (at most `options.timeoutMs` after the last Ping) and return the LatencyReport.
+   * Every node answers Pings by default (SystemNode.respondToPing). Needs a connected SDK
+   * with a node; run one measurement at a time. Pings the link refuses are not sent and not
+   * counted.
+   */
+  async latency(count = 10, intervalMs = 10, padding = 0, options: LatencyOptions = {}): Promise<LatencyReport> {
+    const node = this._node;
+    if (!node) throw new Error('latency() needs an SDK with a node (StructFrameSdkConfig.node)');
+    const timeoutMs = options.timeoutMs ?? 1000;
+    const clockUs = options.clockUs ?? (() => Math.floor(performance.now() * 1000));
+    const probe = new LatencyProbe(node, clockUs, {
+      target: options.target, padding, timeoutUs: Math.round(timeoutMs * 1000),
+    });
+    const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+    for (let i = 0; i < count; i++) {
+      probe.send();
+      if (i + 1 < count) await sleep(intervalMs);
+    }
+    // Wait for the answers; a Ping still out timeoutMs after the last one is lost.
+    const lastUs = usToBigInt(clockUs());
+    const timeoutUs = BigInt(Math.round(timeoutMs * 1000));
+    const end = performance.now() + timeoutMs + 50;   // in case clockUs does not advance
+    while (probe.outstanding > 0 && usToBigInt(clockUs()) - lastUs <= timeoutUs && performance.now() < end) {
+      await sleep(Math.max(1, Math.min(intervalMs, 5)));
+    }
+    probe.expire();
+    return probe.report();
   }
 
   /**

@@ -322,6 +322,35 @@ async function testNodeWriteRefusedWhenDisconnected() {
   assert('node: a refused send uses no sequence number', frame.sequence === 0);
 }
 
+async function testNodeLatency() {
+  const ta = new LoopbackTransport();
+  const tb = new LoopbackTransport();
+  ta.peer = tb;
+  tb.peer = ta;
+  const a = makeNodeSdk(ta, 1, () => 0, []);
+  const b = makeNodeSdk(tb, 2, () => 0, []);
+  await a.connect();
+  await b.connect();
+  // 100 us per frame a has sent: a Ping's round trip spans exactly its own frame.
+  const clockUs = () => 100 * ta.sentData.length;
+  const r = await a.latency(5, 1, 8, { target: [2, 1], clockUs });
+  assert('latency: every Ping answered', r.sent === 5 && r.received === 5 && r.lost === 0 && r.late === 0);
+  assert('latency: round trips from the given microsecond clock',
+    r.minUs === 100 && r.maxUs === 100 && r.p50Us === 100 && r.meanUs === 100 && r.jitterUs === 0);
+  const other = await a.latency(2, 1, 0, { target: [9, 1], timeoutMs: 20 });
+  assert('latency: Pings for an absent node are lost after the timeout',
+    other.sent === 2 && other.received === 0 && other.lost === 2);
+  let rejected = false;
+  try {
+    await makeSdk(new MockTransport()).latency(1);
+  } catch {
+    rejected = true;
+  }
+  assert('latency: an SDK without a node rejects', rejected);
+  await a.disconnect();
+  await b.disconnect();
+}
+
 // =============================================================================
 // Main
 // =============================================================================
@@ -344,6 +373,7 @@ testSendRaw()
   .then(testSendOptionsWithoutNode)
   .then(testNodeHeartbeatPair)
   .then(testNodeWriteRefusedWhenDisconnected)
+  .then(testNodeLatency)
   .then(() => {
     console.log();
     console.log('========================================');

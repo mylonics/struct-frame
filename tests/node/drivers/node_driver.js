@@ -41,6 +41,15 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 const unhex = (s) => new Uint8Array(Buffer.from(s, 'hex'));
 const hash = (h) => '0x' + (h >>> 0).toString(16).padStart(8, '0');
 
+// The `event linktest_done ...` line of a finished session (shared with the relay harness).
+function linktestDone(runner, res) {
+  const r = res.report;
+  if (r === null) return `event linktest_done ${runner.state} ${res.status}`;
+  return `event linktest_done ${runner.state} ${res.status} ${r.framesReceived} ${r.framesCorrupted} ` +
+    `${r.framesLost} ${r.framesDuplicate} ${r.framesReordered} ${r.bytesReceived} ${r.firstToLastUs} ` +
+    `${r.crcFailures} ${r.syncRecoveries}`;
+}
+
 function main() {
   const out = [];
   let profile = 'standard';
@@ -48,6 +57,9 @@ function main() {
   let hbArgs = null;
   let node = null;
   let fail = 0;
+  let clock = 0n;
+  let probe = null;
+  let runner = null;
 
   const write = (frame) => {
     if (fail > 0) {
@@ -107,6 +119,42 @@ function main() {
         fail = num(args[0]);
       } else if (cmd === 'send') {
         node.send(appMessage(num(args[0]), unhex(args[1])));
+      } else if (cmd === 'clock_us') {
+        clock = BigInt(args[0]);
+      } else if (cmd === 'pingresp') {
+        node.respondToPing = Boolean(num(args[0]));
+      } else if (cmd === 'probe') {
+        const a = kv(args);
+        probe = new sf.LatencyProbe(node, () => clock, {
+          target: [a.target_sys ?? 0, a.target_comp ?? 0], padding: a.padding ?? 0,
+          timeoutUs: a.timeout_us ?? 1000000,
+        });
+        probe.onPong = (seq, rtt) => out.push(`event pong ${seq} ${rtt}`);
+      } else if (cmd === 'ping') {
+        probe.send();
+      } else if (cmd === 'expire') {
+        probe.expire();
+      } else if (cmd === 'latency') {
+        out.push(sf.formatLatencyReport(probe.report()));
+      } else if (cmd === 'linktest_responder') {
+        new sf.LinkTestResponder(node);
+      } else if (cmd === 'runner') {
+        const a = kv(args);
+        const r = new sf.LinkTestRunner(node, () => clock, [a.target_sys ?? 0, a.target_comp ?? 0]);
+        r.onAck = (status, maxTail) => out.push(`event linktest_ack ${status} ${maxTail}`);
+        r.onDone = (res) => out.push(linktestDone(r, res));
+        runner = r;
+      } else if (cmd === 'linktest_start') {
+        const a = kv(args);
+        runner.start(a.mode ?? 0, {
+          testId: a.test_id ?? 1, seed: a.seed ?? 1, payloadSize: a.payload_size ?? 64,
+          frameCount: a.frame_count ?? 0, durationMs: a.duration_ms ?? 0, rateHz: a.rate_hz ?? 0,
+        });
+      } else if (cmd === 'linktest_stop') {
+        runner.stop();
+      } else if (cmd === 'prbs') {
+        const [seed, testId, seq, n] = args.map(num);
+        out.push(`prbs ${hex(sf.prbs(seed, testId, seq, n))}`);
       } else if (cmd === 'peers') {
         for (const p of node.peers) {
           out.push(`peer ${p.sysId} ${p.compId} ${p.up ? 1 : 0} ${p.counter} ${p.uptimeMs} ` +

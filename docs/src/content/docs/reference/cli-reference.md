@@ -191,6 +191,59 @@ struct-frame migrate *.sf --check                      # exit 1 if a file still 
 
 Compiling a file in the old syntax fails with an error that points to `struct-frame migrate`. See [Migrating from the old syntax](/basic-usage/message-definitions/#migrating-from-the-old-syntax) for the full mapping.
 
+## Link Test
+
+```bash
+struct-frame link-test {latency,throughput,integrity,serve,monitor} URL [options]
+```
+
+Measures a live link to any struct-frame node (see
+[Latency and Link Tests](/struct-frame/extended-features/link-tests/)). The command is itself a
+node: it answers Pings and, for `serve`, link tests.
+
+| URL | Link |
+|---|---|
+| `serial://COM3?baud=115200`, `serial:///dev/ttyUSB0` | a serial port (needs `pyserial`: `pip install struct-frame[serial]`) |
+| `tcp://HOST:PORT` | a TCP client |
+| `tcp-listen://HOST:PORT` | a TCP server; `serve` and `monitor` take one client after another |
+| `udp://HOST:PORT` | UDP to a host |
+| `udp-listen://HOST:PORT` | UDP bound to a port, answering the last sender |
+| `ws://HOST:PORT/PATH` | a WebSocket client (needs `websocket-client`) |
+| `ws-listen://HOST:PORT` | a WebSocket server (needs `websockets`) |
+| `stdio:` | stdin/stdout (reports then go to stderr; `--json` is refused) |
+
+Common options: `--profile` (default `network`), `--sys`/`--comp` (this node's ids; 1/1, or
+2/1 for `serve`), `--heartbeat-ms` (send heartbeats; default off), `--json`,
+`--connect-timeout`. `latency`, `throughput` and `integrity` also take `--target-sys`/
+`--target-comp` (default any node) and `--wait-peer SECONDS` (wait for the target's heartbeat
+first).
+
+| Command | Options | Thresholds |
+|---|---|---|
+| `latency` | `--count 10`, `--interval-ms 100`, `--padding 0`, `--timeout-ms 1000` | `--max-loss` (fraction 0–1), `--max-p99-us` |
+| `throughput` | `--mode uplink\|downlink\|echo` (uplink), `--frames 1000`, `--payload 64`, `--duration-ms`, `--rate-hz`, `--seed`, `--test-id` | `--max-loss`, `--min-throughput` (bytes/s) |
+| `integrity` | as `throughput`, mode `echo` by default | fails unless every frame arrived intact and once; also `--max-loss`, `--min-throughput` |
+| `serve` | `--duration` (default until the link closes) | — |
+| `monitor` | `--duration`; prints `peer_up`, `peer_down`, `restart`, `state_change`, `schema_mismatch` and `link_stats` lines | — |
+
+**Exit status:** `0` passed, `1` a threshold failed, `2` an error, or the other end never
+answered (no Pong at all, or no answer to the link-test Start).
+
+**JSON output** (`--json`): one object on stdout. Common keys: `schema` (currently `1`; bumped
+on incompatible changes), `command`, `url`, `profile`, `passed`, and `checks` (each threshold
+given, mapped to whether it passed).
+
+- `latency`: `result` with `sent`, `received`, `lost`, `late`, `min_us`, `max_us`, `mean_us`,
+  `p50_us`, `p95_us`, `p99_us`, `jitter_us`; and `loss` (lost / sent).
+- `throughput`, `integrity`: `mode`, `status` (the responder's `LinkTestStatus`, `-1` for no
+  answer), `result` (null when the session did not run) with `bytes_received`,
+  `frames_received`, `frames_corrupted`, `frames_lost`, `frames_duplicate`,
+  `frames_reordered`, `first_to_last_us`, `crc_failures`, `sync_recoveries`; and
+  `frames_per_s`, `bytes_per_s`, `goodput_bytes_per_s`, `loss`.
+- `monitor`: `peers`, a list of `{sys, comp, up, state, lost, wire_hash}`.
+
+`tests/test_link_cli.py` checks this schema.
+
 ## Generated Files
 
 Every language also receives `.structframe.hash` (in the hash directory) and `.structframe-manifest.json`.

@@ -310,6 +310,17 @@ loop {
 - **Without the SDK:** `system_node::SystemNode` also works on its own. Call
   `SystemNode::new(config, get_message_info, io, settings)`, then `feed` and `poll`.
 
+**Latency and link tests.** Every node answers Pings (`respond_to_ping`, on by default). The
+sans-IO services in `latency` and `link_test` work on the SDK's node too; there is no SDK
+helper. Create them on `sdk.node_mut().unwrap()`. Pass a microsecond clock, for example
+`LatencyProbe::new(node, move || start.elapsed().as_micros() as u64, LatencyProbeConfig::default())`,
+`LinkTestRunner::new(node, clock_us, (2, 1))` or `LinkTestResponder::new(node)` (which advertises
+`LINK_TEST`). They register handlers and a poller on the node, so `sdk.inject_data_at` delivers
+the replies and `sdk.poll` drives the senders. The value you keep is a cloneable handle that
+shares the session's state. Its sending methods take the node: `probe.send(node)`,
+`runner.start(node, LinkTestParams { mode, frame_count, ..Default::default() })` and
+`runner.stop(node)`. Read the results with `probe.report()` and `runner.result()`.
+
 ## Build Integration
 
 Add a `build.rs` to regenerate Rust code whenever the proto file changes:

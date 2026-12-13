@@ -1,0 +1,43 @@
+# requires: initiator
+# Latency statistics on even and odd counts, and a single answer (jitter 0).
+profile network
+node sys=1 comp=1
+probe
+clock_us 10
+ping
+clock_us 1010
+feed 1 90780002010f000000110a000000000000000000000000007eaa  # Pong from 2/1
+latency
+clock_us 100
+ping
+clock_us 107
+feed 3 90780102010f000000116400000000000000010000000000da6a  # Pong from 2/1
+clock_us 200
+ping
+clock_us 203
+feed 4 90780202010f00000011c80000000000000002000000000040ca  # Pong from 2/1
+clock_us 300
+ping
+clock_us 309
+feed 5 90780302010f000000112c01000000000000030000000000a739  # Pong from 2/1
+clock_us 400
+ping
+clock_us 401
+feed 6 90780402010f0000001190010000000000000400000000000d99  # Pong from 2/1
+clock_us 500
+ping
+clock_us 505
+feed 7 90780502010f00000011f40100000000000005000000000073f9  # Pong from 2/1
+clock_us 600
+ping
+clock_us 611
+feed 8 90780602010f000000115802000000000000060000000000da68  # Pong from 2/1
+clock_us 700
+ping
+clock_us 713
+feed 9 90780702010f00000011bc0200000000000007000000000040c8  # Pong from 2/1
+clock_us 800
+ping
+clock_us 802
+feed 10 90780802010f000000112003000000000000080000000000a737  # Pong from 2/1
+latency

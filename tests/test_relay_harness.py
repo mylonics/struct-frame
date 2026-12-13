@@ -166,3 +166,61 @@ def test_peers_stay_up_through_a_faulty_link(built, a, b):
             down = [line for line in relay.lines(side) if "peer_down" in line]
             assert not down, f"{side}: {down}"
         assert min(relay.forwarded.values()) > 5
+
+
+# ---- latency and link tests through the relay (plan F1/F2) -------------------------------------
+
+# Initiators exist in the host languages; every one runs against the Python and C responders.
+INITIATORS = ["py", "cpp", "js", "rust", "csharp"]
+RESPONDERS = ["py", "c"]
+INIT_PAIRS = [(i, r) for i in INITIATORS for r in RESPONDERS]
+
+
+def _session(built, initiator: str, responder: str, args: List[str], seed: int = 1,
+             faults: dict = None) -> str:
+    """Run an initiator harness (sys 1) against a responder harness (sys 2) through the relay
+    and return the initiator's result line."""
+    cmd_a = built(initiator) + ["1", "1", str(INTERVAL), str(K)] + args
+    cmd_b = built(responder) + ["2", "1", str(INTERVAL), str(K)]
+    with Relay(cmd_a, cmd_b, seed=seed) as relay:
+        for side in "ab":
+            for name, value in (faults or {}).items():
+                setattr(relay.faults[side], name, value)
+        word = "latency " if args[0] == "latency" else "event linktest_done"
+        ok = relay.wait_for("a", word, 40)
+        lines = relay.lines("a")
+        assert ok, f"{initiator}->{responder}: no result\n a: {lines}\n b: {relay.lines('b')}"
+        return next(line for line in lines if line.startswith(word))
+
+
+@pytest.mark.parametrize("initiator,responder", INIT_PAIRS)
+def test_latency_through_the_relay(built, initiator, responder):
+    line = _session(built, initiator, responder, ["latency", "20", "2", "1", "16"])
+    sent, received, lost, late = (int(x) for x in line.split()[1:5])
+    assert (sent, received, lost, late) == (20, 20, 0, 0), line
+    p50 = int(line.split()[8])
+    assert 0 < p50 < 1_000_000, line
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2], ids=["uplink", "downlink", "echo"])
+@pytest.mark.parametrize("initiator,responder", INIT_PAIRS)
+def test_link_test_through_the_relay(built, initiator, responder, mode):
+    line = _session(built, initiator, responder, ["linktest", str(mode), "200", "32", "2", "1"])
+    words = line.split()
+    assert words[2] == "done" and words[3] == "0", line
+    received, corrupted, lost, duplicate = (int(x) for x in words[4:8])
+    assert (received, corrupted, lost, duplicate) == (200, 0, 0, 0), line
+
+
+@pytest.mark.parametrize("initiator,responder", [("py", "py"), ("py", "c")])
+def test_link_test_counts_a_faulty_link(built, initiator, responder):
+    """Dropped, duplicated and reordered frames: every frame sent is accounted for exactly
+    once as received or lost (UPLINK, so only the data direction matters; corruption on the
+    link is caught by the CRC and shows as loss)."""
+    line = _session(built, initiator, responder, ["linktest", "0", "300", "16", "2", "1"], seed=5,
+                    faults={"drop": 0.05, "duplicate": 0.05, "reorder": 0.05})
+    words = line.split()
+    assert words[2] == "done", line
+    received, corrupted, lost, duplicate, reordered = (int(x) for x in words[4:9])
+    assert received + lost == 300 and corrupted == 0, line
+    assert duplicate > 0 or reordered > 0 or lost > 0, line

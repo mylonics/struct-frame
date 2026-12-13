@@ -973,7 +973,15 @@ def test_cli_reference_documents_only_real_flags():
     import sys as _sys
     _sys.path.insert(0, str(SRC_DIR))
     from struct_frame.schema.cli import build_fmt_parser, build_migrate_parser
-    for sub in (build_fmt_parser(), build_migrate_parser()):
+    from struct_frame.link_cli import build_link_parser
+    import argparse as _argparse
+    parsers = [build_fmt_parser(), build_migrate_parser()]
+    link = build_link_parser()
+    parsers.append(link)
+    for action in link._actions:
+        if isinstance(action, _argparse._SubParsersAction):
+            parsers.extend(action.choices.values())
+    for sub in parsers:
         documented -= {o for a in sub._actions for o in a.option_strings}
     unknown = sorted(documented - _with_snake_spellings(_argparse_flags()))
     assert not unknown, f"cli-reference.md documents flags that do not exist: {unknown}"

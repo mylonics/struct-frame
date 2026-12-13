@@ -24,9 +24,11 @@ from .transport import ITransport, SendResult
 try:
     from ..frame_profiles import ProfileConfig, MessageInfo, AccumulatingReader, encode_message, _msg_id_of
     from ..system_node import HeartbeatConfig, SystemNode
+    from ..link_session import LinkSession
 except ImportError:  # pragma: no cover - SDK used as a top-level package
     from frame_profiles import ProfileConfig, MessageInfo, AccumulatingReader, encode_message, _msg_id_of
     from system_node import HeartbeatConfig, SystemNode
+    from link_session import LinkSession
 
 
 # Callback that returns message metadata (size, magic numbers) for a message ID.
@@ -178,6 +180,17 @@ class StructFrameSdk:
             written = 0
         self._last_write = (len(frame), written)
         return written == len(frame)
+
+    def link_session(self) -> LinkSession:
+        """A LinkSession on the SDK's node (the SDK's threads do the I/O and polling)."""
+        if self.node is None:
+            raise RuntimeError("latency and link tests need an SDK that owns a node (config.node)")
+        return LinkSession(self.node, time.sleep, lock=self._lock, poll=self._poll_thread is None)
+
+    def latency(self, count: int = 10, interval_ms: int = 100, padding: int = 0, target=(0, 0),
+                timeout_ms: int = 1000):
+        """Measure round-trip times with ``count`` Pings (a LatencyReport)."""
+        return self.link_session().latency(count, interval_ms, padding, target, timeout_ms)
 
     @property
     def diagnostics(self):

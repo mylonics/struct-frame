@@ -5,6 +5,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.StructFrameSdk = void 0;
 const frame_profiles_1 = require("../frame-profiles");
 const system_node_1 = require("../system-node");
+const latency_1 = require("../latency");
 /**
  * Main SDK Client
  */
@@ -60,6 +61,39 @@ class StructFrameSdk {
     /** The SDK's SystemNode (peers, events, state, diagnostics), when configured with `node`. */
     get node() {
         return this._node;
+    }
+    /**
+     * Measure round-trip times with Ping/Pong (conformance section 9.6) through the SDK's node:
+     * send `count` Pings `intervalMs` apart, each with `padding` bytes of tail, wait for the
+     * answers (at most `options.timeoutMs` after the last Ping) and return the LatencyReport.
+     * Every node answers Pings by default (SystemNode.respondToPing). Needs a connected SDK
+     * with a node; run one measurement at a time. Pings the link refuses are not sent and not
+     * counted.
+     */
+    async latency(count = 10, intervalMs = 10, padding = 0, options = {}) {
+        const node = this._node;
+        if (!node)
+            throw new Error('latency() needs an SDK with a node (StructFrameSdkConfig.node)');
+        const timeoutMs = options.timeoutMs ?? 1000;
+        const clockUs = options.clockUs ?? (() => Math.floor(performance.now() * 1000));
+        const probe = new latency_1.LatencyProbe(node, clockUs, {
+            target: options.target, padding, timeoutUs: Math.round(timeoutMs * 1000),
+        });
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        for (let i = 0; i < count; i++) {
+            probe.send();
+            if (i + 1 < count)
+                await sleep(intervalMs);
+        }
+        // Wait for the answers; a Ping still out timeoutMs after the last one is lost.
+        const lastUs = (0, latency_1.usToBigInt)(clockUs());
+        const timeoutUs = BigInt(Math.round(timeoutMs * 1000));
+        const end = performance.now() + timeoutMs + 50; // in case clockUs does not advance
+        while (probe.outstanding > 0 && (0, latency_1.usToBigInt)(clockUs()) - lastUs <= timeoutUs && performance.now() < end) {
+            await sleep(Math.max(1, Math.min(intervalMs, 5)));
+        }
+        probe.expire();
+        return probe.report();
     }
     /**
      * Receive-side diagnostics (a snapshot). With a node this is the node's diagnostics

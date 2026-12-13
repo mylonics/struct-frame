@@ -1,0 +1,17 @@
+# Ping responder (on by default, reads no clock): a Ping for this node (or for any node) is
+# answered with a Pong echoing its time, sequence and padding, and max_tail set to this
+# profile's Pong tail limit. A Ping for another node is ignored; with the responder off nothing
+# is answered.
+profile network
+node sys=3 comp=4
+feed 10 90780002011200000010141a99be1c00000007000000000061626361a7  # Ping from 2/1
+feed 20 907801020137000000100500000000000000080000000304000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627d9b5  # Ping from 2/1
+feed 30 90780202010f000000100600000000000000090000000300a4fd  # Ping from 2/1
+feed 40 90780302010f0000001007000000000000000a0000000900ad45  # Ping from 2/1 for node 9
+feed 50 90780402010f0000001008000000000000000b0000000305af6c  # Ping from 2/1 for 3/5
+pingresp 0
+feed 60 90780502010f0000001009000000000000000c0000000000aa81  # Ping from 2/1 responder off
+pingresp 1
+writefail 1
+feed 70 90780602010f000000100a000000000000000d0000000000adb1  # Ping from 2/1 answer refused by the link
+feed 80 90780702010f000000100b000000000000000e0000000000b0e1  # Ping from 2/1

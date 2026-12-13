@@ -1,0 +1,4 @@
+# Ping on a profile without a length field: no padding travels, the Pong says max_tail 0.
+profile ipc
+node sys=1 comp=1
+feed 10 00106300000000000000010000000000  # Ping from 2/1

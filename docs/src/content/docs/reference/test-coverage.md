@@ -240,6 +240,21 @@ The sans-IO link endpoint and its heartbeat service; see conformance § 9.5 and 
 | Shared transmit/receive sequence, write failure, profiles without ids, IPC, corrupted and split frames | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Scripts `shared_sequence`, `write_failure`, `no_ids`, `ipc`, `corrupted`, `chunked` |
 | Real processes through a faulty relay (drop, duplicate, reorder, delay, corrupt, blackhole, restart) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `tests/test_relay_harness.py` with `tests/harness/relay.py`; each language's harness against Python's and its own |
 
+### 3.6 Latency and Link Tests
+
+Ping/Pong latency and link-test sessions; see conformance § 9.6-9.7 and the Latency and Link Tests page.
+
+| Feature | C | C++ | Python | TS | JS | C# | Rust | Notes |
+|--------|--------|--------|--------|--------|--------|--------|--------|--------|
+| Ping responder (echoed padding, max_tail, addressing, off switch) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Node scripts `ping_responder`, `ping_ipc` |
+| Latency probe (percentiles, mean, jitter, loss, late) | N/A | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Scripts `latency_probe`, `latency_wrap`; `tests/test_link_test.py` |
+| PRBS known answers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Script `prbs_vectors`; `tests/test_link_test.py` (independent spec copy) |
+| Link-test responder: UPLINK counting and report, DOWNLINK pacing and retry, ECHO, BUSY/TOO_LARGE/UNSUPPORTED, idle end | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Scripts `linktest_*_responder`, `linktest_start_answers` |
+| Link-test initiator (all modes, failed start) | N/A | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Scripts `linktest_initiator_*` |
+| Exact counting incl. the 256-number window edge | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Script `linktest_uplink_responder`; Hypothesis property in `tests/test_link_test.py` |
+| Initiators against the Python and C responders through the relay | N/A | ✅ | ✅ | N/A | ✅ | ✅ | ✅ | `test_latency_through_the_relay`, `test_link_test_through_the_relay`, `test_link_test_counts_a_faulty_link` |
+| `struct-frame link-test` CLI (stdio, TCP, UDP, WebSocket, serial PTY, JSON schema, exit codes, wheel) | N/A | N/A | ✅ | N/A | N/A | N/A | N/A | `tests/test_link_cli.py` (the PTY test runs on Linux) |
+
 ---
 
 ## 4. Cross-Language Compatibility Matrix
@@ -368,9 +383,9 @@ All 42 scenarios below (the 33 uniform scenarios, 4 package-corruption scenarios
 > **Closed.** `StructFrameSdk` subscribe/dispatch is now tested with mock transports in six languages:
 > - **C++** -- `tests/cpp/test_sdk_subscribe.cpp` (17 `run_test` registrations)
 > - **Python** -- `tests/py/test_sdk.py` (8 test functions, 32 `run_test` assertions)
-> - **TypeScript** -- `tests/ts/test_sdk.ts` (10 test functions, 43 `assert` assertions)
+> - **TypeScript** -- `tests/ts/test_sdk.ts` (11 test functions, 47 `assert` assertions)
 > - **C#** -- `tests/csharp/TestSdkSubscribe.cs` (32 `Assert` assertions)
-> - **JavaScript** -- `tests/js/test_sdk.js` (10 test functions, 43 `assert` assertions)
+> - **JavaScript** -- `tests/js/test_sdk.js` (11 test functions, 47 `assert` assertions)
 > - **Rust** -- `tests/rust/src/main.rs` `test_sdk_subscribe` runner (5 test blocks, 13 `expect!` assertions)
 >
 > **Lifecycle parity (handler isolation).** Python, TypeScript, and JavaScript `test_sdk.*` each add a `throwing handler does not stop siblings` regression (the SDK isolates every handler in try/catch), matching the C# `TestThrowingHandlerDoesNotStopSiblings` lifecycle test. `StrictOrdering` (FIFO send-queue) and persistent/transient subscriber coexistence remain C#-only SDK features, so they have no cross-language port.

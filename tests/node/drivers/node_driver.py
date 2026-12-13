@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src" / "struct_frame" / "boilerplate" / "py"))
 
 import frame_profiles as fp  # noqa: E402
+import latency  # noqa: E402
+import link_test as lt  # noqa: E402
 import system_node as sn  # noqa: E402
 
 # Application messages: id -> (size, magic1, magic2), as in tests/fuzz/corpus.py.
@@ -52,6 +54,8 @@ def main():
     hb_args = {}
     node = None
     fail = [0]
+    clock = [0]
+    probe = runner = None
 
     def write(frame):
         if fail[0] > 0:
@@ -105,6 +109,49 @@ def main():
                 fail[0] = int(args[0], 0)
             elif cmd == "send":
                 node.send(app_message(int(args[0], 0), bytes.fromhex(args[1])))
+            elif cmd == "clock_us":
+                clock[0] = int(args[0], 0)
+            elif cmd == "pingresp":
+                node.respond_to_ping = bool(int(args[0], 0))
+            elif cmd == "probe":
+                a = kv(args)
+                probe = latency.LatencyProbe(node, lambda: clock[0], target=(a.get("target_sys", 0), a.get("target_comp", 0)),
+                                             padding=a.get("padding", 0), timeout_us=a.get("timeout_us", 1_000_000))
+                probe.on_pong = lambda seq, rtt: out.append(f"event pong {seq} {rtt}")
+            elif cmd == "ping":
+                probe.send()
+            elif cmd == "expire":
+                probe.expire()
+            elif cmd == "latency":
+                r = probe.report()
+                out.append(f"latency {r.sent} {r.received} {r.lost} {r.late} {r.min_us} {r.max_us} {r.mean_us:.3f} "
+                           f"{r.p50_us} {r.p95_us} {r.p99_us} {r.jitter_us:.3f}")
+            elif cmd == "linktest_responder":
+                lt.LinkTestResponder(node)
+            elif cmd == "runner":
+                a = kv(args)
+                runner = lt.LinkTestRunner(node, lambda: clock[0], target=(a.get("target_sys", 0), a.get("target_comp", 0)))
+                runner.on_ack = lambda status, max_tail: out.append(f"event linktest_ack {status} {max_tail}")
+
+                def done(res):
+                    r = res.report
+                    if r is None:
+                        out.append(f"event linktest_done {runner.state} {res.status}")
+                    else:
+                        out.append(f"event linktest_done {runner.state} {res.status} {r.frames_received} "
+                                   f"{r.frames_corrupted} {r.frames_lost} {r.frames_duplicate} {r.frames_reordered} "
+                                   f"{r.bytes_received} {r.first_to_last_us} {r.crc_failures} {r.sync_recoveries}")
+                runner.on_done = done
+            elif cmd == "linktest_start":
+                a = kv(args)
+                runner.start(a.get("mode", 0), test_id=a.get("test_id", 1), seed=a.get("seed", 1),
+                             payload_size=a.get("payload_size", 64), frame_count=a.get("frame_count", 0),
+                             duration_ms=a.get("duration_ms", 0), rate_hz=a.get("rate_hz", 0))
+            elif cmd == "linktest_stop":
+                runner.stop()
+            elif cmd == "prbs":
+                seed, test_id, seq, n = (int(x, 0) for x in args)
+                out.append(f"prbs {lt.prbs(seed, test_id, seq, n).hex()}")
             elif cmd == "peers":
                 for p in node.peers:
                     out.append(f"peer {p.sys_id} {p.comp_id} {int(p.up)} {p.counter} {p.uptime_ms} "

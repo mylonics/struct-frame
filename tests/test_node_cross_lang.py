@@ -96,6 +96,14 @@ def _build_csharp(tmp: Path):
 
 BUILDERS = {"py": _build_py, "c": _build_c, "cpp": _build_cpp, "js": _build_js,
             "rust": _build_rust, "csharp": _build_csharp}
+# Features a script may require (its first line: ``# requires: <feature>``) and the drivers
+# that lack them. C has responders but no initiators (latency probe, link-test runner).
+LACKS = {"initiator": {"c"}}
+
+
+def _requires(script: Path) -> str:
+    first = script.read_text(encoding="utf-8").split("\n", 1)[0]
+    return first.split(":", 1)[1].strip() if first.startswith("# requires:") else ""
 
 
 def test_scripts_are_current():
@@ -116,6 +124,9 @@ def driver(request, tmp_path_factory):
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.stem)
 def test_node_transcripts_match_python(driver, reference, script):
     lang, cmd = driver
+    feature = _requires(script)
+    if feature and lang in LACKS.get(feature, ()):
+        pytest.skip(f"{lang} has no {feature}")
     got = _run(cmd, script.read_text(encoding="utf-8"))
     want = reference[script.name]
     if got != want:

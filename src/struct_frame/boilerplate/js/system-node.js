@@ -114,8 +114,13 @@ class SystemNode {
         this.startMs = 0;
         this.hbCounter = 0;
         this.hbNext = 0;
-        // Handlers of other system messages, by SYS_MSG_ID.
+        // Handlers of other system messages, by SYS_MSG_ID, their capability bits, and the
+        // services' timer callbacks.
         this.handlers = new Map();
+        this.handlerCapabilities = new Map();
+        this.pollers = [];
+        /** The built-in Ping responder (conformance section 9.6); it reads no clock. */
+        this.respondToPing = true;
         this.config = config;
         this.sysId = (options.sysId ?? 0) & 0xFF;
         this.compId = (options.compId ?? 0) & 0xFF;
@@ -132,8 +137,9 @@ class SystemNode {
         let caps = 0;
         if (this.heartbeat.statsEvery > 0)
             caps |= sf.Capability.LinkStats;
-        for (const handler of this.handlers.values())
-            caps |= handler.capability ?? 0;
+        for (const [sysMsgId, handler] of this.handlers) {
+            caps |= (this.handlerCapabilities.get(sysMsgId) ?? 0) | (handler.capability ?? 0);
+        }
         return caps;
     }
     /** True when a message for (targetSys, targetComp) is for this node; 0 is a wildcard. */
@@ -141,9 +147,18 @@ class SystemNode {
         return (targetSys === 0 || targetSys === this.sysId) &&
             (targetComp === 0 || targetComp === this.compId);
     }
-    /** Route system message `sysMsgId` to `handler(frame, message, tail, nowMs)`. */
-    register(sysMsgId, handler) {
+    /**
+     * Route system message `sysMsgId` to `handler(frame, message, tail, nowMs)` (replacing an
+     * earlier handler of that id). `capability` (or a `capability` property on the handler) is
+     * added to the heartbeat flags.
+     */
+    register(sysMsgId, handler, capability = 0) {
         this.handlers.set(sysMsgId, handler);
+        this.handlerCapabilities.set(sysMsgId, capability);
+    }
+    /** Call `poller(nowMs)` from every poll, after the heartbeat. */
+    addPoller(poller) {
+        this.pollers.push(poller);
     }
     // -- transmit -------------------------------------------------------------------------
     emit(frame) {
@@ -211,8 +226,24 @@ class SystemNode {
             }
         }
         else {
-            this.handlers.get(frame.msgId)?.(frame, message, tail, nowMs);
+            const handler = this.handlers.get(frame.msgId);
+            if (handler !== undefined) {
+                handler(frame, message, tail, nowMs);
+            }
+            else if (frame.msgId === sf.Ping._msgid && this.respondToPing) {
+                this.answerPing(message, tail);
+            }
         }
+    }
+    /**
+     * Answer a Ping for this node with a Pong echoing its time, sequence and padding (an empty
+     * tail when the padding does not fit this profile's Pong).
+     */
+    answerPing(ping, tail) {
+        if (!this.addressedToMe(ping.targetSys, ping.targetComp))
+            return;
+        const limit = (0, system_frames_1.tailLimit)(this.config, sf.Pong._msgid);
+        this.sendSystem(new sf.Pong({ tSendUs: ping.tSendUs, seq: ping.seq, maxTail: limit }), tail.length <= limit ? tail : new Uint8Array(0));
     }
     find(sysId, compId) {
         return this.peers.find((p) => p.sysId === sysId && p.compId === compId);
@@ -267,17 +298,22 @@ class SystemNode {
         peer.protocolVersion = hb.protocolVersion;
     }
     // -- timers ---------------------------------------------------------------------------
-    /** Run the node's timers: peer timeouts, then the heartbeat. */
+    /** Run the node's timers: peer timeouts, then the heartbeat, then the services. */
     poll(nowMs) {
         nowMs = nowMs >>> 0;
-        const hb = this.heartbeat;
-        const k = hb.timeoutFactor;
+        const k = this.heartbeat.timeoutFactor;
         for (const peer of this.peers) {
             if (peer.up && peer.intervalMs && u32Diff(nowMs, peer.lastMs) > k * peer.intervalMs) {
                 peer.up = false;
                 this.events.onPeerDown?.(peer);
             }
         }
+        this.pollHeartbeat(nowMs);
+        for (const poller of [...this.pollers])
+            poller(nowMs);
+    }
+    pollHeartbeat(nowMs) {
+        const hb = this.heartbeat;
         if (!hb.enabled)
             return;
         if (!this.started) {

@@ -166,6 +166,15 @@ for (;;) {
 - Received bytes are parsed by an `AccumulatingReader` with a `MaxBuffer`-byte buffer, so a
   frame split across reads is reassembled and corrupt input is resynchronised.
 
+The SDK's node answers Pings by itself (`sdk.Node().respond_to_ping`, on by default). The C++
+SDK has no latency or link-test helper of its own: build the sans-IO classes on `sdk.Node()`
+instead, `structframe::LatencyProbe<Sdk::NodeType>` (`sf_latency.hpp`) to measure round-trip
+times, and `structframe::LinkTestResponder<Sdk::NodeType>` / `LinkTestRunner<Sdk::NodeType>`
+(`sf_link_test.hpp`) to serve or run throughput and integrity tests. They register handlers and
+a poller with the node, so `sdk.Feed(...)` and `sdk.Poll(tick_ms)` drive them; give the probe
+and the runner a microsecond clock function (`uint64_t (*)(void* ctx)`), and keep each object
+alive, at a fixed address, as long as the SDK runs.
+
 ## Transports (Full SDK)
 
 ### Serial

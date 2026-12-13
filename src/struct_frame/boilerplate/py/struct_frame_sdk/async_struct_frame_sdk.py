@@ -23,9 +23,11 @@ from .struct_frame_sdk import SdkNodeConfig, monotonic_ms
 try:
     from ..frame_profiles import ProfileConfig, MessageInfo, AccumulatingReader, encode_message, _msg_id_of
     from ..system_node import SystemNode
+    from ..link_session import AsyncLinkSession
 except ImportError:  # pragma: no cover - SDK used as a top-level package
     from frame_profiles import ProfileConfig, MessageInfo, AccumulatingReader, encode_message, _msg_id_of
     from system_node import SystemNode
+    from link_session import AsyncLinkSession
 
 
 GetMessageInfo = Callable[[int], Optional[MessageInfo]]
@@ -150,6 +152,19 @@ class AsyncStructFrameSdk:
                 await self.transport.send(frame)
             except Exception as e:
                 self._raise_error(e)
+
+    async def latency(self, count: int = 10, interval_ms: int = 100, padding: int = 0,
+                      target=(0, 0), timeout_ms: int = 1000):
+        """Measure round-trip times with ``count`` Pings (a LatencyReport)."""
+        if self.node is None:
+            raise RuntimeError("latency needs an SDK that owns a node (config.node)")
+
+        async def pump(seconds: float) -> None:
+            await self._flush()
+            await asyncio.sleep(seconds)
+
+        session = AsyncLinkSession(self.node, pump, poll=self._poll_task is None)
+        return await session.latency(count, interval_ms, padding, target, timeout_ms)
 
     @property
     def diagnostics(self):

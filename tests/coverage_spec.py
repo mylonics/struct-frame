@@ -525,6 +525,46 @@ SECTIONS = [
                           "language's harness against Python's and its own"),
                 ],
             },
+            {
+                "header": "Feature",
+                "columns": LANGS + ["Notes"],
+                "lang_cols": LANGS,
+                "subtitle": "3.6 Latency and Link Tests",
+                "intro": (
+                    "Ping/Pong latency and link-test sessions; see conformance § 9.6-9.7 and "
+                    "the Latency and Link Tests page."
+                ),
+                "rows": [
+                    _full("Ping responder (echoed padding, max_tail, addressing, off switch)", "✅",
+                          "Node scripts `ping_responder`, `ping_ipc`"),
+                    _row("Latency probe (percentiles, mean, jitter, loss, late)",
+                         {"C": "N/A", "C++": "✅", "Python": "✅", "TS": "✅", "JS": "✅",
+                          "C#": "✅", "Rust": "✅"},
+                         "Scripts `latency_probe`, `latency_wrap`; `tests/test_link_test.py`"),
+                    _full("PRBS known answers", "✅",
+                          "Script `prbs_vectors`; `tests/test_link_test.py` (independent spec copy)"),
+                    _full("Link-test responder: UPLINK counting and report, DOWNLINK pacing and "
+                          "retry, ECHO, BUSY/TOO_LARGE/UNSUPPORTED, idle end", "✅",
+                          "Scripts `linktest_*_responder`, `linktest_start_answers`"),
+                    _row("Link-test initiator (all modes, failed start)",
+                         {"C": "N/A", "C++": "✅", "Python": "✅", "TS": "✅", "JS": "✅",
+                          "C#": "✅", "Rust": "✅"},
+                         "Scripts `linktest_initiator_*`"),
+                    _full("Exact counting incl. the 256-number window edge", "✅",
+                          "Script `linktest_uplink_responder`; Hypothesis property in "
+                          "`tests/test_link_test.py`"),
+                    _row("Initiators against the Python and C responders through the relay",
+                         {"C": "N/A", "C++": "✅", "Python": "✅", "TS": "N/A", "JS": "✅",
+                          "C#": "✅", "Rust": "✅"},
+                         "`test_latency_through_the_relay`, `test_link_test_through_the_relay`, "
+                         "`test_link_test_counts_a_faulty_link`"),
+                    _row("`struct-frame link-test` CLI (stdio, TCP, UDP, WebSocket, serial PTY, "
+                         "JSON schema, exit codes, wheel)",
+                         {"C": "N/A", "C++": "N/A", "Python": "✅", "TS": "N/A", "JS": "N/A",
+                          "C#": "N/A", "Rust": "N/A"},
+                         "`tests/test_link_cli.py` (the PTY test runs on Linux)"),
+                ],
+            },
         ],
     },
     {
@@ -750,9 +790,9 @@ SECTIONS = [
                     "tested with mock transports in six languages:\n"
                     "> - **C++** -- `tests/cpp/test_sdk_subscribe.cpp` (17 `run_test` registrations)\n"
                     "> - **Python** -- `tests/py/test_sdk.py` (8 test functions, 32 `run_test` assertions)\n"
-                    "> - **TypeScript** -- `tests/ts/test_sdk.ts` (10 test functions, 43 `assert` assertions)\n"
+                    "> - **TypeScript** -- `tests/ts/test_sdk.ts` (11 test functions, 47 `assert` assertions)\n"
                     "> - **C#** -- `tests/csharp/TestSdkSubscribe.cs` (32 `Assert` assertions)\n"
-                    "> - **JavaScript** -- `tests/js/test_sdk.js` (10 test functions, 43 `assert` assertions)\n"
+                    "> - **JavaScript** -- `tests/js/test_sdk.js` (11 test functions, 47 `assert` assertions)\n"
                     "> - **Rust** -- `tests/rust/src/main.rs` `test_sdk_subscribe` "
                     "runner (5 test blocks, 13 `expect!` assertions)\n>\n"
                     "> **Lifecycle parity (handler isolation).** Python, TypeScript, "

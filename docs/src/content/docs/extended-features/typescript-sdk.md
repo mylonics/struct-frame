@@ -79,6 +79,17 @@ console.log(sdk.node!.peers, sdk.diagnostics);
 
 Options: `pollIntervalMs` (timer period, default 10 ms) and `clock` (a millisecond clock; defaults to `performance.now()`). A node frame written while the transport is disconnected is refused and uses no sequence number. Without `node` the SDK ignores system messages and behaves as before.
 
+## Latency and link tests
+
+Every node answers Pings (`sdk.node!.respondToPing`, on by default). With a node, `sdk.latency(count, intervalMs, padding, options)` sends `count` Pings `intervalMs` apart, waits for the Pongs and resolves to a `LatencyReport` (`sent`, `received`, `lost`, `late`, `minUs`, `maxUs`, `meanUs`, `p50Us`, `p95Us`, `p99Us`, `jitterUs`). The options are `target` (`[sys, comp]`, default any node), `timeoutMs` (default 1000) and `clockUs`. Without a node it rejects.
+
+```typescript no-compile
+const report = await sdk.latency(20, 10, 32, { target: [2, 1] });
+console.log(`p50 ${report.p50Us} us, p99 ${report.p99Us} us, lost ${report.lost}`);
+```
+
+The sans-IO classes behind it work with any `SystemNode`, including the SDK's: `LatencyProbe`, and for throughput and integrity sessions `LinkTestResponder` (serves sessions, sets the link-test capability bit) and `LinkTestRunner` (starts one: `start(mode, options)`, `stop()`, then `result` / `onDone`). All are exported from the runtime's `index`.
+
 ## Transports
 
 ### UDP

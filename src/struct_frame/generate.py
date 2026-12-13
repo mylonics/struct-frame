@@ -454,7 +454,8 @@ def output_path(args, lang):
 DEFAULT_PY_PACKAGE = 'structframe'
 # Modules of the Python runtime inside that package; schema packages cannot reuse them.
 PY_RUNTIME_MODULES = ('frame_base', 'frame_headers', 'payload_types', 'frame_profiles',
-                      'struct_frame_sdk', 'system_frames', 'system_node')
+                      'struct_frame_sdk', 'system_frames', 'system_node', 'latency', 'link_test',
+                      'link_session')
 
 
 # Generation hash file name
@@ -2014,7 +2015,8 @@ def build_parser():
         usage=('%(prog)s [options] [SCHEMA]\n'
                '       %(prog)s diff OLD NEW [options]\n'
                '       %(prog)s migrate FILE... [options]\n'
-               '       %(prog)s fmt FILE... [options]'),
+               '       %(prog)s fmt FILE... [options]\n'
+               '       %(prog)s link-test {latency,throughput,integrity,serve,monitor} URL [options]'),
         description='Generate message code and framing runtimes from a struct-frame schema (.sf).',
         epilog=('examples:\n'
                 '  struct-frame robot.sf --lang c,py --out build/gen\n'
@@ -2025,7 +2027,9 @@ def build_parser():
                 '"struct-frame diff --help")\n'
                 '  struct-frame migrate old.sf -i    (convert a schema from the old '
                 'proto-style syntax)\n'
-                '  struct-frame fmt robot.sf -i      (reformat a schema)\n\n'
+                '  struct-frame fmt robot.sf -i      (reformat a schema)\n'
+                '  struct-frame link-test latency tcp://10.0.0.5:9000   (measure a live link; see '
+                '"struct-frame link-test --help")\n\n'
                 'Older snake_case spellings of every option (--build_c, --c_path, ...) are '
                 'still accepted.'),
         formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -3636,6 +3640,9 @@ def main(argv=None):
             and not os.path.isfile(argv[lead])):
         from struct_frame import schema_diff
         return schema_diff.main(argv[lead + 1:])
+    if lead < len(argv) and argv[lead] == 'link-test' and not os.path.isfile(argv[lead]):
+        from struct_frame import link_cli
+        return link_cli.link_main(argv[lead + 1:])
     if (lead < len(argv) and argv[lead] in SCHEMA_TOOL_COMMANDS
             and not os.path.isfile(argv[lead])):
         from struct_frame.schema import cli as schema_cli

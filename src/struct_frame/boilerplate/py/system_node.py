@@ -131,8 +131,13 @@ class SystemNode:
         self._start_ms = 0
         self._hb_counter = 0
         self._hb_next = 0
-        # Handlers of other system messages, by SYS_MSG_ID: fn(frame, message, tail, now_ms).
+        # Handlers of other system messages, by SYS_MSG_ID: fn(frame, message, tail, now_ms),
+        # their capability bits, and the services' timer callbacks: fn(now_ms).
         self._handlers = {}
+        self._capabilities = {}
+        self._pollers: List[Callable[[int], None]] = []
+        # The built-in Ping responder (conformance § 9.6); it reads no clock.
+        self.respond_to_ping = True
 
     # -- identity and capabilities ---------------------------------------------------------
 
@@ -142,18 +147,24 @@ class SystemNode:
         caps = 0
         if self.heartbeat.stats_every > 0:
             caps |= sf_system.Capability.LINK_STATS
-        for bit in self._handlers.values():
-            caps |= getattr(bit, "capability", 0)
+        for sys_msg_id, handler in self._handlers.items():
+            caps |= self._capabilities.get(sys_msg_id, 0) | getattr(handler, "capability", 0)
         return caps
 
     def addressed_to_me(self, target_sys: int, target_comp: int) -> bool:
         """True when a message for (target_sys, target_comp) is for this node; 0 is a wildcard."""
         return (target_sys in (0, self.sys_id)) and (target_comp in (0, self.comp_id))
 
-    def register(self, sys_msg_id: int, handler) -> None:
-        """Route system message ``sys_msg_id`` to ``handler(frame, message, tail, now_ms)``.
-        A ``capability`` attribute on the handler is added to the heartbeat flags."""
+    def register(self, sys_msg_id: int, handler, capability: int = 0) -> None:
+        """Route system message ``sys_msg_id`` to ``handler(frame, message, tail, now_ms)``
+        (replacing an earlier handler of that id). ``capability`` (or a ``capability``
+        attribute on the handler) is added to the heartbeat flags."""
         self._handlers[sys_msg_id] = handler
+        self._capabilities[sys_msg_id] = capability
+
+    def add_poller(self, poller: Callable[[int], None]) -> None:
+        """Call ``poller(now_ms)`` from every ``poll``, after the heartbeat."""
+        self._pollers.append(poller)
 
     # -- transmit -------------------------------------------------------------------------
 
@@ -224,6 +235,17 @@ class SystemNode:
             handler = self._handlers.get(frame.msg_id)
             if handler is not None:
                 handler(frame, message, tail, now_ms)
+            elif frame.msg_id == sf_system.Ping.MSG_ID and self.respond_to_ping:
+                self._answer_ping(message, tail)
+
+    def _answer_ping(self, ping, tail: bytes) -> None:
+        """Answer a Ping for this node with a Pong echoing its time, sequence and padding (an
+        empty tail when the padding does not fit this profile's Pong)."""
+        if not self.addressed_to_me(ping.target_sys, ping.target_comp):
+            return
+        limit = system_frames.tail_limit(self.config, sf_system.Pong.MSG_ID)
+        self.send_system(sf_system.Pong(t_send_us=ping.t_send_us, seq=ping.seq, max_tail=limit),
+                         tail if len(tail) <= limit else b"")
 
     def _find(self, key) -> Optional[Peer]:
         for peer in self.peers:
@@ -283,13 +305,18 @@ class SystemNode:
     # -- timers ---------------------------------------------------------------------------
 
     def poll(self, now_ms: int) -> None:
-        """Run the node's timers: peer timeouts, then the heartbeat."""
+        """Run the node's timers: peer timeouts, then the heartbeat, then the services."""
         now_ms &= U32
         k = self.heartbeat.timeout_factor
         for peer in self.peers:
             if peer.up and peer.interval_ms and u32_diff(now_ms, peer.last_ms) > k * peer.interval_ms:
                 peer.up = False
                 self._fire("on_peer_down", peer)
+        self._poll_heartbeat(now_ms)
+        for poller in list(self._pollers):
+            poller(now_ms)
+
+    def _poll_heartbeat(self, now_ms: int) -> None:
         hb = self.heartbeat
         if not hb.enabled:
             return
