@@ -1642,3 +1642,21 @@ int main() {
                            capture_output=True, text=True, timeout=300)
     assert build.returncode == 0, build.stderr[-2000:]
     assert subprocess.run([str(exe)], timeout=60).returncode == 0
+
+
+# ---------------------------------------------------------------------------
+# A message with no fields must still generate an importable Python module
+# ---------------------------------------------------------------------------
+
+def test_fieldless_message_generates_valid_python(tmp_path):
+    """``message Empty @1 {}`` used to emit ``def __init__(self):`` with no body,
+    an IndentationError on import (examples/generic_robot.sf hit it)."""
+    sf = write(tmp_path, "empty.sf", "package empty;\n\nmessage Empty @1 {\n}\n")
+    o = tmp_path / "py"
+    r = gen(tmp_path, sf, "--build_py", "--py_path", str(o))
+    assert r.returncode == 0, out(r)
+    mod = load_generated_module(o / "structframe" / "empty.py", "empty_fieldless")
+    msg = mod.Empty()
+    assert msg.serialize() == b""
+    assert mod.Empty.deserialize(b"").serialize() == b""
+    assert msg.is_default()

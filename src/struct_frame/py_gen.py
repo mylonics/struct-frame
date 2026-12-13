@@ -844,6 +844,10 @@ class MessagePyGen():
             if oneof.auto_discriminator:
                 result += f'        self.{oneof_name}_discriminator = {oneof_name}_discriminator\n'
 
+        if not msg.fields and not msg.oneofs:
+            # A field-less message still needs a body, or the module fails to import.
+            result += '        pass\n'
+
         result += MessagePyGen.generate_default_helpers(msg)
 
         # Generate pack method
