@@ -1,0 +1,15 @@
+package p;
+
+message M @1 {
+  uint8 a;
+  uint16 a;
+  oneof a {
+    uint8 x;
+  }
+  enum K {
+    X = 0;
+  }
+  enum K {
+    Y = 0;
+  }
+}

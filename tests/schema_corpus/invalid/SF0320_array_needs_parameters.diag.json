@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0320",
+  "col": 3,
+  "hint": "e.g. array<uint8, 8>, vector<uint8, 100>, fixed_string<16>",
+  "length": 5,
+  "line": 4,
+  "message": "'array' needs type parameters",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

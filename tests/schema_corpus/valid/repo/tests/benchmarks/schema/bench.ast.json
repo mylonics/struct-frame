@@ -1,0 +1,276 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 16,
+     "line": 6
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "data",
+     "name_pos": {
+      "col": 20,
+      "line": 7
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 7
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 7
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 7
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 7
+       },
+       "text": "32",
+       "value": "32"
+      },
+      "spelled": "array"
+     }
+    }
+   ],
+   "name": "Small",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 6
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 16,
+     "line": 10
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "data",
+     "name_pos": {
+      "col": 21,
+      "line": 11
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 11
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 11
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 11
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 11
+       },
+       "text": "512",
+       "value": "512"
+      },
+      "spelled": "array"
+     }
+    }
+   ],
+   "name": "Large",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 10
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 17,
+     "line": 14
+    },
+    "text": "3",
+    "value": "3"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "data",
+     "name_pos": {
+      "col": 20,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 15
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 15
+       },
+       "text": "96",
+       "value": "96"
+      },
+      "spelled": "array"
+     }
+    }
+   ],
+   "name": "Medium",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 14
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Payloads used by the benchmarks. Sizes match the three scenarios:",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Payloads used by the benchmarks. Sizes match the three scenarios:"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// 32 bytes (standard), 512 bytes (bulk) and 96 bytes (network).",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// 32 bytes (standard), 512 bytes (bulk) and 96 bytes (network)."
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "bench",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 4
+  }
+ },
+ "path": null
+}

@@ -1,0 +1,23 @@
+package p;
+
+const uint8 BIG = 300;
+const int8 NEG = -129;
+const float HUGE = 1e39;
+const float HUGE_NEG = -3.5e38;
+
+enum E {
+  A = 256;
+  B = -1;
+}
+
+message M @70000 {
+  array<uint8, 0> a;
+  vector<uint8, 65536> b;
+  fixed_string<0> c;
+}
+
+message N @2 {
+  oneof o [max_size = 0] {
+    uint8 x;
+  }
+}

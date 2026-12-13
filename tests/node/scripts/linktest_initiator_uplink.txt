@@ -1,0 +1,14 @@
+# requires: initiator
+# Link-test initiator, UPLINK: start sends LinkTestStart; after an OK ack the node's poll sends
+# the data; stop sends LinkTestStop and the result arrives with the responder's report.
+profile network
+node sys=1 comp=1
+runner target_sys=2 target_comp=1
+linktest_start mode=0 test_id=4 seed=11 payload_size=3 frame_count=3 rate_hz=0
+poll 5
+feed 10 90780002010500000021000404005294  # LinkTestAck from 2/1
+poll 11
+poll 12
+linktest_stop
+feed 20 90780005012a000000243c000000000000000300000000000000000000000000000000000000d00700000000000000000000040053  # LinkTestReport from 5/1 from another node: ignored
+feed 30 90780102012a000000243c000000000000000300000000000000000000000000000000000000d0070000000000000000000004fef0  # LinkTestReport from 2/1

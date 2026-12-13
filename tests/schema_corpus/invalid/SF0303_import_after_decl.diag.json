@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0303",
+  "col": 1,
+  "hint": null,
+  "length": 6,
+  "line": 5,
+  "message": "imports must come before declarations",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

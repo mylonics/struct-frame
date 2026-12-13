@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0104",
+  "col": 22,
+  "hint": "valid escapes: \\n \\r \\t \\0 \\\\ \\\" \\' \\xNN \\uNNNN",
+  "length": 2,
+  "line": 3,
+  "message": "invalid escape sequence '\\q'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

@@ -1,0 +1,1371 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "KEEP_CURRENT",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 18,
+       "line": 8
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "DISABLE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 13,
+       "line": 9
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ENABLE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 10
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 10
+      },
+      "text": "2",
+      "value": "2"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "ActionMode",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 7
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "mode",
+     "name_pos": {
+      "col": 14,
+      "line": 14
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 14
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "ActionMode",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 14
+      },
+      "size": null,
+      "spelled": "ActionMode"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "duration_sec",
+     "name_pos": {
+      "col": 10,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "stage_id",
+     "name_pos": {
+      "col": 9,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "WarmupConfig",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 13
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "channel_mask",
+     "name_pos": {
+      "col": 9,
+      "line": 20
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 20
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 20
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "step_count",
+     "name_pos": {
+      "col": 10,
+      "line": 21
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 21
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 21
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "start_level",
+     "name_pos": {
+      "col": 9,
+      "line": 22
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 22
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 22
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "end_level",
+     "name_pos": {
+      "col": 9,
+      "line": 23
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 23
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 23
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "rate_hz",
+     "name_pos": {
+      "col": 9,
+      "line": 24
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 24
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 24
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "reserved",
+     "name_pos": {
+      "col": 20,
+      "line": 25
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 25
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 25
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 25
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 25
+       },
+       "text": "32",
+       "value": "32"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "request_id",
+     "name_pos": {
+      "col": 9,
+      "line": 26
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 26
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 26
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "fields": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": {
+        "node": "IntLit",
+        "pos": {
+         "col": 30,
+         "line": 29
+        },
+        "text": "80",
+        "value": "80"
+       },
+       "name": "window_begin_pct",
+       "name_pos": {
+        "col": 11,
+        "line": 29
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 29
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "uint8",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 29
+        },
+        "size": null,
+        "spelled": "uint8"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": {
+        "node": "IntLit",
+        "pos": {
+         "col": 28,
+         "line": 30
+        },
+        "text": "100",
+        "value": "100"
+       },
+       "name": "window_end_pct",
+       "name_pos": {
+        "col": 11,
+        "line": 30
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 30
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "uint8",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 30
+        },
+        "size": null,
+        "spelled": "uint8"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "warmup",
+       "name_pos": {
+        "col": 18,
+        "line": 31
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 31
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "WarmupConfig",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 31
+        },
+        "size": null,
+        "spelled": "WarmupConfig"
+       }
+      }
+     ],
+     "node": "ExtensionsBlock",
+     "pos": {
+      "col": 3,
+      "line": 28
+     }
+    }
+   ],
+   "name": "ScanTaskCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 19
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "table_bytes",
+     "name_pos": {
+      "col": 21,
+      "line": 36
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 36
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 36
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 36
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 36
+       },
+       "text": "353",
+       "value": "353"
+      },
+      "spelled": "array"
+     }
+    }
+   ],
+   "name": "BulkConfigCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 35
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 28,
+      "line": 39
+     },
+     "value": null
+    },
+    {
+     "name": "envelope",
+     "node": "Attribute",
+     "pos": {
+      "col": 38,
+      "line": 39
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 39
+    },
+    "text": "100",
+    "value": "100"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "execute_now",
+     "name_pos": {
+      "col": 8,
+      "line": 40
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 40
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 40
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 15,
+        "line": 41
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 31,
+         "line": 41
+        }
+       }
+      },
+      {
+       "name": "min_size",
+       "node": "Attribute",
+       "pos": {
+        "col": 44,
+        "line": 41
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 55,
+         "line": 41
+        },
+        "text": "60",
+        "value": "60"
+       }
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "task",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 41
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "scan_task",
+       "name_pos": {
+        "col": 21,
+        "line": 42
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 42
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "ScanTaskCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 42
+        },
+        "size": null,
+        "spelled": "ScanTaskCommand"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "bulk_config",
+       "name_pos": {
+        "col": 23,
+        "line": 43
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 43
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "BulkConfigCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 43
+        },
+        "size": null,
+        "spelled": "BulkConfigCommand"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "TaskEnvelope",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 39
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "prefix",
+     "name_pos": {
+      "col": 10,
+      "line": 48
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 48
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 48
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "node": "IntLit",
+      "pos": {
+       "col": 28,
+       "line": 49
+      },
+      "text": "80",
+      "value": "80"
+     },
+     "name": "inherited_value",
+     "name_pos": {
+      "col": 10,
+      "line": 49
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 49
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 49
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    }
+   ],
+   "name": "TinyDefaultCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 47
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "prefix",
+     "name_pos": {
+      "col": 10,
+      "line": 53
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 53
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 53
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "fields": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "extra",
+       "name_pos": {
+        "col": 12,
+        "line": 56
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 56
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "uint32",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 56
+        },
+        "size": null,
+        "spelled": "uint32"
+       }
+      }
+     ],
+     "node": "ExtensionsBlock",
+     "pos": {
+      "col": 3,
+      "line": 55
+     }
+    }
+   ],
+   "name": "TinyZeroCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 52
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 28,
+      "line": 60
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 60
+    },
+    "text": "101",
+    "value": "101"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 18,
+        "line": 61
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 34,
+         "line": 61
+        }
+       }
+      },
+      {
+       "name": "min_size",
+       "node": "Attribute",
+       "pos": {
+        "col": 47,
+        "line": 61
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 58,
+         "line": 61
+        },
+        "text": "4",
+        "value": "4"
+       }
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "command",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 61
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "with_default",
+       "name_pos": {
+        "col": 24,
+        "line": 62
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 62
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "TinyDefaultCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 62
+        },
+        "size": null,
+        "spelled": "TinyDefaultCommand"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "zero_default",
+       "name_pos": {
+        "col": 21,
+        "line": 63
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 63
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "TinyZeroCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 63
+        },
+        "size": null,
+        "spelled": "TinyZeroCommand"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "TinyEnvelope",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 60
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 35,
+      "line": 67
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 30,
+     "line": 67
+    },
+    "text": "102",
+    "value": "102"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 18,
+        "line": 68
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 34,
+         "line": 68
+        }
+       }
+      },
+      {
+       "name": "min_size",
+       "node": "Attribute",
+       "pos": {
+        "col": 47,
+        "line": 68
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 58,
+         "line": 68
+        },
+        "text": "4",
+        "value": "4"
+       }
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "command",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 68
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "command",
+       "name_pos": {
+        "col": 24,
+        "line": 69
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 69
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "TinyDefaultCommand",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 69
+        },
+        "size": null,
+        "spelled": "TinyDefaultCommand"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "TinyUnknownEnvelope",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 67
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Trimmed-union wire-evolution fixture, schema version 3.",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Trimmed-union wire-evolution fixture, schema version 3."
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// A variable envelope carrying a trimmed oneof (min_size = 60). Each version",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// A variable envelope carrying a trimmed oneof (min_size = 60). Each version"
+  },
+  {
+   "doc": true,
+   "end_line": 3,
+   "inline": false,
+   "ir_text": "// extends ScanTaskCommand via `extensions_start`; see test_trimmed_union_evolution.py.",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "text": "/// extends ScanTaskCommand via `extensions_start`; see test_trimmed_union_evolution.py."
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "trimmed_union_v3",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 5
+  }
+ },
+ "path": null
+}

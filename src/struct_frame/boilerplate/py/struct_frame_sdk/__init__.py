@@ -20,6 +20,7 @@ from .async_serial_transport import AsyncSerialTransport, AsyncSerialTransportCo
 from .struct_frame_sdk import (
     StructFrameSdk,
     StructFrameSdkConfig,
+    SdkNodeConfig,
     MessageCodec,
     MessageHandler,
     GetMessageInfo,
@@ -45,6 +46,7 @@ __all__ = [
     'SerialTransportConfig',
     'StructFrameSdk',
     'StructFrameSdkConfig',
+    'SdkNodeConfig',
     # Async
     'IAsyncTransport',
     'AsyncTransportConfig',

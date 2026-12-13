@@ -1,0 +1,16 @@
+/// Shared constants and types, imported by the other syntax cases.
+package common @3;
+
+const uint8 NAME_LEN = 12;
+const float GAIN = 2.5;
+const string VERSION = "1.0\t\"beta\"";
+
+enum Level {
+  LOW = 1;
+  HIGH = 2;
+}
+
+struct Point {
+  float x = 1.5;
+  float y;
+}

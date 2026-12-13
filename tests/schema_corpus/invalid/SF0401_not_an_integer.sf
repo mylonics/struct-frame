@@ -1,0 +1,8 @@
+package p;
+
+const float F = 1.5;
+
+message M @1.5 {
+  array<uint8, F> a;
+  int8 b = -"x";
+}

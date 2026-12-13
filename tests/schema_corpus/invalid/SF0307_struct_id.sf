@@ -1,0 +1,5 @@
+package p;
+
+struct S @4 {
+  uint8 a;
+}

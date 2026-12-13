@@ -1,0 +1,6 @@
+package p;
+
+message M @1 {
+  string name;
+  bytes data;
+}

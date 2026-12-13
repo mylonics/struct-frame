@@ -1,0 +1,719 @@
+{
+ "ir": {
+  "documentation_hash": "16122fdc622836d214e6d7a099b814fb76e44c6c495f577750273ae910afa24d",
+  "package_imports": {
+   "pkg_test_messages": [
+    "common_types",
+    "pkg_test_a"
+   ]
+  },
+  "packages": [
+   {
+    "consts": {},
+    "enums": {
+     "Status": {
+      "_class": "Enum",
+      "comments": [],
+      "data": {
+       "ACTIVE": [
+        1,
+        []
+       ],
+       "ERROR": [
+        2,
+        []
+       ],
+       "IDLE": [
+        0,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "ACTIVE": [],
+       "ERROR": [],
+       "IDLE": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [],
+      "message": null,
+      "name": "Status",
+      "package": "common_types",
+      "size": 1,
+      "source_file": "common_types.sf",
+      "trailing_comments": []
+     }
+    },
+    "file_docs": {
+     "common_types.sf": [
+      "// Common types that can be imported by other proto files",
+      "// Note: No pkgid defined here - will inherit from importing file"
+     ]
+    },
+    "messages": {
+     "Timestamp": {
+      "_class": "Message",
+      "base_size": 12,
+      "comments": [
+       "// msgid 100: this package inherits its importer's pkgid, so its ids share the",
+       "// importer's id space. 1 would collide with pkg_test_messages.PackageTestMessage."
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "nanoseconds": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "nanoseconds",
+        "number": 2,
+        "package": "common_types",
+        "size": 4,
+        "size_option": null,
+        "source_file": "common_types.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "seconds": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint64",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "seconds",
+        "number": 1,
+        "package": "common_types",
+        "size": 8,
+        "size_option": null,
+        "source_file": "common_types.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 100,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// msgid 100: this package inherits its importer's pkgid, so its ids share the",
+       "// importer's id space. 1 would collide with pkg_test_messages.PackageTestMessage."
+      ],
+      "magic_bytes": [
+       19,
+       31
+      ],
+      "magic_bytes_override": null,
+      "min_size": 12,
+      "name": "Timestamp",
+      "oneofs": {},
+      "package": "common_types",
+      "size": 12,
+      "source_file": "common_types.sf",
+      "trailing_comments": [],
+      "variable": false
+     }
+    },
+    "name": "common_types",
+    "package_id": 1,
+    "package_id_explicit": false,
+    "services": {}
+   },
+   {
+    "consts": {},
+    "enums": {
+     "ActionType": {
+      "_class": "Enum",
+      "comments": [],
+      "data": {
+       "PAUSE": [
+        2,
+        []
+       ],
+       "RESUME": [
+        3,
+        []
+       ],
+       "START": [
+        0,
+        []
+       ],
+       "STOP": [
+        1,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "PAUSE": [],
+       "RESUME": [],
+       "START": [],
+       "STOP": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [],
+      "message": null,
+      "name": "ActionType",
+      "package": "pkg_test_a",
+      "size": 1,
+      "source_file": "pkg_test_a.sf",
+      "trailing_comments": []
+     }
+    },
+    "file_docs": {
+     "pkg_test_a.sf": [
+      "// Package A for testing package imports and inheritance"
+     ]
+    },
+    "messages": {
+     "ActionMessage": {
+      "_class": "Message",
+      "base_size": 70,
+      "comments": [],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "action": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "ActionType",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "action",
+        "number": 1,
+        "package": "pkg_test_a",
+        "size": 1,
+        "size_option": null,
+        "source_file": "pkg_test_a.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "pkg_test_a",
+        "type_ref": {
+         "message": null,
+         "name": "ActionType",
+         "package": "pkg_test_a",
+         "ref": "enum"
+        }
+       },
+       "description": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 64,
+        "name": "description",
+        "number": 3,
+        "package": "pkg_test_a",
+        "size": 65,
+        "size_option": null,
+        "source_file": "pkg_test_a.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "target_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "target_id",
+        "number": 2,
+        "package": "pkg_test_a",
+        "size": 4,
+        "size_option": null,
+        "source_file": "pkg_test_a.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 1,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       36,
+       71
+      ],
+      "magic_bytes_override": null,
+      "min_size": 70,
+      "name": "ActionMessage",
+      "oneofs": {},
+      "package": "pkg_test_a",
+      "size": 70,
+      "source_file": "pkg_test_a.sf",
+      "trailing_comments": [],
+      "variable": false
+     }
+    },
+    "name": "pkg_test_a",
+    "package_id": 2,
+    "package_id_explicit": true,
+    "services": {}
+   },
+   {
+    "consts": {},
+    "enums": {},
+    "file_docs": {
+     "pkg_test_messages.sf": [
+      "// Package test messages that imports common_types and pkg_test_a",
+      "// common_types.proto has no pkgid, so it will inherit pkgid=1 from this file",
+      "// pkg_test_a.proto has its own pkgid=2"
+     ]
+    },
+    "messages": {
+     "CrossPackageMessage": {
+      "_class": "Message",
+      "base_size": 134,
+      "comments": [
+       "// Message using types from pkg_test_a (which has pkgid=2)"
+      ],
+      "default_bytes": {
+       "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "action": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "ActionType",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "action",
+        "number": 2,
+        "package": "pkg_test_messages",
+        "size": 1,
+        "size_option": null,
+        "source_file": "pkg_test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "pkg_test_a",
+        "type_ref": {
+         "message": null,
+         "name": "ActionType",
+         "package": "pkg_test_a",
+         "ref": "enum"
+        }
+       },
+       "message_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "message_id",
+        "number": 1,
+        "package": "pkg_test_messages",
+        "size": 4,
+        "size_option": null,
+        "source_file": "pkg_test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "payload": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 128,
+        "name": "payload",
+        "number": 3,
+        "package": "pkg_test_messages",
+        "size": 129,
+        "size_option": null,
+        "source_file": "pkg_test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 2,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Message using types from pkg_test_a (which has pkgid=2)"
+      ],
+      "magic_bytes": [
+       36,
+       63
+      ],
+      "magic_bytes_override": null,
+      "min_size": 134,
+      "name": "CrossPackageMessage",
+      "oneofs": {},
+      "package": "pkg_test_messages",
+      "size": 134,
+      "source_file": "pkg_test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "PackageTestMessage": {
+      "_class": "Message",
+      "base_size": 45,
+      "comments": [
+       "// Message using types from common_types (which inherits pkgid=1)"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "created_at": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Timestamp",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "created_at",
+        "number": 1,
+        "package": "pkg_test_messages",
+        "size": 12,
+        "size_option": null,
+        "source_file": "pkg_test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "common_types",
+        "type_ref": {
+         "message": null,
+         "name": "Timestamp",
+         "package": "common_types",
+         "ref": "message"
+        }
+       },
+       "current_status": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Status",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "current_status",
+        "number": 2,
+        "package": "pkg_test_messages",
+        "size": 1,
+        "size_option": null,
+        "source_file": "pkg_test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "common_types",
+        "type_ref": {
+         "message": null,
+         "name": "Status",
+         "package": "common_types",
+         "ref": "enum"
+        }
+       },
+       "name": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "name",
+        "number": 3,
+        "package": "pkg_test_messages",
+        "size": 32,
+        "size_option": 32,
+        "source_file": "pkg_test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 1,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Message using types from common_types (which inherits pkgid=1)"
+      ],
+      "magic_bytes": [
+       211,
+       76
+      ],
+      "magic_bytes_override": null,
+      "min_size": 45,
+      "name": "PackageTestMessage",
+      "oneofs": {},
+      "package": "pkg_test_messages",
+      "size": 45,
+      "source_file": "pkg_test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     }
+    },
+    "name": "pkg_test_messages",
+    "package_id": 1,
+    "package_id_explicit": true,
+    "services": {}
+   }
+  ],
+  "schema_hash": "fb5bde148a87870cdc901bd40be342e666c735a38ad808d8019de03328c6b020"
+ },
+ "outputs": {
+  "c/common_types.structframe.h": "6641c1cb105e97c6953d0bc93377f208a07df3e46d18bfdb8d23416dacf64b7e",
+  "c/common_types.tests.h": "7dfa57e04f22df59ed9293892c8b7692b2defacdc4e31af2b1004983f8eb1d55",
+  "c/pkg_test_a.structframe.h": "6a0d377e62978f35e83cdb51c691464eaab9612065d44d92d8a3533e35723971",
+  "c/pkg_test_a.tests.h": "6a6429814fe19a04a0a22dd6db0ea98ed41cbe21b0415749a4acc29f203505f6",
+  "c/pkg_test_messages.structframe.h": "1d10067896ec7ac966f7b33c1361fe52ddb196d13a2901075b65c7466873662b",
+  "c/pkg_test_messages.tests.h": "c9bcf342aee1088768909e49da96149996f8caaa3595fa08a3a23c9261727d95",
+  "c/structframe_all.h": "1636bc1e2ec7a405e58bc9fa5f9c8e6e2aae15835dad68bec27d1ce7b5476d03",
+  "c/test_roundtrip_common_types.c": "59705f70ded28d762467d94862891073fc734e0a36ceae3b0cbdf2587e83f2f8",
+  "c/test_roundtrip_pkg_test_a.c": "8d4c7959266946f967d610360959902a44d30f957f6dec56e0cf778fec709cdf",
+  "c/test_roundtrip_pkg_test_messages.c": "d2d042c4ac666ad0fdc1522e0e66b60ec9ac6d41d1ab80aa6e3d7de5bdd01cb8",
+  "cpp/common_types.structframe.hpp": "6945d42a8b4410a6df6b64514e6117db008b288b8cef9af6bcaf8195a2688a55",
+  "cpp/common_types.tests.hpp": "575a75f790a26eb6842f759bdbc32a0e24ecc7dd9cf732eeeeb31c3508f5f15e",
+  "cpp/pkg_test_a.structframe.hpp": "29543446fb9e248498677547cbbfc453dd318c98ce523a2c38d03ebd69c77d81",
+  "cpp/pkg_test_a.tests.hpp": "2e1341f0651c76ff646eaca65b07b311ab4ebe4292c16f49c7cf997a0d4bd520",
+  "cpp/pkg_test_messages.structframe.hpp": "d012f0a2fda6735d4a13e8f51b5ac97b342e1dbd2ffea58dc0c76fc1a4ab3613",
+  "cpp/pkg_test_messages.tests.hpp": "fcbf995a4c9bc0190e1276688a28e0aacba60424d18ca5085e535d369b808325",
+  "cpp/structframe_all.hpp": "180366022acc534ceb95a58455345783f494883f6b4bf8c53bc227b71f45094d",
+  "cpp/test_roundtrip_common_types.cpp": "7979db533dd4138b3c74865b13dea424bb45130926fd190900fc3e964300fd92",
+  "cpp/test_roundtrip_pkg_test_a.cpp": "0b21e3299344cfe94246117608b8a9bcbabf22767d654a1e23fbe69ec97659e1",
+  "cpp/test_roundtrip_pkg_test_messages.cpp": "1904668e337baaa1b741448d32c3238e4242b8dfd462be343cf310fcfddee084",
+  "csharp/CommonTypes/Constants.cs": "579a501e50da11e80b2ba85f3060e7b687cb5e6b2b11c7a315c9578d9e0a1ff0",
+  "csharp/CommonTypes/Enums/Status.cs": "46186d09a37dd48a08e35689114c65c0d48735518415a947fb6be8f204095ab7",
+  "csharp/CommonTypes/MessageDefinitions.cs": "60972763b42820ce7258f999cbe6c00df0fb96e1f738522ad6c7ea1ee0ae2403",
+  "csharp/CommonTypes/Messages/Timestamp.cs": "6cf7a8b9f52c2141442f1e06aa0280cf89f09cd45774b1a78896c62351600242",
+  "csharp/CommonTypes/PackageInfo.cs": "76308e34fb8629b5f0e06b567d5aa93b51c41a497e5e1a2bcc291cc4a6703c30",
+  "csharp/CommonTypes/SdkInterface.cs": "43f1de768de0d64c06abec82c4bb1340bab533953d702aef1eeb54dda1f0c3d5",
+  "csharp/CommonTypes/test_roundtrip_common_types.cs": "6b8143147628faae89d1b4f5fd0fc9ced424f74773fe032eaff29737d71354e2",
+  "csharp/PkgTestA/Constants.cs": "ac0cd8be4d5e307df0ce930b38cc71b8e9c2f2c3579f6bd388ebba947867da98",
+  "csharp/PkgTestA/Enums/ActionType.cs": "40506fe5c4dcf2aac27f6642b880e2ab794061fca2038e3c5f451a269d02f2d2",
+  "csharp/PkgTestA/MessageDefinitions.cs": "05c886f84ecc51b04abca7844fec0c0a40a3829d353df1bbc0a62b373322d55e",
+  "csharp/PkgTestA/Messages/ActionMessage.cs": "5fa60e1bc0c658604f575ce8f7d61a96290f6ddfcd22729c3d9028f802c650c6",
+  "csharp/PkgTestA/PackageInfo.cs": "73e20578ae6ac8cf23bec14436618a4da110a2ffa6035193f2745f49d7ae4c2e",
+  "csharp/PkgTestA/SdkInterface.cs": "cbfaaf46ef01f3a854f25d2f73bd31df61876418a8247616a60f8e1716e057ae",
+  "csharp/PkgTestA/test_roundtrip_pkg_test_a.cs": "92f01a18dbbd77338554a665e699f8629f519fb33b08e7afbef1360caa71cc16",
+  "csharp/PkgTestMessages/Constants.cs": "1fc363f230f0022883fa24aac6ef40f9a84efb38ad2fe543172a5b24c99dbc08",
+  "csharp/PkgTestMessages/MessageDefinitions.cs": "c9b742a774311437294fd08a660316b4a2a74cdfa29cd9fc98a389527e0e1df8",
+  "csharp/PkgTestMessages/Messages/CrossPackageMessage.cs": "079a3e82895ef3065e9970c38505e56f34ead62b99c2cd695e5b175aaa95b370",
+  "csharp/PkgTestMessages/Messages/PackageTestMessage.cs": "e7d220f07be009092b8ab2324049305671448c07ebfb713be93530f34bffb783",
+  "csharp/PkgTestMessages/PackageInfo.cs": "bcbe6a491d1069298b7df17569b290d7f4ee97320fdea761da706baaf7105036",
+  "csharp/PkgTestMessages/SdkInterface.cs": "08788ecb7333de3039088853e3cb78253b4743a8e84cdd86fe1f3d23d65a654c",
+  "csharp/PkgTestMessages/test_roundtrip_pkg_test_messages.cs": "dcd0dc16b07c0015101fc5c67ab213c913903daa10b194cd72a945c3ace99614",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/common_types.graphql": "7a6aeba1091dc524a0f52ac7c35256866de021d8de83d2a918899ddc1112e13f",
+  "gql/pkg_test_a.graphql": "afb020c0ddcb07f7cf201f923b2acf744c5933473111c05547a6b022af19f148",
+  "gql/pkg_test_messages.graphql": "aeb4a53051788279c5ef6d0cdecb47c0232608ebece1d826890c8edb70e112fe",
+  "gql/schema.graphql": "fd29ee894f14869dcdac183d5cf62bad31bb0d5f775cbd308d7bb8097df4a3ca",
+  "js/common-types.structframe.js": "099247b404cbb6c564a7b0a51bfda95420c2d4e1fb3fba58dc14cf8b4d2294e1",
+  "js/pkg-test-a.structframe.js": "5314227dd37c7045685e0580ee2c97a84a9be418860ba448cb12bee85d84dd03",
+  "js/pkg-test-messages.structframe.js": "b8f732154890b6c12349a02b0b0efb3641ea4dff22557da0ca790122e28d938d",
+  "js/test_roundtrip_common_types.js": "a57cc30a01e2895f60d476861879cdf52a282bd15a0e6fe1964b64c188636792",
+  "js/test_roundtrip_pkg_test_a.js": "8da98fde75125479c930d59490ffc25f181cc1017e8d39ee240455f5cf78ede1",
+  "js/test_roundtrip_pkg_test_messages.js": "02b279096aa0235ad2bc19808140e7e710e22282244195ae61e162081b3c0047",
+  "py/structframe/common_types.py": "d0f5f4f90a8c4314ff3ef189f2381f35e64ab98b393c0410a1570c4181769272",
+  "py/structframe/common_types_tests.py": "9a8e14349567144a42b88e6af4e6b7fd7c58898f6f32d792680de916d279e93e",
+  "py/structframe/pkg_test_a.py": "421ebd1bbff4744f5f42ecd9fb8c729e45bd1cd63f12aa7478fa16b5fdca8c5a",
+  "py/structframe/pkg_test_a_tests.py": "3c44244d898b006f5244993c6cab4ba9c2312ba0c3a95babcea61d601cc7f528",
+  "py/structframe/pkg_test_messages.py": "6a259880948f738ee36a1760cd019c55614682d85b59dc8a362c766e301bbe02",
+  "py/structframe/pkg_test_messages_tests.py": "6240dfccc7468ca5a47d031900eae55387db752862fe3452b52a85f60d9e4e26",
+  "py/test_roundtrip_common_types.py": "2a233d55e096b20d8a5c9a45a9b43aa05b949f643dfa54f133db1d55cec429cf",
+  "py/test_roundtrip_pkg_test_a.py": "b39bf74748fd8ef4a95f963c42e29f85ba3e68a8fad9928154ad7e1cdcad1761",
+  "py/test_roundtrip_pkg_test_messages.py": "ee5f3068867da19944d2bcd3e4ea08ef2e1d6ea8994e4e6ad5228791023b0ac4",
+  "rust/Cargo.toml": "774a5635d1513d3113ad742bceaec719487cca7dc482a9d45977b6b5fb62fbb6",
+  "rust/common_types.structframe.rs": "713663a51f05adf3486ed8fa568fe1b2a12c462405dfc49eee7d572ebef4258f",
+  "rust/pkg_test_a.structframe.rs": "9a95d72d52ee6221d8d76accf61f7829d153ebd3526c9e814948c2d50b94dac6",
+  "rust/pkg_test_messages.structframe.rs": "18bdc2f09c47fd95c120390c9526884528e2998a95d621d253cdc0f64640c32f",
+  "rust/test_roundtrip_common_types.rs": "c63156a3955edc120795dd13657c31bc1072b5c928492d6c754a031a2ab345d6",
+  "rust/test_roundtrip_pkg_test_a.rs": "c25f8f57bbefee3a2ef5c83ac984bc44d99ec6396148a56580bd4e3b80325019",
+  "rust/test_roundtrip_pkg_test_messages.rs": "d0d26efaf50ec82ac659133ab11572526ce9b9453f513ebc7acbfb96633f014c",
+  "sf_compile.json": "370f36f710d56d87ee18436921591bd10ce408455b1a6424d7187ab0f3667dc9",
+  "ts/common-types.structframe.ts": "7643cbf8b65f4809a1ba108cf4991319a5aa7b45584442cebbb964fd702db434",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/pkg-test-a.structframe.ts": "d2df1855ac99628daa7196b1dff1b3e08f3390a60f61612c3758b0e0acfbbd4e",
+  "ts/pkg-test-messages.structframe.ts": "ea4bc0a0820961e1a1065ad8606599b29bc15b336a7f0b7704bd635151186527",
+  "ts/test_roundtrip_common_types.ts": "cf2aa4b30503f092623de51e313be6028e4971a0331583d4b41161a1880ce66c",
+  "ts/test_roundtrip_pkg_test_a.ts": "0cd017c4c42167441d22dadef6986c2ecbc628083a7202e84e82516decc2ef54",
+  "ts/test_roundtrip_pkg_test_messages.ts": "2297aec359168f7aea25180081d426083d6035782fbfd29b8feabc52bd3444d6"
+ },
+ "outputs_no_packed": {
+  "c/common_types.structframe.h": "cacf736b3b1cc8605b58d8aa436e729a37ba378c7c57699b387b86ce9015ca6a",
+  "c/common_types.tests.h": "7dfa57e04f22df59ed9293892c8b7692b2defacdc4e31af2b1004983f8eb1d55",
+  "c/pkg_test_a.structframe.h": "8767530c21f123c5b7c8d2c21e970a153e8e2a98eb9ac23508644d68e2bfd210",
+  "c/pkg_test_a.tests.h": "6a6429814fe19a04a0a22dd6db0ea98ed41cbe21b0415749a4acc29f203505f6",
+  "c/pkg_test_messages.structframe.h": "8448f11a826c42680564e599b778247c8ef6088b1e626755287b1590acd2be5b",
+  "c/pkg_test_messages.tests.h": "c9bcf342aee1088768909e49da96149996f8caaa3595fa08a3a23c9261727d95",
+  "c/structframe_all.h": "1636bc1e2ec7a405e58bc9fa5f9c8e6e2aae15835dad68bec27d1ce7b5476d03",
+  "c/test_roundtrip_common_types.c": "59705f70ded28d762467d94862891073fc734e0a36ceae3b0cbdf2587e83f2f8",
+  "c/test_roundtrip_pkg_test_a.c": "8d4c7959266946f967d610360959902a44d30f957f6dec56e0cf778fec709cdf",
+  "c/test_roundtrip_pkg_test_messages.c": "d2d042c4ac666ad0fdc1522e0e66b60ec9ac6d41d1ab80aa6e3d7de5bdd01cb8",
+  "cpp/common_types.structframe.hpp": "24197bdd570a8d3c0d4fda44b1dc8689e51240f07ac6e76e3707831a9ff249fa",
+  "cpp/common_types.tests.hpp": "575a75f790a26eb6842f759bdbc32a0e24ecc7dd9cf732eeeeb31c3508f5f15e",
+  "cpp/pkg_test_a.structframe.hpp": "11a9d89202151bcd3bc7185c103574d5f8570dd8fddb11ca7c5078c68d1025d8",
+  "cpp/pkg_test_a.tests.hpp": "2e1341f0651c76ff646eaca65b07b311ab4ebe4292c16f49c7cf997a0d4bd520",
+  "cpp/pkg_test_messages.structframe.hpp": "5923e8f275653c671129e4421c2a1abc1e0f64323e4293f81b0c91ccc002e197",
+  "cpp/pkg_test_messages.tests.hpp": "fcbf995a4c9bc0190e1276688a28e0aacba60424d18ca5085e535d369b808325",
+  "cpp/structframe_all.hpp": "180366022acc534ceb95a58455345783f494883f6b4bf8c53bc227b71f45094d",
+  "cpp/test_roundtrip_common_types.cpp": "7979db533dd4138b3c74865b13dea424bb45130926fd190900fc3e964300fd92",
+  "cpp/test_roundtrip_pkg_test_a.cpp": "0b21e3299344cfe94246117608b8a9bcbabf22767d654a1e23fbe69ec97659e1",
+  "cpp/test_roundtrip_pkg_test_messages.cpp": "1904668e337baaa1b741448d32c3238e4242b8dfd462be343cf310fcfddee084",
+  "csharp/CommonTypes/Constants.cs": "f459a75969d6ca18b6057a3cc33a27a1059f6efd0f17751c1670f60ae3b6113d",
+  "csharp/CommonTypes/Enums/Status.cs": "46186d09a37dd48a08e35689114c65c0d48735518415a947fb6be8f204095ab7",
+  "csharp/CommonTypes/MessageDefinitions.cs": "60972763b42820ce7258f999cbe6c00df0fb96e1f738522ad6c7ea1ee0ae2403",
+  "csharp/CommonTypes/Messages/Timestamp.cs": "141fd661da20e0bf7fadcf6dcc66daf17412c71214d47fa9d1a326bfb66edf4f",
+  "csharp/CommonTypes/PackageInfo.cs": "76308e34fb8629b5f0e06b567d5aa93b51c41a497e5e1a2bcc291cc4a6703c30",
+  "csharp/CommonTypes/SdkInterface.cs": "43f1de768de0d64c06abec82c4bb1340bab533953d702aef1eeb54dda1f0c3d5",
+  "csharp/CommonTypes/test_roundtrip_common_types.cs": "6b8143147628faae89d1b4f5fd0fc9ced424f74773fe032eaff29737d71354e2",
+  "csharp/PkgTestA/Constants.cs": "216e549651a85be060ea3a6521ef72b8502582493bcd199ac62fe16a5e2f9288",
+  "csharp/PkgTestA/Enums/ActionType.cs": "40506fe5c4dcf2aac27f6642b880e2ab794061fca2038e3c5f451a269d02f2d2",
+  "csharp/PkgTestA/MessageDefinitions.cs": "24b1a3940b6645b75ca5fdc388ef16e25dc80ee8c6bf8ae2e4c0ee7fc61a05a1",
+  "csharp/PkgTestA/Messages/ActionMessage.cs": "8f45d2129613f1aa518a18b0efe35fb03c67e54c1910457c07e46c450808775b",
+  "csharp/PkgTestA/PackageInfo.cs": "73e20578ae6ac8cf23bec14436618a4da110a2ffa6035193f2745f49d7ae4c2e",
+  "csharp/PkgTestA/SdkInterface.cs": "cbfaaf46ef01f3a854f25d2f73bd31df61876418a8247616a60f8e1716e057ae",
+  "csharp/PkgTestA/test_roundtrip_pkg_test_a.cs": "92f01a18dbbd77338554a665e699f8629f519fb33b08e7afbef1360caa71cc16",
+  "csharp/PkgTestMessages/Constants.cs": "3a92e32f89d6c5f09794ebbdb53a1baa0ab5d9ebab369c141184b924f2467156",
+  "csharp/PkgTestMessages/MessageDefinitions.cs": "0db486ddbe018d98d445223ba55cd876a3b8907792148196a1ca49530f8c6a9e",
+  "csharp/PkgTestMessages/Messages/CrossPackageMessage.cs": "35f6330c287936d8672d4ba4c91057419a762d149a0d00204be260c2ad06bed6",
+  "csharp/PkgTestMessages/Messages/PackageTestMessage.cs": "046a50f33e0787e22f2307cfce752fbb3c2b801f51f8122ea5ae72e65f9240f6",
+  "csharp/PkgTestMessages/PackageInfo.cs": "bcbe6a491d1069298b7df17569b290d7f4ee97320fdea761da706baaf7105036",
+  "csharp/PkgTestMessages/SdkInterface.cs": "08788ecb7333de3039088853e3cb78253b4743a8e84cdd86fe1f3d23d65a654c",
+  "csharp/PkgTestMessages/test_roundtrip_pkg_test_messages.cs": "dcd0dc16b07c0015101fc5c67ab213c913903daa10b194cd72a945c3ace99614",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/common_types.graphql": "7a6aeba1091dc524a0f52ac7c35256866de021d8de83d2a918899ddc1112e13f",
+  "gql/pkg_test_a.graphql": "afb020c0ddcb07f7cf201f923b2acf744c5933473111c05547a6b022af19f148",
+  "gql/pkg_test_messages.graphql": "aeb4a53051788279c5ef6d0cdecb47c0232608ebece1d826890c8edb70e112fe",
+  "gql/schema.graphql": "fd29ee894f14869dcdac183d5cf62bad31bb0d5f775cbd308d7bb8097df4a3ca",
+  "js/common-types.structframe.js": "4e1348248026cdf908ebf94ff310f8bd269912a2abe9eaf2b2154f79bf9fc87c",
+  "js/pkg-test-a.structframe.js": "a62e307447c12e5943cc98097b5341af6c7ae474e472e63ca525681e4ca8526a",
+  "js/pkg-test-messages.structframe.js": "7b07d3e601a5b6f97f51411a16714c68cc5e0b45f81d9dbc6fc94b0e157a2b65",
+  "js/test_roundtrip_common_types.js": "a57cc30a01e2895f60d476861879cdf52a282bd15a0e6fe1964b64c188636792",
+  "js/test_roundtrip_pkg_test_a.js": "8da98fde75125479c930d59490ffc25f181cc1017e8d39ee240455f5cf78ede1",
+  "js/test_roundtrip_pkg_test_messages.js": "02b279096aa0235ad2bc19808140e7e710e22282244195ae61e162081b3c0047",
+  "py/structframe/common_types.py": "cc7a8ebca963557a32dedbcda5bd981481bb0f516da656e7738defec5c441916",
+  "py/structframe/common_types_tests.py": "9a8e14349567144a42b88e6af4e6b7fd7c58898f6f32d792680de916d279e93e",
+  "py/structframe/pkg_test_a.py": "1c97af919af7afc7e99d0a7526b58d009cfc0e839a50ff4ba5171d23c7ccc13b",
+  "py/structframe/pkg_test_a_tests.py": "3c44244d898b006f5244993c6cab4ba9c2312ba0c3a95babcea61d601cc7f528",
+  "py/structframe/pkg_test_messages.py": "c23a9cc0c4a7fee0c1b7203abf5f9c08170ae384f55cbfac3d25b647e93ac9b3",
+  "py/structframe/pkg_test_messages_tests.py": "6240dfccc7468ca5a47d031900eae55387db752862fe3452b52a85f60d9e4e26",
+  "py/test_roundtrip_common_types.py": "2a233d55e096b20d8a5c9a45a9b43aa05b949f643dfa54f133db1d55cec429cf",
+  "py/test_roundtrip_pkg_test_a.py": "b39bf74748fd8ef4a95f963c42e29f85ba3e68a8fad9928154ad7e1cdcad1761",
+  "py/test_roundtrip_pkg_test_messages.py": "ee5f3068867da19944d2bcd3e4ea08ef2e1d6ea8994e4e6ad5228791023b0ac4",
+  "rust/Cargo.toml": "774a5635d1513d3113ad742bceaec719487cca7dc482a9d45977b6b5fb62fbb6",
+  "rust/common_types.structframe.rs": "b7933748dd9579765a407b0f70b7575ea303cec1377131fb803902422a8cc83d",
+  "rust/pkg_test_a.structframe.rs": "bd395475ba8a77b7c46aba8dcd328164ec58392c77221d15aed77ebcdef747b2",
+  "rust/pkg_test_messages.structframe.rs": "c305a1cd857a4aa1b45ae41cc9db847a71798f0ca638945d8888e0cd4fba9c07",
+  "rust/test_roundtrip_common_types.rs": "c63156a3955edc120795dd13657c31bc1072b5c928492d6c754a031a2ab345d6",
+  "rust/test_roundtrip_pkg_test_a.rs": "c25f8f57bbefee3a2ef5c83ac984bc44d99ec6396148a56580bd4e3b80325019",
+  "rust/test_roundtrip_pkg_test_messages.rs": "d0d26efaf50ec82ac659133ab11572526ce9b9453f513ebc7acbfb96633f014c",
+  "sf_compile.json": "481e6790644534b29f673d150cc27b9768fc51289a57c4e7b033852ce7e2a1ea",
+  "ts/common-types.structframe.ts": "2a40511c501d4054284742eae3a222a1aa67f5caa55b8fed9d6ed0f7738a2a6d",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/pkg-test-a.structframe.ts": "f5ae04ff7d3a61920b0ee1308992c55550eb5ae0a86fa705a666b7e17bca95e0",
+  "ts/pkg-test-messages.structframe.ts": "b2f64d20a2aeb8b43eea8788df33ae81d65d51298bfee460775edf227968e00a",
+  "ts/test_roundtrip_common_types.ts": "cf2aa4b30503f092623de51e313be6028e4971a0331583d4b41161a1880ce66c",
+  "ts/test_roundtrip_pkg_test_a.ts": "0cd017c4c42167441d22dadef6986c2ecbc628083a7202e84e82516decc2ef54",
+  "ts/test_roundtrip_pkg_test_messages.ts": "2297aec359168f7aea25180081d426083d6035782fbfd29b8feabc52bd3444d6"
+ },
+ "schema": "tests/proto/pkg_test_messages.sf"
+}

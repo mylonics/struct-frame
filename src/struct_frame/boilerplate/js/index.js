@@ -1,8 +1,41 @@
 "use strict";
 // Struct-frame boilerplate: frame parser package
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.encodeMessage = exports.ProfileNetworkConfig = exports.ProfileBulkConfig = exports.ProfileIPCConfig = exports.ProfileSensorConfig = exports.ProfileStandardConfig = exports.profileOverhead = exports.profileFooterSize = exports.profileHeaderSize = exports.PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG = exports.PAYLOAD_MULTI_SYSTEM_STREAM_CONFIG = exports.PAYLOAD_SEQ_CONFIG = exports.PAYLOAD_SYS_COMP_CONFIG = exports.PAYLOAD_EXTENDED_CONFIG = exports.PAYLOAD_EXTENDED_LENGTH_CONFIG = exports.PAYLOAD_EXTENDED_MSG_IDS_CONFIG = exports.PAYLOAD_DEFAULT_CONFIG = exports.PAYLOAD_MINIMAL_CONFIG = exports.payloadMaxPayload = exports.payloadOverhead = exports.payloadFooterSize = exports.payloadHeaderSize = exports.MAX_PAYLOAD_TYPE_VALUE = exports.PayloadType = exports.HEADER_MAVLINK_V2_CONFIG = exports.HEADER_MAVLINK_V1_CONFIG = exports.HEADER_UBX_CONFIG = exports.HEADER_BASIC_CONFIG = exports.HEADER_TINY_CONFIG = exports.HEADER_NONE_CONFIG = exports.MAX_PAYLOAD_TYPE = exports.MAVLINK_V2_STX = exports.MAVLINK_V1_STX = exports.UBX_SYNC2 = exports.UBX_SYNC1 = exports.PAYLOAD_TYPE_BASE = exports.BASIC_START_BYTE = exports.HeaderType = exports.encodePayloadMinimal = exports.encodePayloadWithCrc = exports.validatePayloadMinimal = exports.validatePayloadWithCrc = exports.createFrameParserClass = exports.GenericParserState = exports.GenericFrameParser = exports.fletcherChecksumExt = exports.fletcherChecksum = exports.createFrameMsgInfo = exports.FrameMsgStatus = exports.MessageBase = void 0;
-exports.AccumulatingReaderState = exports.AccumulatingReader = exports.BufferWriter = exports.BufferReader = exports.parseFrameMinimal = exports.parseFrameWithCrc = void 0;
+exports.ProfileNetworkConfig = exports.ProfileBulkConfig = exports.ProfileIPCConfig = exports.ProfileSensorConfig = exports.ProfileStandardConfig = exports.profileOverhead = exports.profileFooterSize = exports.profileHeaderSize = exports.createProfileConfig = exports.PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG = exports.PAYLOAD_MULTI_SYSTEM_STREAM_CONFIG = exports.PAYLOAD_SEQ_CONFIG = exports.PAYLOAD_SYS_COMP_CONFIG = exports.PAYLOAD_EXTENDED_CONFIG = exports.PAYLOAD_EXTENDED_LENGTH_CONFIG = exports.PAYLOAD_EXTENDED_MSG_IDS_CONFIG = exports.PAYLOAD_DEFAULT_CONFIG = exports.PAYLOAD_MINIMAL_CONFIG = exports.payloadMaxPayload = exports.payloadOverhead = exports.payloadFooterSize = exports.payloadHeaderSize = exports.MAX_PAYLOAD_TYPE_VALUE = exports.PayloadType = exports.HEADER_MAVLINK_V2_CONFIG = exports.HEADER_MAVLINK_V1_CONFIG = exports.HEADER_UBX_CONFIG = exports.HEADER_BASIC_CONFIG = exports.HEADER_TINY_CONFIG = exports.HEADER_NONE_CONFIG = exports.MAX_PAYLOAD_TYPE = exports.MAVLINK_V2_STX = exports.MAVLINK_V1_STX = exports.UBX_SYNC2 = exports.UBX_SYNC1 = exports.PAYLOAD_TYPE_BASE = exports.BASIC_START_BYTE = exports.HeaderType = exports.encodePayloadMinimal = exports.encodePayloadWithCrc = exports.validatePayloadMinimal = exports.validatePayloadWithCrc = exports.createFrameParserClass = exports.GenericParserState = exports.GenericFrameParser = exports.fletcherChecksumExt = exports.fletcherChecksum = exports.createFrameMsgInfo = exports.FrameMsgStatus = exports.MessageBase = void 0;
+exports.LINK_TEST_IDLE_GRACE_MS = exports.LINK_TEST_MAX_BURST = exports.LINK_TEST_WINDOW = exports.LinkTestResult = exports.LinkTestRunner = exports.LinkTestResponder = exports.LinkTestCounter = exports.splitmix32 = exports.prbs = exports.formatLatencyReport = exports.percentile = exports.summarizeLatency = exports.LatencyProbe = exports.u32Diff = exports.HeartbeatConfig = exports.Peer = exports.SystemNode = exports.sfSystem = exports.decodeSystemMessage = exports.encodeSystemMessage = exports.systemMessageClass = exports.systemMessageInfo = exports.systemTailLimit = exports.SYSTEM_TAIL_MESSAGES = exports.SYSTEM_MAX_TAIL = exports.SYSTEM_MSG_ID = exports.AccumulatingReaderState = exports.AccumulatingReader = exports.BufferWriter = exports.BufferReader = exports.parseFrameMinimal = exports.parseFrameWithCrc = exports.encodeMessage = void 0;
 // Struct base class for message types
 var struct_base_1 = require("./struct-base");
 Object.defineProperty(exports, "MessageBase", { enumerable: true, get: function () { return struct_base_1.MessageBase; } });
@@ -53,6 +86,7 @@ Object.defineProperty(exports, "PAYLOAD_MULTI_SYSTEM_STREAM_CONFIG", { enumerabl
 Object.defineProperty(exports, "PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG", { enumerable: true, get: function () { return payload_types_1.PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG; } });
 var frame_profiles_1 = require("./frame-profiles");
 // Profile helper functions
+Object.defineProperty(exports, "createProfileConfig", { enumerable: true, get: function () { return frame_profiles_1.createProfileConfig; } });
 Object.defineProperty(exports, "profileHeaderSize", { enumerable: true, get: function () { return frame_profiles_1.profileHeaderSize; } });
 Object.defineProperty(exports, "profileFooterSize", { enumerable: true, get: function () { return frame_profiles_1.profileFooterSize; } });
 Object.defineProperty(exports, "profileOverhead", { enumerable: true, get: function () { return frame_profiles_1.profileOverhead; } });
@@ -71,3 +105,33 @@ Object.defineProperty(exports, "BufferReader", { enumerable: true, get: function
 Object.defineProperty(exports, "BufferWriter", { enumerable: true, get: function () { return frame_profiles_1.BufferWriter; } });
 Object.defineProperty(exports, "AccumulatingReader", { enumerable: true, get: function () { return frame_profiles_1.AccumulatingReader; } });
 Object.defineProperty(exports, "AccumulatingReaderState", { enumerable: true, get: function () { return frame_profiles_1.AccumulatingReaderState; } });
+var system_frames_1 = require("./system-frames");
+Object.defineProperty(exports, "SYSTEM_MSG_ID", { enumerable: true, get: function () { return system_frames_1.SYSTEM_MSG_ID; } });
+Object.defineProperty(exports, "SYSTEM_MAX_TAIL", { enumerable: true, get: function () { return system_frames_1.MAX_TAIL; } });
+Object.defineProperty(exports, "SYSTEM_TAIL_MESSAGES", { enumerable: true, get: function () { return system_frames_1.TAIL_MESSAGES; } });
+Object.defineProperty(exports, "systemTailLimit", { enumerable: true, get: function () { return system_frames_1.tailLimit; } });
+Object.defineProperty(exports, "systemMessageInfo", { enumerable: true, get: function () { return system_frames_1.systemMessageInfo; } });
+Object.defineProperty(exports, "systemMessageClass", { enumerable: true, get: function () { return system_frames_1.systemMessageClass; } });
+Object.defineProperty(exports, "encodeSystemMessage", { enumerable: true, get: function () { return system_frames_1.encodeSystemMessage; } });
+Object.defineProperty(exports, "decodeSystemMessage", { enumerable: true, get: function () { return system_frames_1.decodeSystemMessage; } });
+exports.sfSystem = __importStar(require("./sf-system.structframe"));
+var system_node_1 = require("./system-node");
+Object.defineProperty(exports, "SystemNode", { enumerable: true, get: function () { return system_node_1.SystemNode; } });
+Object.defineProperty(exports, "Peer", { enumerable: true, get: function () { return system_node_1.Peer; } });
+Object.defineProperty(exports, "HeartbeatConfig", { enumerable: true, get: function () { return system_node_1.HeartbeatConfig; } });
+Object.defineProperty(exports, "u32Diff", { enumerable: true, get: function () { return system_node_1.u32Diff; } });
+var latency_1 = require("./latency");
+Object.defineProperty(exports, "LatencyProbe", { enumerable: true, get: function () { return latency_1.LatencyProbe; } });
+Object.defineProperty(exports, "summarizeLatency", { enumerable: true, get: function () { return latency_1.summarize; } });
+Object.defineProperty(exports, "percentile", { enumerable: true, get: function () { return latency_1.percentile; } });
+Object.defineProperty(exports, "formatLatencyReport", { enumerable: true, get: function () { return latency_1.formatLatencyReport; } });
+var link_test_1 = require("./link-test");
+Object.defineProperty(exports, "prbs", { enumerable: true, get: function () { return link_test_1.prbs; } });
+Object.defineProperty(exports, "splitmix32", { enumerable: true, get: function () { return link_test_1.splitmix32; } });
+Object.defineProperty(exports, "LinkTestCounter", { enumerable: true, get: function () { return link_test_1.LinkTestCounter; } });
+Object.defineProperty(exports, "LinkTestResponder", { enumerable: true, get: function () { return link_test_1.LinkTestResponder; } });
+Object.defineProperty(exports, "LinkTestRunner", { enumerable: true, get: function () { return link_test_1.LinkTestRunner; } });
+Object.defineProperty(exports, "LinkTestResult", { enumerable: true, get: function () { return link_test_1.LinkTestResult; } });
+Object.defineProperty(exports, "LINK_TEST_WINDOW", { enumerable: true, get: function () { return link_test_1.LINK_TEST_WINDOW; } });
+Object.defineProperty(exports, "LINK_TEST_MAX_BURST", { enumerable: true, get: function () { return link_test_1.LINK_TEST_MAX_BURST; } });
+Object.defineProperty(exports, "LINK_TEST_IDLE_GRACE_MS", { enumerable: true, get: function () { return link_test_1.LINK_TEST_IDLE_GRACE_MS; } });

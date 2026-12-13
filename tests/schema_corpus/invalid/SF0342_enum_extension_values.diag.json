@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0342",
+  "col": 3,
+  "hint": null,
+  "length": 10,
+  "line": 6,
+  "message": "extension entries of enum E must have larger values than every base entry (base goes up to 5)",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

@@ -1,0 +1,1343 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "NO_FIX",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 4
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 4
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "FIX_2D",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 5
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 5
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "FIX_3D",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 6
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 6
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "FLOAT_RTK",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 7
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 15,
+       "line": 7
+      },
+      "text": "3",
+      "value": "3"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "FIXED_RTK",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 15,
+       "line": 8
+      },
+      "text": "4",
+      "value": "4"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "RTK_BASE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 9
+      },
+      "text": "5",
+      "value": "5"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "GpsFix",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "x_acc_mm",
+     "name_pos": {
+      "col": 9,
+      "line": 13
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 13
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 13
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "y_acc_mm",
+     "name_pos": {
+      "col": 9,
+      "line": 14
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 14
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 14
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "fix",
+     "name_pos": {
+      "col": 10,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "GpsFix",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "GpsFix"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "n_sats",
+     "name_pos": {
+      "col": 9,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "corr_age",
+     "name_pos": {
+      "col": 9,
+      "line": 17
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 17
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 17
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "Accuracy",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 12
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "lat",
+     "name_pos": {
+      "col": 10,
+      "line": 21
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 21
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 21
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "lon",
+     "name_pos": {
+      "col": 10,
+      "line": 22
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 22
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 22
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "alt",
+     "name_pos": {
+      "col": 9,
+      "line": 23
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 23
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 23
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    }
+   ],
+   "name": "Point",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 20
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "time",
+     "name_pos": {
+      "col": 9,
+      "line": 27
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 27
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 27
+      },
+      "size": null,
+      "spelled": "int64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "point",
+     "name_pos": {
+      "col": 9,
+      "line": 28
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 28
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Point",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 28
+      },
+      "size": null,
+      "spelled": "Point"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "acc",
+     "name_pos": {
+      "col": 12,
+      "line": 29
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 29
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Accuracy",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 29
+      },
+      "size": null,
+      "spelled": "Accuracy"
+     }
+    }
+   ],
+   "name": "Position",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 26
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 15,
+     "line": 32
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [],
+   "name": "Rtcm",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 32
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 24,
+     "line": 34
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "mac_id",
+     "name_pos": {
+      "col": 10,
+      "line": 35
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 35
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 35
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "node_id",
+     "name_pos": {
+      "col": 9,
+      "line": 36
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 36
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 36
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "LoraNetworkId",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 34
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 28,
+     "line": 39
+    },
+    "text": "3",
+    "value": "3"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sys_time",
+     "name_pos": {
+      "col": 9,
+      "line": 40
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 40
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 40
+      },
+      "size": null,
+      "spelled": "int64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "mac_id",
+     "name_pos": {
+      "col": 10,
+      "line": 41
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 41
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 41
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "position",
+     "name_pos": {
+      "col": 12,
+      "line": 42
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 42
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Position",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 42
+      },
+      "size": null,
+      "spelled": "Position"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "rtcm_data_rate",
+     "name_pos": {
+      "col": 9,
+      "line": 43
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 43
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 43
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "temp",
+     "name_pos": {
+      "col": 9,
+      "line": 44
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 44
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 44
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "rssi",
+     "name_pos": {
+      "col": 9,
+      "line": 45
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 45
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 45
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "BaseStationStatus",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 39
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 22,
+     "line": 48
+    },
+    "text": "4",
+    "value": "4"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sys_time",
+     "name_pos": {
+      "col": 9,
+      "line": 49
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 49
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 49
+      },
+      "size": null,
+      "spelled": "int64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "position",
+     "name_pos": {
+      "col": 12,
+      "line": 50
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 50
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Position",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 50
+      },
+      "size": null,
+      "spelled": "Position"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "mac_id",
+     "name_pos": {
+      "col": 10,
+      "line": 51
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 51
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 51
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "node_id",
+     "name_pos": {
+      "col": 9,
+      "line": 52
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 52
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 52
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "temp",
+     "name_pos": {
+      "col": 9,
+      "line": 53
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 53
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 53
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "rssi",
+     "name_pos": {
+      "col": 9,
+      "line": 54
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 54
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 54
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "RobotStatus",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 48
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "time",
+     "name_pos": {
+      "col": 9,
+      "line": 58
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 58
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 58
+      },
+      "size": null,
+      "spelled": "int32"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "flatten",
+       "node": "Attribute",
+       "pos": {
+        "col": 23,
+        "line": 61
+       },
+       "value": null
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 59,
+        "inline": false,
+        "ir_text": "// RobotStatus already carries mac_id, so it is not repeated here: a flattened",
+        "pos": {
+         "col": 3,
+         "line": 59
+        },
+        "text": "/// RobotStatus already carries mac_id, so it is not repeated here: a flattened"
+       },
+       {
+        "doc": true,
+        "end_line": 60,
+        "inline": false,
+        "ir_text": "// child field may not share a name with a field of the parent.",
+        "pos": {
+         "col": 3,
+         "line": 60
+        },
+        "text": "/// child field may not share a name with a field of the parent."
+       }
+      ]
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 15,
+      "line": 61
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 61
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "RobotStatus",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 61
+      },
+      "size": null,
+      "spelled": "RobotStatus"
+     }
+    }
+   ],
+   "name": "RobotStatusEntry",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 57
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "time",
+     "name_pos": {
+      "col": 9,
+      "line": 65
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 65
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 65
+      },
+      "size": null,
+      "spelled": "int32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "mac_id",
+     "name_pos": {
+      "col": 10,
+      "line": 66
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 66
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 66
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 21,
+      "line": 67
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 67
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "BaseStationStatus",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 67
+      },
+      "size": null,
+      "spelled": "BaseStationStatus"
+     }
+    }
+   ],
+   "name": "BaseStationStatusEntry",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 64
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "generic_robot",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

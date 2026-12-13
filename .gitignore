@@ -91,6 +91,14 @@ tests/fuzz/drivers/rust/target/
 tests/fuzz/drivers/csharp/bin/
 tests/fuzz/drivers/csharp/obj/
 tests/fuzz/drivers/rust/Cargo.lock
+tests/node/drivers/rust/target/
+tests/node/drivers/rust/Cargo.lock
+tests/node/drivers/csharp/bin/
+tests/node/drivers/csharp/obj/
+tests/harness/rust/target/
+tests/harness/rust/Cargo.lock
+tests/harness/csharp/bin/
+tests/harness/csharp/obj/
 tests/sdk_transports/csharp/bin/
 tests/sdk_transports/csharp/obj/
 tests/sdk_transports/csharp_ws/bin/

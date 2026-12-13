@@ -1,0 +1,102 @@
+[
+ {
+  "code": "SF0404",
+  "col": 17,
+  "hint": null,
+  "length": 1,
+  "line": 3,
+  "message": "constant C of type uint8 needs an integer, not a string",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 18,
+  "hint": null,
+  "length": 1,
+  "line": 4,
+  "message": "constant S of type string needs a string, not an integer",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 16,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "constant B of type bool needs true or false, not an integer",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 13,
+  "hint": null,
+  "length": 1,
+  "line": 8,
+  "message": "default of a must be an integer (field type uint8), not a string",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 12,
+  "hint": null,
+  "length": 1,
+  "line": 9,
+  "message": "default of b must be true or false (field type bool), not an integer",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 13,
+  "hint": null,
+  "length": 1,
+  "line": 10,
+  "message": "default of c must be an integer (field type float), not true or false",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 23,
+  "hint": null,
+  "length": 1,
+  "line": 11,
+  "message": "default of d must be a string (field type fixed_string<N>), not an integer",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 23,
+  "hint": null,
+  "length": 1,
+  "line": 12,
+  "message": "default of array e must be an array literal such as [1, 2, 3], not an integer",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 22,
+  "hint": null,
+  "length": 1,
+  "line": 13,
+  "message": "default of f must be a string (field type fixed_bytes<N>), not a number",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0404",
+  "col": 11,
+  "hint": null,
+  "length": 1,
+  "line": 14,
+  "message": "default of g must be an integer (field type u16), not an array",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

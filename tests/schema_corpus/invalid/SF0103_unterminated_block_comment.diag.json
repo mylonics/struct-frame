@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0103",
+  "col": 1,
+  "hint": "close it with */",
+  "length": 2,
+  "line": 6,
+  "message": "unterminated block comment",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

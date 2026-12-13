@@ -132,6 +132,14 @@ struct FrameMsgInfo {
   const uint8_t* frame_data;  // Full frame bytes, including framing overhead
   FrameMsgStatus status;
   const ParserDiagnostics* diagnostics;
+  // Header fields, for profiles that carry them (system messages included).
+  uint8_t sequence = 0;
+  uint8_t system_id = 0;
+  uint8_t component_id = 0;
+  uint8_t package_id = 0;
+  // True for a system message (an id-0 frame): msg_id is then the system message id
+  // (SYS_MSG_ID, see sf_system_info.hpp) and msg_data starts after that byte.
+  bool is_system = false;
 
   FrameMsgInfo()
       : valid(false), msg_id(0), msg_len(0), frame_size(0), msg_data(nullptr), frame_data(nullptr),
@@ -171,9 +179,15 @@ struct FrameMsgInfo {
  *                     expected message-struct size from get_message_info().
  *                     Vital for detecting mismatched definitions on profiles
  *                     that carry an explicit length.
+ * cnt_system_frames:  Valid system messages (id-0 frames), delivered or hidden.
+ * cnt_system_rejected: Id-0 frames dropped because their SYS_MSG_ID is unknown
+ *                     or their length is outside the message's limits.
+ * cnt_valid_frames:   Valid frames the reader produced: application frames and system
+ *                     messages, counted whether or not system messages are delivered.
  * cnt_seq_gaps:       Sequence-number gaps. Only incremented on profiles that
- *                     carry a sequence field (e.g. ProfileNetwork). Indicates
- *                     dropped packets.
+ *                     carry a sequence field (e.g. ProfileNetwork); system
+ *                     messages share the sequence space of application frames.
+ *                     Indicates dropped packets.
  */
 struct ParserDiagnostics {
   uint32_t cnt_crc_failures;
@@ -181,9 +195,13 @@ struct ParserDiagnostics {
   uint32_t cnt_failed_bytes;
   uint32_t cnt_len_errors;
   uint32_t cnt_seq_gaps;
+  uint32_t cnt_system_frames;
+  uint32_t cnt_system_rejected;
+  uint32_t cnt_valid_frames;
 
   ParserDiagnostics()
-      : cnt_crc_failures(0), cnt_sync_recoveries(0), cnt_failed_bytes(0), cnt_len_errors(0), cnt_seq_gaps(0) {}
+      : cnt_crc_failures(0), cnt_sync_recoveries(0), cnt_failed_bytes(0), cnt_len_errors(0), cnt_seq_gaps(0),
+        cnt_system_frames(0), cnt_system_rejected(0), cnt_valid_frames(0) {}
 };
 
 inline const ParserDiagnostics& FrameMsgInfo::parser_diagnostics() const {

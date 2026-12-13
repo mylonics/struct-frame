@@ -2,11 +2,11 @@
  * Extended test message definitions (header-only).
  * Hardcoded test messages for extended message ID and payload testing.
  *
- * Three representative extended IDs: boundary (256), mid (1000), high (4000).
+ * Three representative extended IDs: boundary (257), mid (1000), high (4000).
  * Plus two large-payload messages and five variable-array instances.
  *
  * Message sequence (10 messages):
- *   0: ExtendedIdMessage10 (256)  - boundary ID
+ *   0: ExtendedIdMessage10 (257)  - boundary ID
  *   1: ExtendedIdMessage2  (1000) - mid-range ID
  *   2: ExtendedIdMessage9  (4000) - high ID
  *   3: LargePayloadMessage1 (800) - payload > 255 bytes
@@ -32,7 +32,7 @@
 
 /* Message ID order array */
 static const uint16_t ext_msg_id_order[EXT_MESSAGE_COUNT] = {
-    EXTENDED_TEST_EXTENDED_ID_MESSAGE10_MSG_ID,          /* 0: 256  - boundary */
+    EXTENDED_TEST_EXTENDED_ID_MESSAGE10_MSG_ID,          /* 0: 257  - boundary */
     EXTENDED_TEST_EXTENDED_ID_MESSAGE2_MSG_ID,           /* 1: 1000 - mid */
     EXTENDED_TEST_EXTENDED_ID_MESSAGE9_MSG_ID,           /* 2: 4000 - high */
     EXTENDED_TEST_LARGE_PAYLOAD_MESSAGE1_MSG_ID,         /* 3: >255-byte payload */

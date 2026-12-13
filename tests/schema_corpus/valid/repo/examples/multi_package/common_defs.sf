@@ -1,0 +1,15 @@
+/// Common definitions that can be reused across packages.
+
+package common @1;
+
+enum Priority {
+  LOW = 0;
+  MEDIUM = 1;
+  HIGH = 2;
+  CRITICAL = 3;
+}
+
+message Timestamp @1 {
+  uint64 seconds;
+  uint32 nanoseconds;
+}

@@ -1521,7 +1521,10 @@ class TestRunner:
             script = test_dir / f"{runner_name}{lang.source_ext}"
             if not script.exists():
                 return False, "", "Script not found"
-            
+            if not gen_dir.is_dir():
+                # The runner is checked in but imports generated code: not built yet.
+                return False, "", "Generated code not found"
+
             # Set up environment for Python
             env = {}
             if lang.id == "py":

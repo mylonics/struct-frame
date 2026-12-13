@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0349",
+  "col": 12,
+  "hint": "system messages (heartbeat, ping, RPC) travel as message id 0",
+  "length": 1,
+  "line": 3,
+  "message": "message id 0 is reserved for struct-frame system messages",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

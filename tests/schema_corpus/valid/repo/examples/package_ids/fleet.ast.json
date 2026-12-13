@@ -1,0 +1,224 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 14
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sensors",
+     "name_pos": {
+      "col": 10,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "actuators",
+     "name_pos": {
+      "col": 10,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "FleetSummary",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 14
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Entry point for the package-id example:",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Entry point for the package-id example:"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 3,
+   "inline": false,
+   "ir_text": "//   python -m struct_frame examples/package_ids/fleet.sf --build_py --py_path out/",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "text": "///   python -m struct_frame examples/package_ids/fleet.sf --build_py --py_path out/"
+  },
+  {
+   "doc": true,
+   "end_line": 4,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 4
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 5,
+   "inline": false,
+   "ir_text": "// Messages from packages with a package id need a profile that carries the",
+   "pos": {
+    "col": 1,
+    "line": 5
+   },
+   "text": "/// Messages from packages with a package id need a profile that carries the"
+  },
+  {
+   "doc": true,
+   "end_line": 6,
+   "inline": false,
+   "ir_text": "// package-id byte on the wire: ProfileBulk or ProfileNetwork. The Standard,",
+   "pos": {
+    "col": 1,
+    "line": 6
+   },
+   "text": "/// package-id byte on the wire: ProfileBulk or ProfileNetwork. The Standard,"
+  },
+  {
+   "doc": true,
+   "end_line": 7,
+   "inline": false,
+   "ir_text": "// Sensor and IPC profiles only have a 1-byte id.",
+   "pos": {
+    "col": 1,
+    "line": 7
+   },
+   "text": "/// Sensor and IPC profiles only have a 1-byte id."
+  }
+ ],
+ "imports": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "sensor_data.sf",
+   "pos": {
+    "col": 1,
+    "line": 11
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "actuator_control.sf",
+   "pos": {
+    "col": 1,
+    "line": 12
+   }
+  }
+ ],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 16,
+    "line": 9
+   },
+   "text": "3",
+   "value": "3"
+  },
+  "name": "fleet",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 9
+  }
+ },
+ "path": null
+}

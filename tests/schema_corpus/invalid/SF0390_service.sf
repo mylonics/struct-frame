@@ -1,0 +1,10 @@
+package p;
+
+message Req @1 {
+  uint8 a;
+}
+
+service Config {
+  rpc get(Req) -> Req;
+  rpc reboot(Req) [idempotent];
+}

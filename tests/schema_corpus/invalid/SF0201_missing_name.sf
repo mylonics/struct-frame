@@ -1,0 +1,5 @@
+package p;
+
+message @1 {
+  uint8 a;
+}

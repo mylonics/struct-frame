@@ -7,7 +7,11 @@ using StructFrame.Profiles;
 namespace StructFrame.Framing
 {
     /// <summary>
-    /// Generic buffer parser for frames.
+    /// Generic buffer parser for frames. A frame with message id 0 (and package id 0) is a
+    /// system message (<see cref="SystemFrames"/>): a valid one is returned with
+    /// <see cref="FrameMsgInfo.IsSystem"/> set, <see cref="FrameMsgInfo.MsgId"/> = its system
+    /// message id and the payload starting after the SYS_MSG_ID byte. The message-info callback
+    /// is never called for id 0.
     /// </summary>
     public class BufferParser
     {
@@ -101,13 +105,38 @@ namespace StructFrame.Framing
                 return StatusInvalid(FrameMsgStatus.Collecting);
             }
 
+            // Message id 0 (package 0) carries a system message: the first payload byte is its
+            // SYS_MSG_ID, which selects the magic bytes and the allowed length.
+            MessageInfo? sysInfo = null;
+            if (msgId == SystemFrames.SystemMsgId)
+            {
+                sysInfo = msgLen >= 1
+                    ? SystemFrames.MessageInfoForSize(buffer[offset + _config.HeaderSize], msgLen - 1)
+                    : null;
+                if (!sysInfo.HasValue)
+                {
+                    // Rejected: dropped whole (the length field keeps the framing aligned).
+                    var rejected = StatusInvalid(FrameMsgStatus.SyncRecovery);
+                    rejected.IsSystem = true;
+                    rejected.MsgLen = msgLen;
+                    rejected.FrameSize = totalSize;
+                    rejected.FrameData = buffer.AsMemory(offset, totalSize);
+                    return rejected;
+                }
+            }
+
             // Verify CRC (extension-aware)
             if (_config.HasCrc)
             {
                 int crcLen = totalSize - (crcStart - offset) - _config.FooterSize;
                 byte magic1 = 0, magic2 = 0;
                 int baseSize = msgLen;
-                if (_getMessageInfo != null)
+                if (sysInfo.HasValue)
+                {
+                    magic1 = sysInfo.Value.Magic1;
+                    magic2 = sysInfo.Value.Magic2;
+                }
+                else if (_getMessageInfo != null)
                 {
                     var info = _getMessageInfo(msgId);
                     if (info.HasValue)
@@ -142,9 +171,20 @@ namespace StructFrame.Framing
                 }
             }
 
-            var result = new FrameMsgInfo(true, msgId, msgLen, totalSize, buffer, offset + _config.HeaderSize)
+            // Extract message data (a system message's starts after its SYS_MSG_ID byte)
+            int dataStart = offset + _config.HeaderSize;
+            bool isSystem = sysInfo.HasValue;
+            if (isSystem)
             {
-                FrameData = buffer.AsMemory(offset, totalSize)
+                msgId = buffer[dataStart];
+                dataStart++;
+                msgLen--;
+            }
+
+            var result = new FrameMsgInfo(true, msgId, msgLen, totalSize, buffer, dataStart)
+            {
+                FrameData = buffer.AsMemory(offset, totalSize),
+                IsSystem = isSystem
             };
             result.Seq = seq;
             result.SysId = sysId;
@@ -181,29 +221,53 @@ namespace StructFrame.Framing
 
             // Read message ID
             byte msgId = buffer[idx];
+            int dataStart = _config.HeaderSize;
+            int msgLen;
+            bool isSystem = false;
 
-            // Get message length from callback
-            if (_getMessageInfo == null)
+            if (msgId == SystemFrames.SystemMsgId)
             {
-                return StatusInvalid(FrameMsgStatus.WaitingForStart);
+                // A system message: the next byte is its SYS_MSG_ID, which gives the size.
+                // Without a length field there is no tail: the payload is exactly the fixed fields.
+                if (length < dataStart + 1)
+                {
+                    return StatusInvalid(FrameMsgStatus.Collecting);
+                }
+                msgId = buffer[offset + dataStart];
+                var sysInfo = SystemFrames.GetMessageInfo(msgId);
+                if (!sysInfo.HasValue)
+                {
+                    var rejected = StatusInvalid(FrameMsgStatus.WaitingForStart);
+                    rejected.IsSystem = true;
+                    return rejected;
+                }
+                isSystem = true;
+                msgLen = sysInfo.Value.MinSize;
+                dataStart++;
+            }
+            else
+            {
+                // Get message length from callback. An unknown msg_id means this position is
+                // not a frame start: report WaitingForStart so readers resync.
+                var msgInfo = _getMessageInfo?.Invoke(msgId);
+                if (!msgInfo.HasValue)
+                {
+                    return StatusInvalid(FrameMsgStatus.WaitingForStart);
+                }
+                msgLen = msgInfo.Value.Size;
             }
 
-            var msgInfo = _getMessageInfo(msgId);
-            if (!msgInfo.HasValue)
-            {
-                return StatusInvalid(FrameMsgStatus.WaitingForStart);
-            }
-
-            int totalSize = _config.HeaderSize + msgInfo.Value.Size;
+            int totalSize = dataStart + msgLen;
             if (length < totalSize)
             {
                 return StatusInvalid(FrameMsgStatus.Collecting);
             }
 
-            return new FrameMsgInfo(true, msgId, msgInfo.Value.Size, totalSize, buffer, offset + _config.HeaderSize)
+            return new FrameMsgInfo(true, msgId, msgLen, totalSize, buffer, offset + dataStart)
             {
                 FrameData = buffer.AsMemory(offset, totalSize),
-                VariableEncoding = false
+                VariableEncoding = false,
+                IsSystem = isSystem
             };
         }
 

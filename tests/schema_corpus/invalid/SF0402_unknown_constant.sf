@@ -1,0 +1,10 @@
+package p;
+
+const uint8 NAME_LEN = 16;
+
+message M @1 {
+  fixed_string<NAME_LN> name;
+  uint8 a = NAME_LENN;
+}
+
+const uint8 B = MISSING;

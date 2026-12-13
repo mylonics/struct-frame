@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0330",
+  "col": 15,
+  "hint": "message attributes: variable, envelope, magic",
+  "length": 8,
+  "line": 3,
+  "message": "unknown attribute 'variabel' on message M (did you mean 'variable'?)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0330",
+  "col": 12,
+  "hint": "field attributes: flatten",
+  "length": 6,
+  "line": 4,
+  "message": "unknown attribute 'flaten' on field a (did you mean 'flatten'?)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0330",
+  "col": 12,
+  "hint": "oneof attributes: discriminator, variable, max_size, min_size",
+  "length": 13,
+  "line": 5,
+  "message": "unknown attribute 'discriminater' on oneof o (did you mean 'discriminator'?)",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

@@ -1,0 +1,12 @@
+package p;
+
+message A @1 {
+  oneof o {
+    uint8 a;
+  
+  uint8 b;
+}
+
+message B @2 {
+  uint8 c;
+}

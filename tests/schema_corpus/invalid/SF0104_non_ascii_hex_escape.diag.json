@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0104",
+  "col": 22,
+  "hint": "write \\u00B0 for the code point, or a byte array such as [0xB0] for raw bytes",
+  "length": 4,
+  "line": 3,
+  "message": "'\\xB0' is not ASCII; strings are UTF-8 text",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

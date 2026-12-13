@@ -1,0 +1,496 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "TEMPERATURE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 6
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 17,
+       "line": 6
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "HUMIDITY",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 7
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 7
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "PRESSURE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 8
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "LIGHT",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 11,
+       "line": 9
+      },
+      "text": "3",
+      "value": "3"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "SensorType",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 5
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": true,
+      "end_line": 12,
+      "inline": true,
+      "ir_text": "// wire id (1 << 8) | 1 = 257",
+      "pos": {
+       "col": 29,
+       "line": 12
+      },
+      "text": "/// wire id (1 << 8) | 1 = 257"
+     }
+    ],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 24,
+     "line": 12
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "type",
+     "name_pos": {
+      "col": 14,
+      "line": 13
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 13
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "SensorType",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 13
+      },
+      "size": null,
+      "spelled": "SensorType"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 9,
+      "line": 14
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 14
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 14
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "timestamp",
+     "name_pos": {
+      "col": 10,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sensor_id",
+     "name_pos": {
+      "col": 20,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 16
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "fixed_string"
+     }
+    }
+   ],
+   "name": "SensorReading",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 12
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": true,
+      "end_line": 19,
+      "inline": true,
+      "ir_text": "// wire id (1 << 8) | 2 = 258",
+      "pos": {
+       "col": 28,
+       "line": 19
+      },
+      "text": "/// wire id (1 << 8) | 2 = 258"
+     }
+    ],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 19
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sensor_id",
+     "name_pos": {
+      "col": 20,
+      "line": 20
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 20
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 20
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 20
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "online",
+     "name_pos": {
+      "col": 8,
+      "line": 21
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 21
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 21
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "battery_percent",
+     "name_pos": {
+      "col": 9,
+      "line": 22
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 22
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 22
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "error_count",
+     "name_pos": {
+      "col": 10,
+      "line": 23
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 23
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 23
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    }
+   ],
+   "name": "SensorStatus",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 19
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Package ID 1. Message ids only need to be unique inside a package.",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Package ID 1. Message ids only need to be unique inside a package."
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 22,
+    "line": 3
+   },
+   "text": "1",
+   "value": "1"
+  },
+  "name": "sensor_data",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 3
+  }
+ },
+ "path": null
+}

@@ -1,0 +1,6 @@
+package p;
+
+message M @1 {
+  array values;
+  uint8 a;
+}

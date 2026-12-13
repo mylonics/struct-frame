@@ -1,0 +1,38 @@
+# requires: initiator
+# Latency probe: Pings carry the probe's microsecond clock; each Pong gives rtt = now - t_send_us.
+# A Pong for a sequence number never sent, counted already or expired is late; an unanswered
+# Ping past timeout_us is lost at expire. Pongs from a node other than the target are ignored.
+# Report: nearest-rank percentiles, mean, jitter = mean |rtt[i] - rtt[i-1]| in sequence order.
+profile network
+node sys=1 comp=1
+probe target_sys=2 target_comp=1 padding=4 timeout_us=50000
+clock_us 1000
+ping
+clock_us 2000
+ping
+clock_us 3000
+ping
+clock_us 4000
+ping
+clock_us 5000
+ping
+clock_us 6000
+ping
+clock_us 1300
+feed 10 90780002011300000011e803000000000000000000000004000102036d85  # Pong from 2/1
+clock_us 2250
+feed 11 90780102011300000011d007000000000000010000000004000102035b19  # Pong from 2/1
+clock_us 3400
+feed 12 90780202011300000011b80b0000000000000200000000040001020349ad  # Pong from 2/1
+clock_us 6200
+feed 14 9078040201130000001188130000000000000400000000040001020325d5  # Pong from 2/1
+clock_us 6275
+feed 15 907805020113000000117017000000000000050000000004000102031369  # Pong from 2/1
+feed 30 90780a02010f00000011e80300000000000000000000000069a7  # Pong from 2/1 a duplicate: late
+feed 31 90780b02010f0000001101000000000000004d0000000000cd8a  # Pong from 2/1 never sent: late
+feed 32 90780c05010f00000011d0070000000000000100000000005be0  # Pong from 5/1 from another node: ignored
+clock_us 60000
+expire
+clock_us 61000
+feed 40 90780d02010f00000011a00f000000000000030000000000333b  # Pong from 2/1 after it expired: late
+latency

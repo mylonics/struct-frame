@@ -1,0 +1,15 @@
+package p;
+
+const uint8 C = "x";
+const string S = 4;
+const bool B = 1;
+
+message M @1 {
+  uint8 a = "x";
+  bool b = 1;
+  float c = true;
+  fixed_string<4> d = 4;
+  array<uint8, 4> e = 1;
+  fixed_bytes<2> f = 1.5;
+  u16 g = [1];
+}

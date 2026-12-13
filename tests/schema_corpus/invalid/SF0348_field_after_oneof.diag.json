@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0348",
+  "col": 3,
+  "hint": "declare fields before oneofs: oneofs are always encoded after the fields",
+  "length": 1,
+  "line": 7,
+  "message": "field late is declared after oneof o",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

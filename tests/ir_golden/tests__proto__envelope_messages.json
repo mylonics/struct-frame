@@ -1,0 +1,2004 @@
+{
+ "ir": {
+  "documentation_hash": "490980f8a52afb3acaf731f8a6da8363c369643c7f7e059e64e9771d4973ddb0",
+  "package_imports": {},
+  "packages": [
+   {
+    "consts": {},
+    "enums": {
+     "ResponseStatus": {
+      "_class": "Enum",
+      "comments": [
+       "// ============================================================================",
+       "// Response Messages",
+       "// ============================================================================",
+       "// Generic response status"
+      ],
+      "data": {
+       "BUSY": [
+        2,
+        []
+       ],
+       "ERROR": [
+        1,
+        []
+       ],
+       "INVALID": [
+        3,
+        []
+       ],
+       "SUCCESS": [
+        0,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "BUSY": [],
+       "ERROR": [],
+       "INVALID": [],
+       "SUCCESS": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Response Messages",
+       "// ============================================================================",
+       "// Generic response status"
+      ],
+      "message": null,
+      "name": "ResponseStatus",
+      "package": "envelope_test",
+      "size": 1,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": []
+     }
+    },
+    "file_docs": {
+     "envelope_messages.sf": [
+      "// Test file for envelope/container message feature",
+      "// Demonstrates the is_envelope option for wrapping multiple message types"
+     ]
+    },
+    "messages": {
+     "ADCCommand": {
+      "_class": "Message",
+      "base_size": 4,
+      "comments": [
+       "// ============================================================================",
+       "// Command Messages - These are the individual command types",
+       "// ============================================================================",
+       "// ADC (Analog-to-Digital Converter) Command"
+      ],
+      "default_bytes": {
+       "hex": "00000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "channel": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "channel",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "enable": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "enable",
+        "number": 3,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "sample_rate": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "sample_rate",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 112,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Command Messages - These are the individual command types",
+       "// ============================================================================",
+       "// ADC (Analog-to-Digital Converter) Command"
+      ],
+      "magic_bytes": [
+       17,
+       26
+      ],
+      "magic_bytes_override": null,
+      "min_size": 4,
+      "name": "ADCCommand",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 4,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "ADCResponse": {
+      "_class": "Message",
+      "base_size": 4,
+      "comments": [
+       "// ADC Response"
+      ],
+      "default_bytes": {
+       "hex": "00000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "channel": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "channel",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "status": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "ResponseStatus",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "status",
+        "number": 3,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "envelope_test",
+        "type_ref": {
+         "message": null,
+         "name": "ResponseStatus",
+         "package": "envelope_test",
+         "ref": "enum"
+        }
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 212,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ADC Response"
+      ],
+      "magic_bytes": [
+       23,
+       32
+      ],
+      "magic_bytes_override": null,
+      "min_size": 4,
+      "name": "ADCResponse",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 4,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "CommandEnvelope": {
+      "_class": "Message",
+      "base_size": 12,
+      "comments": [
+       "// ============================================================================",
+       "// Envelope Message - Wraps all command types for unified handling",
+       "// ============================================================================",
+       "// CommandEnvelope is a container message that can hold any of the above commands.",
+       "// The is_envelope option enables special SDK helper methods for wrapping/unwrapping."
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "priority": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "priority",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "run_immediately": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "run_immediately",
+        "number": 3,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "sequence_number": {
+        "_class": "Field",
+        "comments": [
+         "// Envelope-level fields (metadata about the command)"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Envelope-level fields (metadata about the command)"
+        ],
+        "max_size": null,
+        "name": "sequence_number",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 200,
+      "is_enum": false,
+      "is_envelope": true,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Envelope Message - Wraps all command types for unified handling",
+       "// ============================================================================",
+       "// CommandEnvelope is a container message that can hold any of the above commands.",
+       "// The is_envelope option enables special SDK helper methods for wrapping/unwrapping."
+      ],
+      "magic_bytes": [
+       188,
+       166
+      ],
+      "magic_bytes_override": null,
+      "min_size": 12,
+      "name": "CommandEnvelope",
+      "oneofs": {
+       "command": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 4,
+        "comments": [
+         "// Union of all command types - exactly one will be populated",
+         "// The auto-discriminator uses the message ID of the wrapped command"
+        ],
+        "discriminator_mode": "auto",
+        "discriminator_type": "msgid",
+        "extensions_start": null,
+        "field_order": [
+         "adc",
+         "dac",
+         "motor",
+         "sensor"
+        ],
+        "fields": {
+         "adc": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "ADCCommand",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "adc",
+          "number": 1,
+          "package": "envelope_test",
+          "size": 4,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "ADCCommand",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         },
+         "dac": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "DACCommand",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "dac",
+          "number": 2,
+          "package": "envelope_test",
+          "size": 4,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "DACCommand",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         },
+         "motor": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "MotorCommand",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "motor",
+          "number": 3,
+          "package": "envelope_test",
+          "size": 4,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "MotorCommand",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         },
+         "sensor": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SensorReadCommand",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "sensor",
+          "number": 4,
+          "package": "envelope_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "SensorReadCommand",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [
+         "// Union of all command types - exactly one will be populated",
+         "// The auto-discriminator uses the message ID of the wrapped command"
+        ],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "command",
+        "package": "envelope_test",
+        "size": 4,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          4,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          4,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          4,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          112,
+          "adc",
+          4
+         ],
+         [
+          113,
+          "dac",
+          4
+         ],
+         [
+          114,
+          "motor",
+          4
+         ],
+         [
+          115,
+          "sensor",
+          3
+         ]
+        ]
+       }
+      },
+      "package": "envelope_test",
+      "size": 12,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "DACCommand": {
+      "_class": "Message",
+      "base_size": 4,
+      "comments": [
+       "// DAC (Digital-to-Analog Converter) Command"
+      ],
+      "default_bytes": {
+       "hex": "00000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "channel": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "channel",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "enable": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "enable",
+        "number": 3,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "output_value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "output_value",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 113,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// DAC (Digital-to-Analog Converter) Command"
+      ],
+      "magic_bytes": [
+       17,
+       26
+      ],
+      "magic_bytes_override": null,
+      "min_size": 4,
+      "name": "DACCommand",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 4,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "DACResponse": {
+      "_class": "Message",
+      "base_size": 2,
+      "comments": [
+       "// DAC Response"
+      ],
+      "default_bytes": {
+       "hex": "0000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "channel": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "channel",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "status": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "ResponseStatus",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "status",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "envelope_test",
+        "type_ref": {
+         "message": null,
+         "name": "ResponseStatus",
+         "package": "envelope_test",
+         "ref": "enum"
+        }
+       }
+      },
+      "id": 213,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// DAC Response"
+      ],
+      "magic_bytes": [
+       17,
+       19
+      ],
+      "magic_bytes_override": null,
+      "min_size": 2,
+      "name": "DACResponse",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 2,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "MotorCommand": {
+      "_class": "Message",
+      "base_size": 4,
+      "comments": [
+       "// Motor Control Command"
+      ],
+      "default_bytes": {
+       "hex": "00000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "brake": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "brake",
+        "number": 3,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "direction": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "direction",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "speed": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "speed",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 114,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Motor Control Command"
+      ],
+      "magic_bytes": [
+       18,
+       31
+      ],
+      "magic_bytes_override": null,
+      "min_size": 4,
+      "name": "MotorCommand",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 4,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "MotorResponse": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// Motor Response"
+      ],
+      "default_bytes": {
+       "hex": "000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "actual_speed": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "actual_speed",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "status": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "ResponseStatus",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "status",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "envelope_test",
+        "type_ref": {
+         "message": null,
+         "name": "ResponseStatus",
+         "package": "envelope_test",
+         "ref": "enum"
+        }
+       }
+      },
+      "id": 214,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Motor Response"
+      ],
+      "magic_bytes": [
+       20,
+       25
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "MotorResponse",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 3,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "RawConfigPayload": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// Config payload without msgid - forces field_order discriminator"
+      ],
+      "default_bytes": {
+       "hex": "000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "setting_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "setting_id",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "setting_value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "setting_value",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Config payload without msgid - forces field_order discriminator"
+      ],
+      "magic_bytes": [
+       7,
+       9
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "RawConfigPayload",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 3,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "RawDataEnvelope": {
+      "_class": "Message",
+      "base_size": 12,
+      "comments": [
+       "// Envelope wrapping payloads that have no msgid.",
+       "// Since neither RawSamplePayload nor RawConfigPayload has a msgid,",
+       "// the auto-discriminator uses field_order, generating a discriminator enum.",
+       "// This is the scenario that exposed the enum naming bug in SdkInterface.cs."
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "priority": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "priority",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "timestamp_us": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "timestamp_us",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 300,
+      "is_enum": false,
+      "is_envelope": true,
+      "leading_comments": [
+       "// Envelope wrapping payloads that have no msgid.",
+       "// Since neither RawSamplePayload nor RawConfigPayload has a msgid,",
+       "// the auto-discriminator uses field_order, generating a discriminator enum.",
+       "// This is the scenario that exposed the enum naming bug in SdkInterface.cs."
+      ],
+      "magic_bytes": [
+       176,
+       29
+      ],
+      "magic_bytes_override": null,
+      "min_size": 12,
+      "name": "RawDataEnvelope",
+      "oneofs": {
+       "payload": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 6,
+        "comments": [],
+        "discriminator_mode": "auto",
+        "discriminator_type": "field_order",
+        "extensions_start": null,
+        "field_order": [
+         "sample",
+         "config"
+        ],
+        "fields": {
+         "config": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "RawConfigPayload",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "config",
+          "number": 2,
+          "package": "envelope_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "RawConfigPayload",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         },
+         "sample": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "RawSamplePayload",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "sample",
+          "number": 1,
+          "package": "envelope_test",
+          "size": 6,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "RawSamplePayload",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "payload",
+        "package": "envelope_test",
+        "size": 6,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          6,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "sample",
+          6
+         ],
+         [
+          2,
+          "config",
+          3
+         ]
+        ]
+       }
+      },
+      "package": "envelope_test",
+      "size": 12,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "RawSamplePayload": {
+      "_class": "Message",
+      "base_size": 6,
+      "comments": [
+       "// ============================================================================",
+       "// Field-Order Discriminator Envelope Test",
+       "// These inner types intentionally have NO msgid, so the auto-discriminator",
+       "// falls back to field_order - this exercises the SDK interface enum naming fix.",
+       "// ============================================================================",
+       "// Payload type without msgid - forces field_order discriminator"
+      ],
+      "default_bytes": {
+       "hex": "000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "channel": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "channel",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "flags": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "flags",
+        "number": 3,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Field-Order Discriminator Envelope Test",
+       "// These inner types intentionally have NO msgid, so the auto-discriminator",
+       "// falls back to field_order - this exercises the SDK interface enum naming fix.",
+       "// ============================================================================",
+       "// Payload type without msgid - forces field_order discriminator"
+      ],
+      "magic_bytes": [
+       16,
+       30
+      ],
+      "magic_bytes_override": null,
+      "min_size": 6,
+      "name": "RawSamplePayload",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 6,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "ResponseEnvelope": {
+      "_class": "Message",
+      "base_size": 16,
+      "comments": [
+       "// ============================================================================",
+       "// Response Envelope",
+       "// ============================================================================",
+       "// ResponseEnvelope wraps all response types"
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "sequence_number": {
+        "_class": "Field",
+        "comments": [
+         "// Envelope-level fields"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Envelope-level fields"
+        ],
+        "max_size": null,
+        "name": "sequence_number",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "timestamp_ms": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "timestamp_ms",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 250,
+      "is_enum": false,
+      "is_envelope": true,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Response Envelope",
+       "// ============================================================================",
+       "// ResponseEnvelope wraps all response types"
+      ],
+      "magic_bytes": [
+       118,
+       153
+      ],
+      "magic_bytes_override": null,
+      "min_size": 16,
+      "name": "ResponseEnvelope",
+      "oneofs": {
+       "response": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 6,
+        "comments": [
+         "// Union of all response types"
+        ],
+        "discriminator_mode": "auto",
+        "discriminator_type": "msgid",
+        "extensions_start": null,
+        "field_order": [
+         "adc",
+         "dac",
+         "motor",
+         "sensor"
+        ],
+        "fields": {
+         "adc": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "ADCResponse",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "adc",
+          "number": 1,
+          "package": "envelope_test",
+          "size": 4,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "ADCResponse",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         },
+         "dac": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "DACResponse",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "dac",
+          "number": 2,
+          "package": "envelope_test",
+          "size": 2,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "DACResponse",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         },
+         "motor": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "MotorResponse",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "motor",
+          "number": 3,
+          "package": "envelope_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "MotorResponse",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         },
+         "sensor": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SensorResponse",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "sensor",
+          "number": 4,
+          "package": "envelope_test",
+          "size": 6,
+          "size_option": null,
+          "source_file": "envelope_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "envelope_test",
+          "type_ref": {
+           "message": null,
+           "name": "SensorResponse",
+           "package": "envelope_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [
+         "// Union of all response types"
+        ],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "response",
+        "package": "envelope_test",
+        "size": 6,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          4,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          2,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          6,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          212,
+          "adc",
+          4
+         ],
+         [
+          213,
+          "dac",
+          2
+         ],
+         [
+          214,
+          "motor",
+          3
+         ],
+         [
+          215,
+          "sensor",
+          6
+         ]
+        ]
+       }
+      },
+      "package": "envelope_test",
+      "size": 16,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "SensorReadCommand": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// Sensor Read Command"
+      ],
+      "default_bytes": {
+       "hex": "000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "interval_ms": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "interval_ms",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "sensor_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "sensor_id",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 115,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Sensor Read Command"
+      ],
+      "magic_bytes": [
+       7,
+       9
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "SensorReadCommand",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 3,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "SensorResponse": {
+      "_class": "Message",
+      "base_size": 6,
+      "comments": [
+       "// Sensor Response"
+      ],
+      "default_bytes": {
+       "hex": "000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "sensor_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "sensor_id",
+        "number": 1,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "status": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "ResponseStatus",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "status",
+        "number": 3,
+        "package": "envelope_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "envelope_test",
+        "type_ref": {
+         "message": null,
+         "name": "ResponseStatus",
+         "package": "envelope_test",
+         "ref": "enum"
+        }
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "envelope_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "envelope_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 215,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Sensor Response"
+      ],
+      "magic_bytes": [
+       28,
+       42
+      ],
+      "magic_bytes_override": null,
+      "min_size": 6,
+      "name": "SensorResponse",
+      "oneofs": {},
+      "package": "envelope_test",
+      "size": 6,
+      "source_file": "envelope_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     }
+    },
+    "name": "envelope_test",
+    "package_id": null,
+    "package_id_explicit": false,
+    "services": {}
+   }
+  ],
+  "schema_hash": "1120ae361a58267bd7a7969e0e79351c71ac89f4a1e415ef10b0563c05f87e31"
+ },
+ "outputs": {
+  "c/envelope_test.structframe.h": "8a879b9bfcf4bbbb97a35223f42bf97b9acb91b1dd266371e85509e834132b6d",
+  "c/envelope_test.tests.h": "7150c84874b039ca11f7b524a3cd8cba9c252e34aed8a240e9cbe5aa9a490b78",
+  "c/structframe_all.h": "b5b195e4c49e84152bc727b3053dd571118282aae9942bbd875b0c9fa96f581b",
+  "c/test_roundtrip_envelope_test.c": "57c3cae08c33516aef1804d65aacc9b9485864cc787876efda44a79a951950fd",
+  "cpp/envelope_test.structframe.hpp": "1d5fbe28aeba5e6519392ac0c7178eb2fa2b9b0b5c4eeb16be4681a81c8e89a5",
+  "cpp/envelope_test.tests.hpp": "cce2529b620653b542a36f7db68e388887e6ed808c54cc288f00137d2f6c0bfc",
+  "cpp/structframe_all.hpp": "cc50766dfb7e686bb90885d1ea90bf66bd4e7213f4e2a73a5ec64f0b0a245f88",
+  "cpp/test_roundtrip_envelope_test.cpp": "713379e9de2286d64566e24d6f717ad2bf893ccb1051a41eab897208d8c8a216",
+  "csharp/EnvelopeTest/Constants.cs": "db23402f60e58c5514651465c2e289f475635e5933def574a1507cfd74792767",
+  "csharp/EnvelopeTest/Enums/RawDataEnvelopePayloadField.cs": "92b22489def7904d877cde422ff921ef18cf50cede33704b1c403716f16ab06c",
+  "csharp/EnvelopeTest/Enums/ResponseStatus.cs": "e136e1f83f378452cd57e00bbb826bef90bb48666f336ef9b3a47c7fafa8d1fb",
+  "csharp/EnvelopeTest/MessageDefinitions.cs": "f45b9f139b84101be2aa7e0ee9e2725621ce8e1672ceecdd4326cf4edc7897b4",
+  "csharp/EnvelopeTest/Messages/ADCCommand.cs": "7bd1144387dea1352e8bd4a3644e4e01a9a90b6e3a26ce24dca2bfc54a3a6820",
+  "csharp/EnvelopeTest/Messages/ADCResponse.cs": "78c67fe84ed502bb682bed7b257fe14bf497c60be1dd44ab23b4bef7e31e8cc3",
+  "csharp/EnvelopeTest/Messages/CommandEnvelope.cs": "2d5da08868256b3c30b6b81142c4e157c65c6cdc83ec675cf97893e28e4be0f0",
+  "csharp/EnvelopeTest/Messages/DACCommand.cs": "bdd5fc8452cea994a5a1d9ae875ba044ce0486384ba20769b66b0cf8f88dd8e6",
+  "csharp/EnvelopeTest/Messages/DACResponse.cs": "c20248efd01493615ffa29f043b5eef4344f6282fbadfee7bf3638a12cdbe8c7",
+  "csharp/EnvelopeTest/Messages/MotorCommand.cs": "33e659379976515b9321e6be5ee8350d3d773808acddabeadc2816062b29e73b",
+  "csharp/EnvelopeTest/Messages/MotorResponse.cs": "6f81a068667864455f15d8a4df775bf839f0db810c245457d624cc50f08dbe73",
+  "csharp/EnvelopeTest/Messages/RawConfigPayload.cs": "5f3007d0f110f1cadd1c8acd848ae7d84c10cd5e1936aef0d9c48c27c31a4994",
+  "csharp/EnvelopeTest/Messages/RawDataEnvelope.cs": "43017b05865538002c5b3afb770999c193a7ccd3634f355adcaaf0326dadc4c3",
+  "csharp/EnvelopeTest/Messages/RawSamplePayload.cs": "d8c311fb91eb225cb730e4d4b4cda6538e2a7b94baaa1a4cd0b3d90a396693a0",
+  "csharp/EnvelopeTest/Messages/ResponseEnvelope.cs": "51fad598c161f508d56aeb07436f93bdba518084024faff6474dd587c02b7f11",
+  "csharp/EnvelopeTest/Messages/SensorReadCommand.cs": "1c5e60efa89ac0f906cf68776d54c5835b783350d9369c1ea258d11ab1751f2e",
+  "csharp/EnvelopeTest/Messages/SensorResponse.cs": "51ebaf09e05a80dada9365053d2557f53a694bb9189388df148d6df2f7db5050",
+  "csharp/EnvelopeTest/SdkInterface.cs": "f32adfdd927b93eae41d2351a9d551879e433a6d934740602acdc147c834d359",
+  "csharp/EnvelopeTest/test_roundtrip_envelope_test.cs": "39dddc0b95e7633ebce9ac1f94fe075d69bca6be91d6f6e6bbf467523a43660b",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/envelope_test.graphql": "79a526369d81ffc7d55743a036fbe8b6f553792ce64aa5570bc0c6e32221073f",
+  "gql/schema.graphql": "7a2a80d25e5cef292a57a6979fa00ce571b3a3201e6c69072862aca55adf8886",
+  "js/envelope-test.structframe.js": "34ca536cdec669a1a4b211045a28e95d7ce3a4b2f67cb10f76e63ee20fb83d8a",
+  "js/test_roundtrip_envelope_test.js": "8dd72da5ace5791f0bbc725544f22b728b6283f277733a5761992eada33826c5",
+  "py/structframe/envelope_test.py": "a40205845ee7143a9ba581c55bab62ac53fd12d66d04d794d79e88c67e5f1936",
+  "py/structframe/envelope_test_tests.py": "b2486dccb0115b3f92f64c6e604965295eff82c79bdbe3d13a8ffe754122639a",
+  "py/test_roundtrip_envelope_test.py": "9b5f5b262691e1ca63c550a10f6a8975eb1c5f7ecec99f086cf64114fff24fb9",
+  "rust/Cargo.toml": "d07f7e31a0c7862c1abe672d8e41da7a8e70e389c1c9ab91549808139fa0d63e",
+  "rust/envelope_test.structframe.rs": "653939f61f7d15a7c5df7bd215bd2f7f90447a55d0ad2a3c540cb53467112fab",
+  "rust/test_roundtrip_envelope_test.rs": "1aac72f288304e3c2d8de6bbf41947b4a613ceeb468ab925efd5a5333839d2ac",
+  "sf_compile.json": "34aa72cb9e2608dafa079d39b7f946c64418d5240f72ccd76f4c4021945ab4c2",
+  "ts/envelope-test.structframe.ts": "479c94923e3ecab1e469ce88140db9ee2b7fe1cf70199e54b70800b8cee4ae04",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/test_roundtrip_envelope_test.ts": "773b66a4fc4594b48aefb12ee7aca1235074afbc6d53467a5c2547c62034727e"
+ },
+ "outputs_no_packed": {
+  "c/envelope_test.structframe.h": "fcc25efe957145ca322450dc10ea936b81e61e6b7ca82bb560b912aee0f2385a",
+  "c/envelope_test.tests.h": "7150c84874b039ca11f7b524a3cd8cba9c252e34aed8a240e9cbe5aa9a490b78",
+  "c/structframe_all.h": "b5b195e4c49e84152bc727b3053dd571118282aae9942bbd875b0c9fa96f581b",
+  "c/test_roundtrip_envelope_test.c": "57c3cae08c33516aef1804d65aacc9b9485864cc787876efda44a79a951950fd",
+  "cpp/envelope_test.structframe.hpp": "81f40fe1a53d6ed3e344f6d50657f840579ba41f84a80dbca3f8b0c3327c8232",
+  "cpp/envelope_test.tests.hpp": "cce2529b620653b542a36f7db68e388887e6ed808c54cc288f00137d2f6c0bfc",
+  "cpp/structframe_all.hpp": "cc50766dfb7e686bb90885d1ea90bf66bd4e7213f4e2a73a5ec64f0b0a245f88",
+  "cpp/test_roundtrip_envelope_test.cpp": "713379e9de2286d64566e24d6f717ad2bf893ccb1051a41eab897208d8c8a216",
+  "csharp/EnvelopeTest/Constants.cs": "5f5bb32175cff10c6d2f25650a347a4759a2f8b9498969d05b0e8e8e7b0de7fc",
+  "csharp/EnvelopeTest/Enums/RawDataEnvelopePayloadField.cs": "92b22489def7904d877cde422ff921ef18cf50cede33704b1c403716f16ab06c",
+  "csharp/EnvelopeTest/Enums/ResponseStatus.cs": "e136e1f83f378452cd57e00bbb826bef90bb48666f336ef9b3a47c7fafa8d1fb",
+  "csharp/EnvelopeTest/MessageDefinitions.cs": "f5b34405354367a220e1cdcf94d8c131b1e2bbdf84e8f9a23d9b6442256d08ca",
+  "csharp/EnvelopeTest/Messages/ADCCommand.cs": "14c9b63b467bffb1bf26af40e11861fd7be0601c4673a3c476d3b198091dd9dd",
+  "csharp/EnvelopeTest/Messages/ADCResponse.cs": "1be5d12a68302af4bf7ca66ab76acdd7d3fc5eadf3b2489364f0ebbfdf7408d1",
+  "csharp/EnvelopeTest/Messages/CommandEnvelope.cs": "89a7ce0b05420f21bddc857a09484abb29ac834e0115016c760101fdd206a626",
+  "csharp/EnvelopeTest/Messages/DACCommand.cs": "a11edfc48cb755f70df8d238101830ce37fe368bf7e2acb11b9d73300025fa3e",
+  "csharp/EnvelopeTest/Messages/DACResponse.cs": "c62aa85d14bbbd9cd4fc13751676741c1b105c4e453f3d5aebc5bb676957763e",
+  "csharp/EnvelopeTest/Messages/MotorCommand.cs": "c08c798ca6f78c87d5dee46e9460be88be696e8ba26e746b902ff749d8ac19a0",
+  "csharp/EnvelopeTest/Messages/MotorResponse.cs": "1b893c1061e64baf0e4120aca07c0dfd7565a9eeaca34a278cfff247ae616486",
+  "csharp/EnvelopeTest/Messages/RawConfigPayload.cs": "4556f03e4611b2e7de009175d63b7145e8741fb70b63bd9273f913071fcbd7de",
+  "csharp/EnvelopeTest/Messages/RawDataEnvelope.cs": "96caf93bb0b28fd7f191b2822522670fce2071751e85c51d379ac3e30d6f2831",
+  "csharp/EnvelopeTest/Messages/RawSamplePayload.cs": "6a1ec177ef3c78803bf31f36fe8fb2e73a8b082014971f572320f0e546f753fc",
+  "csharp/EnvelopeTest/Messages/ResponseEnvelope.cs": "c59b1a50a8fc14f48a2e4fdcdd99723a3d2a3cef25638ba2b2716bf644ac8924",
+  "csharp/EnvelopeTest/Messages/SensorReadCommand.cs": "9c7729fa18202e8e91b5b32f83d6bafd6216f4c2f0c7d87bd81a0cb8901d89c9",
+  "csharp/EnvelopeTest/Messages/SensorResponse.cs": "c3f6d91c4f69aca7ce26066dc3d2ed7dc61e62d49394a7e9f077974b75b44b95",
+  "csharp/EnvelopeTest/SdkInterface.cs": "f32adfdd927b93eae41d2351a9d551879e433a6d934740602acdc147c834d359",
+  "csharp/EnvelopeTest/test_roundtrip_envelope_test.cs": "39dddc0b95e7633ebce9ac1f94fe075d69bca6be91d6f6e6bbf467523a43660b",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/envelope_test.graphql": "79a526369d81ffc7d55743a036fbe8b6f553792ce64aa5570bc0c6e32221073f",
+  "gql/schema.graphql": "7a2a80d25e5cef292a57a6979fa00ce571b3a3201e6c69072862aca55adf8886",
+  "js/envelope-test.structframe.js": "b6c0c753bf2260fe8081ab2c6c8f968c149da164d741759e80b79238a5c1d57e",
+  "js/test_roundtrip_envelope_test.js": "8dd72da5ace5791f0bbc725544f22b728b6283f277733a5761992eada33826c5",
+  "py/structframe/envelope_test.py": "a6cf4770cdf3fb1b7948db26fa5406f3584edc712592925674d026fba4e34ac1",
+  "py/structframe/envelope_test_tests.py": "b2486dccb0115b3f92f64c6e604965295eff82c79bdbe3d13a8ffe754122639a",
+  "py/test_roundtrip_envelope_test.py": "9b5f5b262691e1ca63c550a10f6a8975eb1c5f7ecec99f086cf64114fff24fb9",
+  "rust/Cargo.toml": "d07f7e31a0c7862c1abe672d8e41da7a8e70e389c1c9ab91549808139fa0d63e",
+  "rust/envelope_test.structframe.rs": "cab4c16921f0ecd77b7bf9364eff84cba23ca9ad8c49132ec51a0f473f8c4527",
+  "rust/test_roundtrip_envelope_test.rs": "1aac72f288304e3c2d8de6bbf41947b4a613ceeb468ab925efd5a5333839d2ac",
+  "sf_compile.json": "6c87c18b9aa350d70fa16ee108087a670b6a70d9b0e15403e89c0bc0acfee440",
+  "ts/envelope-test.structframe.ts": "e73c173d1803eae68d4a3f6fca00cb4deabcfabb16bad2db7d8e636ba1cb4c70",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/test_roundtrip_envelope_test.ts": "773b66a4fc4594b48aefb12ee7aca1235074afbc6d53467a5c2547c62034727e"
+ },
+ "schema": "tests/proto/envelope_messages.sf"
+}

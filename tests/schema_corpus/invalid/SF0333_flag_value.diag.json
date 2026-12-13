@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0333",
+  "col": 26,
+  "hint": null,
+  "length": 1,
+  "line": 3,
+  "message": "attribute 'variable' is a flag: write [variable] or [variable = true]",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0333",
+  "col": 22,
+  "hint": null,
+  "length": 1,
+  "line": 4,
+  "message": "attribute 'flatten' is a flag: write [flatten] or [flatten = true]",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

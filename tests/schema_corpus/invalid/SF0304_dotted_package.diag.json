@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0304",
+  "col": 14,
+  "hint": "use an underscore: package robot_sensors;",
+  "length": 1,
+  "line": 1,
+  "message": "package names are single identifiers",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

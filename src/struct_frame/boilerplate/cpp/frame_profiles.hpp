@@ -25,6 +25,22 @@
 #include "frame_base.hpp"
 #include "frame_headers.hpp"
 #include "payload_types.hpp"
+#include "sf_system_info.hpp"
+
+/* System messages (struct-frame's own heartbeat, ping, link-test and RPC messages) travel as
+ * frames of the active profile with message id 0 (package id 0 on profiles that have one):
+ *
+ *   <profile header, MSG_ID = 0> [SYS_MSG_ID] fixed fields [tail] <profile CRC, if any>
+ *
+ * The length field counts the whole payload (1 + fixed + tail), the CRC uses the system
+ * message's magic bytes, and SEQ/SYS/COMP are the profile's own header fields (one sequence
+ * space with the application frames). Define SF_DISABLE_SYSTEM_FRAMES to compile the support
+ * out: id 0 is then an ordinary unknown message id. */
+#ifndef SF_DISABLE_SYSTEM_FRAMES
+#define SF_SYSTEM_FRAMES_ENABLED 1
+#else
+#define SF_SYSTEM_FRAMES_ENABLED 0
+#endif
 
 namespace structframe {
 
@@ -332,10 +348,11 @@ class BufferParserWithCrc {
 
     size_t crc_start = idx;
 
-    // Skip optional fields before length
-    if constexpr (Config::has_seq) idx++;
-    if constexpr (Config::has_sys_id) idx++;
-    if constexpr (Config::has_comp_id) idx++;
+    // Optional fields before length
+    uint8_t sequence = 0, system_id = 0, component_id = 0, package_id = 0;
+    if constexpr (Config::has_seq) sequence = buffer[idx++];
+    if constexpr (Config::has_sys_id) system_id = buffer[idx++];
+    if constexpr (Config::has_comp_id) component_id = buffer[idx++];
 
     // Read length field
     size_t msg_len = 0;
@@ -351,6 +368,7 @@ class BufferParserWithCrc {
     // Read message ID (16-bit: high byte is pkg_id when has_pkg_id, low byte is msg_id)
     uint16_t msg_id = 0;
     if constexpr (Config::has_pkg_id) {
+      package_id = buffer[idx];
       msg_id = static_cast<uint16_t>(buffer[idx++]) << 8;  // pkg_id (high byte)
     }
     msg_id |= buffer[idx++];  // msg_id (low byte)
@@ -363,8 +381,27 @@ class BufferParserWithCrc {
       return r;
     }
 
+    // Message id 0 (package 0) carries a system message: the first payload byte is its
+    // SYS_MSG_ID, which selects the magic bytes and the allowed length.
+    MessageInfo sys_info;
+#if SF_SYSTEM_FRAMES_ENABLED
+    if (msg_id == system_frames::MSG_ID) {
+      if (msg_len >= 1) {
+        sys_info = system_frames::message_info(buffer[Config::header_size]);
+        if (sys_info && (msg_len - 1 < sys_info.min_size || msg_len - 1 > sys_info.size)) sys_info = MessageInfo();
+      }
+      if (!sys_info) {
+        // Rejected: dropped whole (the length field keeps the framing aligned).
+        FrameMsgInfo r(false, msg_id, msg_len, total_size, nullptr, buffer, FrameMsgStatus::SyncRecovery);
+        r.is_system = true;
+        return r;
+      }
+    }
+#endif
+
     // Verify CRC (extension-aware).
-    // Magic bytes are obtained from the callback when one is provided.
+    // Magic bytes are obtained from the callback when one is provided (a system message's
+    // from its SYS_MSG_ID, never extension-split).
     // Without a callback (GetMessageInfoFn == nullptr_t), magic1=magic2=0 is used —
     // CRC verification will succeed only for messages encoded with zero magic bytes.
     if constexpr (Config::has_crc) {
@@ -372,7 +409,10 @@ class BufferParserWithCrc {
 
       uint8_t magic1 = 0, magic2 = 0;
       size_t effective_base = crc_len;
-      if constexpr (!std::is_same_v<GetMessageInfoFn, std::nullptr_t>) {
+      if (sys_info) {
+        magic1 = sys_info.magic1;
+        magic2 = sys_info.magic2;
+      } else if constexpr (!std::is_same_v<GetMessageInfoFn, std::nullptr_t>) {
         if (!is_null_callback(get_message_info)) {
           auto info = get_message_info(msg_id);
           if (info) {
@@ -395,8 +435,19 @@ class BufferParserWithCrc {
       }
     }
 
-    return FrameMsgInfo(true, msg_id, msg_len, total_size,
-                        buffer + Config::header_size, buffer);
+    FrameMsgInfo result(true, msg_id, msg_len, total_size, buffer + Config::header_size, buffer);
+    if (sys_info) {
+      // A system message: msg_id is its SYS_MSG_ID and the data starts after that byte.
+      result.is_system = true;
+      result.msg_id = buffer[Config::header_size];
+      result.msg_data = buffer + Config::header_size + 1;
+      result.msg_len = msg_len - 1;
+    }
+    result.sequence = sequence;
+    result.system_id = system_id;
+    result.component_id = component_id;
+    result.package_id = package_id;
+    return result;
   }
 
   template <typename Buffer, typename GetMessageInfoFn = std::nullptr_t>
@@ -448,6 +499,34 @@ class BufferParserMinimal {
 
     // Read message ID
     uint8_t msg_id = buffer[idx];
+
+#if SF_SYSTEM_FRAMES_ENABLED
+    if (msg_id == system_frames::MSG_ID) {
+      // A system message: the next byte is its SYS_MSG_ID, which gives the size. Without a
+      // length field there is no tail: the payload is exactly the fixed fields. No
+      // application callback is needed.
+      FrameMsgInfo r;
+      if (length < Config::header_size + 1) {
+        r.status = FrameMsgStatus::Collecting;
+        return r;
+      }
+      uint8_t sys_msg_id = buffer[Config::header_size];
+      MessageInfo info = system_frames::message_info(sys_msg_id);
+      if (!info) {
+        r.is_system = true;
+        r.status = FrameMsgStatus::WaitingForStart;
+        return r;
+      }
+      size_t total_size = Config::header_size + 1 + info.min_size;
+      if (length < total_size) {
+        r.status = FrameMsgStatus::Collecting;
+        return r;
+      }
+      r = FrameMsgInfo(true, sys_msg_id, info.min_size, total_size, buffer + Config::header_size + 1, buffer);
+      r.is_system = true;
+      return r;
+    }
+#endif
 
     // Get message info from callback
     if constexpr (!std::is_same_v<GetMessageInfoFn, std::nullptr_t>) {
@@ -512,6 +591,125 @@ using ProfileNetworkConfig =
     ProfileConfig<headers::HEADER_BASIC_CONFIG, payloads::PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG>;
 
 /*===========================================================================
+ * System messages - encode and decode helpers
+ *===========================================================================*/
+
+#if SF_SYSTEM_FRAMES_ENABLED
+namespace system_frames {
+
+/**
+ * Largest tail Config can carry after the fixed fields (fixed_size bytes) of a system message
+ * that takes a tail: min(MAX_TAIL, max_payload - 1 - fixed_size), or 0 on profiles without a
+ * length field. Usable in constant expressions:
+ *   static_assert(system_frames::tail_room<ProfileStandardConfig>(sf_system::Ping::MAX_SIZE) == 240);
+ */
+template <typename Config>
+constexpr size_t tail_room(size_t fixed_size) {
+  if constexpr (!Config::has_length) {
+    (void)fixed_size;
+    return 0;
+  } else {
+    size_t room = Config::max_payload > 1 + fixed_size ? Config::max_payload - 1 - fixed_size : 0;
+    return room < MAX_TAIL ? room : MAX_TAIL;
+  }
+}
+
+/* Largest tail Config can carry after system message sys_msg_id: 0 when the message is unknown
+ * or takes no tail, or the profile has no length field; else tail_room<Config>(fixed size). */
+template <typename Config>
+inline size_t tail_limit(uint16_t sys_msg_id) {
+  MessageInfo info = message_info(sys_msg_id);
+  if (!info || info.size == info.min_size) return 0;
+  return tail_room<Config>(info.min_size);
+}
+
+/**
+ * Encode system message system_msg_id (its serialized fixed fields and an optional raw tail,
+ * for Ping, Pong, LinkTestData, RpcRequest and RpcResponse) as an id-0 frame of Config. Works
+ * for every profile. Returns the frame size, or 0 (never truncating) when the message is
+ * unknown, fixed_size is not its fixed size, the message takes no tail but one is given, the
+ * tail exceeds tail_limit<Config>() (always 0 without a length field), or the buffer is too
+ * small.
+ */
+template <typename Config>
+inline size_t encode(uint8_t* buffer, size_t buffer_size, uint8_t system_msg_id, const uint8_t* fixed,
+                     size_t fixed_size, const uint8_t* tail = nullptr, size_t tail_size = 0, uint8_t seq = 0,
+                     uint8_t sys_id = 0, uint8_t comp_id = 0) {
+  MessageInfo info = message_info(system_msg_id);
+  if (!info || fixed_size != info.min_size || tail_size > tail_limit<Config>(system_msg_id)) return 0;
+  size_t payload_size = 1 + fixed_size + tail_size;
+  size_t total = Config::overhead + payload_size;
+  if (buffer_size < total) return 0;
+  size_t idx = 0;
+  if constexpr (Config::num_start_bytes >= 1) buffer[idx++] = Config::computed_start_byte1();
+  if constexpr (Config::num_start_bytes >= 2) buffer[idx++] = Config::computed_start_byte2();
+  size_t crc_start = idx;
+  if constexpr (Config::has_seq) buffer[idx++] = seq;
+  if constexpr (Config::has_sys_id) buffer[idx++] = sys_id;
+  if constexpr (Config::has_comp_id) buffer[idx++] = comp_id;
+  if constexpr (Config::has_length) {
+    buffer[idx++] = static_cast<uint8_t>(payload_size & 0xFF);
+    if constexpr (Config::length_bytes == 2) buffer[idx++] = static_cast<uint8_t>((payload_size >> 8) & 0xFF);
+  }
+  if constexpr (Config::has_pkg_id) buffer[idx++] = 0;
+  buffer[idx++] = static_cast<uint8_t>(MSG_ID);
+  buffer[idx++] = system_msg_id;
+  if (fixed_size > 0 && fixed != buffer + idx) std::memmove(buffer + idx, fixed, fixed_size);
+  idx += fixed_size;
+  if (tail_size > 0 && tail != buffer + idx) std::memmove(buffer + idx, tail, tail_size);
+  idx += tail_size;
+  if constexpr (Config::has_crc) {
+    FrameChecksum ck = fletcher_checksum(buffer + crc_start, idx - crc_start, info.magic1, info.magic2);
+    buffer[idx++] = ck.byte1;
+    buffer[idx++] = ck.byte2;
+  } else {
+    (void)crc_start;
+  }
+  return idx;
+}
+
+/* Encode a generated sf_system message (structframe::sf_system::Ping, ...) as an id-0 frame of
+ * Config. Returns 0 for a type that is not a system message (see the overload above). */
+template <typename Config, FramedMessage T>
+inline size_t encode(uint8_t* buffer, size_t buffer_size, const T& msg, const uint8_t* tail = nullptr,
+                     size_t tail_size = 0, uint8_t seq = 0, uint8_t sys_id = 0, uint8_t comp_id = 0) {
+  if constexpr (T::MSG_ID > 0xFF) {
+    return 0;
+  } else {
+    MessageInfo info = message_info(T::MSG_ID);
+    if (!info || info.magic1 != T::MAGIC1 || info.magic2 != T::MAGIC2) return 0;
+    return encode<Config>(buffer, buffer_size, static_cast<uint8_t>(T::MSG_ID),
+                          reinterpret_cast<const uint8_t*>(&msg), T::MAX_SIZE, tail, tail_size, seq, sys_id,
+                          comp_id);
+  }
+}
+
+/* The tail of a valid system message returned by a reader (the bytes after the message's
+ * fixed fields; msg_data already starts after the SYS_MSG_ID byte). */
+inline const uint8_t* tail(const FrameMsgInfo& frame, size_t& tail_size) {
+  tail_size = 0;
+  if (!frame.valid || !frame.is_system) return nullptr;
+  MessageInfo info = message_info(frame.msg_id);
+  if (!info || frame.msg_len < info.min_size) return nullptr;
+  tail_size = frame.msg_len - info.min_size;
+  return frame.msg_data + info.min_size;
+}
+
+}  // namespace system_frames
+#endif  // SF_SYSTEM_FRAMES_ENABLED
+
+namespace detail {
+
+/* Index of the next byte equal to b in buf[begin, end), or end when there is none. */
+inline size_t find_byte(const uint8_t* buf, size_t begin, size_t end, uint8_t b) {
+  if (begin >= end) return end;
+  const void* p = std::memchr(buf + begin, static_cast<int>(b), end - begin);
+  return p ? static_cast<size_t>(static_cast<const uint8_t*>(p) - buf) : end;
+}
+
+}  // namespace detail
+
+/*===========================================================================
  * Buffer Reader/Writer Classes
  * These provide stateful iteration over buffers for encoding/decoding
  * multiple messages without manual offset tracking.
@@ -553,8 +751,21 @@ class BufferReader {
   /**
    * Parse the next frame in the buffer.
    * Returns FrameMsgInfo with valid=true if successful, valid=false if no more frames.
+   * System messages are returned (is_system) only after set_deliver_system_frames(true).
    */
   FrameMsgInfo next() {
+    for (;;) {
+      FrameMsgInfo result = next_frame();
+      if (result.valid && result.is_system && !deliver_system_frames_) continue;
+      return result;
+    }
+  }
+
+  /** Return system messages from next() instead of skipping them. */
+  void set_deliver_system_frames(bool deliver) { deliver_system_frames_ = deliver; }
+
+ private:
+  FrameMsgInfo next_frame() {
     if (offset_ >= size_) {
       return FrameMsgInfo();
     }
@@ -562,22 +773,14 @@ class BufferReader {
     FrameMsgInfo result = parse_frame(buffer_ + offset_, size_ - offset_);
 
     if (result.frame_size > 0) {
-      // Advance past complete frames (valid or CRC-failed)
+      // Advance past complete frames (valid, CRC-failed or a rejected system message)
       offset_ += result.frame_size;
     } else if (result.status == FrameMsgStatus::WaitingForStart) {
       // Head byte is not a frame start — scan forward to next start byte,
       // reporting SyncRecovery so try_next() keeps advancing.
       size_t old_offset = offset_;
       if constexpr (Config::num_start_bytes >= 1) {
-        size_t scan_start = offset_ + 1;
-        if (scan_start < size_) {
-          const void* p = std::memchr(buffer_ + scan_start,
-                                      static_cast<int>(Config::computed_start_byte1()),
-                                      size_ - scan_start);
-          offset_ = p ? static_cast<size_t>(static_cast<const uint8_t*>(p) - buffer_) : size_;
-        } else {
-          offset_ = size_;
-        }
+        offset_ = detail::find_byte(buffer_, offset_ + 1, size_, Config::computed_start_byte1());
       } else {
         // No start bytes (e.g. IPC profile): advance one byte and retry so a
         // single unknown msg_id doesn't discard the rest of the buffer.
@@ -591,6 +794,7 @@ class BufferReader {
     return result;
   }
 
+ public:
   /**
    * Reset the reader to the beginning of the buffer.
    */
@@ -640,6 +844,7 @@ class BufferReader {
   size_t size_;
   size_t offset_;
   GetMessageInfoFn get_message_info_;
+  bool deliver_system_frames_ = false;
 };
 
 /**
@@ -884,8 +1089,61 @@ class AccumulatingReader {
    *
    * When returning a message completed from a partial, msg_data points to the internal buffer.
    * When returning a message from the current buffer, msg_data points into that buffer.
+   *
+   * System messages are returned (is_system) only after set_deliver_system_frames(true);
+   * otherwise they are counted (cnt_system_frames) and skipped.
    */
   FrameMsgInfo next() {
+    for (;;) {
+      FrameMsgInfo result = next_frame();
+      if (result.valid) {
+        diagnostics_.cnt_valid_frames++;
+        if (result.is_system) {
+          count_system_frame(result);
+          if (!deliver_system_frames_) continue;
+        }
+      }
+      return result;
+    }
+  }
+
+  /** Return system messages from next()/push_byte() instead of only counting them. */
+  void set_deliver_system_frames(bool deliver) { deliver_system_frames_ = deliver; }
+
+ private:
+  static size_t find_start(const uint8_t* buf, size_t begin, size_t end) {
+    return detail::find_byte(buf, begin, end, Config::computed_start_byte1());
+  }
+
+  // True when the complete header at frame_start has message id 0 (package 0): a system
+  // message candidate. Always false with SF_DISABLE_SYSTEM_FRAMES.
+  static bool is_system_candidate(const uint8_t* frame_start) {
+#if SF_SYSTEM_FRAMES_ENABLED
+    if constexpr (Config::has_pkg_id) {
+      if (frame_start[Config::header_size - 2] != 0) return false;
+    }
+    return frame_start[Config::header_size - 1] == system_frames::MSG_ID;
+#else
+    (void)frame_start;
+    return false;
+#endif
+  }
+
+  void count_system_frame(const FrameMsgInfo&) { diagnostics_.cnt_system_frames++; }
+
+  // Count a complete frame that is skipped whole: a CRC failure, or a rejected system message
+  // (unknown SYS_MSG_ID or a length outside its limits).
+  void count_dropped_frame(const FrameMsgInfo& result) {
+    if (result.is_system && result.status == FrameMsgStatus::SyncRecovery) {
+      diagnostics_.cnt_system_rejected++;
+    } else if constexpr (Config::has_crc) {
+      diagnostics_.cnt_crc_failures++;
+    }
+    diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(result.frame_size);
+    diagnostics_.cnt_sync_recoveries++;
+  }
+
+  FrameMsgInfo next_frame() {
     if (state_ != State::BufferMode) {
       return with_diagnostics(FrameMsgInfo());
     }
@@ -922,10 +1180,8 @@ class AccumulatingReader {
       }
 
       if (result.frame_size > 0) {
-        // Complete but invalid frame (CRC failure) — count it and skip
-        diagnostics_.cnt_crc_failures++;
-        diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(result.frame_size);
-        diagnostics_.cnt_sync_recoveries++;
+        // Complete but invalid frame (CRC failure, rejected system message) — count it and skip
+        count_dropped_frame(result);
         record_frame_diagnostics(internal_buffer_, false);
         size_t bytes_from_current = result.frame_size > partial_len ? result.frame_size - partial_len : 0;
         current_offset_ = bytes_from_current;
@@ -943,29 +1199,29 @@ class AccumulatingReader {
           internal_data_len_ >= BufferSize ||
           claims_oversize_frame(internal_buffer_, internal_data_len_)) {
         size_t discard = internal_data_len_;
+        if (result.is_system && result.status == FrameMsgStatus::WaitingForStart) {
+          diagnostics_.cnt_system_rejected++;
+        }
         if constexpr (Config::num_start_bytes >= 1) {
-          if (internal_data_len_ > 1) {
-            const void* p = std::memchr(internal_buffer_ + 1,
-                                        static_cast<int>(Config::computed_start_byte1()),
-                                        internal_data_len_ - 1);
-            if (p) discard = static_cast<size_t>(static_cast<const uint8_t*>(p) - internal_buffer_);
-          }
+          discard = find_start(internal_buffer_, 1, internal_data_len_);
         } else {
           // No start bytes (e.g. IPC): advance one byte and retry.
           discard = 1;
         }
         diagnostics_.cnt_sync_recoveries++;
         diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(discard);
-        size_t keep = internal_data_len_ - discard;
-        if (keep > 0) {
+        if (discard >= partial_len) {
+          // Nothing from earlier buffers is left: the rest of the internal buffer is a copy of
+          // the current buffer from (discard - partial_len) on, so continue there. (Keeping the
+          // copy would lose track of where a frame completed from it ends in the current buffer.)
+          current_offset_ = discard - partial_len;
+          internal_data_len_ = 0;
+          bytes_appended_to_internal_ = 0;
+        } else {
+          size_t keep = internal_data_len_ - discard;
           std::memmove(internal_buffer_, internal_buffer_ + discard, keep);
+          internal_data_len_ = keep;
         }
-        // Only the portion of the discard that reached into this cycle's
-        // appended bytes reduces the appended count.
-        if (discard > partial_len) {
-          bytes_appended_to_internal_ -= (discard - partial_len);
-        }
-        internal_data_len_ = keep;
         FrameMsgInfo r;
         r.status = FrameMsgStatus::SyncRecovery;
         r.frame_size = discard;
@@ -990,10 +1246,9 @@ class AccumulatingReader {
     }
 
     if (!result.valid && result.frame_size > 0) {
-      // Complete frame with bad CRC — count it, skip it, let caller call next() again
-      diagnostics_.cnt_crc_failures++;
-      diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(result.frame_size);
-      diagnostics_.cnt_sync_recoveries++;
+      // Complete frame with bad CRC (or a rejected system message) — count it, skip it, let
+      // caller call next() again
+      count_dropped_frame(result);
       record_frame_diagnostics(current_buffer_ + current_offset_, false);
       current_offset_ += result.frame_size;
       return with_diagnostics(result);
@@ -1003,18 +1258,11 @@ class AccumulatingReader {
       // Head byte is not a start byte — scan forward for the next one,
       // reporting SyncRecovery so try_next() keeps draining.
       size_t old_offset = current_offset_;
+      if (result.is_system) {
+        diagnostics_.cnt_system_rejected++;
+      }
       if constexpr (Config::num_start_bytes >= 1) {
-        size_t scan_start = current_offset_ + 1;
-        if (scan_start < current_size_) {
-          const void* p = std::memchr(current_buffer_ + scan_start,
-                                      static_cast<int>(Config::computed_start_byte1()),
-                                      current_size_ - scan_start);
-          current_offset_ = p
-              ? static_cast<size_t>(static_cast<const uint8_t*>(p) - current_buffer_)
-              : current_size_;
-        } else {
-          current_offset_ = current_size_;
-        }
+        current_offset_ = find_start(current_buffer_, current_offset_ + 1, current_size_);
       } else {
         // No start bytes (e.g. IPC profile): advance one byte and retry so a
         // single unknown msg_id doesn't discard the rest of the buffer.
@@ -1033,14 +1281,7 @@ class AccumulatingReader {
     if constexpr (Config::num_start_bytes >= 1) {
       if (claims_oversize_frame(current_buffer_ + current_offset_, current_size_ - current_offset_)) {
         size_t old_offset = current_offset_;
-        size_t scan_start = current_offset_ + 1;
-        current_offset_ = current_size_;
-        if (scan_start < current_size_) {
-          const void* p = std::memchr(current_buffer_ + scan_start,
-                                      static_cast<int>(Config::computed_start_byte1()),
-                                      current_size_ - scan_start);
-          if (p) current_offset_ = static_cast<size_t>(static_cast<const uint8_t*>(p) - current_buffer_);
-        }
+        current_offset_ = find_start(current_buffer_, current_offset_ + 1, current_size_);
         FrameMsgInfo r;
         r.status = FrameMsgStatus::SyncRecovery;
         r.frame_size = current_offset_ - old_offset;
@@ -1067,6 +1308,7 @@ class AccumulatingReader {
     return with_diagnostics(FrameMsgInfo());
   }
 
+ public:
   /*=========================================================================
    * Stream Mode API - Process byte-by-byte
    *=========================================================================*/
@@ -1081,6 +1323,23 @@ class AccumulatingReader {
    * @return FrameMsgInfo with valid=true if a complete message was parsed
    */
   FrameMsgInfo push_byte(uint8_t byte) {
+    FrameMsgInfo result = push_byte_inner(byte);
+    if (result.valid) {
+      diagnostics_.cnt_valid_frames++;
+      if (result.is_system) {
+        count_system_frame(result);
+        if (!deliver_system_frames_) {
+          FrameMsgInfo hidden;
+          hidden.status = FrameMsgStatus::WaitingForStart;
+          return with_diagnostics(hidden);
+        }
+      }
+    }
+    return result;
+  }
+
+ private:
+  FrameMsgInfo push_byte_inner(uint8_t byte) {
     // Initialize state on first byte if idle
     if (state_ == State::Idle || state_ == State::BufferMode) {
       state_ = State::LookingForStart1;
@@ -1107,6 +1366,7 @@ class AccumulatingReader {
     }
   }
 
+ public:
   /*=========================================================================
    * Common API
    *=========================================================================*/
@@ -1264,6 +1524,17 @@ class AccumulatingReader {
     return with_diagnostics(r);
   }
 
+  // Discard the frame being collected and look for the next start (stream mode).
+  FrameMsgInfo resync() {
+    diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(internal_data_len_);
+    diagnostics_.cnt_sync_recoveries++;
+    state_ = State::LookingForStart1;
+    internal_data_len_ = 0;
+    FrameMsgInfo r;
+    r.status = FrameMsgStatus::SyncRecovery;
+    return with_diagnostics(r);
+  }
+
   FrameMsgInfo handle_collecting_header(uint8_t byte) {
     if (internal_data_len_ >= BufferSize) {
       // Buffer overflow - reset
@@ -1280,112 +1551,59 @@ class AccumulatingReader {
 
     // Check if we have enough header bytes to determine frame size
     if (internal_data_len_ >= Config::header_size) {
-      // For minimal profiles, we need the callback to determine length
+      // For minimal profiles, the message id determines the length
       if constexpr (!Config::has_length && !Config::has_crc) {
-        // msg_id is at header_size - 1 position
-        uint8_t msg_id = internal_buffer_[Config::header_size - 1];
-        if (get_message_info_) {
-          auto info = lookup_message_info(msg_id);
-          if (info) {
-            size_t msg_len = info.size;
-            expected_frame_size_ = Config::header_size + msg_len;
-
-            if (expected_frame_size_ > BufferSize) {
-              // Too large - reset
-              diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(internal_data_len_);
-              diagnostics_.cnt_sync_recoveries++;
-              state_ = State::LookingForStart1;
-              internal_data_len_ = 0;
-              FrameMsgInfo r;
-              r.status = FrameMsgStatus::SyncRecovery;
-              return with_diagnostics(r);
-            }
-
-          if (msg_len == 0) {
-            // Zero-length message - complete!
-            FrameMsgInfo result(true, msg_id, 0, expected_frame_size_, internal_buffer_ + Config::header_size);
-            state_ = State::LookingForStart1;
-            internal_data_len_ = 0;
-            expected_frame_size_ = 0;
-            return with_diagnostics(result);
-          }
-
-          state_ = State::CollectingPayload;
-        } else {
-          // Unknown message ID - reset
-          diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(internal_data_len_);
-          diagnostics_.cnt_sync_recoveries++;
-          state_ = State::LookingForStart1;
-          internal_data_len_ = 0;
-          FrameMsgInfo r;
-          r.status = FrameMsgStatus::SyncRecovery;
-          return with_diagnostics(r);
-        }
+        return size_minimal_frame();
       } else {
-        // Unknown message ID - reset
-        diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(internal_data_len_);
-        diagnostics_.cnt_sync_recoveries++;
-        state_ = State::LookingForStart1;
-        internal_data_len_ = 0;
-        FrameMsgInfo r;
-        r.status = FrameMsgStatus::SyncRecovery;
-        return with_diagnostics(r);
-      }
-    } else {
-      // Calculate payload length from header
-      size_t len_offset = Config::num_start_bytes;
+        // Calculate payload length from header
+        size_t len_offset = Config::num_start_bytes;
 
-      // Skip seq, sys_id, comp_id if present
-      if constexpr (Config::has_seq) len_offset++;
-      if constexpr (Config::has_sys_id) len_offset++;
-      if constexpr (Config::has_comp_id) len_offset++;
+        // Skip seq, sys_id, comp_id if present
+        if constexpr (Config::has_seq) len_offset++;
+        if constexpr (Config::has_sys_id) len_offset++;
+        if constexpr (Config::has_comp_id) len_offset++;
 
-      size_t payload_len = 0;
-      if constexpr (Config::has_length) {
-        if constexpr (Config::length_bytes == 1) {
-          payload_len = internal_buffer_[len_offset];
-        } else {
-          payload_len = internal_buffer_[len_offset] | (static_cast<size_t>(internal_buffer_[len_offset + 1]) << 8);
-        }
-      }
-
-      // Check for length mismatch against expected message struct size
-      if constexpr (Config::has_length) {
-        if (get_message_info_) {
-          uint16_t full_msg_id = 0;
-          if constexpr (Config::has_pkg_id) {
-            full_msg_id = static_cast<uint16_t>(internal_buffer_[Config::header_size - 2]) << 8;
-          }
-          full_msg_id |= internal_buffer_[Config::header_size - 1];
-          auto info = lookup_message_info(full_msg_id);
-          // Valid frames may carry anywhere from min_size (variable messages /
-          // truncated extensions) up to size bytes — only count outside that range.
-          if (info && (payload_len > info.size || payload_len < info.min_size)) {
-            diagnostics_.cnt_len_errors++;
+        size_t payload_len = 0;
+        if constexpr (Config::has_length) {
+          if constexpr (Config::length_bytes == 1) {
+            payload_len = internal_buffer_[len_offset];
+          } else {
+            payload_len = internal_buffer_[len_offset] | (static_cast<size_t>(internal_buffer_[len_offset + 1]) << 8);
           }
         }
+
+        // Check for length mismatch against expected message struct size. A system message's
+        // length is checked once it is complete (cnt_system_rejected).
+        if constexpr (Config::has_length) {
+          if (get_message_info_ && !is_system_candidate(internal_buffer_)) {
+            uint16_t full_msg_id = 0;
+            if constexpr (Config::has_pkg_id) {
+              full_msg_id = static_cast<uint16_t>(internal_buffer_[Config::header_size - 2]) << 8;
+            }
+            full_msg_id |= internal_buffer_[Config::header_size - 1];
+            auto info = lookup_message_info(full_msg_id);
+            // Valid frames may carry anywhere from min_size (variable messages /
+            // truncated extensions) up to size bytes — only count outside that range.
+            if (info && (payload_len > info.size || payload_len < info.min_size)) {
+              diagnostics_.cnt_len_errors++;
+            }
+          }
+        }
+
+        expected_frame_size_ = Config::overhead + payload_len;
+
+        if (expected_frame_size_ > BufferSize) {
+          // Too large - reset
+          return resync();
+        }
+
+        // Check if we already have the complete frame
+        if (internal_data_len_ >= expected_frame_size_) {
+          return with_diagnostics(validate_and_return());
+        }
+
+        state_ = State::CollectingPayload;
       }
-
-      expected_frame_size_ = Config::overhead + payload_len;
-
-      if (expected_frame_size_ > BufferSize) {
-        // Too large - reset
-        diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(internal_data_len_);
-        diagnostics_.cnt_sync_recoveries++;
-        state_ = State::LookingForStart1;
-        internal_data_len_ = 0;
-        FrameMsgInfo r;
-        r.status = FrameMsgStatus::SyncRecovery;
-        return with_diagnostics(r);
-      }
-
-      // Check if we already have the complete frame
-      if (internal_data_len_ >= expected_frame_size_) {
-        return with_diagnostics(validate_and_return());
-      }
-
-      state_ = State::CollectingPayload;
-    }
     }
 
     FrameMsgInfo r;
@@ -1416,56 +1634,50 @@ class AccumulatingReader {
     return with_diagnostics(r);
   }
 
-  FrameMsgInfo handle_minimal_msg_id(uint8_t msg_id) {
-    if (get_message_info_) {
-      auto info = lookup_message_info(msg_id);
-      if (info) {
-        size_t msg_len = info.size;
-        expected_frame_size_ = Config::header_size + msg_len;
+  // The msg_id byte of a minimal profile without start bytes (IPC).
+  FrameMsgInfo handle_minimal_msg_id(uint8_t) { return size_minimal_frame(); }
 
-        if (expected_frame_size_ > BufferSize) {
-          diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(internal_data_len_);
-          diagnostics_.cnt_sync_recoveries++;
-          state_ = State::LookingForStart1;
-          internal_data_len_ = 0;
-          FrameMsgInfo r;
-          r.status = FrameMsgStatus::SyncRecovery;
-          return with_diagnostics(r);
-        }
-
-        if (msg_len == 0) {
-          // Zero-length message - complete!
-          FrameMsgInfo result(true, msg_id, 0, expected_frame_size_, internal_buffer_ + Config::header_size);
-          state_ = State::LookingForStart1;
-          internal_data_len_ = 0;
-          expected_frame_size_ = 0;
-          return with_diagnostics(result);
-        }
-
-        state_ = State::CollectingPayload;
+  // Size the frame of a minimal profile once its message id is in. Message id 0 is a system
+  // message: one more byte (SYS_MSG_ID) gives the size (its fixed fields; without a length
+  // field there is no tail).
+  FrameMsgInfo size_minimal_frame() {
+    constexpr size_t hs = Config::header_size;
+    uint8_t msg_id = internal_buffer_[hs - 1];
+    size_t msg_len = 0;
+    bool sized = false;
+#if SF_SYSTEM_FRAMES_ENABLED
+    if (msg_id == system_frames::MSG_ID) {
+      if (internal_data_len_ < hs + 1) {
+        state_ = State::CollectingHeader;
         FrameMsgInfo r;
         r.status = FrameMsgStatus::Collecting;
         return with_diagnostics(r);
-      } else {
-        // Unknown msg_id - stay looking for valid start
-        diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(internal_data_len_);
-        diagnostics_.cnt_sync_recoveries++;
-        state_ = State::LookingForStart1;
-        internal_data_len_ = 0;
-        FrameMsgInfo r;
-        r.status = FrameMsgStatus::SyncRecovery;
-        return with_diagnostics(r);
       }
-    } else {
-      // Unknown msg_id - stay looking for valid start
-      diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(internal_data_len_);
-      diagnostics_.cnt_sync_recoveries++;
-      state_ = State::LookingForStart1;
-      internal_data_len_ = 0;
-      FrameMsgInfo r;
-      r.status = FrameMsgStatus::SyncRecovery;
-      return with_diagnostics(r);
+      MessageInfo info = system_frames::message_info(internal_buffer_[hs]);
+      if (!info) {
+        diagnostics_.cnt_system_rejected++;
+        return resync();
+      }
+      msg_len = 1 + info.min_size;
+      sized = true;
     }
+#endif
+    if (!sized) {
+      if (is_null_callback(get_message_info_)) return resync();
+      auto info = lookup_message_info(msg_id);
+      if (!info) return resync();  // unknown message id
+      msg_len = info.size;
+    }
+
+    expected_frame_size_ = hs + msg_len;
+    if (expected_frame_size_ > BufferSize) return resync();
+    if (internal_data_len_ >= expected_frame_size_) {
+      return with_diagnostics(validate_and_return());  // zero-length message
+    }
+    state_ = State::CollectingPayload;
+    FrameMsgInfo r;
+    r.status = FrameMsgStatus::Collecting;
+    return with_diagnostics(r);
   }
 
   FrameMsgInfo validate_and_return() {
@@ -1477,7 +1689,8 @@ class AccumulatingReader {
     expected_frame_size_ = 0;
 
     if (result.valid) {
-      // Check for sequence gap on profiles that carry a sequence number
+      // Check for sequence gap on profiles that carry a sequence number. System messages share
+      // the sequence space of application frames.
       if constexpr (Config::has_seq) {
         uint8_t seq = internal_buffer_[Config::num_start_bytes];
         if (last_seq_valid_) {
@@ -1490,13 +1703,13 @@ class AccumulatingReader {
         last_seq_valid_ = true;
       }
     } else {
-      // Invalid frame — count CRC failures and sync recoveries
+      // Invalid frame — a CRC failure or a rejected system message
       if constexpr (Config::has_crc) {
-        diagnostics_.cnt_crc_failures++;
-        result.status = FrameMsgStatus::CrcFailure;
+        if (!(result.is_system && result.status == FrameMsgStatus::SyncRecovery)) {
+          result.status = FrameMsgStatus::CrcFailure;
+        }
       }
-      diagnostics_.cnt_failed_bytes += static_cast<uint32_t>(result.frame_size);
-      diagnostics_.cnt_sync_recoveries++;
+      count_dropped_frame(result);
     }
 
     return result;
@@ -1515,8 +1728,10 @@ class AccumulatingReader {
    * frame_start points at the first byte of the frame (start bytes included).
    */
   void record_frame_diagnostics(const uint8_t* frame_start, bool valid) {
+    // A system message's length is checked when it is parsed (cnt_system_rejected); its
+    // sequence number is checked like any other frame's.
     if constexpr (Config::has_length) {
-      if (get_message_info_) {
+      if (get_message_info_ && !is_system_candidate(frame_start)) {
         size_t len_offset = Config::num_start_bytes;
         if constexpr (Config::has_seq) len_offset++;
         if constexpr (Config::has_sys_id) len_offset++;
@@ -1600,6 +1815,9 @@ class AccumulatingReader {
   ParserDiagnostics diagnostics_;
   uint8_t last_seq_;        // Last seen sequence number
   bool last_seq_valid_;     // Whether last_seq_ holds a valid value
+
+  // System messages (id-0 frames): delivered, or only counted.
+  bool deliver_system_frames_ = false;
 };
 
 /**

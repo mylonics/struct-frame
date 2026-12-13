@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0402",
+  "col": 17,
+  "hint": null,
+  "length": 7,
+  "line": 10,
+  "message": "unknown constant 'MISSING'",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0402",
+  "col": 16,
+  "hint": "did you mean 'NAME_LEN'?",
+  "length": 7,
+  "line": 6,
+  "message": "unknown constant 'NAME_LN'",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0402",
+  "col": 13,
+  "hint": "did you mean 'NAME_LEN'?",
+  "length": 9,
+  "line": 7,
+  "message": "unknown constant 'NAME_LENN'",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

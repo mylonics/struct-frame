@@ -1,0 +1,205 @@
+{
+ "ir": {
+  "documentation_hash": "053c9049b02e7e730de80320617d4b4aff9cb4de4985e012b54151ae0ddbc6c5",
+  "package_imports": {},
+  "packages": [
+   {
+    "consts": {},
+    "enums": {
+     "SensorType": {
+      "_class": "Enum",
+      "comments": [],
+      "data": {
+       "HUMIDITY": [
+        1,
+        []
+       ],
+       "PRESSURE": [
+        2,
+        []
+       ],
+       "TEMPERATURE": [
+        0,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "HUMIDITY": [],
+       "PRESSURE": [],
+       "TEMPERATURE": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [],
+      "message": null,
+      "name": "SensorType",
+      "package": "sensor_system",
+      "size": 1,
+      "source_file": "sensor_system.sf",
+      "trailing_comments": []
+     }
+    },
+    "file_docs": {
+     "sensor_system.sf": [
+      "// Schema behind the enum examples in basic-usage/message-definitions.md; doc samples compile against it."
+     ]
+    },
+    "messages": {
+     "SensorReading": {
+      "_class": "Message",
+      "base_size": 5,
+      "comments": [],
+      "default_bytes": {
+       "hex": "0000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "type": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "SensorType",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "type",
+        "number": 1,
+        "package": "sensor_system",
+        "size": 1,
+        "size_option": null,
+        "source_file": "sensor_system.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "sensor_system",
+        "type_ref": {
+         "message": null,
+         "name": "SensorType",
+         "package": "sensor_system",
+         "ref": "enum"
+        }
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "sensor_system",
+        "size": 4,
+        "size_option": null,
+        "source_file": "sensor_system.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 1,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       24,
+       38
+      ],
+      "magic_bytes_override": null,
+      "min_size": 5,
+      "name": "SensorReading",
+      "oneofs": {},
+      "package": "sensor_system",
+      "size": 5,
+      "source_file": "sensor_system.sf",
+      "trailing_comments": [],
+      "variable": false
+     }
+    },
+    "name": "sensor_system",
+    "package_id": null,
+    "package_id_explicit": false,
+    "services": {}
+   }
+  ],
+  "schema_hash": "927bea32b7a4da57b4e5d29f061f070ffbeab98e96af8fc170b863f880e49eba"
+ },
+ "outputs": {
+  "c/sensor_system.structframe.h": "4831ae88956917cfb40eb52952aec1c5dfc47c46f141a8180a6fbee79d5ebd5c",
+  "c/sensor_system.tests.h": "5c8061e41e9972804a3bba6e0a3b9cc253e3c6a612f9e84582a3489ca6dcda26",
+  "c/structframe_all.h": "7d8ac39e36c271bd2880d6b44319feb005b85a49960b09312cd48f91f95884d9",
+  "c/test_roundtrip_sensor_system.c": "0781d41a6d6b2e1d52263ce604b06f3e66152cec38746a6a78d6b890e9676018",
+  "cpp/sensor_system.structframe.hpp": "827926324445a8440bd2da022e38111d7969ebf571683d7587e195f3f1a2655a",
+  "cpp/sensor_system.tests.hpp": "862bf5ccc9228153e59f46492dc39c20065f722558e162246aae3dd6b74199f9",
+  "cpp/structframe_all.hpp": "34943328f2837602d53e1475094017b3713b80a85ccd143f73b20e580618426b",
+  "cpp/test_roundtrip_sensor_system.cpp": "f00904d56f7596e9aa4aa2192aaa2f4d48c8f973e17e38229daecdcde7304f85",
+  "csharp/SensorSystem/Constants.cs": "79754ed18ea3c537cf57823e38b6cbdc5a6055aa21e14bf66560d12ac181d211",
+  "csharp/SensorSystem/Enums/SensorType.cs": "0afec10af79e0d81600efdc9b929d95c29e7686406f598b01763cc6cdddf43cc",
+  "csharp/SensorSystem/MessageDefinitions.cs": "e4ead9da284749d009cb657c2db7af6e1a60f189c24c8b3e05fcbb7b0cf89370",
+  "csharp/SensorSystem/Messages/SensorReading.cs": "8a8618755463adca12b5745f8d590d1044b166494df9b9980b2002963084d5af",
+  "csharp/SensorSystem/SdkInterface.cs": "40827a05b1230ef4eca23e7be7c5a0dffeb74cd865b0f2813dc92c8e19462dba",
+  "csharp/SensorSystem/test_roundtrip_sensor_system.cs": "5a012c0e6061ab654aa22f828130746b452b63ff02a2464edef2fb537f058a17",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/schema.graphql": "49524a3891cefb442614bcde7f124b0c767547f4b7d4bd460adaee980341de03",
+  "gql/sensor_system.graphql": "3dac18541b74066a82d669b68809ad16fda67ec5967113567571ccb074814ca7",
+  "js/sensor-system.structframe.js": "fffa133bec2a5f4a8d1e4a3a8e5168edee9514911d001aeac0edf374cbecf5d9",
+  "js/test_roundtrip_sensor_system.js": "aeb64106538ba8828c36e3df5929fb50d3c2ff24ba0ce9e207dead23a274aa46",
+  "py/structframe/sensor_system.py": "319502637e002e19c3ceb0741d74c191a9deb8c485877810a81cff1d43d302ca",
+  "py/structframe/sensor_system_tests.py": "83f4f51aa23cfce925342da3b6a4cf91fd145ee1d3e76ab528f306d355d31281",
+  "py/test_roundtrip_sensor_system.py": "7eb68f6bd41410b44b3d99d41b085f93b8d9e5582a790d3ed4169b0030d03c08",
+  "rust/Cargo.toml": "889d87050129167cdc5b4f7f262d4231ef9bc2f41983c24b30243518c315f5c9",
+  "rust/sensor_system.structframe.rs": "84db2ef9fda3ca39052b7b020843ad34fd3c35ecfb302b19c1d183e7c38ac478",
+  "rust/test_roundtrip_sensor_system.rs": "5d58580b1034200a00e325ca61523cc21600353e2d5c136325e3715627334dfb",
+  "sf_compile.json": "82cf5531e8762d0f5a6ca93491cbd1719b1b21d30578f4fc67caf5a3c2f11b64",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/sensor-system.structframe.ts": "585b2a96a834df91038fe8e8b245568c5201896d46ddabe5b6ae340d7bbcd9c6",
+  "ts/test_roundtrip_sensor_system.ts": "fee9ba57f537bbb10e50db729ba081f2afe1c201eb61c51ea3f0744357720eea"
+ },
+ "outputs_no_packed": {
+  "c/sensor_system.structframe.h": "73da3c439be387bd1a53a44fbaf678fd2f04294c6efe25f4fac97b5496010e93",
+  "c/sensor_system.tests.h": "5c8061e41e9972804a3bba6e0a3b9cc253e3c6a612f9e84582a3489ca6dcda26",
+  "c/structframe_all.h": "7d8ac39e36c271bd2880d6b44319feb005b85a49960b09312cd48f91f95884d9",
+  "c/test_roundtrip_sensor_system.c": "0781d41a6d6b2e1d52263ce604b06f3e66152cec38746a6a78d6b890e9676018",
+  "cpp/sensor_system.structframe.hpp": "ef5f2e5fd493f2b7db5844dbe23681f818aa637247c4d9b97795aa7d6e6119b7",
+  "cpp/sensor_system.tests.hpp": "862bf5ccc9228153e59f46492dc39c20065f722558e162246aae3dd6b74199f9",
+  "cpp/structframe_all.hpp": "34943328f2837602d53e1475094017b3713b80a85ccd143f73b20e580618426b",
+  "cpp/test_roundtrip_sensor_system.cpp": "f00904d56f7596e9aa4aa2192aaa2f4d48c8f973e17e38229daecdcde7304f85",
+  "csharp/SensorSystem/Constants.cs": "cce6c24bb10f8c5612c5791815a69022087bed832cc6eef712a6aac5dbf9ab4e",
+  "csharp/SensorSystem/Enums/SensorType.cs": "0afec10af79e0d81600efdc9b929d95c29e7686406f598b01763cc6cdddf43cc",
+  "csharp/SensorSystem/MessageDefinitions.cs": "e4ead9da284749d009cb657c2db7af6e1a60f189c24c8b3e05fcbb7b0cf89370",
+  "csharp/SensorSystem/Messages/SensorReading.cs": "11ae6d5f04024c609a864267bdb5bb72a6490c28791e5f5ce7d4febe84f7bce3",
+  "csharp/SensorSystem/SdkInterface.cs": "40827a05b1230ef4eca23e7be7c5a0dffeb74cd865b0f2813dc92c8e19462dba",
+  "csharp/SensorSystem/test_roundtrip_sensor_system.cs": "5a012c0e6061ab654aa22f828130746b452b63ff02a2464edef2fb537f058a17",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/schema.graphql": "49524a3891cefb442614bcde7f124b0c767547f4b7d4bd460adaee980341de03",
+  "gql/sensor_system.graphql": "3dac18541b74066a82d669b68809ad16fda67ec5967113567571ccb074814ca7",
+  "js/sensor-system.structframe.js": "fe78279054018c0b91e20d41dc2d0e171c2d3457afa3a4744a87b360ae805a99",
+  "js/test_roundtrip_sensor_system.js": "aeb64106538ba8828c36e3df5929fb50d3c2ff24ba0ce9e207dead23a274aa46",
+  "py/structframe/sensor_system.py": "1626bd7cbc4cd56b4bca64277507b6dbce37f2a8fc4d0ec18764f6123b4349dc",
+  "py/structframe/sensor_system_tests.py": "83f4f51aa23cfce925342da3b6a4cf91fd145ee1d3e76ab528f306d355d31281",
+  "py/test_roundtrip_sensor_system.py": "7eb68f6bd41410b44b3d99d41b085f93b8d9e5582a790d3ed4169b0030d03c08",
+  "rust/Cargo.toml": "889d87050129167cdc5b4f7f262d4231ef9bc2f41983c24b30243518c315f5c9",
+  "rust/sensor_system.structframe.rs": "a6f7011993d8c7e33fb5410dc869d8a1622f5462d15174cbeeacfe4efb859ecf",
+  "rust/test_roundtrip_sensor_system.rs": "5d58580b1034200a00e325ca61523cc21600353e2d5c136325e3715627334dfb",
+  "sf_compile.json": "5686b242e99f32f0f00a3470a88dac7ae739745fe5a7ea4ae316a7f3be5af957",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/sensor-system.structframe.ts": "9d2155282b104cdbd9b5c6874ce26822a71e80fd9c1bc4df9682545cc595d0d2",
+  "ts/test_roundtrip_sensor_system.ts": "fee9ba57f537bbb10e50db729ba081f2afe1c201eb61c51ea3f0744357720eea"
+ },
+ "schema": "tests/docs/schemas/sensor_system.sf"
+}

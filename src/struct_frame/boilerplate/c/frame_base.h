@@ -121,7 +121,23 @@ typedef struct frame_msg_info {
   size_t frame_size; /* total bytes consumed by this frame (header + payload + footer);
                         set even on CRC failure so callers can skip past it */
   const struct frame_parser_diagnostics* diagnostics;
+  /* Header fields, for profiles that carry them. Appended last so
+   * positional initializers of the fields above stay valid. */
+  uint8_t sequence;
+  uint8_t system_id;
+  uint8_t component_id;
+  uint8_t package_id;
+  /* True for a system message (an id-0 frame): msg_id is then the system message id
+   * (SYS_MSG_ID, see sf_system_info.h) and msg_data starts after that byte. */
+  bool is_system;
 } frame_msg_info_t;
+
+/* An invalid result with every field zeroed (status FRAME_MSG_STATUS_NONE). */
+static inline frame_msg_info_t frame_msg_info_empty(void) {
+  frame_msg_info_t result;
+  memset(&result, 0, sizeof(result));
+  return result;
+}
 
 /**
  * Diagnostic counters for the accumulating_reader_t (stream mode).
@@ -141,7 +157,13 @@ typedef struct frame_msg_info {
  *                     with an explicit length field.
  * cnt_seq_gaps:       Sequence-number gaps.  Only incremented on profiles that
  *                     carry a sequence field (e.g. network_accumulating_reader).
- *                     Indicates dropped packets.
+ *                     System messages share the sequence space of application
+ *                     frames.  Indicates dropped packets.
+ * cnt_system_frames:  Valid system messages (id-0 frames), delivered or hidden.
+ * cnt_system_rejected: Id-0 frames dropped because their SYS_MSG_ID is unknown
+ *                     or their length is outside the message's limits.
+ * cnt_valid_frames:   Valid frames produced by the reader: application frames and
+ *                     system messages (delivered or hidden).
  */
 typedef struct frame_parser_diagnostics {
   uint32_t cnt_crc_failures;
@@ -149,5 +171,8 @@ typedef struct frame_parser_diagnostics {
   uint32_t cnt_failed_bytes;
   uint32_t cnt_len_errors;
   uint32_t cnt_seq_gaps;
+  uint32_t cnt_system_frames;
+  uint32_t cnt_system_rejected;
+  uint32_t cnt_valid_frames;
 } frame_parser_diagnostics_t;
 

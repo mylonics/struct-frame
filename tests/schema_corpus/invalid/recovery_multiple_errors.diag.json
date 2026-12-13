@@ -1,0 +1,42 @@
+[
+ {
+  "code": "SF0202",
+  "col": 10,
+  "hint": null,
+  "length": 1,
+  "line": 4,
+  "message": "expected ';', found 'uint8'",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0201",
+  "col": 12,
+  "hint": null,
+  "length": 1,
+  "line": 6,
+  "message": "expected ',' and the element count, found '>'",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0201",
+  "col": 18,
+  "hint": null,
+  "length": 1,
+  "line": 7,
+  "message": "expected ',' or ']', found ';'",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0201",
+  "col": 7,
+  "hint": null,
+  "length": 1,
+  "line": 11,
+  "message": "expected a value, found ';'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

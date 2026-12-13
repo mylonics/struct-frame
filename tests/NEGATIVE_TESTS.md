@@ -142,6 +142,31 @@ Status/diagnostics scenarios (all 7 languages):
 41. **Status: SYNC_RECOVERY on forced resync** – `pushByte`/`push_byte` reports `SYNC_RECOVERY` when the parser is forced to discard bytes and resync
 42. **Status: WAITING_FOR_START before first byte** – `pushByte`/`push_byte` reports `WAITING_FOR_START` before any start byte has been seen
 
+### System-message scenarios (all 7 languages)
+
+System messages (message id 0 in any profile; see conformance § 9) are checked with pytest
+rather than in the per-language `test_negative` programs: the Python runtime in
+`tests/test_system_frames.py`, and every runtime against it through the stream drivers in
+`tests/test_stream_cross_lang.py` (mixed streams on all five profiles and the
+`tests/golden/*system*` files, hidden and delivered, at several chunk sizes) and the
+known-answer programs in `tests/test_system_frames_runtimes.py`.
+
+| Scenario | Verified by |
+|---|---|
+| Bad system CRC is a CRC failure (`cnt_crc_failures`) | `test_corrupt_system_message_is_a_crc_failure`; corrupted system messages in `corpus.system_stream` |
+| Unknown `SYS_MSG_ID`, empty payload, length below / above the message's limits: dropped whole (`cnt_system_rejected`), nothing after it lost | `test_rejected_system_message_is_dropped_whole[empty, unknown_id, too_long, too_short, tail_over_max]`; rejected id-0 frames in `corpus.system_stream` |
+| Unknown `SYS_MSG_ID` on a length-less profile: rejected, reader resyncs | `test_rejected_system_message_on_a_length_less_profile_resyncs` |
+| Tail messages without a tail on length-less profiles | `test_tail_messages_without_a_tail_work_on_length_less_profiles` |
+| Message 0 of a non-zero package is an application id | `test_message_zero_in_a_non_zero_package_is_an_application_id`; package-1 id-0 frames in `corpus.system_stream` |
+| Hidden by default, counted in `cnt_system_frames` | `test_system_messages_between_application_frames[hidden]`; `test_system_frames_in_streams` (hidden) |
+| Delivered on request, flagged `is_system` | `test_system_messages_between_application_frames[delivered]`; `test_*_runtime_system_frames` |
+| One sequence space shared with application frames (a gap is found across both) | `test_system_and_application_frames_share_one_sequence_space`; lost frames in `corpus.system_stream` |
+| Encoder refuses a tail on a length-less profile, over the tail limit, or an unknown message | `test_encode_refuses_what_the_wire_cannot_carry`, `test_largest_tail_round_trips`; `test_*_runtime_encode_refusals` (C, C++, JS, C#, Rust) |
+| Frame split across buffers / byte-at-a-time | `chunk_1`/`chunk_3`/`chunk_7`/`stream` modes; chunks 1/13/512 in `test_system_frames_in_streams` |
+| Truncated system message at the end of a stream | the trailing partial frame of `corpus.system_stream` |
+| Compiled out (`SF_DISABLE_SYSTEM_FRAMES`): id 0 is an unknown id, the reader stays in sync | `test_c_runtime_compiles_without_system_frames`, `test_cpp_runtime_compiles_without_system_frames` |
+| Reserved message ids rejected by the generator (`SF0349`) | `test_reserved_message_id_rejected`, `test_lowering_errors` |
+
 ### `tryNext` Contract (Unified)
 
 - `tryNext` returns progress items while forward progress is possible:

@@ -13,6 +13,7 @@ This directory contains a Wireshark Lua dissector for the Struct Frame protocol.
   - Network (BasicExtendedMultiSystemStream) - Multi-Node Mesh
 - **Field-by-field Decoding**: Displays all frame fields including:
   - Start bytes (0x90 for Basic, 0x70-0x78 for Tiny)
+  - struct-frame system messages (message id 0 of any profile)
   - Sequence numbers
   - System/Component IDs for routing
   - Length fields (8-bit or 16-bit)
@@ -150,6 +151,13 @@ The second start byte (for Basic) or the single start byte (for Tiny) encodes th
 - `0x76` = Seq
 - `0x77` = MultiSystemStream
 - `0x78` = ExtendedMultiSystemStream
+
+Message id 0 (package id 0) of any payload type is a struct-frame system message (heartbeat,
+ping, link tests, RPC); its first payload byte is the system message id, shown as
+`struct_frame.system_msg_id`. The dissector names the system message and verifies its
+checksum with the magic bytes of the built-in `sf_system.sf` schema, so no magic-table entry
+is needed. See
+[Conformance § 9](../docs/src/content/docs/reference/conformance.md#9-system-messages).
 
 ## Example Packet Dissection
 

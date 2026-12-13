@@ -1,0 +1,381 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 17,
+     "line": 6
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 10,
+      "line": 7
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 7
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 7
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 9,
+      "line": 8
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 8
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    }
+   ],
+   "name": "Status",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 6
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 21,
+     "line": 11
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "readings",
+     "name_pos": {
+      "col": 21,
+      "line": 12
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 12
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "float",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 12
+       },
+       "size": null,
+       "spelled": "float"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 12
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 12
+       },
+       "text": "10",
+       "value": "10"
+      },
+      "spelled": "vector"
+     }
+    }
+   ],
+   "name": "SensorData",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 11
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "lat",
+     "name_pos": {
+      "col": 10,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "lon",
+     "name_pos": {
+      "col": 10,
+      "line": 17
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 17
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 17
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    }
+   ],
+   "name": "Position",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 15
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 18,
+     "line": 20
+    },
+    "text": "3",
+    "value": "3"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 10,
+      "line": 21
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 21
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 21
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "pos",
+     "name_pos": {
+      "col": 12,
+      "line": 22
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 22
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Position",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 22
+      },
+      "size": null,
+      "spelled": "Position"
+     }
+    }
+   ],
+   "name": "Vehicle",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 20
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Schema behind the examples in basic-usage/language-examples.mdx and the SDK pages",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Schema behind the examples in basic-usage/language-examples.mdx and the SDK pages"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// (package `example`); doc samples compile against it.",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// (package `example`); doc samples compile against it."
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "example",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 4
+  }
+ },
+ "path": null
+}

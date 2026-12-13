@@ -1,0 +1,10 @@
+# A profile without sys/comp ids (Standard): every peer is (0, 0), the node at the other end.
+profile standard
+node sys=5 comp=6
+heartbeat interval=100
+poll 0
+feed 10 9071130001000000000000000000000000640001000000ad5e  # heartbeat from 2/1 seq=0 counter=0 uptime_ms=0 interval_ms=100
+feed 110 9071130001640000000100000000000000640001000000123e  # heartbeat from 2/1 seq=0 counter=1 uptime_ms=100 interval_ms=100
+poll 100
+peers
+poll 500

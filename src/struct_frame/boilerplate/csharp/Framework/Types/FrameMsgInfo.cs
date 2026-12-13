@@ -57,6 +57,13 @@ namespace StructFrame
         public FrameMsgStatus Status { get; set; }
 
         /// <summary>
+        /// True for a system message (an id-0 frame): MsgId is then the system message id
+        /// (SYS_MSG_ID, see <see cref="StructFrame.Framing.SystemFrames"/>) and the payload starts
+        /// after that byte.
+        /// </summary>
+        public bool IsSystem { get; set; }
+
+        /// <summary>
         /// Which payload layout the frame carries: <c>true</c> for the variable-length wire form
         /// (profiles with a length field), <c>false</c> for the fixed MaxSize form (minimal profiles),
         /// <c>null</c> when unknown. Lets Deserialize avoid guessing the layout from the length.
@@ -83,6 +90,7 @@ namespace StructFrame
             CompId = 0;
             PkgId = 0;
             Status = FrameMsgStatus.None;
+            IsSystem = false;
             VariableEncoding = null;
             Diagnostics = null;
         }

@@ -1,0 +1,476 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "IDLE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 7
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 7
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ACTIVE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 8
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 11,
+       "line": 9
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "CALIBRATING",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 10
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 17,
+       "line": 10
+      },
+      "text": "3",
+      "value": "3"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "ActuatorState",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 6
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": true,
+      "end_line": 13,
+      "inline": true,
+      "ir_text": "// wire id (2 << 8) | 1 = 513",
+      "pos": {
+       "col": 31,
+       "line": 13
+      },
+      "text": "/// wire id (2 << 8) | 1 = 513"
+     }
+    ],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 26,
+     "line": 13
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "actuator_id",
+     "name_pos": {
+      "col": 20,
+      "line": 14
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 14
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 14
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 14
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "desired_state",
+     "name_pos": {
+      "col": 17,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "ActuatorState",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "ActuatorState"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "target_value",
+     "name_pos": {
+      "col": 9,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    }
+   ],
+   "name": "ActuatorCommand",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 13
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": true,
+      "end_line": 19,
+      "inline": true,
+      "ir_text": "// wire id (2 << 8) | 2 = 514",
+      "pos": {
+       "col": 30,
+       "line": 19
+      },
+      "text": "/// wire id (2 << 8) | 2 = 514"
+     }
+    ],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 25,
+     "line": 19
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "actuator_id",
+     "name_pos": {
+      "col": 20,
+      "line": 20
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 20
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 20
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 20
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "current_state",
+     "name_pos": {
+      "col": 17,
+      "line": 21
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 21
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "ActuatorState",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 21
+      },
+      "size": null,
+      "spelled": "ActuatorState"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "current_value",
+     "name_pos": {
+      "col": 9,
+      "line": 22
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 22
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 22
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "power_consumption",
+     "name_pos": {
+      "col": 9,
+      "line": 23
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 23
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 23
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    }
+   ],
+   "name": "ActuatorStatus",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 19
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Package ID 2. msgid 1 here does not clash with sensor_data's msgid 1,",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Package ID 2. msgid 1 here does not clash with sensor_data's msgid 1,"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// because the package id is part of the wire id.",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// because the package id is part of the wire id."
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 27,
+    "line": 4
+   },
+   "text": "2",
+   "value": "2"
+  },
+  "name": "actuator_control",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 4
+  }
+ },
+ "path": null
+}

@@ -1,0 +1,5111 @@
+{
+ "ir": {
+  "documentation_hash": "ca5c583acdeb68ecc4bd5f2a6cb1b2460676879dc256b3f44854804ffd3896a1",
+  "package_imports": {},
+  "packages": [
+   {
+    "consts": {},
+    "enums": {
+     "MsgSeverity": {
+      "_class": "Enum",
+      "comments": [],
+      "data": {
+       "SEV_DEBUG": [
+        4,
+        []
+       ],
+       "SEV_ERROR": [
+        1,
+        []
+       ],
+       "SEV_INFO": [
+        3,
+        []
+       ],
+       "SEV_MSG": [
+        0,
+        []
+       ],
+       "SEV_WARN": [
+        2,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "SEV_DEBUG": [],
+       "SEV_ERROR": [],
+       "SEV_INFO": [],
+       "SEV_MSG": [],
+       "SEV_WARN": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [],
+      "message": null,
+      "name": "MsgSeverity",
+      "package": "serialization_test",
+      "size": 1,
+      "source_file": "test_messages.sf",
+      "trailing_comments": []
+     },
+     "Priority": {
+      "_class": "Enum",
+      "comments": [
+       "// ============================================================================",
+       "// Enums",
+       "// ============================================================================"
+      ],
+      "data": {
+       "CRITICAL": [
+        3,
+        []
+       ],
+       "HIGH": [
+        2,
+        []
+       ],
+       "LOW": [
+        0,
+        []
+       ],
+       "MEDIUM": [
+        1,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "CRITICAL": [],
+       "HIGH": [],
+       "LOW": [],
+       "MEDIUM": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Enums",
+       "// ============================================================================"
+      ],
+      "message": null,
+      "name": "Priority",
+      "package": "serialization_test",
+      "size": 1,
+      "source_file": "test_messages.sf",
+      "trailing_comments": []
+     },
+     "Status": {
+      "_class": "Enum",
+      "comments": [],
+      "data": {
+       "ACTIVE": [
+        1,
+        []
+       ],
+       "ERROR": [
+        2,
+        []
+       ],
+       "INACTIVE": [
+        0,
+        []
+       ],
+       "MAINTENANCE": [
+        3,
+        []
+       ]
+      },
+      "entry_trailing_comments": {
+       "ACTIVE": [],
+       "ERROR": [],
+       "INACTIVE": [],
+       "MAINTENANCE": []
+      },
+      "extensions_start": null,
+      "is_enum": true,
+      "leading_comments": [],
+      "message": null,
+      "name": "Status",
+      "package": "serialization_test",
+      "size": 1,
+      "source_file": "test_messages.sf",
+      "trailing_comments": []
+     }
+    },
+    "file_docs": {
+     "test_messages.sf": [
+      "// Combined test messages for struct-frame code generation framework",
+      "// This file consolidates all test message definitions for testing",
+      "//",
+      "// Note: NestedMessage (from original nested_messages.proto) is intentionally",
+      "// excluded because the JavaScript code generator has a bug with nested struct",
+      "// references. The test suite only uses SerializationTestMessage for cross-language",
+      "// testing, so this exclusion doesn't affect test coverage."
+     ]
+    },
+    "messages": {
+     "BasicTypesMessage": {
+      "_class": "Message",
+      "base_size": 204,
+      "comments": [
+       "// ============================================================================",
+       "// Basic Types Test Message (msgid: 201)",
+       "// ============================================================================",
+       "// Test all basic data types"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "description": {
+        "_class": "Field",
+        "comments": [
+         "// Variable string"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Variable string"
+        ],
+        "max_size": 128,
+        "name": "description",
+        "number": 13,
+        "package": "serialization_test",
+        "size": 129,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "device_id": {
+        "_class": "Field",
+        "comments": [
+         "// Fixed string"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Fixed string"
+        ],
+        "max_size": null,
+        "name": "device_id",
+        "number": 12,
+        "package": "serialization_test",
+        "size": 32,
+        "size_option": 32,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "double_precision": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "double",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "double_precision",
+        "number": 10,
+        "package": "serialization_test",
+        "size": 8,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "flag": {
+        "_class": "Field",
+        "comments": [
+         "// Boolean type"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Boolean type"
+        ],
+        "max_size": null,
+        "name": "flag",
+        "number": 11,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "large_int": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int64",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "large_int",
+        "number": 4,
+        "package": "serialization_test",
+        "size": 8,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "large_uint": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint64",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "large_uint",
+        "number": 8,
+        "package": "serialization_test",
+        "size": 8,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "medium_int": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "medium_int",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "medium_uint": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "medium_uint",
+        "number": 6,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "regular_int": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "regular_int",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "regular_uint": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "regular_uint",
+        "number": 7,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "single_precision": {
+        "_class": "Field",
+        "comments": [
+         "// Floating point types"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Floating point types"
+        ],
+        "max_size": null,
+        "name": "single_precision",
+        "number": 9,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "small_int": {
+        "_class": "Field",
+        "comments": [
+         "// Integer types"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Integer types"
+        ],
+        "max_size": null,
+        "name": "small_int",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "small_uint": {
+        "_class": "Field",
+        "comments": [
+         "// Unsigned integer types"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Unsigned integer types"
+        ],
+        "max_size": null,
+        "name": "small_uint",
+        "number": 5,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 201,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Basic Types Test Message (msgid: 201)",
+       "// ============================================================================",
+       "// Test all basic data types"
+      ],
+      "magic_bytes": [
+       181,
+       194
+      ],
+      "magic_bytes_override": null,
+      "min_size": 204,
+      "name": "BasicTypesMessage",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 204,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "CollisionEnumMessage": {
+      "_class": "Message",
+      "base_size": 10,
+      "comments": [
+       "// ============================================================================",
+       "// Collision Enum Test Message (msgid: 214)",
+       "// ============================================================================",
+       "// Tests that an enum named identically to one of the fields (Status status)",
+       "// is correctly renamed to StatusEnum to avoid CS0102 in C#."
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {
+       "Status": {
+        "_class": "Enum",
+        "comments": [],
+        "data": {
+         "FAILED": [
+          3,
+          []
+         ],
+         "RUNNING": [
+          1,
+          []
+         ],
+         "STOPPED": [
+          2,
+          []
+         ],
+         "UNKNOWN": [
+          0,
+          []
+         ]
+        },
+        "entry_trailing_comments": {
+         "FAILED": [],
+         "RUNNING": [],
+         "STOPPED": [],
+         "UNKNOWN": []
+        },
+        "extensions_start": null,
+        "is_enum": true,
+        "leading_comments": [],
+        "message": "CollisionEnumMessage",
+        "name": "Status",
+        "package": "serialization_test",
+        "size": 1,
+        "source_file": "test_messages.sf",
+        "trailing_comments": []
+       }
+      },
+      "extensions_start": null,
+      "fields": {
+       "id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "id",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "status": {
+        "_class": "Field",
+        "comments": [
+         "// Collision: enum Status + field status -> StatusEnum"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Status",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "status",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Collision: enum Status + field status -> StatusEnum"
+        ],
+        "type_message": "CollisionEnumMessage",
+        "type_package": null,
+        "type_ref": {
+         "message": "CollisionEnumMessage",
+         "name": "Status",
+         "package": "serialization_test",
+         "ref": "enum"
+        }
+       },
+       "time": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "double",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "time",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 8,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 214,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Collision Enum Test Message (msgid: 214)",
+       "// ============================================================================",
+       "// Tests that an enum named identically to one of the fields (Status status)",
+       "// is correctly renamed to StatusEnum to avoid CS0102 in C#."
+      ],
+      "magic_bytes": [
+       29,
+       60
+      ],
+      "magic_bytes_override": null,
+      "min_size": 10,
+      "name": "CollisionEnumMessage",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 10,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "ComprehensiveArrayMessage": {
+      "_class": "Message",
+      "base_size": 139,
+      "comments": [],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "bounded_doubles": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "double",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 2,
+        "name": "bounded_doubles",
+        "number": 5,
+        "package": "serialization_test",
+        "size": 17,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "bounded_sensors": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Sensor",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": false,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 1,
+        "name": "bounded_sensors",
+        "number": 11,
+        "package": "serialization_test",
+        "size": 23,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "serialization_test",
+        "type_ref": {
+         "message": null,
+         "name": "Sensor",
+         "package": "serialization_test",
+         "ref": "message"
+        }
+       },
+       "bounded_statuses": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Status",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 2,
+        "name": "bounded_statuses",
+        "number": 9,
+        "package": "serialization_test",
+        "size": 3,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "serialization_test",
+        "type_ref": {
+         "message": null,
+         "name": "Status",
+         "package": "serialization_test",
+         "ref": "enum"
+        }
+       },
+       "bounded_strings": {
+        "_class": "Field",
+        "comments": [
+         "// Bounded string arrays (smaller)"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": 12,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Bounded string arrays (smaller)"
+        ],
+        "max_size": 2,
+        "name": "bounded_strings",
+        "number": 7,
+        "package": "serialization_test",
+        "size": 25,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "bounded_uints": {
+        "_class": "Field",
+        "comments": [
+         "// Bounded arrays of primitives"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Bounded arrays of primitives"
+        ],
+        "max_size": 3,
+        "name": "bounded_uints",
+        "number": 4,
+        "package": "serialization_test",
+        "size": 7,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "fixed_bools": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "fixed_bools",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": 4,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "fixed_floats": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "fixed_floats",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 8,
+        "size_option": 2,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "fixed_ints": {
+        "_class": "Field",
+        "comments": [
+         "// Fixed arrays of primitives"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int32",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Fixed arrays of primitives"
+        ],
+        "max_size": null,
+        "name": "fixed_ints",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 12,
+        "size_option": 3,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "fixed_sensors": {
+        "_class": "Field",
+        "comments": [
+         "// Nested message arrays (reduced)"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Sensor",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": false,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Nested message arrays (reduced)"
+        ],
+        "max_size": null,
+        "name": "fixed_sensors",
+        "number": 10,
+        "package": "serialization_test",
+        "size": 22,
+        "size_option": 1,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "serialization_test",
+        "type_ref": {
+         "message": null,
+         "name": "Sensor",
+         "package": "serialization_test",
+         "ref": "message"
+        }
+       },
+       "fixed_statuses": {
+        "_class": "Field",
+        "comments": [
+         "// Enum arrays"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Status",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [
+         "// Enum arrays"
+        ],
+        "max_size": null,
+        "name": "fixed_statuses",
+        "number": 8,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": 2,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "serialization_test",
+        "type_ref": {
+         "message": null,
+         "name": "Status",
+         "package": "serialization_test",
+         "ref": "enum"
+        }
+       },
+       "fixed_strings": {
+        "_class": "Field",
+        "comments": [
+         "// Fixed string arrays (smaller strings and fewer of them)"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": 8,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Fixed string arrays (smaller strings and fewer of them)"
+        ],
+        "max_size": null,
+        "name": "fixed_strings",
+        "number": 6,
+        "package": "serialization_test",
+        "size": 16,
+        "size_option": 2,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 203,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [],
+      "magic_bytes": [
+       137,
+       147
+      ],
+      "magic_bytes_override": null,
+      "min_size": 139,
+      "name": "ComprehensiveArrayMessage",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 139,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "DefaultedOneofEnvelope": {
+      "_class": "Message",
+      "base_size": 6,
+      "comments": [
+       "// Envelope whose first union member is the default-carrying variant."
+      ],
+      "default_bytes": {
+       "hex": "000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "header": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "header",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 226,
+      "is_enum": false,
+      "is_envelope": true,
+      "leading_comments": [
+       "// Envelope whose first union member is the default-carrying variant."
+      ],
+      "magic_bytes": [
+       80,
+       250
+      ],
+      "magic_bytes_override": null,
+      "min_size": 6,
+      "name": "DefaultedOneofEnvelope",
+      "oneofs": {
+       "command": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 4,
+        "comments": [],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": null,
+        "field_order": [
+         "command_a",
+         "command_b"
+        ],
+        "fields": {
+         "command_a": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "DefaultedVariantA",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "command_a",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "DefaultedVariantA",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "command_b": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "DefaultedVariantB",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "command_b",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 4,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "DefaultedVariantB",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "command",
+        "package": "serialization_test",
+        "size": 4,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          3,
+          {
+           "hex": "aa3412"
+          }
+         ],
+         [
+          4,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "command_a",
+          3
+         ],
+         [
+          2,
+          "command_b",
+          4
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 6,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "DefaultedVariantA": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// ============================================================================",
+       "// Defaulted Oneof Variant Test (msgid: 226)",
+       "// A union member whose type carries schema defaults is materialised eagerly by",
+       "// generators that map union members onto nullable references (C#), so it stays",
+       "// non-null while a *different* variant is the active one. Serialization must",
+       "// therefore pick the payload from the discriminator, never from declaration",
+       "// order or property nullability.",
+       "// ============================================================================",
+       "// Variant A: carries defaults, so generated code constructs it up front."
+      ],
+      "default_bytes": {
+       "hex": "aa3412"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "code": {
+        "_class": "Field",
+        "comments": [],
+        "default": 170,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "code",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": 4660,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Defaulted Oneof Variant Test (msgid: 226)",
+       "// A union member whose type carries schema defaults is materialised eagerly by",
+       "// generators that map union members onto nullable references (C#), so it stays",
+       "// non-null while a *different* variant is the active one. Serialization must",
+       "// therefore pick the payload from the discriminator, never from declaration",
+       "// order or property nullability.",
+       "// ============================================================================",
+       "// Variant A: carries defaults, so generated code constructs it up front."
+      ],
+      "magic_bytes": [
+       7,
+       9
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "DefaultedVariantA",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 3,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "DefaultedVariantB": {
+      "_class": "Message",
+      "base_size": 4,
+      "comments": [
+       "// Variant B: no defaults - stays unset until the application assigns it."
+      ],
+      "default_bytes": {
+       "hex": "00000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "payload": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "payload",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Variant B: no defaults - stays unset until the application assigns it."
+      ],
+      "magic_bytes": [
+       6,
+       6
+      ],
+      "magic_bytes_override": null,
+      "min_size": 4,
+      "name": "DefaultedVariantB",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 4,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "FlattenInner": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// ============================================================================",
+       "// Flatten Option Test (msgid: 215)",
+       "// ============================================================================",
+       "// Sub-message for flatten option test (no msgid - used as nested struct)"
+      ],
+      "default_bytes": {
+       "hex": "000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "a": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "a",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "b": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "b",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Flatten Option Test (msgid: 215)",
+       "// ============================================================================",
+       "// Sub-message for flatten option test (no msgid - used as nested struct)"
+      ],
+      "magic_bytes": [
+       7,
+       9
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "FlattenInner",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 3,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "FlattenMessage": {
+      "_class": "Message",
+      "base_size": 7,
+      "comments": [
+       "// Tests flatten=true option: inner fields appear inlined in to_dict() output"
+      ],
+      "default_bytes": {
+       "hex": "00000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "inner": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "FlattenInner",
+        "flatten": true,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "inner",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 3,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "serialization_test",
+        "type_ref": {
+         "message": null,
+         "name": "FlattenInner",
+         "package": "serialization_test",
+         "ref": "message"
+        }
+       },
+       "seq": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "seq",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 215,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Tests flatten=true option: inner fields appear inlined in to_dict() output"
+      ],
+      "magic_bytes": [
+       210,
+       216
+      ],
+      "magic_bytes_override": null,
+      "min_size": 7,
+      "name": "FlattenMessage",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 7,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "MaxSizeOneofMessage": {
+      "_class": "Message",
+      "base_size": 34,
+      "comments": [
+       "// Max-size oneof test message: oneof with max_size override",
+       "// oneof.size is extended to 32 bytes so future larger variants fit."
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "header": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "header",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 224,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Max-size oneof test message: oneof with max_size override",
+       "// oneof.size is extended to 32 bytes so future larger variants fit."
+      ],
+      "magic_bytes": [
+       97,
+       99
+      ],
+      "magic_bytes_override": null,
+      "min_size": 5,
+      "name": "MaxSizeOneofMessage",
+      "oneofs": {
+       "data": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 32,
+        "comments": [],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": null,
+        "field_order": [
+         "small_payload"
+        ],
+        "fields": {
+         "small_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "VarEnvPayloadA",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "small_payload",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "VarEnvPayloadA",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": 32,
+        "min_size_override": null,
+        "name": "data",
+        "package": "serialization_test",
+        "size": 32,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "small_payload",
+          3
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 34,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "Message": {
+      "_class": "Message",
+      "base_size": 274,
+      "comments": [
+       "// ============================================================================",
+       "// Variable Message Test (msgid: 211)",
+       "// ============================================================================",
+       "// Variable message with two variable string fields"
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "module": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 16,
+        "name": "module",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 17,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "msg": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 255,
+        "name": "msg",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 256,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "severity": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "MsgSeverity",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "severity",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "serialization_test",
+        "type_ref": {
+         "message": null,
+         "name": "MsgSeverity",
+         "package": "serialization_test",
+         "ref": "enum"
+        }
+       }
+      },
+      "id": 211,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Variable Message Test (msgid: 211)",
+       "// ============================================================================",
+       "// Variable message with two variable string fields"
+      ],
+      "magic_bytes": [
+       43,
+       85
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "Message",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 274,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "MinSizeOneofMessage": {
+      "_class": "Message",
+      "base_size": 12,
+      "comments": [
+       "// Min-size oneof test message: oneof with min_size override",
+       "// VarEnvPayloadA is 3 bytes; min_size = 8 pads it to 8 on the wire.",
+       "// VarEnvPayloadB is 8 bytes; no padding needed (already at min_size)."
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "header": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "header",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 225,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Min-size oneof test message: oneof with min_size override",
+       "// VarEnvPayloadA is 3 bytes; min_size = 8 pads it to 8 on the wire.",
+       "// VarEnvPayloadB is 8 bytes; no padding needed (already at min_size)."
+      ],
+      "magic_bytes": [
+       194,
+       37
+      ],
+      "magic_bytes_override": null,
+      "min_size": 4,
+      "name": "MinSizeOneofMessage",
+      "oneofs": {
+       "data": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 8,
+        "comments": [],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": null,
+        "field_order": [
+         "small_payload",
+         "large_payload"
+        ],
+        "fields": {
+         "large_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "VarEnvPayloadB",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "large_payload",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 8,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "VarEnvPayloadB",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "small_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "VarEnvPayloadA",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "small_payload",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "VarEnvPayloadA",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": 8,
+        "name": "data",
+        "package": "serialization_test",
+        "size": 8,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": true,
+        "variant_extra": [
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          8,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "small_payload",
+          3
+         ],
+         [
+          2,
+          "large_payload",
+          8
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 12,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "MultiOneofMessage": {
+      "_class": "Message",
+      "base_size": 481,
+      "comments": [
+       "// ============================================================================",
+       "// Multiple Oneof Test (msgid: 217)",
+       "// ============================================================================",
+       "// Tests a message with two separate oneof fields."
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "selector": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "selector",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 217,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Multiple Oneof Test (msgid: 217)",
+       "// ============================================================================",
+       "// Tests a message with two separate oneof fields."
+      ],
+      "magic_bytes": [
+       219,
+       52
+      ],
+      "magic_bytes_override": null,
+      "min_size": 481,
+      "name": "MultiOneofMessage",
+      "oneofs": {
+       "first_payload": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 204,
+        "comments": [],
+        "discriminator_mode": "auto",
+        "discriminator_type": "msgid",
+        "extensions_start": null,
+        "field_order": [
+         "basic",
+         "test_msg"
+        ],
+        "fields": {
+         "basic": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BasicTypesMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "basic",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 204,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "BasicTypesMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "test_msg": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SerializationTestMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "test_msg",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 95,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "SerializationTestMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "first_payload",
+        "package": "serialization_test",
+        "size": 204,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          204,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          95,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          201,
+          "basic",
+          204
+         ],
+         [
+          204,
+          "test_msg",
+          95
+         ]
+        ]
+       },
+       "second_payload": {
+        "_class": "OneOf",
+        "auto_discriminator": null,
+        "base_size": 274,
+        "comments": [],
+        "discriminator_mode": "none",
+        "discriminator_type": null,
+        "extensions_start": null,
+        "field_order": [
+         "var_single",
+         "msg_payload"
+        ],
+        "fields": {
+         "msg_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "Message",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "msg_payload",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 274,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "Message",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "var_single": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "VariableSingleArray",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "var_single",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 207,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "VariableSingleArray",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "second_payload",
+        "package": "serialization_test",
+        "size": 274,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          207,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          274,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          0,
+          "var_single",
+          207
+         ],
+         [
+          0,
+          "msg_payload",
+          274
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 481,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "NestedEnumMessage": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// ============================================================================",
+       "// Nested Enum Test Message (msgid: 213)",
+       "// ============================================================================",
+       "// Tests a message-scoped enum definition and a field that references it"
+      ],
+      "default_bytes": {
+       "hex": "000000"
+      },
+      "discriminator_mode": null,
+      "enums": {
+       "OperationMode": {
+        "_class": "Enum",
+        "comments": [
+         "// Enum scoped to this message"
+        ],
+        "data": {
+         "Active": [
+          1,
+          []
+         ],
+         "Calibrating": [
+          2,
+          []
+         ],
+         "ErrorState": [
+          3,
+          []
+         ],
+         "Idle": [
+          0,
+          []
+         ]
+        },
+        "entry_trailing_comments": {
+         "Active": [],
+         "Calibrating": [],
+         "ErrorState": [],
+         "Idle": []
+        },
+        "extensions_start": null,
+        "is_enum": true,
+        "leading_comments": [
+         "// Enum scoped to this message"
+        ],
+        "message": "NestedEnumMessage",
+        "name": "OperationMode",
+        "package": "serialization_test",
+        "size": 1,
+        "source_file": "test_messages.sf",
+        "trailing_comments": []
+       }
+      },
+      "extensions_start": null,
+      "fields": {
+       "enabled": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "enabled",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "mode": {
+        "_class": "Field",
+        "comments": [
+         "// Field using the nested enum"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "OperationMode",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "mode",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Field using the nested enum"
+        ],
+        "type_message": "NestedEnumMessage",
+        "type_package": null,
+        "type_ref": {
+         "message": "NestedEnumMessage",
+         "name": "OperationMode",
+         "package": "serialization_test",
+         "ref": "enum"
+        }
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 213,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Nested Enum Test Message (msgid: 213)",
+       "// ============================================================================",
+       "// Tests a message-scoped enum definition and a field that references it"
+      ],
+      "magic_bytes": [
+       27,
+       58
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "NestedEnumMessage",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 3,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "NestedPayload": {
+      "_class": "Message",
+      "base_size": 67,
+      "comments": [
+       "// ============================================================================",
+       "// Nested Variable Message Tests (msgid: 220)",
+       "// These messages exercise the nested-struct + variable-length code path:",
+       "//   a nested struct containing variable-length fields (string and array),",
+       "//   embedded in a parent message that is also marked option variable = true.",
+       "// ============================================================================",
+       "// Nested struct with variable-length fields (no msgid \u2014 used only as a sub-message)"
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "id",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "label": {
+        "_class": "Field",
+        "comments": [
+         "// variable string inside nested struct"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 32,
+        "name": "label",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 33,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// variable string inside nested struct"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "samples": {
+        "_class": "Field",
+        "comments": [
+         "// variable array inside nested struct"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 16,
+        "name": "samples",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 33,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// variable array inside nested struct"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Nested Variable Message Tests (msgid: 220)",
+       "// These messages exercise the nested-struct + variable-length code path:",
+       "//   a nested struct containing variable-length fields (string and array),",
+       "//   embedded in a parent message that is also marked option variable = true.",
+       "// ============================================================================",
+       "// Nested struct with variable-length fields (no msgid \u2014 used only as a sub-message)"
+      ],
+      "magic_bytes": [
+       22,
+       40
+      ],
+      "magic_bytes_override": null,
+      "min_size": 67,
+      "name": "NestedPayload",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 67,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "NestedVariableMessage": {
+      "_class": "Message",
+      "base_size": 136,
+      "comments": [
+       "// Parent message with option variable = true containing a nested struct that has",
+       "// variable-length fields, plus a top-level variable string."
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "description": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 64,
+        "name": "description",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 65,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "payload": {
+        "_class": "Field",
+        "comments": [
+         "// nested struct with variable fields"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "NestedPayload",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "payload",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 67,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// nested struct with variable fields"
+        ],
+        "type_message": null,
+        "type_package": "serialization_test",
+        "type_ref": {
+         "message": null,
+         "name": "NestedPayload",
+         "package": "serialization_test",
+         "ref": "message"
+        }
+       },
+       "sequence": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "sequence",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 220,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Parent message with option variable = true containing a nested struct that has",
+       "// variable-length fields, plus a top-level variable string."
+      ],
+      "magic_bytes": [
+       68,
+       127
+      ],
+      "magic_bytes_override": null,
+      "min_size": 72,
+      "name": "NestedVariableMessage",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 136,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "NoneDiscriminatorMessage": {
+      "_class": "Message",
+      "base_size": 205,
+      "comments": [
+       "// ============================================================================",
+       "// Discriminator None Oneof Test (msgid: 216)",
+       "// ============================================================================",
+       "// Tests oneof with discriminator=none: no auto-discriminator field is generated.",
+       "// Application must track which variant is active."
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "header": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "header",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 216,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Discriminator None Oneof Test (msgid: 216)",
+       "// ============================================================================",
+       "// Tests oneof with discriminator=none: no auto-discriminator field is generated.",
+       "// Application must track which variant is active."
+      ],
+      "magic_bytes": [
+       134,
+       72
+      ],
+      "magic_bytes_override": null,
+      "min_size": 205,
+      "name": "NoneDiscriminatorMessage",
+      "oneofs": {
+       "data": {
+        "_class": "OneOf",
+        "auto_discriminator": null,
+        "base_size": 204,
+        "comments": [],
+        "discriminator_mode": "none",
+        "discriminator_type": null,
+        "extensions_start": null,
+        "field_order": [
+         "basic",
+         "test_msg"
+        ],
+        "fields": {
+         "basic": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BasicTypesMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "basic",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 204,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "BasicTypesMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "test_msg": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SerializationTestMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "test_msg",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 95,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "SerializationTestMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "data",
+        "package": "serialization_test",
+        "size": 204,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          204,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          95,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          0,
+          "basic",
+          204
+         ],
+         [
+          0,
+          "test_msg",
+          95
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 205,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "Sensor": {
+      "_class": "Message",
+      "base_size": 22,
+      "comments": [
+       "// ============================================================================",
+       "// Comprehensive Arrays Test (msgid: 203)",
+       "// ============================================================================"
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "id",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "name": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "name",
+        "number": 4,
+        "package": "serialization_test",
+        "size": 16,
+        "size_option": 16,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "status": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "Status",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": false,
+        "is_enum": true,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "status",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": "serialization_test",
+        "type_ref": {
+         "message": null,
+         "name": "Status",
+         "package": "serialization_test",
+         "ref": "enum"
+        }
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Comprehensive Arrays Test (msgid: 203)",
+       "// ============================================================================"
+      ],
+      "magic_bytes": [
+       44,
+       86
+      ],
+      "magic_bytes_override": null,
+      "min_size": 22,
+      "name": "Sensor",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 22,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "SerializationTestMessage": {
+      "_class": "Message",
+      "base_size": 95,
+      "comments": [
+       "// ============================================================================",
+       "// Serialization Test Message (msgid: 204)",
+       "// ============================================================================",
+       "// A simple message for cross-language serialization testing"
+      ],
+      "default_bytes": {
+       "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "magic_number": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "magic_number",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "test_array": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int32",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 5,
+        "name": "test_array",
+        "number": 5,
+        "package": "serialization_test",
+        "size": 21,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "test_bool": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "bool",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "test_bool",
+        "number": 4,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "test_float": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "test_float",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "test_string": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 64,
+        "name": "test_string",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 65,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 204,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Serialization Test Message (msgid: 204)",
+       "// ============================================================================",
+       "// A simple message for cross-language serialization testing"
+      ],
+      "magic_bytes": [
+       53,
+       152
+      ],
+      "magic_bytes_override": null,
+      "min_size": 95,
+      "name": "SerializationTestMessage",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 95,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "SimplePayload": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// ============================================================================",
+       "// Field-Order Discriminator Test (msgid: 212)",
+       "// ============================================================================",
+       "// A message without a msgid (used in field_order discriminator oneof)"
+      ],
+      "default_bytes": {
+       "hex": "000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "type_code": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "type_code",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Field-Order Discriminator Test (msgid: 212)",
+       "// ============================================================================",
+       "// A message without a msgid (used in field_order discriminator oneof)"
+      ],
+      "magic_bytes": [
+       7,
+       9
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "SimplePayload",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 3,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "TruncationTestNonVariable": {
+      "_class": "Message",
+      "base_size": 207,
+      "comments": [
+       "// ============================================================================",
+       "// Truncation Test Messages (msgid: 209-210)",
+       "// These messages are identical except one has variable=true to test truncation",
+       "// ============================================================================",
+       "// Non-variable message with large array (msgid: 209)"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "data_array": {
+        "_class": "Field",
+        "comments": [
+         "// Up to 200 bytes"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 200,
+        "name": "data_array",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 201,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Up to 200 bytes"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "footer": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "footer",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "sequence_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "sequence_id",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 209,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Truncation Test Messages (msgid: 209-210)",
+       "// These messages are identical except one has variable=true to test truncation",
+       "// ============================================================================",
+       "// Non-variable message with large array (msgid: 209)"
+      ],
+      "magic_bytes": [
+       15,
+       30
+      ],
+      "magic_bytes_override": null,
+      "min_size": 207,
+      "name": "TruncationTestNonVariable",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 207,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "TruncationTestVariable": {
+      "_class": "Message",
+      "base_size": 207,
+      "comments": [
+       "// Variable message with large array (msgid: 210)"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "data_array": {
+        "_class": "Field",
+        "comments": [
+         "// Up to 200 bytes"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 200,
+        "name": "data_array",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 201,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Up to 200 bytes"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "footer": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "footer",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "sequence_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "sequence_id",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 210,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Variable message with large array (msgid: 210)"
+      ],
+      "magic_bytes": [
+       15,
+       30
+      ],
+      "magic_bytes_override": null,
+      "min_size": 7,
+      "name": "TruncationTestVariable",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 207,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "UnionTestMessage": {
+      "_class": "Message",
+      "base_size": 141,
+      "comments": [
+       "// ============================================================================",
+       "// Union Message Test (msgid: 205)",
+       "// ============================================================================",
+       "// A message demonstrating union-like behavior using oneof",
+       "// Since ComprehensiveArrayMessage and SerializationTestMessage both have",
+       "// message IDs, the generator will automatically add a discriminator field"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {},
+      "id": 205,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Union Message Test (msgid: 205)",
+       "// ============================================================================",
+       "// A message demonstrating union-like behavior using oneof",
+       "// Since ComprehensiveArrayMessage and SerializationTestMessage both have",
+       "// message IDs, the generator will automatically add a discriminator field"
+      ],
+      "magic_bytes": [
+       226,
+       255
+      ],
+      "magic_bytes_override": null,
+      "min_size": 141,
+      "name": "UnionTestMessage",
+      "oneofs": {
+       "payload": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 139,
+        "comments": [
+         "// oneof payload (auto-discriminator will be added for message ID)"
+        ],
+        "discriminator_mode": "auto",
+        "discriminator_type": "msgid",
+        "extensions_start": null,
+        "field_order": [
+         "array_payload",
+         "test_payload"
+        ],
+        "fields": {
+         "array_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "ComprehensiveArrayMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "array_payload",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 139,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "ComprehensiveArrayMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "test_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SerializationTestMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "test_payload",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 95,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "SerializationTestMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [
+         "// oneof payload (auto-discriminator will be added for message ID)"
+        ],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "payload",
+        "package": "serialization_test",
+        "size": 139,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          139,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          95,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          203,
+          "array_payload",
+          139
+         ],
+         [
+          204,
+          "test_payload",
+          95
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 141,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "UnionTestMessageFieldOrder": {
+      "_class": "Message",
+      "base_size": 205,
+      "comments": [
+       "// A message using field_order discriminator (SimplePayload has no msgid,",
+       "// so the auto-discriminator falls back to field_order, generating an enum)"
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {},
+      "id": 212,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// A message using field_order discriminator (SimplePayload has no msgid,",
+       "// so the auto-discriminator falls back to field_order, generating an enum)"
+      ],
+      "magic_bytes": [
+       243,
+       176
+      ],
+      "magic_bytes_override": null,
+      "min_size": 205,
+      "name": "UnionTestMessageFieldOrder",
+      "oneofs": {
+       "data": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 204,
+        "comments": [
+         "// oneof data (auto-discriminator will use field_order since SimplePayload has no msgid)"
+        ],
+        "discriminator_mode": "auto",
+        "discriminator_type": "field_order",
+        "extensions_start": null,
+        "field_order": [
+         "basic_payload",
+         "simple_payload"
+        ],
+        "fields": {
+         "basic_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BasicTypesMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "basic_payload",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 204,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "BasicTypesMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "simple_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SimplePayload",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "simple_payload",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "SimplePayload",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [
+         "// oneof data (auto-discriminator will use field_order since SimplePayload has no msgid)"
+        ],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "data",
+        "package": "serialization_test",
+        "size": 204,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          204,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "basic_payload",
+          204
+         ],
+         [
+          2,
+          "simple_payload",
+          3
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 205,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "VarEnvPayloadA": {
+      "_class": "Message",
+      "base_size": 3,
+      "comments": [
+       "// ============================================================================",
+       "// Variable + Oneof Tests (msgid: 221-222)",
+       "// These messages combine option variable = true with a oneof to cover the",
+       "// code-generation bug where variable serializers skipped oneof fields entirely.",
+       "// ============================================================================",
+       "// Small fixed-size payload A (no msgid - used as oneof variant)"
+      ],
+      "default_bytes": {
+       "hex": "000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "code": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "code",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "value": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "value",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Variable + Oneof Tests (msgid: 221-222)",
+       "// These messages combine option variable = true with a oneof to cover the",
+       "// code-generation bug where variable serializers skipped oneof fields entirely.",
+       "// ============================================================================",
+       "// Small fixed-size payload A (no msgid - used as oneof variant)"
+      ],
+      "magic_bytes": [
+       7,
+       9
+      ],
+      "magic_bytes_override": null,
+      "min_size": 3,
+      "name": "VarEnvPayloadA",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 3,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "VarEnvPayloadB": {
+      "_class": "Message",
+      "base_size": 8,
+      "comments": [
+       "// Small fixed-size payload B (no msgid - used as oneof variant)"
+      ],
+      "default_bytes": {
+       "hex": "0000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "flags": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "flags",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "ratio": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "ratio",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": null,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Small fixed-size payload B (no msgid - used as oneof variant)"
+      ],
+      "magic_bytes": [
+       16,
+       22
+      ],
+      "magic_bytes_override": null,
+      "min_size": 8,
+      "name": "VarEnvPayloadB",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 8,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": false
+     },
+     "VariableEnvelopeMessage": {
+      "_class": "Message",
+      "base_size": 10,
+      "comments": [
+       "// Variable envelope with field_order discriminator (msgid: 221)",
+       "// Combines variable = true + is_envelope = true + oneof (field_order)",
+       "// This is the key regression test: discriminator + union must appear on the wire."
+      ],
+      "default_bytes": {
+       "hex": "00000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "priority": {
+        "_class": "Field",
+        "comments": [
+         "// Fixed header field (always present on the wire)"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [
+         "// Fixed header field (always present on the wire)"
+        ],
+        "max_size": null,
+        "name": "priority",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 221,
+      "is_enum": false,
+      "is_envelope": true,
+      "leading_comments": [
+       "// Variable envelope with field_order discriminator (msgid: 221)",
+       "// Combines variable = true + is_envelope = true + oneof (field_order)",
+       "// This is the key regression test: discriminator + union must appear on the wire."
+      ],
+      "magic_bytes": [
+       194,
+       37
+      ],
+      "magic_bytes_override": null,
+      "min_size": 5,
+      "name": "VariableEnvelopeMessage",
+      "oneofs": {
+       "payload": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 8,
+        "comments": [
+         "// field_order oneof - discriminator must be serialized in variable format"
+        ],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": null,
+        "field_order": [
+         "payload_a",
+         "payload_b"
+        ],
+        "fields": {
+         "payload_a": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "VarEnvPayloadA",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "payload_a",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "VarEnvPayloadA",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "payload_b": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "VarEnvPayloadB",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "payload_b",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 8,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "VarEnvPayloadB",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [
+         "// field_order oneof - discriminator must be serialized in variable format"
+        ],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "payload",
+        "package": "serialization_test",
+        "size": 8,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          8,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "payload_a",
+          3
+         ],
+         [
+          2,
+          "payload_b",
+          8
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 10,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "VariableEnvelopeMsgIdMessage": {
+      "_class": "Message",
+      "base_size": 207,
+      "comments": [
+       "// Variable envelope with msgid discriminator (msgid: 222)",
+       "// Uses msgs that have IDs so the generator picks msgid discriminator type."
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "priority": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "priority",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 222,
+      "is_enum": false,
+      "is_envelope": true,
+      "leading_comments": [
+       "// Variable envelope with msgid discriminator (msgid: 222)",
+       "// Uses msgs that have IDs so the generator picks msgid discriminator type."
+      ],
+      "magic_bytes": [
+       134,
+       72
+      ],
+      "magic_bytes_override": null,
+      "min_size": 98,
+      "name": "VariableEnvelopeMsgIdMessage",
+      "oneofs": {
+       "payload": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 204,
+        "comments": [
+         "// msgid oneof - uint16 discriminator must be serialized in variable format"
+        ],
+        "discriminator_mode": "auto",
+        "discriminator_type": "msgid",
+        "extensions_start": null,
+        "field_order": [
+         "basic",
+         "test_msg"
+        ],
+        "fields": {
+         "basic": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "BasicTypesMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "basic",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 204,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "BasicTypesMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "test_msg": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "SerializationTestMessage",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "test_msg",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 95,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "SerializationTestMessage",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [
+         "// msgid oneof - uint16 discriminator must be serialized in variable format"
+        ],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "payload",
+        "package": "serialization_test",
+        "size": 204,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": false,
+        "variant_extra": [
+         [
+          204,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          95,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          201,
+          "basic",
+          204
+         ],
+         [
+          204,
+          "test_msg",
+          95
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 207,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "VariableMixedFields": {
+      "_class": "Message",
+      "base_size": 354,
+      "comments": [
+       "// Variable message with mixed fixed and variable fields (msgid: 208)"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "fixed_id": {
+        "_class": "Field",
+        "comments": [
+         "// Fixed field"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "fixed_id",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Fixed field"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "fixed_name": {
+        "_class": "Field",
+        "comments": [
+         "// Fixed string"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "fixed_name",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 16,
+        "size_option": 16,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Fixed string"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "fixed_value": {
+        "_class": "Field",
+        "comments": [
+         "// Fixed field"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "fixed_value",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Fixed field"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "variable_data": {
+        "_class": "Field",
+        "comments": [
+         "// Variable array"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 100,
+        "name": "variable_data",
+        "number": 4,
+        "package": "serialization_test",
+        "size": 201,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Variable array"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "variable_desc": {
+        "_class": "Field",
+        "comments": [
+         "// Variable string"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 128,
+        "name": "variable_desc",
+        "number": 5,
+        "package": "serialization_test",
+        "size": 129,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Variable string"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 208,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Variable message with mixed fixed and variable fields (msgid: 208)"
+      ],
+      "magic_bytes": [
+       55,
+       146
+      ],
+      "magic_bytes_override": null,
+      "min_size": 26,
+      "name": "VariableMixedFields",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 354,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "VariableMultipleArrays": {
+      "_class": "Message",
+      "base_size": 368,
+      "comments": [
+       "// Variable message with multiple bounded arrays (msgid: 207)"
+      ],
+      "default_bytes": {
+       "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "label": {
+        "_class": "Field",
+        "comments": [
+         "// Up to 64 chars variable string"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "string",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 64,
+        "name": "label",
+        "number": 4,
+        "package": "serialization_test",
+        "size": 65,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Up to 64 chars variable string"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "readings": {
+        "_class": "Field",
+        "comments": [
+         "// Up to 200 bytes of int32 data"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "int32",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 50,
+        "name": "readings",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 201,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Up to 200 bytes of int32 data"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "type": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "type",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "values": {
+        "_class": "Field",
+        "comments": [
+         "// Up to 100 bytes of float data"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "float",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 25,
+        "name": "values",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 101,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Up to 100 bytes of float data"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 207,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// Variable message with multiple bounded arrays (msgid: 207)"
+      ],
+      "magic_bytes": [
+       37,
+       70
+      ],
+      "magic_bytes_override": null,
+      "min_size": 4,
+      "name": "VariableMultipleArrays",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 368,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "VariableOneofMessage": {
+      "_class": "Message",
+      "base_size": 12,
+      "comments": [
+       "// ============================================================================",
+       "// Variable oneof tests (msgid: 223-224)",
+       "// Tests for option variable = true on a oneof (different from variable message with fixed oneof).",
+       "// Wire format: [disc][uint16 length][variant_bytes]",
+       "// ============================================================================",
+       "// Variable oneof test message: oneof with variable = true",
+       "// Each variant writes only its own bytes (not padded to union size)."
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "header": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "header",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 1,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 223,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Variable oneof tests (msgid: 223-224)",
+       "// Tests for option variable = true on a oneof (different from variable message with fixed oneof).",
+       "// Wire format: [disc][uint16 length][variant_bytes]",
+       "// ============================================================================",
+       "// Variable oneof test message: oneof with variable = true",
+       "// Each variant writes only its own bytes (not padded to union size)."
+      ],
+      "magic_bytes": [
+       194,
+       37
+      ],
+      "magic_bytes_override": null,
+      "min_size": 4,
+      "name": "VariableOneofMessage",
+      "oneofs": {
+       "data": {
+        "_class": "OneOf",
+        "auto_discriminator": true,
+        "base_size": 8,
+        "comments": [],
+        "discriminator_mode": "field_order",
+        "discriminator_type": "field_order",
+        "extensions_start": null,
+        "field_order": [
+         "small_payload",
+         "large_payload"
+        ],
+        "fields": {
+         "large_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "VarEnvPayloadB",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "large_payload",
+          "number": 2,
+          "package": "serialization_test",
+          "size": 8,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "VarEnvPayloadB",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         },
+         "small_payload": {
+          "_class": "Field",
+          "comments": [],
+          "default": null,
+          "default_numeric": null,
+          "element_size": null,
+          "field_type": "VarEnvPayloadA",
+          "flatten": false,
+          "is_array": false,
+          "is_default_type": false,
+          "is_enum": false,
+          "is_extension": false,
+          "leading_comments": [],
+          "max_size": null,
+          "name": "small_payload",
+          "number": 1,
+          "package": "serialization_test",
+          "size": 3,
+          "size_option": null,
+          "source_file": "test_messages.sf",
+          "trailing_comments": [],
+          "type_message": null,
+          "type_package": "serialization_test",
+          "type_ref": {
+           "message": null,
+           "name": "VarEnvPayloadA",
+           "package": "serialization_test",
+           "ref": "message"
+          }
+         }
+        },
+        "leading_comments": [],
+        "max_size_override": null,
+        "min_size_override": null,
+        "name": "data",
+        "package": "serialization_test",
+        "size": 8,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "variable": true,
+        "variant_extra": [
+         [
+          3,
+          {
+           "hex": ""
+          }
+         ],
+         [
+          8,
+          {
+           "hex": ""
+          }
+         ]
+        ],
+        "variant_info": [
+         [
+          1,
+          "small_payload",
+          3
+         ],
+         [
+          2,
+          "large_payload",
+          8
+         ]
+        ]
+       }
+      },
+      "package": "serialization_test",
+      "size": 12,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     },
+     "VariableSingleArray": {
+      "_class": "Message",
+      "base_size": 207,
+      "comments": [
+       "// ============================================================================",
+       "// Variable Length Message Tests (msgid: 206-208)",
+       "// These messages use option variable = true for variable-length encoding",
+       "// ============================================================================",
+       "// Variable message with single bounded array (msgid: 206)"
+      ],
+      "default_bytes": {
+       "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "discriminator_mode": null,
+      "enums": {},
+      "extensions_start": null,
+      "fields": {
+       "checksum": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint16",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "checksum",
+        "number": 3,
+        "package": "serialization_test",
+        "size": 2,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "message_id": {
+        "_class": "Field",
+        "comments": [],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint32",
+        "flatten": false,
+        "is_array": false,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": null,
+        "name": "message_id",
+        "number": 1,
+        "package": "serialization_test",
+        "size": 4,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       },
+       "payload": {
+        "_class": "Field",
+        "comments": [
+         "// Up to 200 bytes, only sends used"
+        ],
+        "default": null,
+        "default_numeric": null,
+        "element_size": null,
+        "field_type": "uint8",
+        "flatten": false,
+        "is_array": true,
+        "is_default_type": true,
+        "is_enum": false,
+        "is_extension": false,
+        "leading_comments": [],
+        "max_size": 200,
+        "name": "payload",
+        "number": 2,
+        "package": "serialization_test",
+        "size": 201,
+        "size_option": null,
+        "source_file": "test_messages.sf",
+        "trailing_comments": [
+         "// Up to 200 bytes, only sends used"
+        ],
+        "type_message": null,
+        "type_package": null,
+        "type_ref": null
+       }
+      },
+      "id": 206,
+      "is_enum": false,
+      "is_envelope": false,
+      "leading_comments": [
+       "// ============================================================================",
+       "// Variable Length Message Tests (msgid: 206-208)",
+       "// These messages use option variable = true for variable-length encoding",
+       "// ============================================================================",
+       "// Variable message with single bounded array (msgid: 206)"
+      ],
+      "magic_bytes": [
+       15,
+       30
+      ],
+      "magic_bytes_override": null,
+      "min_size": 7,
+      "name": "VariableSingleArray",
+      "oneofs": {},
+      "package": "serialization_test",
+      "size": 207,
+      "source_file": "test_messages.sf",
+      "trailing_comments": [],
+      "variable": true
+     }
+    },
+    "name": "serialization_test",
+    "package_id": null,
+    "package_id_explicit": false,
+    "services": {}
+   }
+  ],
+  "schema_hash": "e9d3c2ee49ec4f2f69a0e6c29ec72e8b675b0fb51be8c6c8a8cea85c21db09b0"
+ },
+ "outputs": {
+  "c/serialization_test.structframe.h": "ade8ee9a3991ae758f00b5eed5c371bde6e63981a05e4577717b09cc89666a34",
+  "c/serialization_test.tests.h": "3aa40b3390d8a4a214da4f7d54b46fb759c29439558c92424a32d295838c7eb4",
+  "c/structframe_all.h": "5c810b50da3f80bdbf47847b30df0b297cffe8b5cb5d6e176fac835f335c238a",
+  "c/test_roundtrip_serialization_test.c": "fcea4a05b8655243bf8427b4212e876b188b951c6c85536d230e2ece372da2ed",
+  "cpp/serialization_test.structframe.hpp": "0cb250fab6e597879adfe506068fede2d5c91fdc1723f36b3b6472fa170ce8b2",
+  "cpp/serialization_test.tests.hpp": "2490c7bb5bbdcc97941175fe16473c964c66d29447de245dbed29b26723c1e4e",
+  "cpp/structframe_all.hpp": "c320ae27335cf2160c8d0602c75e3dc9254c6578b91fdb1479db2cfd94b3f3a7",
+  "cpp/test_roundtrip_serialization_test.cpp": "98a2c610cbbc2ba9dca7a725e32371f5dfb95d9a462a284eed1b1f18a19a3759",
+  "csharp/SerializationTest/Constants.cs": "2d502afa617d96be26a39a76d4908d1b0bca530adf5214804b2bfabb06173348",
+  "csharp/SerializationTest/Enums/DefaultedOneofEnvelopeCommandField.cs": "be2e7a61f7a5a1ef58c9b59e785c5732ee996bab41970172d81e3b97b1bcfb8e",
+  "csharp/SerializationTest/Enums/MaxSizeOneofMessageDataField.cs": "cff150f4a25f276bbe988e30d646d8aa5521fe696953a72535f2e1e6cbfc1568",
+  "csharp/SerializationTest/Enums/MinSizeOneofMessageDataField.cs": "bf4fd5d1b8051b79b45d935070ff524fa3994675768e8c856eb5dca95cc70b25",
+  "csharp/SerializationTest/Enums/MsgSeverity.cs": "19975dd1082b0830fdab432f086e09c7885d22b4693bec00f790443bd7a30ab6",
+  "csharp/SerializationTest/Enums/Priority.cs": "7d137625e34f621a697b88036792e793c9142a17b46690df438a910144ce3af4",
+  "csharp/SerializationTest/Enums/Status.cs": "5417455a3e5ddc668e9a96d746ae62707a43dd1205b3d20bbb1572878ecb9eba",
+  "csharp/SerializationTest/Enums/UnionTestMessageFieldOrderDataField.cs": "ede59529d8ab993c692680eae62e4dd7676912c4cc6783d096ace82eca435a90",
+  "csharp/SerializationTest/Enums/VariableEnvelopeMessagePayloadField.cs": "d0f034202e81e25673e99e6453f5d96a3f0b1964f520c7df20bed39f09ced558",
+  "csharp/SerializationTest/Enums/VariableOneofMessageDataField.cs": "5e3c0d277dc61ab3b358c2643504d926a0b4f2169664cc3179e001486a97b73c",
+  "csharp/SerializationTest/MessageDefinitions.cs": "6b824521f0e3dba8ddbf1ef63caf78b018e9fd6ab4eb3318fd9e680f8023483d",
+  "csharp/SerializationTest/Messages/BasicTypesMessage.cs": "4b5a682aa29bb3503f8873fe8e62acaa0e6d8639d2a3778de88633a938a10ebf",
+  "csharp/SerializationTest/Messages/CollisionEnumMessage.cs": "25e537050f54b21974100c9440ffc2c1e63650df31f0258d452d148600e48597",
+  "csharp/SerializationTest/Messages/ComprehensiveArrayMessage.cs": "2599e4512064dd614c047e3f731fe1efe6a2aff73474be622c41f3c7ae78602c",
+  "csharp/SerializationTest/Messages/DefaultedOneofEnvelope.cs": "d4edbcb29d2f77c8adb303943217c110f29007d753ceb30e7f8ed6cf3918418c",
+  "csharp/SerializationTest/Messages/DefaultedVariantA.cs": "d2ccb1e992bcc6081f1d5edfdd591e5a982429348d467acbfa14273557210db6",
+  "csharp/SerializationTest/Messages/DefaultedVariantB.cs": "affebe8d7de0583e2b7c756ab38bf945e5a33e31029668b234e968b88669e69d",
+  "csharp/SerializationTest/Messages/FlattenInner.cs": "8858dc4621640d12931edce49d1658858a4f00321c7f7a72db59cd363bc5c3ef",
+  "csharp/SerializationTest/Messages/FlattenMessage.cs": "399b107bc8c336c6c1a0a48f34b3a83de3ea8f5af8ec86309351368e07879513",
+  "csharp/SerializationTest/Messages/MaxSizeOneofMessage.cs": "eb61092648c7018ff797121a32f3d674fc938ae3d852fdf02d9066926091f2ce",
+  "csharp/SerializationTest/Messages/Message.cs": "02751a540fcb56783547f468eb4c3a912e9888733d0f8c2f6ed1754b4278858b",
+  "csharp/SerializationTest/Messages/MinSizeOneofMessage.cs": "2d9d6df09157565c456e6138c00e62352633716fc8ba4b120435fac4b99eb8a5",
+  "csharp/SerializationTest/Messages/MultiOneofMessage.cs": "23d48e52c67531cef5c160c217932a0838a93100fd9c631dadfb94ea7738059c",
+  "csharp/SerializationTest/Messages/NestedEnumMessage.cs": "bedebbffb71798deba0d6b47d8bea331f2f6dfbfefdb323223da6f9b5f12dba7",
+  "csharp/SerializationTest/Messages/NestedPayload.cs": "5f05775b4c50536489e635c3e96e4cb7a455f5d40276c5d2e4a0125cbc6f5bd9",
+  "csharp/SerializationTest/Messages/NestedVariableMessage.cs": "e8322b19e34067df7882de2ecba0e102470c594aca471a58b647ab97989087cf",
+  "csharp/SerializationTest/Messages/NoneDiscriminatorMessage.cs": "78fbe8114eb0e09f00e871970ffba2c48cf0349c2e8f41dc9a726a2d8ac7d61e",
+  "csharp/SerializationTest/Messages/Sensor.cs": "3ce575f5d4087b02ac3fd4c4a03210fc54f17a1157c6c03f4f1f8946eaf48063",
+  "csharp/SerializationTest/Messages/SerializationTestMessage.cs": "e20f1e72bea9cf9f7c1c87febaff0ddde9a85f02b5407742c01b3e7cf6fe8a8f",
+  "csharp/SerializationTest/Messages/SimplePayload.cs": "bf54dd1530b4087b2bade179bd01198e4114953a8db2971acc25637d09a151a5",
+  "csharp/SerializationTest/Messages/TruncationTestNonVariable.cs": "1d5bd8015602366ddac449a31aeb9b8a12c7a503e3fcd89453c4f5e6cf571209",
+  "csharp/SerializationTest/Messages/TruncationTestVariable.cs": "3107deae694efdbe6e924c5dcd821647a9d9008f2f2474d42d1cd597ec69804f",
+  "csharp/SerializationTest/Messages/UnionTestMessage.cs": "6a96203d4e383e83ab8e77d55b953a9034a7e53dd211d3ee53b224ae7a09affd",
+  "csharp/SerializationTest/Messages/UnionTestMessageFieldOrder.cs": "ec9d674517c00e22d0b48315e7b851c60083e5997610b49ccd4895846a5f5dfe",
+  "csharp/SerializationTest/Messages/VarEnvPayloadA.cs": "d0859b6f84481e4927f6e323c1b036e963d464b7bbb12ea91d32d8b3fce45820",
+  "csharp/SerializationTest/Messages/VarEnvPayloadB.cs": "65818fab668fd179821b3fbe7b91482edcc2179bf6d06e1791e29a62c4b6ad20",
+  "csharp/SerializationTest/Messages/VariableEnvelopeMessage.cs": "562a5977f3496baab310612a2cee4673f3f811d5183ea8b61c6df1edf37c82b1",
+  "csharp/SerializationTest/Messages/VariableEnvelopeMsgIdMessage.cs": "7b192dfa0c4a1be18321e286fe40955c2cfd4f78c6d9ed0608489ee0f9af1bd9",
+  "csharp/SerializationTest/Messages/VariableMixedFields.cs": "59ab5b21e884f01d5dc0c75a2668da90d53418d1850057959d8e51fe46a212a0",
+  "csharp/SerializationTest/Messages/VariableMultipleArrays.cs": "a5ade15e560a20f665bfdc667cf1b21236475421936b9b0e1c56a121606545ae",
+  "csharp/SerializationTest/Messages/VariableOneofMessage.cs": "c24d66f467caf4242654031c7c5abc4d9fd8fc8f9a77246c93382563590977ba",
+  "csharp/SerializationTest/Messages/VariableSingleArray.cs": "f01a10157c1c9dfc48f4afe250dbf17526db090d0dd7e0eae0294ebf057e67b4",
+  "csharp/SerializationTest/SdkInterface.cs": "430fb156aeb96e0e54306585bbb511713a011169ed4117a7de6460df6cac0d17",
+  "csharp/SerializationTest/test_roundtrip_serialization_test.cs": "46c9b1725e3e06c723337822f61e1607b8311f4224c10e1b896b1abe92620093",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/schema.graphql": "cf15f036b15626862328e60772cea21babed5bb38311b664135884a591421e74",
+  "gql/serialization_test.graphql": "85c559fd8f0e718acde66453a3c0a02f53539fde244a6351c6a9e65ce6f3d12e",
+  "js/serialization-test.structframe.js": "4f38bbe16bb6a3b051d91b947a1fc1663a8d06e52dda29934bfea74609065314",
+  "js/test_roundtrip_serialization_test.js": "6e5009bd5f9dca86bb3558e664e228d5f065d760ced4b56e5b77c3f137cc73d7",
+  "py/structframe/serialization_test.py": "970dd5a85f88322ca71a378fe663d5f6096f85cd6c3ecf777816313e4347ee88",
+  "py/structframe/serialization_test_tests.py": "9061ec8b7c2beb9076151f634d2e6776c0538bb39ea897d36b453f509645a073",
+  "py/test_roundtrip_serialization_test.py": "07b9e0cd105dabb046bc1a652d227791ffd674c3e107d1b974fc96ea8414e78a",
+  "rust/Cargo.toml": "9502e34a62b5a8aeb2d21041e9756ce8930316e1bbe9d88c85f4430135c575e4",
+  "rust/serialization_test.structframe.rs": "b74d5f47a851ba04ee6716f0609248df0ba456e7183495a22aa79a4ff1154b91",
+  "rust/test_roundtrip_serialization_test.rs": "cd9b4a72c03a597d58645504313f359d92100fd2e0af01739b3c712ad9169f74",
+  "sf_compile.json": "d1990594f5e2f59725ffc13ac97405aaf04bb6e4cce86b28e10e5d957bcca101",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/serialization-test.structframe.ts": "bdb9712f2c9473ef5fa8270e1d66f304f5e31cb2510ab03fd2f1dc7dd0ce0822",
+  "ts/test_roundtrip_serialization_test.ts": "fdb790d1869cfae2cd28fd5296800ef0fb0201a574eb4561b04b7ee53c08fcdb"
+ },
+ "outputs_no_packed": {
+  "c/serialization_test.structframe.h": "46ec8845aaa62540cb9a4683b16216865ced7aa7ee99e3d3b212f80c8bab7ff7",
+  "c/serialization_test.tests.h": "3aa40b3390d8a4a214da4f7d54b46fb759c29439558c92424a32d295838c7eb4",
+  "c/structframe_all.h": "5c810b50da3f80bdbf47847b30df0b297cffe8b5cb5d6e176fac835f335c238a",
+  "c/test_roundtrip_serialization_test.c": "fcea4a05b8655243bf8427b4212e876b188b951c6c85536d230e2ece372da2ed",
+  "cpp/serialization_test.structframe.hpp": "3aeeb73bd71556acc9a04cf647470c58768e48019c5a1b611489b484e262a2ef",
+  "cpp/serialization_test.tests.hpp": "2490c7bb5bbdcc97941175fe16473c964c66d29447de245dbed29b26723c1e4e",
+  "cpp/structframe_all.hpp": "c320ae27335cf2160c8d0602c75e3dc9254c6578b91fdb1479db2cfd94b3f3a7",
+  "cpp/test_roundtrip_serialization_test.cpp": "98a2c610cbbc2ba9dca7a725e32371f5dfb95d9a462a284eed1b1f18a19a3759",
+  "csharp/SerializationTest/Constants.cs": "a63028f5f7937ed7db7582eaf2901a0e1439520fb91aae5866ea037d404f9980",
+  "csharp/SerializationTest/Enums/DefaultedOneofEnvelopeCommandField.cs": "be2e7a61f7a5a1ef58c9b59e785c5732ee996bab41970172d81e3b97b1bcfb8e",
+  "csharp/SerializationTest/Enums/MaxSizeOneofMessageDataField.cs": "cff150f4a25f276bbe988e30d646d8aa5521fe696953a72535f2e1e6cbfc1568",
+  "csharp/SerializationTest/Enums/MinSizeOneofMessageDataField.cs": "bf4fd5d1b8051b79b45d935070ff524fa3994675768e8c856eb5dca95cc70b25",
+  "csharp/SerializationTest/Enums/MsgSeverity.cs": "19975dd1082b0830fdab432f086e09c7885d22b4693bec00f790443bd7a30ab6",
+  "csharp/SerializationTest/Enums/Priority.cs": "7d137625e34f621a697b88036792e793c9142a17b46690df438a910144ce3af4",
+  "csharp/SerializationTest/Enums/Status.cs": "5417455a3e5ddc668e9a96d746ae62707a43dd1205b3d20bbb1572878ecb9eba",
+  "csharp/SerializationTest/Enums/UnionTestMessageFieldOrderDataField.cs": "ede59529d8ab993c692680eae62e4dd7676912c4cc6783d096ace82eca435a90",
+  "csharp/SerializationTest/Enums/VariableEnvelopeMessagePayloadField.cs": "d0f034202e81e25673e99e6453f5d96a3f0b1964f520c7df20bed39f09ced558",
+  "csharp/SerializationTest/Enums/VariableOneofMessageDataField.cs": "5e3c0d277dc61ab3b358c2643504d926a0b4f2169664cc3179e001486a97b73c",
+  "csharp/SerializationTest/MessageDefinitions.cs": "809c4dc543dfdc59f4d9d5552e8370dd46c1662fdf56cec0d84598fa220b5611",
+  "csharp/SerializationTest/Messages/BasicTypesMessage.cs": "5e978481afdf64c0d50c266723c3312e901b9ed345a986ec1e98f3d33bcd4026",
+  "csharp/SerializationTest/Messages/CollisionEnumMessage.cs": "f685b1691cf8b1e37968520abc1d764a63ea05d4b09fdd7b4c4ab084a8f6148a",
+  "csharp/SerializationTest/Messages/ComprehensiveArrayMessage.cs": "7b2a0a87527deecb938990fe6cf43dd9b7731ccbd7df9c81d8ed5efa2a1d5066",
+  "csharp/SerializationTest/Messages/DefaultedOneofEnvelope.cs": "062fb919acd3d74c16c90d234f2492632166d93a58c405c865fa213c50bf8f45",
+  "csharp/SerializationTest/Messages/DefaultedVariantA.cs": "f0824cfce7287b9f6bcac1fbae1c8424901c9b0b7fa517ccca20a66961d62971",
+  "csharp/SerializationTest/Messages/DefaultedVariantB.cs": "913c260d4f3890df26a65e7d2e8b5c14b314c6c0cf71540715501a7beb7ac29b",
+  "csharp/SerializationTest/Messages/FlattenInner.cs": "0b2601cedd097c040a982df6a88431d34d0e5e68aeb2fba9055c4a7357419127",
+  "csharp/SerializationTest/Messages/FlattenMessage.cs": "ae2913a1137408aaf1eb5d7bc3d74da0a45809026ded5fe12848b68111cd40e6",
+  "csharp/SerializationTest/Messages/MaxSizeOneofMessage.cs": "eb61092648c7018ff797121a32f3d674fc938ae3d852fdf02d9066926091f2ce",
+  "csharp/SerializationTest/Messages/Message.cs": "02751a540fcb56783547f468eb4c3a912e9888733d0f8c2f6ed1754b4278858b",
+  "csharp/SerializationTest/Messages/MinSizeOneofMessage.cs": "2d9d6df09157565c456e6138c00e62352633716fc8ba4b120435fac4b99eb8a5",
+  "csharp/SerializationTest/Messages/MultiOneofMessage.cs": "ac16d22e42e3191c273709b72625a40c8feff1f46508f9b0d2348e7c058e4e8e",
+  "csharp/SerializationTest/Messages/NestedEnumMessage.cs": "6c6e8fad6255ce339e36f546921bc5db63d92fea7412160ef377ba65259758b4",
+  "csharp/SerializationTest/Messages/NestedPayload.cs": "83ae8241472e805b9364edb04381551387c8c580c5e1ab60073428a6ba952a49",
+  "csharp/SerializationTest/Messages/NestedVariableMessage.cs": "e8322b19e34067df7882de2ecba0e102470c594aca471a58b647ab97989087cf",
+  "csharp/SerializationTest/Messages/NoneDiscriminatorMessage.cs": "e9eb60dcbfe669a25750fe7fe6457b0ada5767ca9898f8a2cf4b66f0a6a11e02",
+  "csharp/SerializationTest/Messages/Sensor.cs": "c1dbe8c7776a6f0e5c29914bb6ae41f9d2c26d27c0ec3645f9734275653da0ff",
+  "csharp/SerializationTest/Messages/SerializationTestMessage.cs": "3fa06ae70b762c74173ebbec25246bf29805eefb8b2572ae2921140ed3f2f6f0",
+  "csharp/SerializationTest/Messages/SimplePayload.cs": "dfc529921633adbf544943274ebf1bb6f7d6856f4a3f2d1e2bf9af9576915e1a",
+  "csharp/SerializationTest/Messages/TruncationTestNonVariable.cs": "2c4afb2dfc48c53893ca7332d850a86bdd8207a6daed9e0047c854207591c925",
+  "csharp/SerializationTest/Messages/TruncationTestVariable.cs": "3107deae694efdbe6e924c5dcd821647a9d9008f2f2474d42d1cd597ec69804f",
+  "csharp/SerializationTest/Messages/UnionTestMessage.cs": "f59b2404c5a1e9681b3c06780bfec20a4d974e7885ef9a1f24b275b574d29253",
+  "csharp/SerializationTest/Messages/UnionTestMessageFieldOrder.cs": "ae0b15c6d32677712550998a99fc2eea4dd364642d7d17fb31933b101ccde37a",
+  "csharp/SerializationTest/Messages/VarEnvPayloadA.cs": "979153d201f0427bdabb961caf716f408f4f9d67903ae027fe15d0b3eccfe7c9",
+  "csharp/SerializationTest/Messages/VarEnvPayloadB.cs": "9257654b7e658be9ceb184efb5a26b1d575a7ca2494a7d98f37d75061f9ad31f",
+  "csharp/SerializationTest/Messages/VariableEnvelopeMessage.cs": "562a5977f3496baab310612a2cee4673f3f811d5183ea8b61c6df1edf37c82b1",
+  "csharp/SerializationTest/Messages/VariableEnvelopeMsgIdMessage.cs": "7b192dfa0c4a1be18321e286fe40955c2cfd4f78c6d9ed0608489ee0f9af1bd9",
+  "csharp/SerializationTest/Messages/VariableMixedFields.cs": "59ab5b21e884f01d5dc0c75a2668da90d53418d1850057959d8e51fe46a212a0",
+  "csharp/SerializationTest/Messages/VariableMultipleArrays.cs": "a5ade15e560a20f665bfdc667cf1b21236475421936b9b0e1c56a121606545ae",
+  "csharp/SerializationTest/Messages/VariableOneofMessage.cs": "c24d66f467caf4242654031c7c5abc4d9fd8fc8f9a77246c93382563590977ba",
+  "csharp/SerializationTest/Messages/VariableSingleArray.cs": "f01a10157c1c9dfc48f4afe250dbf17526db090d0dd7e0eae0294ebf057e67b4",
+  "csharp/SerializationTest/SdkInterface.cs": "430fb156aeb96e0e54306585bbb511713a011169ed4117a7de6460df6cac0d17",
+  "csharp/SerializationTest/test_roundtrip_serialization_test.cs": "46c9b1725e3e06c723337822f61e1607b8311f4224c10e1b896b1abe92620093",
+  "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
+  "gql/schema.graphql": "cf15f036b15626862328e60772cea21babed5bb38311b664135884a591421e74",
+  "gql/serialization_test.graphql": "85c559fd8f0e718acde66453a3c0a02f53539fde244a6351c6a9e65ce6f3d12e",
+  "js/serialization-test.structframe.js": "589bad7dfc2b8dc32de651486d2e2f851ed5100b2c5ad2f4abc6674c52542bbb",
+  "js/test_roundtrip_serialization_test.js": "6e5009bd5f9dca86bb3558e664e228d5f065d760ced4b56e5b77c3f137cc73d7",
+  "py/structframe/serialization_test.py": "a1375f42d7c1a93f03fa701ad7dbbc862e3ef708fd22deade16bd4c81355354c",
+  "py/structframe/serialization_test_tests.py": "9061ec8b7c2beb9076151f634d2e6776c0538bb39ea897d36b453f509645a073",
+  "py/test_roundtrip_serialization_test.py": "07b9e0cd105dabb046bc1a652d227791ffd674c3e107d1b974fc96ea8414e78a",
+  "rust/Cargo.toml": "9502e34a62b5a8aeb2d21041e9756ce8930316e1bbe9d88c85f4430135c575e4",
+  "rust/serialization_test.structframe.rs": "4d2892314b79fb4a57cfba80de3202b1b6e47702ed12e828354306b78624e7fa",
+  "rust/test_roundtrip_serialization_test.rs": "cd9b4a72c03a597d58645504313f359d92100fd2e0af01739b3c712ad9169f74",
+  "sf_compile.json": "0c72f097884db5d78df40b48188c14aeb2d11efd1a85a8f7cd6b901bd671dbfb",
+  "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
+  "ts/serialization-test.structframe.ts": "d5bc18c0831477bdb1c6d9bfac7dff43d62651fb935d57ca970821377d930971",
+  "ts/test_roundtrip_serialization_test.ts": "fdb790d1869cfae2cd28fd5296800ef0fb0201a574eb4561b04b7ee53c08fcdb"
+ },
+ "schema": "tests/proto/test_messages.sf"
+}

@@ -1,0 +1,55 @@
+// File header comment (private)
+/// File documentation
+/** Block documentation
+ *  over several lines */
+package comments @7; // trailing package comment
+
+import "common.sf"; // why we import
+
+
+/// Docs for a constant
+const u8 LIMIT = 4; /// trailing doc
+
+// private before enum
+enum Mode { // after brace
+  /// first entry
+  IDLE = 0; // trailing
+
+  /* block */ RUN = 1;
+  extensions { // ext brace
+    /// extended entry
+    TURBO = 9;
+    // dangling inside extensions
+  }
+  // dangling in enum
+}; // after closing semicolon
+
+/// A struct
+struct Pair /* between */ {
+  u8 a; u8 b; // two on one line
+
+  // before field after blank
+  common.Point p;
+}
+
+message Packet @1 [variable] /* before brace */ {
+  /// The mode
+  Mode mode = RUN;
+  vec<u8, LIMIT> data; /* trailing block */
+
+  extensions {
+    /// added later
+    u32 extra;
+  }
+
+  oneof body [discriminator = field_order] {
+    // variant comment
+    Pair pair;
+    extensions {
+      common.Point point;
+    }
+    // last in oneof
+  }
+}
+// trailing file comment
+/* and a block one */

@@ -1,0 +1,9 @@
+package p;
+
+enum E [variable] {
+  A = 0;
+}
+
+struct S [envelope] {
+  uint8 a;
+}

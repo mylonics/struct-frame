@@ -1,0 +1,13 @@
+package p;
+
+message A @256 {
+  uint8 a;
+}
+
+message B @0x200 {
+  uint8 a;
+}
+
+message C @511 {
+  uint8 a;
+}

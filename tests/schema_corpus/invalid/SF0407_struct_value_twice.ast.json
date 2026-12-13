@@ -1,0 +1,299 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "x",
+     "name_pos": {
+      "col": 9,
+      "line": 4
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 4
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 4
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "P",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 12,
+     "line": 7
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "fields": [
+       {
+        "name": "x",
+        "node": "StructLitField",
+        "pos": {
+         "col": 11,
+         "line": 8
+        },
+        "value": {
+         "node": "IntLit",
+         "pos": {
+          "col": 14,
+          "line": 8
+         },
+         "text": "1",
+         "value": "1"
+        }
+       },
+       {
+        "name": "x",
+        "node": "StructLitField",
+        "pos": {
+         "col": 17,
+         "line": 8
+        },
+        "value": {
+         "node": "IntLit",
+         "pos": {
+          "col": 20,
+          "line": 8
+         },
+         "text": "2",
+         "value": "2"
+        }
+       }
+      ],
+      "node": "StructLit",
+      "pos": {
+       "col": 9,
+       "line": 8
+      }
+     },
+     "name": "p",
+     "name_pos": {
+      "col": 5,
+      "line": 8
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "P",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 8
+      },
+      "size": null,
+      "spelled": "P"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "items": [
+       {
+        "fields": [
+         {
+          "name": "x",
+          "node": "StructLitField",
+          "pos": {
+           "col": 23,
+           "line": 9
+          },
+          "value": {
+           "node": "IntLit",
+           "pos": {
+            "col": 26,
+            "line": 9
+           },
+           "text": "1",
+           "value": "1"
+          }
+         }
+        ],
+        "node": "StructLit",
+        "pos": {
+         "col": 21,
+         "line": 9
+        }
+       },
+       {
+        "fields": [
+         {
+          "name": "x",
+          "node": "StructLitField",
+          "pos": {
+           "col": 33,
+           "line": 9
+          },
+          "value": {
+           "node": "IntLit",
+           "pos": {
+            "col": 36,
+            "line": 9
+           },
+           "text": "1",
+           "value": "1"
+          }
+         },
+         {
+          "name": "x",
+          "node": "StructLitField",
+          "pos": {
+           "col": 39,
+           "line": 9
+          },
+          "value": {
+           "node": "IntLit",
+           "pos": {
+            "col": 42,
+            "line": 9
+           },
+           "text": "3",
+           "value": "3"
+          }
+         }
+        ],
+        "node": "StructLit",
+        "pos": {
+         "col": 31,
+         "line": 9
+        }
+       }
+      ],
+      "node": "ArrayLit",
+      "pos": {
+       "col": 20,
+       "line": 9
+      }
+     },
+     "name": "ps",
+     "name_pos": {
+      "col": 15,
+      "line": 9
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "P",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 9
+       },
+       "size": null,
+       "spelled": "P"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 9
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 12,
+        "line": 9
+       },
+       "text": "2",
+       "value": "2"
+      },
+      "spelled": "array"
+     }
+    }
+   ],
+   "name": "M",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 7
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

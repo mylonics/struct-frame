@@ -1,0 +1,4 @@
+package p;
+
+const uint32 A = 1__000;
+const uint32 B = 1000_;

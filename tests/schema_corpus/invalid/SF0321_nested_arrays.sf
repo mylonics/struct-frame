@@ -1,0 +1,5 @@
+package p;
+
+message M @1 {
+  array<vector<uint8, 4>, 4> grid;
+}

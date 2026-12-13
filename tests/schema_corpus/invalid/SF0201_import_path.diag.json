@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0201",
+  "col": 8,
+  "hint": null,
+  "length": 6,
+  "line": 3,
+  "message": "expected a quoted file name, found 'common'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

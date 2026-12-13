@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0302",
+  "col": 1,
+  "hint": null,
+  "length": 7,
+  "line": 1,
+  "message": "a schema must start with 'package NAME;'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

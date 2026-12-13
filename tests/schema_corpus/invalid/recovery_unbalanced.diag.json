@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0308",
+  "col": 1,
+  "hint": "declare the message at package level",
+  "length": 7,
+  "line": 10,
+  "message": "nested message declarations are not supported",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0201",
+  "col": 1,
+  "hint": null,
+  "length": 1,
+  "line": 13,
+  "message": "expected '}', found end of file",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

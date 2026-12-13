@@ -1,0 +1,19 @@
+# Wrap-safe arithmetic: a peer counter and uptime crossing 2^32, and the node's own clock
+# crossing 2^32, cause neither restarts nor timeouts.
+profile network
+node sys=1 comp=1
+heartbeat interval=100 k=3
+poll 4294967146
+feed 4294967176 907800020113000000019cfffffffeffffff000000006400010000004484  # heartbeat from 2/1 seq=0 counter=4294967294 uptime_ms=4294967196 interval_ms=100
+poll 4294967246
+feed 4294967276 90780102011300000001ecffffffffffffff0000000064000100000096f0  # heartbeat from 2/1 seq=1 counter=4294967295 uptime_ms=4294967276 interval_ms=100
+poll 50
+feed 80 90780202011300000001500000000000000000000000640001000000024c  # heartbeat from 2/1 seq=2 counter=0 uptime_ms=80 interval_ms=100
+poll 150
+feed 180 90780302011300000001b400000001000000000000006400010000006848  # heartbeat from 2/1 seq=3 counter=1 uptime_ms=180 interval_ms=100
+poll 250
+peers
+poll 480
+peers
+poll 481
+peers

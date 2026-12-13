@@ -1,0 +1,11 @@
+package p;
+
+enum E {
+  A = 0;
+  extensions {
+    B = 5;
+  }
+  extensions {
+    C = 6;
+  }
+}

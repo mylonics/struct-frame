@@ -1,0 +1,15 @@
+# LinkStats after every Nth heartbeat (counter % N == 0), with the node's rx/tx counters and
+# its reader diagnostics; a received LinkStats is stored on its peer and reported. LinkStats
+# from an unknown node is ignored.
+profile network
+node sys=1 comp=1
+heartbeat interval=100 stats_every=2
+feed 50 90780002011300000001000000000000000000000000640001000000b0d4  # heartbeat from 2/1 seq=0 counter=0 uptime_ms=0 interval_ms=100
+feed 60 0102
+poll 100
+poll 200
+poll 300
+poll 400
+poll 500
+feed 510 907801020129000000020000000000010000070000000000000003000000040000000500000006000000070000000800000036b4  # LinkStats from 2/1
+feed 520 90780009092900000002010000000000000000000000000000000000000000000000000000000000000000000000000000001ca6  # LinkStats from 9/9

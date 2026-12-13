@@ -1,0 +1,21 @@
+{
+ "dangling": [],
+ "decls": [],
+ "header": [
+  {
+   "doc": false,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": null,
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "// nothing here"
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": null,
+ "path": null
+}

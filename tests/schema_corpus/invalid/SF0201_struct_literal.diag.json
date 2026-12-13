@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0201",
+  "col": 13,
+  "hint": null,
+  "length": 1,
+  "line": 8,
+  "message": "expected ':', found '='",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0201",
+  "col": 1,
+  "hint": null,
+  "length": 1,
+  "line": 9,
+  "message": "expected a declaration (message, struct, enum, const, service or import), found '}'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

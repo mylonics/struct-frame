@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0321",
+  "col": 9,
+  "hint": "wrap the inner array in a struct",
+  "length": 6,
+  "line": 4,
+  "message": "nested vectors are not supported",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

@@ -1,0 +1,6 @@
+package p;
+
+enum E {
+  option extensions_start = 4;
+  A = 0;
+}

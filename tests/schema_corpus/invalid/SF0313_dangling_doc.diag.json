@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0313",
+  "col": 3,
+  "hint": "put it directly above a declaration, or use // for a private comment",
+  "length": 3,
+  "line": 5,
+  "message": "doc comment documents nothing",
+  "severity": "warning",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0313",
+  "col": 1,
+  "hint": "put it directly above a declaration, or use // for a private comment",
+  "length": 3,
+  "line": 8,
+  "message": "doc comment documents nothing",
+  "severity": "warning",
+  "stage": "parse"
+ }
+]

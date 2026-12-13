@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0340",
+  "col": 3,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "enum entry 'A' is declared twice in enum E",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

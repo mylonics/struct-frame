@@ -1,0 +1,3605 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 19,
+      "inline": false,
+      "ir_text": "// Version of the system-message protocol described here.",
+      "pos": {
+       "col": 1,
+       "line": 19
+      },
+      "text": "/// Version of the system-message protocol described here."
+     }
+    ]
+   },
+   "name": "PROTOCOL_VERSION",
+   "name_pos": {
+    "col": 13,
+    "line": 20
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 20
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "uint8",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 20
+    },
+    "size": null,
+    "spelled": "uint8"
+   },
+   "value": {
+    "node": "IntLit",
+    "pos": {
+     "col": 32,
+     "line": 20
+    },
+    "text": "1",
+    "value": "1"
+   }
+  },
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 22,
+      "inline": false,
+      "ir_text": "// Largest raw tail accepted after a system message's fixed fields.",
+      "pos": {
+       "col": 1,
+       "line": 22
+      },
+      "text": "/// Largest raw tail accepted after a system message's fixed fields."
+     }
+    ]
+   },
+   "name": "MAX_TAIL",
+   "name_pos": {
+    "col": 14,
+    "line": 23
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 23
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "uint16",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 23
+    },
+    "size": null,
+    "spelled": "uint16"
+   },
+   "value": {
+    "node": "IntLit",
+    "pos": {
+     "col": 25,
+     "line": 23
+    },
+    "text": "1024",
+    "value": "1024"
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 25,
+      "inline": false,
+      "ir_text": "// Operating state a node reports in its heartbeat.",
+      "pos": {
+       "col": 1,
+       "line": 25
+      },
+      "text": "/// Operating state a node reports in its heartbeat."
+     }
+    ]
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "BOOT",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 27
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 27
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ACTIVE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 28
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 28
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "DEGRADED",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 29
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 29
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 30
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 11,
+       "line": 30
+      },
+      "text": "3",
+      "value": "3"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "SHUTDOWN",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 31
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 31
+      },
+      "text": "4",
+      "value": "4"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "NodeState",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 26
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 34,
+      "inline": false,
+      "ir_text": "// Capability bits of Heartbeat.flags.",
+      "pos": {
+       "col": 1,
+       "line": 34
+      },
+      "text": "/// Capability bits of Heartbeat.flags."
+     }
+    ]
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "NONE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 36
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 36
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "LINK_TEST",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 37
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 15,
+       "line": 37
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "RPC_SERVER",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 38
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 16,
+       "line": 38
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "LINK_STATS",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 39
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 16,
+       "line": 39
+      },
+      "text": "4",
+      "value": "4"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "Capability",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 35
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 42,
+      "inline": false,
+      "ir_text": "// Liveness and identity of a node, sent every interval_ms.",
+      "pos": {
+       "col": 1,
+       "line": 42
+      },
+      "text": "/// Liveness and identity of a node, sent every interval_ms."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 20,
+     "line": 43
+    },
+    "text": "0x01",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 44,
+        "inline": false,
+        "ir_text": "// Milliseconds since the node started (wraps).",
+        "pos": {
+         "col": 3,
+         "line": 44
+        },
+        "text": "/// Milliseconds since the node started (wraps)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "uptime_ms",
+     "name_pos": {
+      "col": 10,
+      "line": 45
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 45
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 45
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 46,
+        "inline": false,
+        "ir_text": "// Heartbeats sent since the node started (wraps). A drop marks a restart.",
+        "pos": {
+         "col": 3,
+         "line": 46
+        },
+        "text": "/// Heartbeats sent since the node started (wraps). A drop marks a restart."
+       }
+      ]
+     },
+     "default": null,
+     "name": "counter",
+     "name_pos": {
+      "col": 10,
+      "line": 47
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 47
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 47
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 48,
+        "inline": false,
+        "ir_text": "// Fingerprint of the sender's application message set (0 when unknown).",
+        "pos": {
+         "col": 3,
+         "line": 48
+        },
+        "text": "/// Fingerprint of the sender's application message set (0 when unknown)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "wire_hash",
+     "name_pos": {
+      "col": 10,
+      "line": 49
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 49
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 49
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 50,
+        "inline": false,
+        "ir_text": "// The sender's heartbeat period.",
+        "pos": {
+         "col": 3,
+         "line": 50
+        },
+        "text": "/// The sender's heartbeat period."
+       }
+      ]
+     },
+     "default": null,
+     "name": "interval_ms",
+     "name_pos": {
+      "col": 10,
+      "line": 51
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 51
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 51
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 52,
+        "inline": false,
+        "ir_text": "// PROTOCOL_VERSION of the sender.",
+        "pos": {
+         "col": 3,
+         "line": 52
+        },
+        "text": "/// PROTOCOL_VERSION of the sender."
+       }
+      ]
+     },
+     "default": null,
+     "name": "protocol_version",
+     "name_pos": {
+      "col": 9,
+      "line": 53
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 53
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 53
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 54,
+        "inline": false,
+        "ir_text": "// Application-defined node type.",
+        "pos": {
+         "col": 3,
+         "line": 54
+        },
+        "text": "/// Application-defined node type."
+       }
+      ]
+     },
+     "default": null,
+     "name": "node_type",
+     "name_pos": {
+      "col": 9,
+      "line": 55
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 55
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 55
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 56,
+        "inline": false,
+        "ir_text": "// A NodeState value.",
+        "pos": {
+         "col": 3,
+         "line": 56
+        },
+        "text": "/// A NodeState value."
+       }
+      ]
+     },
+     "default": null,
+     "name": "state",
+     "name_pos": {
+      "col": 9,
+      "line": 57
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 57
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 57
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 58,
+        "inline": false,
+        "ir_text": "// Capability bits.",
+        "pos": {
+         "col": 3,
+         "line": 58
+        },
+        "text": "/// Capability bits."
+       }
+      ]
+     },
+     "default": null,
+     "name": "flags",
+     "name_pos": {
+      "col": 9,
+      "line": 59
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 59
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 59
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "Heartbeat",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 43
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 62,
+      "inline": false,
+      "ir_text": "// Link counters of the sender's receive path, sent with every Nth heartbeat.",
+      "pos": {
+       "col": 1,
+       "line": 62
+      },
+      "text": "/// Link counters of the sender's receive path, sent with every Nth heartbeat."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 20,
+     "line": 63
+    },
+    "text": "0x02",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "rx_bytes",
+     "name_pos": {
+      "col": 10,
+      "line": 64
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 64
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 64
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "tx_bytes",
+     "name_pos": {
+      "col": 10,
+      "line": 65
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 65
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 65
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "rx_frames",
+     "name_pos": {
+      "col": 10,
+      "line": 66
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 66
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 66
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "tx_frames",
+     "name_pos": {
+      "col": 10,
+      "line": 67
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 67
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 67
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "crc_failures",
+     "name_pos": {
+      "col": 10,
+      "line": 68
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 68
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 68
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sync_recoveries",
+     "name_pos": {
+      "col": 10,
+      "line": 69
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 69
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 69
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "seq_gaps",
+     "name_pos": {
+      "col": 10,
+      "line": 70
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 70
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 70
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "len_errors",
+     "name_pos": {
+      "col": 10,
+      "line": 71
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 71
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 71
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    }
+   ],
+   "name": "LinkStats",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 63
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 74,
+      "inline": false,
+      "ir_text": "// Round-trip probe. Tail: padding, echoed back in the Pong.",
+      "pos": {
+       "col": 1,
+       "line": 74
+      },
+      "text": "/// Round-trip probe. Tail: padding, echoed back in the Pong."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 15,
+     "line": 75
+    },
+    "text": "0x10",
+    "value": "16"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 76,
+        "inline": false,
+        "ir_text": "// The initiator's clock in microseconds, echoed unchanged.",
+        "pos": {
+         "col": 3,
+         "line": 76
+        },
+        "text": "/// The initiator's clock in microseconds, echoed unchanged."
+       }
+      ]
+     },
+     "default": null,
+     "name": "t_send_us",
+     "name_pos": {
+      "col": 10,
+      "line": 77
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 77
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 77
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "seq",
+     "name_pos": {
+      "col": 10,
+      "line": 78
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 78
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 78
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 79,
+        "inline": false,
+        "ir_text": "// Node that should answer (0 = any).",
+        "pos": {
+         "col": 3,
+         "line": 79
+        },
+        "text": "/// Node that should answer (0 = any)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "target_sys",
+     "name_pos": {
+      "col": 9,
+      "line": 80
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 80
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 80
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "target_comp",
+     "name_pos": {
+      "col": 9,
+      "line": 81
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 81
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 81
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "Ping",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 75
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 84,
+      "inline": false,
+      "ir_text": "// Answer to a Ping. Tail: the Ping's padding.",
+      "pos": {
+       "col": 1,
+       "line": 84
+      },
+      "text": "/// Answer to a Ping. Tail: the Ping's padding."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 15,
+     "line": 85
+    },
+    "text": "0x11",
+    "value": "17"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 86,
+        "inline": false,
+        "ir_text": "// Copied from the Ping.",
+        "pos": {
+         "col": 3,
+         "line": 86
+        },
+        "text": "/// Copied from the Ping."
+       }
+      ]
+     },
+     "default": null,
+     "name": "t_send_us",
+     "name_pos": {
+      "col": 10,
+      "line": 87
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 87
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 87
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 88,
+        "inline": false,
+        "ir_text": "// Copied from the Ping.",
+        "pos": {
+         "col": 3,
+         "line": 88
+        },
+        "text": "/// Copied from the Ping."
+       }
+      ]
+     },
+     "default": null,
+     "name": "seq",
+     "name_pos": {
+      "col": 10,
+      "line": 89
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 89
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 89
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 90,
+        "inline": false,
+        "ir_text": "// Largest system-message tail the responder accepts.",
+        "pos": {
+         "col": 3,
+         "line": 90
+        },
+        "text": "/// Largest system-message tail the responder accepts."
+       }
+      ]
+     },
+     "default": null,
+     "name": "max_tail",
+     "name_pos": {
+      "col": 10,
+      "line": 91
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 91
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 91
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "Pong",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 85
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 94,
+      "inline": false,
+      "ir_text": "// Direction of a link test.",
+      "pos": {
+       "col": 1,
+       "line": 94
+      },
+      "text": "/// Direction of a link test."
+     }
+    ]
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 96,
+        "inline": false,
+        "ir_text": "// The initiator sends data frames; the responder counts them.",
+        "pos": {
+         "col": 3,
+         "line": 96
+        },
+        "text": "/// The initiator sends data frames; the responder counts them."
+       }
+      ]
+     },
+     "name": "UPLINK",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 97
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 97
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 98,
+        "inline": false,
+        "ir_text": "// The responder sends data frames; the initiator counts them.",
+        "pos": {
+         "col": 3,
+         "line": 98
+        },
+        "text": "/// The responder sends data frames; the initiator counts them."
+       }
+      ]
+     },
+     "name": "DOWNLINK",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 99
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 99
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 100,
+        "inline": false,
+        "ir_text": "// The initiator sends data frames; the responder sends each one back.",
+        "pos": {
+         "col": 3,
+         "line": 100
+        },
+        "text": "/// The initiator sends data frames; the responder sends each one back."
+       }
+      ]
+     },
+     "name": "ECHO",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 101
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 101
+      },
+      "text": "2",
+      "value": "2"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "LinkTestMode",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 95
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 104,
+      "inline": false,
+      "ir_text": "// Result codes of LinkTestAck.",
+      "pos": {
+       "col": 1,
+       "line": 104
+      },
+      "text": "/// Result codes of LinkTestAck."
+     }
+    ]
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "OK",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 106
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 8,
+       "line": 106
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "BUSY",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 107
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 107
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "TOO_LARGE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 108
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 15,
+       "line": 108
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "UNSUPPORTED",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 109
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 17,
+       "line": 109
+      },
+      "text": "3",
+      "value": "3"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "LinkTestStatus",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 105
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 112,
+      "inline": false,
+      "ir_text": "// Starts a link test session.",
+      "pos": {
+       "col": 1,
+       "line": 112
+      },
+      "text": "/// Starts a link test session."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 24,
+     "line": 113
+    },
+    "text": "0x20",
+    "value": "32"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 114,
+        "inline": false,
+        "ir_text": "// Data frames to send (0 = until stopped or duration_ms elapses).",
+        "pos": {
+         "col": 3,
+         "line": 114
+        },
+        "text": "/// Data frames to send (0 = until stopped or duration_ms elapses)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "frame_count",
+     "name_pos": {
+      "col": 10,
+      "line": 115
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 115
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 115
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 116,
+        "inline": false,
+        "ir_text": "// Test length (0 = until stopped or frame_count frames were sent).",
+        "pos": {
+         "col": 3,
+         "line": 116
+        },
+        "text": "/// Test length (0 = until stopped or frame_count frames were sent)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "duration_ms",
+     "name_pos": {
+      "col": 10,
+      "line": 117
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 117
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 117
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 118,
+        "inline": false,
+        "ir_text": "// Seed of the pseudo-random payload.",
+        "pos": {
+         "col": 3,
+         "line": 118
+        },
+        "text": "/// Seed of the pseudo-random payload."
+       }
+      ]
+     },
+     "default": null,
+     "name": "seed",
+     "name_pos": {
+      "col": 10,
+      "line": 119
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 119
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 119
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 120,
+        "inline": false,
+        "ir_text": "// Bytes of pseudo-random payload per data frame.",
+        "pos": {
+         "col": 3,
+         "line": 120
+        },
+        "text": "/// Bytes of pseudo-random payload per data frame."
+       }
+      ]
+     },
+     "default": null,
+     "name": "payload_size",
+     "name_pos": {
+      "col": 10,
+      "line": 121
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 121
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 121
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 122,
+        "inline": false,
+        "ir_text": "// Downlink frames per second (0 = as fast as possible).",
+        "pos": {
+         "col": 3,
+         "line": 122
+        },
+        "text": "/// Downlink frames per second (0 = as fast as possible)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "rate_hz",
+     "name_pos": {
+      "col": 10,
+      "line": 123
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 123
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 123
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_id",
+     "name_pos": {
+      "col": 9,
+      "line": 124
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 124
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 124
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 125,
+        "inline": false,
+        "ir_text": "// A LinkTestMode value.",
+        "pos": {
+         "col": 3,
+         "line": 125
+        },
+        "text": "/// A LinkTestMode value."
+       }
+      ]
+     },
+     "default": null,
+     "name": "mode",
+     "name_pos": {
+      "col": 9,
+      "line": 126
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 126
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 126
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "target_sys",
+     "name_pos": {
+      "col": 9,
+      "line": 127
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 127
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 127
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "target_comp",
+     "name_pos": {
+      "col": 9,
+      "line": 128
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 128
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 128
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "LinkTestStart",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 113
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 131,
+      "inline": false,
+      "ir_text": "// The responder's answer to LinkTestStart.",
+      "pos": {
+       "col": 1,
+       "line": 131
+      },
+      "text": "/// The responder's answer to LinkTestStart."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 22,
+     "line": 132
+    },
+    "text": "0x21",
+    "value": "33"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "max_tail",
+     "name_pos": {
+      "col": 10,
+      "line": 133
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 133
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 133
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_id",
+     "name_pos": {
+      "col": 9,
+      "line": 134
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 134
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 134
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 135,
+        "inline": false,
+        "ir_text": "// A LinkTestStatus value.",
+        "pos": {
+         "col": 3,
+         "line": 135
+        },
+        "text": "/// A LinkTestStatus value."
+       }
+      ]
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 9,
+      "line": 136
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 136
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 136
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "LinkTestAck",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 132
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 139,
+      "inline": false,
+      "ir_text": "// One test frame. Tail: payload_size bytes of the pseudo-random pattern for seq.",
+      "pos": {
+       "col": 1,
+       "line": 139
+      },
+      "text": "/// One test frame. Tail: payload_size bytes of the pseudo-random pattern for seq."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 140
+    },
+    "text": "0x22",
+    "value": "34"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "seq",
+     "name_pos": {
+      "col": 10,
+      "line": 141
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 141
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 141
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_id",
+     "name_pos": {
+      "col": 9,
+      "line": 142
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 142
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 142
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "LinkTestData",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 140
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 145,
+      "inline": false,
+      "ir_text": "// Ends a link test session; the receiving side answers with a LinkTestReport.",
+      "pos": {
+       "col": 1,
+       "line": 145
+      },
+      "text": "/// Ends a link test session; the receiving side answers with a LinkTestReport."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 146
+    },
+    "text": "0x23",
+    "value": "35"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_id",
+     "name_pos": {
+      "col": 9,
+      "line": 147
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 147
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 147
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "LinkTestStop",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 146
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 150,
+      "inline": false,
+      "ir_text": "// Counters of the receiving side of a link test session.",
+      "pos": {
+       "col": 1,
+       "line": 150
+      },
+      "text": "/// Counters of the receiving side of a link test session."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 25,
+     "line": 151
+    },
+    "text": "0x24",
+    "value": "36"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "bytes_received",
+     "name_pos": {
+      "col": 10,
+      "line": 152
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 152
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 152
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "frames_received",
+     "name_pos": {
+      "col": 10,
+      "line": 153
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 153
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 153
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 154,
+        "inline": false,
+        "ir_text": "// Frames that passed the CRC but whose payload did not match the pattern.",
+        "pos": {
+         "col": 3,
+         "line": 154
+        },
+        "text": "/// Frames that passed the CRC but whose payload did not match the pattern."
+       }
+      ]
+     },
+     "default": null,
+     "name": "frames_corrupted",
+     "name_pos": {
+      "col": 10,
+      "line": 155
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 155
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 155
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "frames_lost",
+     "name_pos": {
+      "col": 10,
+      "line": 156
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 156
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 156
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "frames_duplicate",
+     "name_pos": {
+      "col": 10,
+      "line": 157
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 157
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 157
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "frames_reordered",
+     "name_pos": {
+      "col": 10,
+      "line": 158
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 158
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 158
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 159,
+        "inline": false,
+        "ir_text": "// Microseconds between the first and the last data frame received.",
+        "pos": {
+         "col": 3,
+         "line": 159
+        },
+        "text": "/// Microseconds between the first and the last data frame received."
+       }
+      ]
+     },
+     "default": null,
+     "name": "first_to_last_us",
+     "name_pos": {
+      "col": 10,
+      "line": 160
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 160
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 160
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "crc_failures",
+     "name_pos": {
+      "col": 10,
+      "line": 161
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 161
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 161
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sync_recoveries",
+     "name_pos": {
+      "col": 10,
+      "line": 162
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 162
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 162
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_id",
+     "name_pos": {
+      "col": 9,
+      "line": 163
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 163
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 163
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "LinkTestReport",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 151
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 166,
+      "inline": false,
+      "ir_text": "// Result codes of RpcResponse.",
+      "pos": {
+       "col": 1,
+       "line": 166
+      },
+      "text": "/// Result codes of RpcResponse."
+     }
+    ]
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "OK",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 168
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 8,
+       "line": 168
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "UNKNOWN_METHOD",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 169
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 20,
+       "line": 169
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "SCHEMA_MISMATCH",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 170
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 21,
+       "line": 170
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "DECODE_ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 171
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 18,
+       "line": 171
+      },
+      "text": "3",
+      "value": "3"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "HANDLER_ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 172
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 19,
+       "line": 172
+      },
+      "text": "4",
+      "value": "4"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "BUSY",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 173
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 173
+      },
+      "text": "5",
+      "value": "5"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "RpcStatus",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 167
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 176,
+      "inline": false,
+      "ir_text": "// A remote call. Tail: the request message's payload.",
+      "pos": {
+       "col": 1,
+       "line": 176
+      },
+      "text": "/// A remote call. Tail: the request message's payload."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 21,
+     "line": 177
+    },
+    "text": "0x30",
+    "value": "48"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 178,
+        "inline": false,
+        "ir_text": "// Chosen by the caller; the response repeats it.",
+        "pos": {
+         "col": 3,
+         "line": 178
+        },
+        "text": "/// Chosen by the caller; the response repeats it."
+       }
+      ]
+     },
+     "default": null,
+     "name": "call_id",
+     "name_pos": {
+      "col": 10,
+      "line": 179
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 179
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 179
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 180,
+        "inline": false,
+        "ir_text": "// Id of the request message in the tail (the method).",
+        "pos": {
+         "col": 3,
+         "line": 180
+        },
+        "text": "/// Id of the request message in the tail (the method)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "payload_id",
+     "name_pos": {
+      "col": 10,
+      "line": 181
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 181
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 181
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 182,
+        "inline": false,
+        "ir_text": "// Magic bytes of the request message, so a server built from another schema rejects it.",
+        "pos": {
+         "col": 3,
+         "line": 182
+        },
+        "text": "/// Magic bytes of the request message, so a server built from another schema rejects it."
+       }
+      ]
+     },
+     "default": null,
+     "name": "payload_magic1",
+     "name_pos": {
+      "col": 9,
+      "line": 183
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 183
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 183
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "payload_magic2",
+     "name_pos": {
+      "col": 9,
+      "line": 184
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 184
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 184
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 185,
+        "inline": false,
+        "ir_text": "// Node that should execute the call (0 = any).",
+        "pos": {
+         "col": 3,
+         "line": 185
+        },
+        "text": "/// Node that should execute the call (0 = any)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "target_sys",
+     "name_pos": {
+      "col": 9,
+      "line": 186
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 186
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 186
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "target_comp",
+     "name_pos": {
+      "col": 9,
+      "line": 187
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 187
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 187
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "RpcRequest",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 177
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 190,
+      "inline": false,
+      "ir_text": "// The answer to an RpcRequest. Tail: the response message's payload (empty for an",
+      "pos": {
+       "col": 1,
+       "line": 190
+      },
+      "text": "/// The answer to an RpcRequest. Tail: the response message's payload (empty for an"
+     },
+     {
+      "doc": true,
+      "end_line": 191,
+      "inline": false,
+      "ir_text": "// acknowledgement-only rpc or a failure).",
+      "pos": {
+       "col": 1,
+       "line": 191
+      },
+      "text": "/// acknowledgement-only rpc or a failure)."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 22,
+     "line": 192
+    },
+    "text": "0x31",
+    "value": "49"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "call_id",
+     "name_pos": {
+      "col": 10,
+      "line": 193
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 193
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 193
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 194,
+        "inline": false,
+        "ir_text": "// Id of the response message in the tail (0 for an acknowledgement-only rpc).",
+        "pos": {
+         "col": 3,
+         "line": 194
+        },
+        "text": "/// Id of the response message in the tail (0 for an acknowledgement-only rpc)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "payload_id",
+     "name_pos": {
+      "col": 10,
+      "line": 195
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 195
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 195
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 196,
+        "inline": false,
+        "ir_text": "// Magic bytes of the response message (0 for an acknowledgement-only rpc).",
+        "pos": {
+         "col": 3,
+         "line": 196
+        },
+        "text": "/// Magic bytes of the response message (0 for an acknowledgement-only rpc)."
+       }
+      ]
+     },
+     "default": null,
+     "name": "payload_magic1",
+     "name_pos": {
+      "col": 9,
+      "line": 197
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 197
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 197
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "payload_magic2",
+     "name_pos": {
+      "col": 9,
+      "line": 198
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 198
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 198
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 199,
+        "inline": false,
+        "ir_text": "// An RpcStatus value.",
+        "pos": {
+         "col": 3,
+         "line": 199
+        },
+        "text": "/// An RpcStatus value."
+       }
+      ]
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 9,
+      "line": 200
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 200
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 200
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "RpcResponse",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 192
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// struct-frame system messages.",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// struct-frame system messages."
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 3,
+   "inline": false,
+   "ir_text": "// A system message travels as an ordinary frame of the active profile whose message id",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "text": "/// A system message travels as an ordinary frame of the active profile whose message id"
+  },
+  {
+   "doc": true,
+   "end_line": 4,
+   "inline": false,
+   "ir_text": "// is 0 (application schemas cannot use id 0). Its payload starts with the system message",
+   "pos": {
+    "col": 1,
+    "line": 4
+   },
+   "text": "/// is 0 (application schemas cannot use id 0). Its payload starts with the system message"
+  },
+  {
+   "doc": true,
+   "end_line": 5,
+   "inline": false,
+   "ir_text": "// id, so these ids never collide with application message ids:",
+   "pos": {
+    "col": 1,
+    "line": 5
+   },
+   "text": "/// id, so these ids never collide with application message ids:"
+  },
+  {
+   "doc": true,
+   "end_line": 6,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 6
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 7,
+   "inline": false,
+   "ir_text": "//     <profile header, MSG_ID = 0> [SYS_MSG_ID] fixed fields [tail] <profile CRC>",
+   "pos": {
+    "col": 1,
+    "line": 7
+   },
+   "text": "///     <profile header, MSG_ID = 0> [SYS_MSG_ID] fixed fields [tail] <profile CRC>"
+  },
+  {
+   "doc": true,
+   "end_line": 8,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 8
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 9,
+   "inline": false,
+   "ir_text": "// Sequence, system and component ids come from the profile's own header fields.",
+   "pos": {
+    "col": 1,
+    "line": 9
+   },
+   "text": "/// Sequence, system and component ids come from the profile's own header fields."
+  },
+  {
+   "doc": true,
+   "end_line": 10,
+   "inline": false,
+   "ir_text": "// Id ranges: 0x01-0x7F struct-frame core, 0x80-0xEF reserved, 0xF0-0xFF vendor use.",
+   "pos": {
+    "col": 1,
+    "line": 10
+   },
+   "text": "/// Id ranges: 0x01-0x7F struct-frame core, 0x80-0xEF reserved, 0xF0-0xFF vendor use."
+  },
+  {
+   "doc": true,
+   "end_line": 11,
+   "inline": false,
+   "ir_text": "// Some messages carry a raw \"tail\" after their fixed fields (padding, test data, an",
+   "pos": {
+    "col": 1,
+    "line": 11
+   },
+   "text": "/// Some messages carry a raw \"tail\" after their fixed fields (padding, test data, an"
+  },
+  {
+   "doc": true,
+   "end_line": 12,
+   "inline": false,
+   "ir_text": "// RPC payload); its length is the payload length minus 1 minus the message size, so",
+   "pos": {
+    "col": 1,
+    "line": 12
+   },
+   "text": "/// RPC payload); its length is the payload length minus 1 minus the message size, so"
+  },
+  {
+   "doc": true,
+   "end_line": 13,
+   "inline": false,
+   "ir_text": "// a tail needs a profile with a length field.",
+   "pos": {
+    "col": 1,
+    "line": 13
+   },
+   "text": "/// a tail needs a profile with a length field."
+  },
+  {
+   "doc": true,
+   "end_line": 14,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 14
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 15,
+   "inline": false,
+   "ir_text": "// Fields are ordered 8/4/2/1-byte so the generated C/C++ structs have no padding.",
+   "pos": {
+    "col": 1,
+    "line": 15
+   },
+   "text": "/// Fields are ordered 8/4/2/1-byte so the generated C/C++ structs have no padding."
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "sf_system",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 17
+  }
+ },
+ "path": null
+}

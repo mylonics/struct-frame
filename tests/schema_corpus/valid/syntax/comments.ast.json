@@ -1,0 +1,911 @@
+{
+ "dangling": [
+  {
+   "doc": false,
+   "end_line": 54,
+   "inline": false,
+   "ir_text": null,
+   "pos": {
+    "col": 1,
+    "line": 54
+   },
+   "text": "// trailing file comment"
+  },
+  {
+   "doc": false,
+   "end_line": 55,
+   "inline": false,
+   "ir_text": null,
+   "pos": {
+    "col": 1,
+    "line": 55
+   },
+   "text": "/* and a block one */"
+  }
+ ],
+ "decls": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": true,
+      "end_line": 11,
+      "inline": true,
+      "ir_text": "// trailing doc",
+      "pos": {
+       "col": 21,
+       "line": 11
+      },
+      "text": "/// trailing doc"
+     }
+    ],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 10,
+      "inline": false,
+      "ir_text": "// Docs for a constant",
+      "pos": {
+       "col": 1,
+       "line": 10
+      },
+      "text": "/// Docs for a constant"
+     }
+    ]
+   },
+   "name": "LIMIT",
+   "name_pos": {
+    "col": 10,
+    "line": 11
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 11
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "u8",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 11
+    },
+    "size": null,
+    "spelled": "u8"
+   },
+   "value": {
+    "node": "IntLit",
+    "pos": {
+     "col": 18,
+     "line": 11
+    },
+    "text": "4",
+    "value": "4"
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": false,
+      "end_line": 14,
+      "inline": true,
+      "ir_text": null,
+      "pos": {
+       "col": 13,
+       "line": 14
+      },
+      "text": "// after brace"
+     },
+     {
+      "doc": false,
+      "end_line": 25,
+      "inline": true,
+      "ir_text": null,
+      "pos": {
+       "col": 4,
+       "line": 25
+      },
+      "text": "// after closing semicolon"
+     }
+    ],
+    "before": [
+     {
+      "doc": false,
+      "end_line": 13,
+      "inline": false,
+      "ir_text": null,
+      "pos": {
+       "col": 1,
+       "line": 13
+      },
+      "text": "// private before enum"
+     }
+    ]
+   },
+   "dangling": [
+    {
+     "doc": false,
+     "end_line": 24,
+     "inline": false,
+     "ir_text": null,
+     "pos": {
+      "col": 3,
+      "line": 24
+     },
+     "text": "// dangling in enum"
+    }
+   ],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": false,
+        "end_line": 16,
+        "inline": true,
+        "ir_text": null,
+        "pos": {
+         "col": 13,
+         "line": 16
+        },
+        "text": "// trailing"
+       }
+      ],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 15,
+        "inline": false,
+        "ir_text": "// first entry",
+        "pos": {
+         "col": 3,
+         "line": 15
+        },
+        "text": "/// first entry"
+       }
+      ]
+     },
+     "name": "IDLE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 16
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": false,
+        "end_line": 18,
+        "inline": false,
+        "ir_text": null,
+        "pos": {
+         "col": 3,
+         "line": 18
+        },
+        "text": "/* block */"
+       }
+      ]
+     },
+     "name": "RUN",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 15,
+      "line": 18
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 21,
+       "line": 18
+      },
+      "text": "1",
+      "value": "1"
+     }
+    }
+   ],
+   "ext_blank_before": false,
+   "ext_comments": {
+    "after": [
+     {
+      "doc": false,
+      "end_line": 19,
+      "inline": true,
+      "ir_text": null,
+      "pos": {
+       "col": 16,
+       "line": 19
+      },
+      "text": "// ext brace"
+     }
+    ],
+    "before": []
+   },
+   "ext_dangling": [
+    {
+     "doc": false,
+     "end_line": 22,
+     "inline": false,
+     "ir_text": null,
+     "pos": {
+      "col": 5,
+      "line": 22
+     },
+     "text": "// dangling inside extensions"
+    }
+   ],
+   "ext_entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 20,
+        "inline": false,
+        "ir_text": "// extended entry",
+        "pos": {
+         "col": 5,
+         "line": 20
+        },
+        "text": "/// extended entry"
+       }
+      ]
+     },
+     "name": "TURBO",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 5,
+      "line": 21
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 13,
+       "line": 21
+      },
+      "text": "9",
+      "value": "9"
+     }
+    }
+   ],
+   "ext_pos": {
+    "col": 3,
+    "line": 19
+   },
+   "name": "Mode",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 14
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": false,
+      "end_line": 28,
+      "inline": true,
+      "ir_text": null,
+      "pos": {
+       "col": 13,
+       "line": 28
+      },
+      "text": "/* between */"
+     }
+    ],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 27,
+      "inline": false,
+      "ir_text": "// A struct",
+      "pos": {
+       "col": 1,
+       "line": 27
+      },
+      "text": "/// A struct"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "a",
+     "name_pos": {
+      "col": 6,
+      "line": 29
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 29
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "u8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 29
+      },
+      "size": null,
+      "spelled": "u8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": false,
+        "end_line": 29,
+        "inline": true,
+        "ir_text": null,
+        "pos": {
+         "col": 15,
+         "line": 29
+        },
+        "text": "// two on one line"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "b",
+     "name_pos": {
+      "col": 12,
+      "line": 29
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 9,
+      "line": 29
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "u8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 9,
+       "line": 29
+      },
+      "size": null,
+      "spelled": "u8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": false,
+        "end_line": 31,
+        "inline": false,
+        "ir_text": null,
+        "pos": {
+         "col": 3,
+         "line": 31
+        },
+        "text": "// before field after blank"
+       }
+      ]
+     },
+     "default": null,
+     "name": "p",
+     "name_pos": {
+      "col": 16,
+      "line": 32
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 32
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "common.Point",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 32
+      },
+      "size": null,
+      "spelled": "common.Point"
+     }
+    }
+   ],
+   "name": "Pair",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 28
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 20,
+      "line": 35
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": false,
+      "end_line": 35,
+      "inline": true,
+      "ir_text": null,
+      "pos": {
+       "col": 30,
+       "line": 35
+      },
+      "text": "/* before brace */"
+     }
+    ],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 17,
+     "line": 35
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 36,
+        "inline": false,
+        "ir_text": "// The mode",
+        "pos": {
+         "col": 3,
+         "line": 36
+        },
+        "text": "/// The mode"
+       }
+      ]
+     },
+     "default": {
+      "name": "RUN",
+      "node": "NameRef",
+      "pos": {
+       "col": 15,
+       "line": 37
+      }
+     },
+     "name": "mode",
+     "name_pos": {
+      "col": 8,
+      "line": 37
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 37
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Mode",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 37
+      },
+      "size": null,
+      "spelled": "Mode"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": false,
+        "end_line": 38,
+        "inline": true,
+        "ir_text": null,
+        "pos": {
+         "col": 24,
+         "line": 38
+        },
+        "text": "/* trailing block */"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "data",
+     "name_pos": {
+      "col": 18,
+      "line": 38
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 38
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "u8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 7,
+        "line": 38
+       },
+       "size": null,
+       "spelled": "u8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 38
+      },
+      "size": {
+       "name": "LIMIT",
+       "node": "NameRef",
+       "pos": {
+        "col": 11,
+        "line": 38
+       }
+      },
+      "spelled": "vec"
+     }
+    },
+    {
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "fields": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": [
+         {
+          "doc": true,
+          "end_line": 41,
+          "inline": false,
+          "ir_text": "// added later",
+          "pos": {
+           "col": 5,
+           "line": 41
+          },
+          "text": "/// added later"
+         }
+        ]
+       },
+       "default": null,
+       "name": "extra",
+       "name_pos": {
+        "col": 9,
+        "line": 42
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 42
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "u32",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 42
+        },
+        "size": null,
+        "spelled": "u32"
+       }
+      }
+     ],
+     "node": "ExtensionsBlock",
+     "pos": {
+      "col": 3,
+      "line": 40
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 15,
+        "line": 45
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 31,
+         "line": 45
+        }
+       }
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [
+      {
+       "doc": false,
+       "end_line": 51,
+       "inline": false,
+       "ir_text": null,
+       "pos": {
+        "col": 5,
+        "line": 51
+       },
+       "text": "// last in oneof"
+      }
+     ],
+     "ext_blank_before": false,
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": {
+      "col": 5,
+      "line": 48
+     },
+     "ext_variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "point",
+       "name_pos": {
+        "col": 20,
+        "line": 49
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 7,
+        "line": 49
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "common.Point",
+        "node": "TypeRef",
+        "pos": {
+         "col": 7,
+         "line": 49
+        },
+        "size": null,
+        "spelled": "common.Point"
+       }
+      }
+     ],
+     "name": "body",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 45
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": [
+         {
+          "doc": false,
+          "end_line": 46,
+          "inline": false,
+          "ir_text": null,
+          "pos": {
+           "col": 5,
+           "line": 46
+          },
+          "text": "// variant comment"
+         }
+        ]
+       },
+       "default": null,
+       "name": "pair",
+       "name_pos": {
+        "col": 10,
+        "line": 47
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 47
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "Pair",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 47
+        },
+        "size": null,
+        "spelled": "Pair"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "Packet",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 35
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": false,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": null,
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "// File header comment (private)"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// File documentation",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// File documentation"
+  },
+  {
+   "doc": true,
+   "end_line": 4,
+   "inline": false,
+   "ir_text": "/* Block documentation\n *  over several lines */",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "text": "/** Block documentation\n *  over several lines */"
+  }
+ ],
+ "imports": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [
+     {
+      "doc": false,
+      "end_line": 7,
+      "inline": true,
+      "ir_text": null,
+      "pos": {
+       "col": 21,
+       "line": 7
+      },
+      "text": "// why we import"
+     }
+    ],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "common.sf",
+   "pos": {
+    "col": 1,
+    "line": 7
+   }
+  }
+ ],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [
+    {
+     "doc": false,
+     "end_line": 5,
+     "inline": true,
+     "ir_text": null,
+     "pos": {
+      "col": 22,
+      "line": 5
+     },
+     "text": "// trailing package comment"
+    }
+   ],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 19,
+    "line": 5
+   },
+   "text": "7",
+   "value": "7"
+  },
+  "name": "comments",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 5
+  }
+ },
+ "path": null
+}

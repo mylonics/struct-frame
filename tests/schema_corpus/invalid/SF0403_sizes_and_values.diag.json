@@ -1,0 +1,112 @@
+[
+ {
+  "code": "SF0403",
+  "col": 19,
+  "hint": null,
+  "length": 1,
+  "line": 3,
+  "message": "constant BIG = 300 does not fit uint8 (0..255)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 18,
+  "hint": null,
+  "length": 1,
+  "line": 4,
+  "message": "constant NEG = -129 does not fit int8 (-128..127)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 20,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "constant HUGE = 1e+39 does not fit float",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 24,
+  "hint": null,
+  "length": 1,
+  "line": 6,
+  "message": "constant HUGE_NEG = -3.5e+38 does not fit float",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 7,
+  "hint": null,
+  "length": 3,
+  "line": 9,
+  "message": "value of A 256 is out of range (0..255)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 7,
+  "hint": null,
+  "length": 2,
+  "line": 10,
+  "message": "value of B -1 is out of range (0..255)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 12,
+  "hint": null,
+  "length": 5,
+  "line": 13,
+  "message": "id of message M 70000 is out of range (0..65535)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 16,
+  "hint": null,
+  "length": 1,
+  "line": 14,
+  "message": "array length 0 is out of range (1..65535)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 17,
+  "hint": null,
+  "length": 5,
+  "line": 15,
+  "message": "vector capacity 65536 is out of range (1..65535)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 16,
+  "hint": null,
+  "length": 1,
+  "line": 16,
+  "message": "fixed_string size 0 is out of range (1..65535)",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 23,
+  "hint": null,
+  "length": 1,
+  "line": 20,
+  "message": "'max_size' 0 is out of range (1..65535)",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

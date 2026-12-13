@@ -1,0 +1,7516 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 11,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 11
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 12,
+      "inline": false,
+      "ir_text": "// Enums",
+      "pos": {
+       "col": 1,
+       "line": 12
+      },
+      "text": "/// Enums"
+     },
+     {
+      "doc": true,
+      "end_line": 13,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 13
+      },
+      "text": "/// ============================================================================"
+     }
+    ]
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "LOW",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 9,
+       "line": 15
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "MEDIUM",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 16
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "HIGH",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 17
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 10,
+       "line": 17
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "CRITICAL",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 18
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 18
+      },
+      "text": "3",
+      "value": "3"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "Priority",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 14
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "INACTIVE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 22
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 22
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ACTIVE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 23
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 12,
+       "line": 23
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 24
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 11,
+       "line": 24
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "MAINTENANCE",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 25
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 17,
+       "line": 25
+      },
+      "text": "3",
+      "value": "3"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "Status",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 21
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "SEV_MSG",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 29
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 13,
+       "line": 29
+      },
+      "text": "0",
+      "value": "0"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "SEV_ERROR",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 30
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 15,
+       "line": 30
+      },
+      "text": "1",
+      "value": "1"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "SEV_WARN",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 31
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 31
+      },
+      "text": "2",
+      "value": "2"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "SEV_INFO",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 32
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 14,
+       "line": 32
+      },
+      "text": "3",
+      "value": "3"
+     }
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "SEV_DEBUG",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 33
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 15,
+       "line": 33
+      },
+      "text": "4",
+      "value": "4"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "MsgSeverity",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 28
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 36,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 36
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 37,
+      "inline": false,
+      "ir_text": "// Basic Types Test Message (msgid: 201)",
+      "pos": {
+       "col": 1,
+       "line": 37
+      },
+      "text": "/// Basic Types Test Message (msgid: 201)"
+     },
+     {
+      "doc": true,
+      "end_line": 38,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 38
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 39,
+      "inline": false,
+      "ir_text": "// Test all basic data types",
+      "pos": {
+       "col": 1,
+       "line": 39
+      },
+      "text": "/// Test all basic data types"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 28,
+     "line": 40
+    },
+    "text": "201",
+    "value": "201"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 41,
+        "inline": false,
+        "ir_text": "// Integer types",
+        "pos": {
+         "col": 3,
+         "line": 41
+        },
+        "text": "/// Integer types"
+       }
+      ]
+     },
+     "default": null,
+     "name": "small_int",
+     "name_pos": {
+      "col": 8,
+      "line": 42
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 42
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 42
+      },
+      "size": null,
+      "spelled": "int8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "medium_int",
+     "name_pos": {
+      "col": 9,
+      "line": 43
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 43
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 43
+      },
+      "size": null,
+      "spelled": "int16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "regular_int",
+     "name_pos": {
+      "col": 9,
+      "line": 44
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 44
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 44
+      },
+      "size": null,
+      "spelled": "int32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "large_int",
+     "name_pos": {
+      "col": 9,
+      "line": 45
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 45
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 45
+      },
+      "size": null,
+      "spelled": "int64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 47,
+        "inline": false,
+        "ir_text": "// Unsigned integer types",
+        "pos": {
+         "col": 3,
+         "line": 47
+        },
+        "text": "/// Unsigned integer types"
+       }
+      ]
+     },
+     "default": null,
+     "name": "small_uint",
+     "name_pos": {
+      "col": 9,
+      "line": 48
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 48
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 48
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "medium_uint",
+     "name_pos": {
+      "col": 10,
+      "line": 49
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 49
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 49
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "regular_uint",
+     "name_pos": {
+      "col": 10,
+      "line": 50
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 50
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 50
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "large_uint",
+     "name_pos": {
+      "col": 10,
+      "line": 51
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 51
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 51
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 53,
+        "inline": false,
+        "ir_text": "// Floating point types",
+        "pos": {
+         "col": 3,
+         "line": 53
+        },
+        "text": "/// Floating point types"
+       }
+      ]
+     },
+     "default": null,
+     "name": "single_precision",
+     "name_pos": {
+      "col": 9,
+      "line": 54
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 54
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 54
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "double_precision",
+     "name_pos": {
+      "col": 10,
+      "line": 55
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 55
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 55
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 57,
+        "inline": false,
+        "ir_text": "// Boolean type",
+        "pos": {
+         "col": 3,
+         "line": 57
+        },
+        "text": "/// Boolean type"
+       }
+      ]
+     },
+     "default": null,
+     "name": "flag",
+     "name_pos": {
+      "col": 8,
+      "line": 58
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 58
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 58
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 60,
+        "inline": false,
+        "ir_text": "// Fixed string",
+        "pos": {
+         "col": 3,
+         "line": 60
+        },
+        "text": "/// Fixed string"
+       }
+      ]
+     },
+     "default": null,
+     "name": "device_id",
+     "name_pos": {
+      "col": 20,
+      "line": 61
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 61
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 61
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 61
+       },
+       "text": "32",
+       "value": "32"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 63,
+        "inline": false,
+        "ir_text": "// Variable string",
+        "pos": {
+         "col": 3,
+         "line": 63
+        },
+        "text": "/// Variable string"
+       }
+      ]
+     },
+     "default": null,
+     "name": "description",
+     "name_pos": {
+      "col": 15,
+      "line": 64
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 64
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 64
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 64
+       },
+       "text": "128",
+       "value": "128"
+      },
+      "spelled": "string"
+     }
+    }
+   ],
+   "name": "BasicTypesMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 40
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 67,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 67
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 68,
+      "inline": false,
+      "ir_text": "// Comprehensive Arrays Test (msgid: 203)",
+      "pos": {
+       "col": 1,
+       "line": 68
+      },
+      "text": "/// Comprehensive Arrays Test (msgid: 203)"
+     },
+     {
+      "doc": true,
+      "end_line": 69,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 69
+      },
+      "text": "/// ============================================================================"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 9,
+      "line": 71
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 71
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 71
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 9,
+      "line": 72
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 72
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 72
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 10,
+      "line": 73
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 73
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Status",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 73
+      },
+      "size": null,
+      "spelled": "Status"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "name",
+     "name_pos": {
+      "col": 20,
+      "line": 74
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 74
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 74
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 74
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "fixed_string"
+     }
+    }
+   ],
+   "name": "Sensor",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 70
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 36,
+     "line": 77
+    },
+    "text": "203",
+    "value": "203"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 78,
+        "inline": false,
+        "ir_text": "// Fixed arrays of primitives",
+        "pos": {
+         "col": 3,
+         "line": 78
+        },
+        "text": "/// Fixed arrays of primitives"
+       }
+      ]
+     },
+     "default": null,
+     "name": "fixed_ints",
+     "name_pos": {
+      "col": 19,
+      "line": 79
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 79
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "int32",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 79
+       },
+       "size": null,
+       "spelled": "int32"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 79
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 79
+       },
+       "text": "3",
+       "value": "3"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "fixed_floats",
+     "name_pos": {
+      "col": 19,
+      "line": 80
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 80
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "float",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 80
+       },
+       "size": null,
+       "spelled": "float"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 80
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 80
+       },
+       "text": "2",
+       "value": "2"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "fixed_bools",
+     "name_pos": {
+      "col": 18,
+      "line": 81
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 81
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "bool",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 81
+       },
+       "size": null,
+       "spelled": "bool"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 81
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 15,
+        "line": 81
+       },
+       "text": "4",
+       "value": "4"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 83,
+        "inline": false,
+        "ir_text": "// Bounded arrays of primitives",
+        "pos": {
+         "col": 3,
+         "line": 83
+        },
+        "text": "/// Bounded arrays of primitives"
+       }
+      ]
+     },
+     "default": null,
+     "name": "bounded_uints",
+     "name_pos": {
+      "col": 21,
+      "line": 84
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 84
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint16",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 84
+       },
+       "size": null,
+       "spelled": "uint16"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 84
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 18,
+        "line": 84
+       },
+       "text": "3",
+       "value": "3"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "bounded_doubles",
+     "name_pos": {
+      "col": 21,
+      "line": 85
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 85
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "double",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 85
+       },
+       "size": null,
+       "spelled": "double"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 85
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 18,
+        "line": 85
+       },
+       "text": "2",
+       "value": "2"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 87,
+        "inline": false,
+        "ir_text": "// Fixed string arrays (smaller strings and fewer of them)",
+        "pos": {
+         "col": 3,
+         "line": 87
+        },
+        "text": "/// Fixed string arrays (smaller strings and fewer of them)"
+       }
+      ]
+     },
+     "default": null,
+     "name": "fixed_strings",
+     "name_pos": {
+      "col": 29,
+      "line": 88
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 88
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": "fixed_string",
+       "element": null,
+       "name": "fixed_string",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 88
+       },
+       "size": {
+        "node": "IntLit",
+        "pos": {
+         "col": 22,
+         "line": 88
+        },
+        "text": "8",
+        "value": "8"
+       },
+       "spelled": "fixed_string"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 88
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 26,
+        "line": 88
+       },
+       "text": "2",
+       "value": "2"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 90,
+        "inline": false,
+        "ir_text": "// Bounded string arrays (smaller)",
+        "pos": {
+         "col": 3,
+         "line": 90
+        },
+        "text": "/// Bounded string arrays (smaller)"
+       }
+      ]
+     },
+     "default": null,
+     "name": "bounded_strings",
+     "name_pos": {
+      "col": 31,
+      "line": 91
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 91
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": "fixed_string",
+       "element": null,
+       "name": "fixed_string",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 91
+       },
+       "size": {
+        "node": "IntLit",
+        "pos": {
+         "col": 23,
+         "line": 91
+        },
+        "text": "12",
+        "value": "12"
+       },
+       "spelled": "fixed_string"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 91
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 28,
+        "line": 91
+       },
+       "text": "2",
+       "value": "2"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 93,
+        "inline": false,
+        "ir_text": "// Enum arrays",
+        "pos": {
+         "col": 3,
+         "line": 93
+        },
+        "text": "/// Enum arrays"
+       }
+      ]
+     },
+     "default": null,
+     "name": "fixed_statuses",
+     "name_pos": {
+      "col": 20,
+      "line": 94
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 94
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "Status",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 94
+       },
+       "size": null,
+       "spelled": "Status"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 94
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 94
+       },
+       "text": "2",
+       "value": "2"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "bounded_statuses",
+     "name_pos": {
+      "col": 21,
+      "line": 95
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 95
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "Status",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 95
+       },
+       "size": null,
+       "spelled": "Status"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 95
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 18,
+        "line": 95
+       },
+       "text": "2",
+       "value": "2"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 97,
+        "inline": false,
+        "ir_text": "// Nested message arrays (reduced)",
+        "pos": {
+         "col": 3,
+         "line": 97
+        },
+        "text": "/// Nested message arrays (reduced)"
+       }
+      ]
+     },
+     "default": null,
+     "name": "fixed_sensors",
+     "name_pos": {
+      "col": 20,
+      "line": 98
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 98
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "Sensor",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 98
+       },
+       "size": null,
+       "spelled": "Sensor"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 98
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 98
+       },
+       "text": "1",
+       "value": "1"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "bounded_sensors",
+     "name_pos": {
+      "col": 21,
+      "line": 99
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 99
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "Sensor",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 99
+       },
+       "size": null,
+       "spelled": "Sensor"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 99
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 18,
+        "line": 99
+       },
+       "text": "1",
+       "value": "1"
+      },
+      "spelled": "vector"
+     }
+    }
+   ],
+   "name": "ComprehensiveArrayMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 77
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 102,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 102
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 103,
+      "inline": false,
+      "ir_text": "// Serialization Test Message (msgid: 204)",
+      "pos": {
+       "col": 1,
+       "line": 103
+      },
+      "text": "/// Serialization Test Message (msgid: 204)"
+     },
+     {
+      "doc": true,
+      "end_line": 104,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 104
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 105,
+      "inline": false,
+      "ir_text": "// A simple message for cross-language serialization testing",
+      "pos": {
+       "col": 1,
+       "line": 105
+      },
+      "text": "/// A simple message for cross-language serialization testing"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 35,
+     "line": 106
+    },
+    "text": "204",
+    "value": "204"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "magic_number",
+     "name_pos": {
+      "col": 10,
+      "line": 107
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 107
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 107
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_string",
+     "name_pos": {
+      "col": 14,
+      "line": 108
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 108
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 108
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 108
+       },
+       "text": "64",
+       "value": "64"
+      },
+      "spelled": "string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_float",
+     "name_pos": {
+      "col": 9,
+      "line": 109
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 109
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 109
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_bool",
+     "name_pos": {
+      "col": 8,
+      "line": 110
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 110
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 110
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "test_array",
+     "name_pos": {
+      "col": 20,
+      "line": 111
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 111
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "int32",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 111
+       },
+       "size": null,
+       "spelled": "int32"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 111
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 111
+       },
+       "text": "5",
+       "value": "5"
+      },
+      "spelled": "vector"
+     }
+    }
+   ],
+   "name": "SerializationTestMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 106
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 114,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 114
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 115,
+      "inline": false,
+      "ir_text": "// Union Message Test (msgid: 205)",
+      "pos": {
+       "col": 1,
+       "line": 115
+      },
+      "text": "/// Union Message Test (msgid: 205)"
+     },
+     {
+      "doc": true,
+      "end_line": 116,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 116
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 117,
+      "inline": false,
+      "ir_text": "// A message demonstrating union-like behavior using oneof",
+      "pos": {
+       "col": 1,
+       "line": 117
+      },
+      "text": "/// A message demonstrating union-like behavior using oneof"
+     },
+     {
+      "doc": true,
+      "end_line": 118,
+      "inline": false,
+      "ir_text": "// Since ComprehensiveArrayMessage and SerializationTestMessage both have",
+      "pos": {
+       "col": 1,
+       "line": 118
+      },
+      "text": "/// Since ComprehensiveArrayMessage and SerializationTestMessage both have"
+     },
+     {
+      "doc": true,
+      "end_line": 119,
+      "inline": false,
+      "ir_text": "// message IDs, the generator will automatically add a discriminator field",
+      "pos": {
+       "col": 1,
+       "line": 119
+      },
+      "text": "/// message IDs, the generator will automatically add a discriminator field"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 27,
+     "line": 120
+    },
+    "text": "205",
+    "value": "205"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 121,
+        "inline": false,
+        "ir_text": "// oneof payload (auto-discriminator will be added for message ID)",
+        "pos": {
+         "col": 3,
+         "line": 121
+        },
+        "text": "/// oneof payload (auto-discriminator will be added for message ID)"
+       }
+      ]
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "payload",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 122
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "array_payload",
+       "name_pos": {
+        "col": 31,
+        "line": 123
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 123
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "ComprehensiveArrayMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 123
+        },
+        "size": null,
+        "spelled": "ComprehensiveArrayMessage"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "test_payload",
+       "name_pos": {
+        "col": 30,
+        "line": 124
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 124
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SerializationTestMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 124
+        },
+        "size": null,
+        "spelled": "SerializationTestMessage"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "UnionTestMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 120
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 128,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 128
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 129,
+      "inline": false,
+      "ir_text": "// Field-Order Discriminator Test (msgid: 212)",
+      "pos": {
+       "col": 1,
+       "line": 129
+      },
+      "text": "/// Field-Order Discriminator Test (msgid: 212)"
+     },
+     {
+      "doc": true,
+      "end_line": 130,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 130
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 131,
+      "inline": false,
+      "ir_text": "// A message without a msgid (used in field_order discriminator oneof)",
+      "pos": {
+       "col": 1,
+       "line": 131
+      },
+      "text": "/// A message without a msgid (used in field_order discriminator oneof)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "type_code",
+     "name_pos": {
+      "col": 9,
+      "line": 133
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 133
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 133
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 10,
+      "line": 134
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 134
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 134
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "SimplePayload",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 132
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 137,
+      "inline": false,
+      "ir_text": "// A message using field_order discriminator (SimplePayload has no msgid,",
+      "pos": {
+       "col": 1,
+       "line": 137
+      },
+      "text": "/// A message using field_order discriminator (SimplePayload has no msgid,"
+     },
+     {
+      "doc": true,
+      "end_line": 138,
+      "inline": false,
+      "ir_text": "// so the auto-discriminator falls back to field_order, generating an enum)",
+      "pos": {
+       "col": 1,
+       "line": 138
+      },
+      "text": "/// so the auto-discriminator falls back to field_order, generating an enum)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 37,
+     "line": 139
+    },
+    "text": "212",
+    "value": "212"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 140,
+        "inline": false,
+        "ir_text": "// oneof data (auto-discriminator will use field_order since SimplePayload has no msgid)",
+        "pos": {
+         "col": 3,
+         "line": 140
+        },
+        "text": "/// oneof data (auto-discriminator will use field_order since SimplePayload has no msgid)"
+       }
+      ]
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "data",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 141
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "basic_payload",
+       "name_pos": {
+        "col": 23,
+        "line": 142
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 142
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "BasicTypesMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 142
+        },
+        "size": null,
+        "spelled": "BasicTypesMessage"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "simple_payload",
+       "name_pos": {
+        "col": 19,
+        "line": 143
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 143
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SimplePayload",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 143
+        },
+        "size": null,
+        "spelled": "SimplePayload"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "UnionTestMessageFieldOrder",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 139
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 35,
+      "line": 152
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 147,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 147
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 148,
+      "inline": false,
+      "ir_text": "// Variable Length Message Tests (msgid: 206-208)",
+      "pos": {
+       "col": 1,
+       "line": 148
+      },
+      "text": "/// Variable Length Message Tests (msgid: 206-208)"
+     },
+     {
+      "doc": true,
+      "end_line": 149,
+      "inline": false,
+      "ir_text": "// These messages use option variable = true for variable-length encoding",
+      "pos": {
+       "col": 1,
+       "line": 149
+      },
+      "text": "/// These messages use option variable = true for variable-length encoding"
+     },
+     {
+      "doc": true,
+      "end_line": 150,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 150
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 151,
+      "inline": false,
+      "ir_text": "// Variable message with single bounded array (msgid: 206)",
+      "pos": {
+       "col": 1,
+       "line": 151
+      },
+      "text": "/// Variable message with single bounded array (msgid: 206)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 30,
+     "line": 152
+    },
+    "text": "206",
+    "value": "206"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "message_id",
+     "name_pos": {
+      "col": 10,
+      "line": 153
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 153
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 153
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 154,
+        "inline": true,
+        "ir_text": "// Up to 200 bytes, only sends used",
+        "pos": {
+         "col": 32,
+         "line": 154
+        },
+        "text": "/// Up to 200 bytes, only sends used"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "payload",
+     "name_pos": {
+      "col": 22,
+      "line": 154
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 154
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 154
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 154
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 154
+       },
+       "text": "200",
+       "value": "200"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "checksum",
+     "name_pos": {
+      "col": 10,
+      "line": 155
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 155
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 155
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "VariableSingleArray",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 152
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 38,
+      "line": 159
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 158,
+      "inline": false,
+      "ir_text": "// Variable message with multiple bounded arrays (msgid: 207)",
+      "pos": {
+       "col": 1,
+       "line": 158
+      },
+      "text": "/// Variable message with multiple bounded arrays (msgid: 207)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 33,
+     "line": 159
+    },
+    "text": "207",
+    "value": "207"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "type",
+     "name_pos": {
+      "col": 9,
+      "line": 160
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 160
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 160
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 161,
+        "inline": true,
+        "ir_text": "// Up to 200 bytes of int32 data",
+        "pos": {
+         "col": 32,
+         "line": 161
+        },
+        "text": "/// Up to 200 bytes of int32 data"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "readings",
+     "name_pos": {
+      "col": 21,
+      "line": 161
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 161
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "int32",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 161
+       },
+       "size": null,
+       "spelled": "int32"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 161
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 161
+       },
+       "text": "50",
+       "value": "50"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 162,
+        "inline": true,
+        "ir_text": "// Up to 100 bytes of float data",
+        "pos": {
+         "col": 30,
+         "line": 162
+        },
+        "text": "/// Up to 100 bytes of float data"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "values",
+     "name_pos": {
+      "col": 21,
+      "line": 162
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 162
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "float",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 162
+       },
+       "size": null,
+       "spelled": "float"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 162
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 162
+       },
+       "text": "25",
+       "value": "25"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 163,
+        "inline": true,
+        "ir_text": "// Up to 64 chars variable string",
+        "pos": {
+         "col": 22,
+         "line": 163
+        },
+        "text": "/// Up to 64 chars variable string"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "label",
+     "name_pos": {
+      "col": 14,
+      "line": 163
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 163
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 163
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 163
+       },
+       "text": "64",
+       "value": "64"
+      },
+      "spelled": "string"
+     }
+    }
+   ],
+   "name": "VariableMultipleArrays",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 159
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 35,
+      "line": 167
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 166,
+      "inline": false,
+      "ir_text": "// Variable message with mixed fixed and variable fields (msgid: 208)",
+      "pos": {
+       "col": 1,
+       "line": 166
+      },
+      "text": "/// Variable message with mixed fixed and variable fields (msgid: 208)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 30,
+     "line": 167
+    },
+    "text": "208",
+    "value": "208"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 168,
+        "inline": true,
+        "ir_text": "// Fixed field",
+        "pos": {
+         "col": 21,
+         "line": 168
+        },
+        "text": "/// Fixed field"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "fixed_id",
+     "name_pos": {
+      "col": 10,
+      "line": 168
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 168
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 168
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 169,
+        "inline": true,
+        "ir_text": "// Fixed field",
+        "pos": {
+         "col": 23,
+         "line": 169
+        },
+        "text": "/// Fixed field"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "fixed_value",
+     "name_pos": {
+      "col": 9,
+      "line": 169
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 169
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 169
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 170,
+        "inline": true,
+        "ir_text": "// Fixed string",
+        "pos": {
+         "col": 33,
+         "line": 170
+        },
+        "text": "/// Fixed string"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "fixed_name",
+     "name_pos": {
+      "col": 20,
+      "line": 170
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 170
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 170
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 170
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 171,
+        "inline": true,
+        "ir_text": "// Variable array",
+        "pos": {
+         "col": 39,
+         "line": 171
+        },
+        "text": "/// Variable array"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "variable_data",
+     "name_pos": {
+      "col": 23,
+      "line": 171
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 171
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint16",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 171
+       },
+       "size": null,
+       "spelled": "uint16"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 171
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 18,
+        "line": 171
+       },
+       "text": "100",
+       "value": "100"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 172,
+        "inline": true,
+        "ir_text": "// Variable string",
+        "pos": {
+         "col": 31,
+         "line": 172
+        },
+        "text": "/// Variable string"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "variable_desc",
+     "name_pos": {
+      "col": 15,
+      "line": 172
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 172
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 172
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 172
+       },
+       "text": "128",
+       "value": "128"
+      },
+      "spelled": "string"
+     }
+    }
+   ],
+   "name": "VariableMixedFields",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 167
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 175,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 175
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 176,
+      "inline": false,
+      "ir_text": "// Truncation Test Messages (msgid: 209-210)",
+      "pos": {
+       "col": 1,
+       "line": 176
+      },
+      "text": "/// Truncation Test Messages (msgid: 209-210)"
+     },
+     {
+      "doc": true,
+      "end_line": 177,
+      "inline": false,
+      "ir_text": "// These messages are identical except one has variable=true to test truncation",
+      "pos": {
+       "col": 1,
+       "line": 177
+      },
+      "text": "/// These messages are identical except one has variable=true to test truncation"
+     },
+     {
+      "doc": true,
+      "end_line": 178,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 178
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 179,
+      "inline": false,
+      "ir_text": "// Non-variable message with large array (msgid: 209)",
+      "pos": {
+       "col": 1,
+       "line": 179
+      },
+      "text": "/// Non-variable message with large array (msgid: 209)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 36,
+     "line": 180
+    },
+    "text": "209",
+    "value": "209"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sequence_id",
+     "name_pos": {
+      "col": 10,
+      "line": 181
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 181
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 181
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 182,
+        "inline": true,
+        "ir_text": "// Up to 200 bytes",
+        "pos": {
+         "col": 35,
+         "line": 182
+        },
+        "text": "/// Up to 200 bytes"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "data_array",
+     "name_pos": {
+      "col": 22,
+      "line": 182
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 182
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 182
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 182
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 182
+       },
+       "text": "200",
+       "value": "200"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "footer",
+     "name_pos": {
+      "col": 10,
+      "line": 183
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 183
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 183
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "TruncationTestNonVariable",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 180
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 38,
+      "line": 187
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 186,
+      "inline": false,
+      "ir_text": "// Variable message with large array (msgid: 210)",
+      "pos": {
+       "col": 1,
+       "line": 186
+      },
+      "text": "/// Variable message with large array (msgid: 210)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 33,
+     "line": 187
+    },
+    "text": "210",
+    "value": "210"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sequence_id",
+     "name_pos": {
+      "col": 10,
+      "line": 188
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 188
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 188
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 189,
+        "inline": true,
+        "ir_text": "// Up to 200 bytes",
+        "pos": {
+         "col": 35,
+         "line": 189
+        },
+        "text": "/// Up to 200 bytes"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "data_array",
+     "name_pos": {
+      "col": 22,
+      "line": 189
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 189
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 189
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 189
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 189
+       },
+       "text": "200",
+       "value": "200"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "footer",
+     "name_pos": {
+      "col": 10,
+      "line": 190
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 190
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 190
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "TruncationTestVariable",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 187
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 23,
+      "line": 197
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 193,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 193
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 194,
+      "inline": false,
+      "ir_text": "// Variable Message Test (msgid: 211)",
+      "pos": {
+       "col": 1,
+       "line": 194
+      },
+      "text": "/// Variable Message Test (msgid: 211)"
+     },
+     {
+      "doc": true,
+      "end_line": 195,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 195
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 196,
+      "inline": false,
+      "ir_text": "// Variable message with two variable string fields",
+      "pos": {
+       "col": 1,
+       "line": 196
+      },
+      "text": "/// Variable message with two variable string fields"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 18,
+     "line": 197
+    },
+    "text": "211",
+    "value": "211"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "severity",
+     "name_pos": {
+      "col": 15,
+      "line": 198
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 198
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "MsgSeverity",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 198
+      },
+      "size": null,
+      "spelled": "MsgSeverity"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "module",
+     "name_pos": {
+      "col": 14,
+      "line": 199
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 199
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 199
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 199
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "msg",
+     "name_pos": {
+      "col": 15,
+      "line": 200
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 200
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 200
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 200
+       },
+       "text": "255",
+       "value": "255"
+      },
+      "spelled": "string"
+     }
+    }
+   ],
+   "name": "Message",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 197
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 203,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 203
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 204,
+      "inline": false,
+      "ir_text": "// Nested Variable Message Tests (msgid: 220)",
+      "pos": {
+       "col": 1,
+       "line": 204
+      },
+      "text": "/// Nested Variable Message Tests (msgid: 220)"
+     },
+     {
+      "doc": true,
+      "end_line": 205,
+      "inline": false,
+      "ir_text": "// These messages exercise the nested-struct + variable-length code path:",
+      "pos": {
+       "col": 1,
+       "line": 205
+      },
+      "text": "/// These messages exercise the nested-struct + variable-length code path:"
+     },
+     {
+      "doc": true,
+      "end_line": 206,
+      "inline": false,
+      "ir_text": "//   a nested struct containing variable-length fields (string and array),",
+      "pos": {
+       "col": 1,
+       "line": 206
+      },
+      "text": "///   a nested struct containing variable-length fields (string and array),"
+     },
+     {
+      "doc": true,
+      "end_line": 207,
+      "inline": false,
+      "ir_text": "//   embedded in a parent message that is also marked option variable = true.",
+      "pos": {
+       "col": 1,
+       "line": 207
+      },
+      "text": "///   embedded in a parent message that is also marked option variable = true."
+     },
+     {
+      "doc": true,
+      "end_line": 208,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 208
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 209,
+      "inline": false,
+      "ir_text": "// Nested struct with variable-length fields (no msgid — used only as a sub-message)",
+      "pos": {
+       "col": 1,
+       "line": 209
+      },
+      "text": "/// Nested struct with variable-length fields (no msgid — used only as a sub-message)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 9,
+      "line": 211
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 211
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 211
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 212,
+        "inline": true,
+        "ir_text": "// variable string inside nested struct",
+        "pos": {
+         "col": 22,
+         "line": 212
+        },
+        "text": "/// variable string inside nested struct"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "label",
+     "name_pos": {
+      "col": 14,
+      "line": 212
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 212
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 212
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 212
+       },
+       "text": "32",
+       "value": "32"
+      },
+      "spelled": "string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 213,
+        "inline": true,
+        "ir_text": "// variable array inside nested struct",
+        "pos": {
+         "col": 32,
+         "line": 213
+        },
+        "text": "/// variable array inside nested struct"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "samples",
+     "name_pos": {
+      "col": 22,
+      "line": 213
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 213
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint16",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 213
+       },
+       "size": null,
+       "spelled": "uint16"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 213
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 18,
+        "line": 213
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "vector"
+     }
+    }
+   ],
+   "name": "NestedPayload",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 210
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 37,
+      "line": 218
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 216,
+      "inline": false,
+      "ir_text": "// Parent message with option variable = true containing a nested struct that has",
+      "pos": {
+       "col": 1,
+       "line": 216
+      },
+      "text": "/// Parent message with option variable = true containing a nested struct that has"
+     },
+     {
+      "doc": true,
+      "end_line": 217,
+      "inline": false,
+      "ir_text": "// variable-length fields, plus a top-level variable string.",
+      "pos": {
+       "col": 1,
+       "line": 217
+      },
+      "text": "/// variable-length fields, plus a top-level variable string."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 32,
+     "line": 218
+    },
+    "text": "220",
+    "value": "220"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sequence",
+     "name_pos": {
+      "col": 10,
+      "line": 219
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 219
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 219
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 220,
+        "inline": true,
+        "ir_text": "// nested struct with variable fields",
+        "pos": {
+         "col": 27,
+         "line": 220
+        },
+        "text": "/// nested struct with variable fields"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "payload",
+     "name_pos": {
+      "col": 17,
+      "line": 220
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 220
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "NestedPayload",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 220
+      },
+      "size": null,
+      "spelled": "NestedPayload"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "description",
+     "name_pos": {
+      "col": 14,
+      "line": 221
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 221
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 221
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 221
+       },
+       "text": "64",
+       "value": "64"
+      },
+      "spelled": "string"
+     }
+    }
+   ],
+   "name": "NestedVariableMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 218
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 224,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 224
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 225,
+      "inline": false,
+      "ir_text": "// Nested Enum Test Message (msgid: 213)",
+      "pos": {
+       "col": 1,
+       "line": 225
+      },
+      "text": "/// Nested Enum Test Message (msgid: 213)"
+     },
+     {
+      "doc": true,
+      "end_line": 226,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 226
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 227,
+      "inline": false,
+      "ir_text": "// Tests a message-scoped enum definition and a field that references it",
+      "pos": {
+       "col": 1,
+       "line": 227
+      },
+      "text": "/// Tests a message-scoped enum definition and a field that references it"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 28,
+     "line": 228
+    },
+    "text": "213",
+    "value": "213"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 229,
+        "inline": false,
+        "ir_text": "// Enum scoped to this message",
+        "pos": {
+         "col": 3,
+         "line": 229
+        },
+        "text": "/// Enum scoped to this message"
+       }
+      ]
+     },
+     "dangling": [],
+     "entries": [
+      {
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "name": "Idle",
+       "node": "EnumEntry",
+       "pos": {
+        "col": 5,
+        "line": 231
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 12,
+         "line": 231
+        },
+        "text": "0",
+        "value": "0"
+       }
+      },
+      {
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "name": "Active",
+       "node": "EnumEntry",
+       "pos": {
+        "col": 5,
+        "line": 232
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 14,
+         "line": 232
+        },
+        "text": "1",
+        "value": "1"
+       }
+      },
+      {
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "name": "Calibrating",
+       "node": "EnumEntry",
+       "pos": {
+        "col": 5,
+        "line": 233
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 19,
+         "line": 233
+        },
+        "text": "2",
+        "value": "2"
+       }
+      },
+      {
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "name": "ErrorState",
+       "node": "EnumEntry",
+       "pos": {
+        "col": 5,
+        "line": 234
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 18,
+         "line": 234
+        },
+        "text": "3",
+        "value": "3"
+       }
+      }
+     ],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_entries": null,
+     "ext_pos": null,
+     "name": "OperationMode",
+     "node": "EnumDecl",
+     "pos": {
+      "col": 3,
+      "line": 230
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 237,
+        "inline": true,
+        "ir_text": "// Field using the nested enum",
+        "pos": {
+         "col": 24,
+         "line": 237
+        },
+        "text": "/// Field using the nested enum"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "mode",
+     "name_pos": {
+      "col": 17,
+      "line": 237
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 237
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "OperationMode",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 237
+      },
+      "size": null,
+      "spelled": "OperationMode"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 9,
+      "line": 238
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 238
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 238
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "enabled",
+     "name_pos": {
+      "col": 8,
+      "line": 239
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 239
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 239
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    }
+   ],
+   "name": "NestedEnumMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 228
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 242,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 242
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 243,
+      "inline": false,
+      "ir_text": "// Collision Enum Test Message (msgid: 214)",
+      "pos": {
+       "col": 1,
+       "line": 243
+      },
+      "text": "/// Collision Enum Test Message (msgid: 214)"
+     },
+     {
+      "doc": true,
+      "end_line": 244,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 244
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 245,
+      "inline": false,
+      "ir_text": "// Tests that an enum named identically to one of the fields (Status status)",
+      "pos": {
+       "col": 1,
+       "line": 245
+      },
+      "text": "/// Tests that an enum named identically to one of the fields (Status status)"
+     },
+     {
+      "doc": true,
+      "end_line": 246,
+      "inline": false,
+      "ir_text": "// is correctly renamed to StatusEnum to avoid CS0102 in C#.",
+      "pos": {
+       "col": 1,
+       "line": 246
+      },
+      "text": "/// is correctly renamed to StatusEnum to avoid CS0102 in C#."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 31,
+     "line": 247
+    },
+    "text": "214",
+    "value": "214"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "entries": [
+      {
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "name": "UNKNOWN",
+       "node": "EnumEntry",
+       "pos": {
+        "col": 5,
+        "line": 249
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 15,
+         "line": 249
+        },
+        "text": "0",
+        "value": "0"
+       }
+      },
+      {
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "name": "RUNNING",
+       "node": "EnumEntry",
+       "pos": {
+        "col": 5,
+        "line": 250
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 15,
+         "line": 250
+        },
+        "text": "1",
+        "value": "1"
+       }
+      },
+      {
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "name": "STOPPED",
+       "node": "EnumEntry",
+       "pos": {
+        "col": 5,
+        "line": 251
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 15,
+         "line": 251
+        },
+        "text": "2",
+        "value": "2"
+       }
+      },
+      {
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "name": "FAILED",
+       "node": "EnumEntry",
+       "pos": {
+        "col": 5,
+        "line": 252
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 14,
+         "line": 252
+        },
+        "text": "3",
+        "value": "3"
+       }
+      }
+     ],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_entries": null,
+     "ext_pos": null,
+     "name": "Status",
+     "node": "EnumDecl",
+     "pos": {
+      "col": 3,
+      "line": 248
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 255,
+        "inline": true,
+        "ir_text": "// Collision: enum Status + field status -> StatusEnum",
+        "pos": {
+         "col": 19,
+         "line": 255
+        },
+        "text": "/// Collision: enum Status + field status -> StatusEnum"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 10,
+      "line": 255
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 255
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Status",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 255
+      },
+      "size": null,
+      "spelled": "Status"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 9,
+      "line": 256
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 256
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 256
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "time",
+     "name_pos": {
+      "col": 10,
+      "line": 257
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 257
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 257
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    }
+   ],
+   "name": "CollisionEnumMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 247
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 260,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 260
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 261,
+      "inline": false,
+      "ir_text": "// Flatten Option Test (msgid: 215)",
+      "pos": {
+       "col": 1,
+       "line": 261
+      },
+      "text": "/// Flatten Option Test (msgid: 215)"
+     },
+     {
+      "doc": true,
+      "end_line": 262,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 262
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 263,
+      "inline": false,
+      "ir_text": "// Sub-message for flatten option test (no msgid - used as nested struct)",
+      "pos": {
+       "col": 1,
+       "line": 263
+      },
+      "text": "/// Sub-message for flatten option test (no msgid - used as nested struct)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "a",
+     "name_pos": {
+      "col": 9,
+      "line": 265
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 265
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 265
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "b",
+     "name_pos": {
+      "col": 10,
+      "line": 266
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 266
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 266
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "FlattenInner",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 264
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 269,
+      "inline": false,
+      "ir_text": "// Tests flatten=true option: inner fields appear inlined in to_dict() output",
+      "pos": {
+       "col": 1,
+       "line": 269
+      },
+      "text": "/// Tests flatten=true option: inner fields appear inlined in to_dict() output"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 25,
+     "line": 270
+    },
+    "text": "215",
+    "value": "215"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "seq",
+     "name_pos": {
+      "col": 10,
+      "line": 271
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 271
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 271
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "flatten",
+       "node": "Attribute",
+       "pos": {
+        "col": 23,
+        "line": 272
+       },
+       "value": null
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "inner",
+     "name_pos": {
+      "col": 16,
+      "line": 272
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 272
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "FlattenInner",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 272
+      },
+      "size": null,
+      "spelled": "FlattenInner"
+     }
+    }
+   ],
+   "name": "FlattenMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 270
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 275,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 275
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 276,
+      "inline": false,
+      "ir_text": "// Discriminator None Oneof Test (msgid: 216)",
+      "pos": {
+       "col": 1,
+       "line": 276
+      },
+      "text": "/// Discriminator None Oneof Test (msgid: 216)"
+     },
+     {
+      "doc": true,
+      "end_line": 277,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 277
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 278,
+      "inline": false,
+      "ir_text": "// Tests oneof with discriminator=none: no auto-discriminator field is generated.",
+      "pos": {
+       "col": 1,
+       "line": 278
+      },
+      "text": "/// Tests oneof with discriminator=none: no auto-discriminator field is generated."
+     },
+     {
+      "doc": true,
+      "end_line": 279,
+      "inline": false,
+      "ir_text": "// Application must track which variant is active.",
+      "pos": {
+       "col": 1,
+       "line": 279
+      },
+      "text": "/// Application must track which variant is active."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 35,
+     "line": 280
+    },
+    "text": "216",
+    "value": "216"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "header",
+     "name_pos": {
+      "col": 9,
+      "line": 281
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 281
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 281
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 15,
+        "line": 282
+       },
+       "value": {
+        "name": "none",
+        "node": "NameRef",
+        "pos": {
+         "col": 31,
+         "line": 282
+        }
+       }
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "data",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 282
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "basic",
+       "name_pos": {
+        "col": 23,
+        "line": 283
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 283
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "BasicTypesMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 283
+        },
+        "size": null,
+        "spelled": "BasicTypesMessage"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "test_msg",
+       "name_pos": {
+        "col": 30,
+        "line": 284
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 284
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SerializationTestMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 284
+        },
+        "size": null,
+        "spelled": "SerializationTestMessage"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "NoneDiscriminatorMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 280
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 288,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 288
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 289,
+      "inline": false,
+      "ir_text": "// Multiple Oneof Test (msgid: 217)",
+      "pos": {
+       "col": 1,
+       "line": 289
+      },
+      "text": "/// Multiple Oneof Test (msgid: 217)"
+     },
+     {
+      "doc": true,
+      "end_line": 290,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 290
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 291,
+      "inline": false,
+      "ir_text": "// Tests a message with two separate oneof fields.",
+      "pos": {
+       "col": 1,
+       "line": 291
+      },
+      "text": "/// Tests a message with two separate oneof fields."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 28,
+     "line": 292
+    },
+    "text": "217",
+    "value": "217"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "selector",
+     "name_pos": {
+      "col": 9,
+      "line": 293
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 293
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 293
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "first_payload",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 294
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "basic",
+       "name_pos": {
+        "col": 23,
+        "line": 295
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 295
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "BasicTypesMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 295
+        },
+        "size": null,
+        "spelled": "BasicTypesMessage"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "test_msg",
+       "name_pos": {
+        "col": 30,
+        "line": 296
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 296
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SerializationTestMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 296
+        },
+        "size": null,
+        "spelled": "SerializationTestMessage"
+       }
+      }
+     ]
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 25,
+        "line": 299
+       },
+       "value": {
+        "name": "none",
+        "node": "NameRef",
+        "pos": {
+         "col": 41,
+         "line": 299
+        }
+       }
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "second_payload",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 299
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "var_single",
+       "name_pos": {
+        "col": 25,
+        "line": 300
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 300
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "VariableSingleArray",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 300
+        },
+        "size": null,
+        "spelled": "VariableSingleArray"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "msg_payload",
+       "name_pos": {
+        "col": 13,
+        "line": 301
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 301
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "Message",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 301
+        },
+        "size": null,
+        "spelled": "Message"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "MultiOneofMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 292
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 305,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 305
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 306,
+      "inline": false,
+      "ir_text": "// Variable + Oneof Tests (msgid: 221-222)",
+      "pos": {
+       "col": 1,
+       "line": 306
+      },
+      "text": "/// Variable + Oneof Tests (msgid: 221-222)"
+     },
+     {
+      "doc": true,
+      "end_line": 307,
+      "inline": false,
+      "ir_text": "// These messages combine option variable = true with a oneof to cover the",
+      "pos": {
+       "col": 1,
+       "line": 307
+      },
+      "text": "/// These messages combine option variable = true with a oneof to cover the"
+     },
+     {
+      "doc": true,
+      "end_line": 308,
+      "inline": false,
+      "ir_text": "// code-generation bug where variable serializers skipped oneof fields entirely.",
+      "pos": {
+       "col": 1,
+       "line": 308
+      },
+      "text": "/// code-generation bug where variable serializers skipped oneof fields entirely."
+     },
+     {
+      "doc": true,
+      "end_line": 309,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 309
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 310,
+      "inline": false,
+      "ir_text": "// Small fixed-size payload A (no msgid - used as oneof variant)",
+      "pos": {
+       "col": 1,
+       "line": 310
+      },
+      "text": "/// Small fixed-size payload A (no msgid - used as oneof variant)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "code",
+     "name_pos": {
+      "col": 9,
+      "line": 312
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 312
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 312
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 10,
+      "line": 313
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 313
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 313
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "VarEnvPayloadA",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 311
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 316,
+      "inline": false,
+      "ir_text": "// Small fixed-size payload B (no msgid - used as oneof variant)",
+      "pos": {
+       "col": 1,
+       "line": 316
+      },
+      "text": "/// Small fixed-size payload B (no msgid - used as oneof variant)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "flags",
+     "name_pos": {
+      "col": 10,
+      "line": 318
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 318
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 318
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "ratio",
+     "name_pos": {
+      "col": 9,
+      "line": 319
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 319
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 319
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    }
+   ],
+   "name": "VarEnvPayloadB",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 317
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 39,
+      "line": 325
+     },
+     "value": null
+    },
+    {
+     "name": "envelope",
+     "node": "Attribute",
+     "pos": {
+      "col": 49,
+      "line": 325
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 322,
+      "inline": false,
+      "ir_text": "// Variable envelope with field_order discriminator (msgid: 221)",
+      "pos": {
+       "col": 1,
+       "line": 322
+      },
+      "text": "/// Variable envelope with field_order discriminator (msgid: 221)"
+     },
+     {
+      "doc": true,
+      "end_line": 323,
+      "inline": false,
+      "ir_text": "// Combines variable = true + is_envelope = true + oneof (field_order)",
+      "pos": {
+       "col": 1,
+       "line": 323
+      },
+      "text": "/// Combines variable = true + is_envelope = true + oneof (field_order)"
+     },
+     {
+      "doc": true,
+      "end_line": 324,
+      "inline": false,
+      "ir_text": "// This is the key regression test: discriminator + union must appear on the wire.",
+      "pos": {
+       "col": 1,
+       "line": 324
+      },
+      "text": "/// This is the key regression test: discriminator + union must appear on the wire."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 34,
+     "line": 325
+    },
+    "text": "221",
+    "value": "221"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 326,
+        "inline": false,
+        "ir_text": "// Fixed header field (always present on the wire)",
+        "pos": {
+         "col": 3,
+         "line": 326
+        },
+        "text": "/// Fixed header field (always present on the wire)"
+       }
+      ]
+     },
+     "default": null,
+     "name": "priority",
+     "name_pos": {
+      "col": 9,
+      "line": 327
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 327
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 327
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 18,
+        "line": 330
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 34,
+         "line": 330
+        }
+       }
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 329,
+        "inline": false,
+        "ir_text": "// field_order oneof - discriminator must be serialized in variable format",
+        "pos": {
+         "col": 3,
+         "line": 329
+        },
+        "text": "/// field_order oneof - discriminator must be serialized in variable format"
+       }
+      ]
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "payload",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 330
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "payload_a",
+       "name_pos": {
+        "col": 20,
+        "line": 331
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 331
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "VarEnvPayloadA",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 331
+        },
+        "size": null,
+        "spelled": "VarEnvPayloadA"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "payload_b",
+       "name_pos": {
+        "col": 20,
+        "line": 332
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 332
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "VarEnvPayloadB",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 332
+        },
+        "size": null,
+        "spelled": "VarEnvPayloadB"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "VariableEnvelopeMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 325
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 44,
+      "line": 338
+     },
+     "value": null
+    },
+    {
+     "name": "envelope",
+     "node": "Attribute",
+     "pos": {
+      "col": 54,
+      "line": 338
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 336,
+      "inline": false,
+      "ir_text": "// Variable envelope with msgid discriminator (msgid: 222)",
+      "pos": {
+       "col": 1,
+       "line": 336
+      },
+      "text": "/// Variable envelope with msgid discriminator (msgid: 222)"
+     },
+     {
+      "doc": true,
+      "end_line": 337,
+      "inline": false,
+      "ir_text": "// Uses msgs that have IDs so the generator picks msgid discriminator type.",
+      "pos": {
+       "col": 1,
+       "line": 337
+      },
+      "text": "/// Uses msgs that have IDs so the generator picks msgid discriminator type."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 39,
+     "line": 338
+    },
+    "text": "222",
+    "value": "222"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "priority",
+     "name_pos": {
+      "col": 9,
+      "line": 339
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 339
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 339
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": [
+       {
+        "doc": true,
+        "end_line": 341,
+        "inline": false,
+        "ir_text": "// msgid oneof - uint16 discriminator must be serialized in variable format",
+        "pos": {
+         "col": 3,
+         "line": 341
+        },
+        "text": "/// msgid oneof - uint16 discriminator must be serialized in variable format"
+       }
+      ]
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "payload",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 342
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "basic",
+       "name_pos": {
+        "col": 23,
+        "line": 343
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 343
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "BasicTypesMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 343
+        },
+        "size": null,
+        "spelled": "BasicTypesMessage"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "test_msg",
+       "name_pos": {
+        "col": 30,
+        "line": 344
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 344
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "SerializationTestMessage",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 344
+        },
+        "size": null,
+        "spelled": "SerializationTestMessage"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "VariableEnvelopeMsgIdMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 338
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 36,
+      "line": 355
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 348,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 348
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 349,
+      "inline": false,
+      "ir_text": "// Variable oneof tests (msgid: 223-224)",
+      "pos": {
+       "col": 1,
+       "line": 349
+      },
+      "text": "/// Variable oneof tests (msgid: 223-224)"
+     },
+     {
+      "doc": true,
+      "end_line": 350,
+      "inline": false,
+      "ir_text": "// Tests for option variable = true on a oneof (different from variable message with fixed oneof).",
+      "pos": {
+       "col": 1,
+       "line": 350
+      },
+      "text": "/// Tests for option variable = true on a oneof (different from variable message with fixed oneof)."
+     },
+     {
+      "doc": true,
+      "end_line": 351,
+      "inline": false,
+      "ir_text": "// Wire format: [disc][uint16 length][variant_bytes]",
+      "pos": {
+       "col": 1,
+       "line": 351
+      },
+      "text": "/// Wire format: [disc][uint16 length][variant_bytes]"
+     },
+     {
+      "doc": true,
+      "end_line": 352,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 352
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 353,
+      "inline": false,
+      "ir_text": "// Variable oneof test message: oneof with variable = true",
+      "pos": {
+       "col": 1,
+       "line": 353
+      },
+      "text": "/// Variable oneof test message: oneof with variable = true"
+     },
+     {
+      "doc": true,
+      "end_line": 354,
+      "inline": false,
+      "ir_text": "// Each variant writes only its own bytes (not padded to union size).",
+      "pos": {
+       "col": 1,
+       "line": 354
+      },
+      "text": "/// Each variant writes only its own bytes (not padded to union size)."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 31,
+     "line": 355
+    },
+    "text": "223",
+    "value": "223"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "header",
+     "name_pos": {
+      "col": 9,
+      "line": 356
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 356
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 356
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 15,
+        "line": 358
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 31,
+         "line": 358
+        }
+       }
+      },
+      {
+       "name": "variable",
+       "node": "Attribute",
+       "pos": {
+        "col": 44,
+        "line": 358
+       },
+       "value": null
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "data",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 358
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "small_payload",
+       "name_pos": {
+        "col": 20,
+        "line": 359
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 359
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "VarEnvPayloadA",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 359
+        },
+        "size": null,
+        "spelled": "VarEnvPayloadA"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "large_payload",
+       "name_pos": {
+        "col": 20,
+        "line": 360
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 360
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "VarEnvPayloadB",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 360
+        },
+        "size": null,
+        "spelled": "VarEnvPayloadB"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "VariableOneofMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 355
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 35,
+      "line": 366
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 364,
+      "inline": false,
+      "ir_text": "// Max-size oneof test message: oneof with max_size override",
+      "pos": {
+       "col": 1,
+       "line": 364
+      },
+      "text": "/// Max-size oneof test message: oneof with max_size override"
+     },
+     {
+      "doc": true,
+      "end_line": 365,
+      "inline": false,
+      "ir_text": "// oneof.size is extended to 32 bytes so future larger variants fit.",
+      "pos": {
+       "col": 1,
+       "line": 365
+      },
+      "text": "/// oneof.size is extended to 32 bytes so future larger variants fit."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 30,
+     "line": 366
+    },
+    "text": "224",
+    "value": "224"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "header",
+     "name_pos": {
+      "col": 9,
+      "line": 367
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 367
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 367
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 15,
+        "line": 369
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 31,
+         "line": 369
+        }
+       }
+      },
+      {
+       "name": "max_size",
+       "node": "Attribute",
+       "pos": {
+        "col": 44,
+        "line": 369
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 55,
+         "line": 369
+        },
+        "text": "32",
+        "value": "32"
+       }
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "data",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 369
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "small_payload",
+       "name_pos": {
+        "col": 20,
+        "line": 370
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 370
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "VarEnvPayloadA",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 370
+        },
+        "size": null,
+        "spelled": "VarEnvPayloadA"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "MaxSizeOneofMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 366
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 35,
+      "line": 377
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 374,
+      "inline": false,
+      "ir_text": "// Min-size oneof test message: oneof with min_size override",
+      "pos": {
+       "col": 1,
+       "line": 374
+      },
+      "text": "/// Min-size oneof test message: oneof with min_size override"
+     },
+     {
+      "doc": true,
+      "end_line": 375,
+      "inline": false,
+      "ir_text": "// VarEnvPayloadA is 3 bytes; min_size = 8 pads it to 8 on the wire.",
+      "pos": {
+       "col": 1,
+       "line": 375
+      },
+      "text": "/// VarEnvPayloadA is 3 bytes; min_size = 8 pads it to 8 on the wire."
+     },
+     {
+      "doc": true,
+      "end_line": 376,
+      "inline": false,
+      "ir_text": "// VarEnvPayloadB is 8 bytes; no padding needed (already at min_size).",
+      "pos": {
+       "col": 1,
+       "line": 376
+      },
+      "text": "/// VarEnvPayloadB is 8 bytes; no padding needed (already at min_size)."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 30,
+     "line": 377
+    },
+    "text": "225",
+    "value": "225"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "header",
+     "name_pos": {
+      "col": 9,
+      "line": 378
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 378
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 378
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 15,
+        "line": 380
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 31,
+         "line": 380
+        }
+       }
+      },
+      {
+       "name": "variable",
+       "node": "Attribute",
+       "pos": {
+        "col": 44,
+        "line": 380
+       },
+       "value": null
+      },
+      {
+       "name": "min_size",
+       "node": "Attribute",
+       "pos": {
+        "col": 54,
+        "line": 380
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 65,
+         "line": 380
+        },
+        "text": "8",
+        "value": "8"
+       }
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "data",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 380
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "small_payload",
+       "name_pos": {
+        "col": 20,
+        "line": 381
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 381
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "VarEnvPayloadA",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 381
+        },
+        "size": null,
+        "spelled": "VarEnvPayloadA"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "large_payload",
+       "name_pos": {
+        "col": 20,
+        "line": 382
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 382
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "VarEnvPayloadB",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 382
+        },
+        "size": null,
+        "spelled": "VarEnvPayloadB"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "MinSizeOneofMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 377
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 386,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 386
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 387,
+      "inline": false,
+      "ir_text": "// Defaulted Oneof Variant Test (msgid: 226)",
+      "pos": {
+       "col": 1,
+       "line": 387
+      },
+      "text": "/// Defaulted Oneof Variant Test (msgid: 226)"
+     },
+     {
+      "doc": true,
+      "end_line": 388,
+      "inline": false,
+      "ir_text": "// A union member whose type carries schema defaults is materialised eagerly by",
+      "pos": {
+       "col": 1,
+       "line": 388
+      },
+      "text": "/// A union member whose type carries schema defaults is materialised eagerly by"
+     },
+     {
+      "doc": true,
+      "end_line": 389,
+      "inline": false,
+      "ir_text": "// generators that map union members onto nullable references (C#), so it stays",
+      "pos": {
+       "col": 1,
+       "line": 389
+      },
+      "text": "/// generators that map union members onto nullable references (C#), so it stays"
+     },
+     {
+      "doc": true,
+      "end_line": 390,
+      "inline": false,
+      "ir_text": "// non-null while a *different* variant is the active one. Serialization must",
+      "pos": {
+       "col": 1,
+       "line": 390
+      },
+      "text": "/// non-null while a *different* variant is the active one. Serialization must"
+     },
+     {
+      "doc": true,
+      "end_line": 391,
+      "inline": false,
+      "ir_text": "// therefore pick the payload from the discriminator, never from declaration",
+      "pos": {
+       "col": 1,
+       "line": 391
+      },
+      "text": "/// therefore pick the payload from the discriminator, never from declaration"
+     },
+     {
+      "doc": true,
+      "end_line": 392,
+      "inline": false,
+      "ir_text": "// order or property nullability.",
+      "pos": {
+       "col": 1,
+       "line": 392
+      },
+      "text": "/// order or property nullability."
+     },
+     {
+      "doc": true,
+      "end_line": 393,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 393
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 394,
+      "inline": false,
+      "ir_text": "// Variant A: carries defaults, so generated code constructs it up front.",
+      "pos": {
+       "col": 1,
+       "line": 394
+      },
+      "text": "/// Variant A: carries defaults, so generated code constructs it up front."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "node": "IntLit",
+      "pos": {
+       "col": 16,
+       "line": 396
+      },
+      "text": "170",
+      "value": "170"
+     },
+     "name": "code",
+     "name_pos": {
+      "col": 9,
+      "line": 396
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 396
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 396
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "node": "IntLit",
+      "pos": {
+       "col": 18,
+       "line": 397
+      },
+      "text": "4660",
+      "value": "4660"
+     },
+     "name": "value",
+     "name_pos": {
+      "col": 10,
+      "line": 397
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 397
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 397
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "DefaultedVariantA",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 395
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 400,
+      "inline": false,
+      "ir_text": "// Variant B: no defaults - stays unset until the application assigns it.",
+      "pos": {
+       "col": 1,
+       "line": 400
+      },
+      "text": "/// Variant B: no defaults - stays unset until the application assigns it."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "payload",
+     "name_pos": {
+      "col": 10,
+      "line": 402
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 402
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 402
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    }
+   ],
+   "name": "DefaultedVariantB",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 401
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "envelope",
+     "node": "Attribute",
+     "pos": {
+      "col": 38,
+      "line": 406
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 405,
+      "inline": false,
+      "ir_text": "// Envelope whose first union member is the default-carrying variant.",
+      "pos": {
+       "col": 1,
+       "line": 405
+      },
+      "text": "/// Envelope whose first union member is the default-carrying variant."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 33,
+     "line": 406
+    },
+    "text": "226",
+    "value": "226"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "header",
+     "name_pos": {
+      "col": 9,
+      "line": 407
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 407
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 407
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "discriminator",
+       "node": "Attribute",
+       "pos": {
+        "col": 18,
+        "line": 409
+       },
+       "value": {
+        "name": "field_order",
+        "node": "NameRef",
+        "pos": {
+         "col": 34,
+         "line": 409
+        }
+       }
+      }
+     ],
+     "blank_before": true,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "dangling": [],
+     "ext_comments": {
+      "after": [],
+      "before": []
+     },
+     "ext_dangling": [],
+     "ext_pos": null,
+     "ext_variants": null,
+     "name": "command",
+     "node": "OneofDecl",
+     "pos": {
+      "col": 3,
+      "line": 409
+     },
+     "variants": [
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "command_a",
+       "name_pos": {
+        "col": 23,
+        "line": 410
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 410
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "DefaultedVariantA",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 410
+        },
+        "size": null,
+        "spelled": "DefaultedVariantA"
+       }
+      },
+      {
+       "attrs": [],
+       "blank_before": false,
+       "comments": {
+        "after": [],
+        "before": []
+       },
+       "default": null,
+       "name": "command_b",
+       "name_pos": {
+        "col": 23,
+        "line": 411
+       },
+       "node": "FieldDecl",
+       "pos": {
+        "col": 5,
+        "line": 411
+       },
+       "type": {
+        "container": null,
+        "element": null,
+        "name": "DefaultedVariantB",
+        "node": "TypeRef",
+        "pos": {
+         "col": 5,
+         "line": 411
+        },
+        "size": null,
+        "spelled": "DefaultedVariantB"
+       }
+      }
+     ]
+    }
+   ],
+   "name": "DefaultedOneofEnvelope",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 406
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Combined test messages for struct-frame code generation framework",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Combined test messages for struct-frame code generation framework"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// This file consolidates all test message definitions for testing",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// This file consolidates all test message definitions for testing"
+  },
+  {
+   "doc": true,
+   "end_line": 3,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 4,
+   "inline": false,
+   "ir_text": "// Note: NestedMessage (from original nested_messages.proto) is intentionally",
+   "pos": {
+    "col": 1,
+    "line": 4
+   },
+   "text": "/// Note: NestedMessage (from original nested_messages.proto) is intentionally"
+  },
+  {
+   "doc": true,
+   "end_line": 5,
+   "inline": false,
+   "ir_text": "// excluded because the JavaScript code generator has a bug with nested struct",
+   "pos": {
+    "col": 1,
+    "line": 5
+   },
+   "text": "/// excluded because the JavaScript code generator has a bug with nested struct"
+  },
+  {
+   "doc": true,
+   "end_line": 6,
+   "inline": false,
+   "ir_text": "// references. The test suite only uses SerializationTestMessage for cross-language",
+   "pos": {
+    "col": 1,
+    "line": 6
+   },
+   "text": "/// references. The test suite only uses SerializationTestMessage for cross-language"
+  },
+  {
+   "doc": true,
+   "end_line": 7,
+   "inline": false,
+   "ir_text": "// testing, so this exclusion doesn't affect test coverage.",
+   "pos": {
+    "col": 1,
+    "line": 7
+   },
+   "text": "/// testing, so this exclusion doesn't affect test coverage."
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "serialization_test",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 9
+  }
+ },
+ "path": null
+}

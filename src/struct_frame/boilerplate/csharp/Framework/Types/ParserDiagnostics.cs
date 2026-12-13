@@ -39,5 +39,20 @@ namespace StructFrame
         /// Indicates dropped packets.
         /// </summary>
         public int CntSeqGaps;
+
+        /// <summary>Valid system messages (id-0 frames), delivered or hidden.</summary>
+        public int CntSystemFrames;
+
+        /// <summary>
+        /// Id-0 frames dropped because their SYS_MSG_ID is unknown or their length is outside
+        /// the message's limits.
+        /// </summary>
+        public int CntSystemRejected;
+
+        /// <summary>
+        /// Valid frames the reader produced: application frames and system messages, counted
+        /// whether or not system messages are delivered.
+        /// </summary>
+        public int CntValidFrames;
     }
 }

@@ -1,0 +1,8 @@
+package p;
+
+message M @1 {
+  uint8 a;
+  /// nothing follows
+}
+
+/// end of file

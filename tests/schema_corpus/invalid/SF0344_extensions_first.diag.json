@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0344",
+  "col": 3,
+  "hint": null,
+  "length": 10,
+  "line": 4,
+  "message": "message M needs at least one field before its 'extensions' block",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0344",
+  "col": 5,
+  "hint": null,
+  "length": 10,
+  "line": 11,
+  "message": "oneof o needs at least one variant before its 'extensions' block",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

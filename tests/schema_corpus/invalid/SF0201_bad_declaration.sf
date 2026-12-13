@@ -1,0 +1,7 @@
+package p;
+
+uint8 stray;
+
+message M @1 {
+  uint8 a;
+}

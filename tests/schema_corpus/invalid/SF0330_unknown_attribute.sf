@@ -1,0 +1,8 @@
+package p;
+
+message M @1 [variabel] {
+  uint8 a [flaten];
+  oneof o [discriminater = field_order] {
+    uint8 x;
+  }
+}

@@ -1,0 +1,21 @@
+package p;
+
+message A @1 [magic = [0xA3]] {
+  uint8 a;
+}
+
+message B @2 [magic = [0, 1]] {
+  uint8 a;
+}
+
+message C @3 [magic = [1, 300]] {
+  uint8 a;
+}
+
+message D @4 [magic = ["a", 1]] {
+  uint8 a;
+}
+
+message E @5 [magic = 7] {
+  uint8 a;
+}

@@ -1,0 +1,50 @@
+/// Robot telemetry.
+/** Block docs */
+package robot @1; // private
+
+import "types.sf";
+
+const uint8 NAME_LEN = 16;
+const string VERSION = "1.4\n\q";
+
+enum Mode [x] {
+  IDLE = 0;
+  DRIVING = 0x01;
+  extensions {
+    TURBO = 9;
+  }
+}
+
+/* private block */
+struct Position {
+  double lat = -1.5e3;
+  f64 lon = inf;
+  common.Point origin = { x: 1, y: [1, 2] };
+}
+
+message Status @0x1F [variable, magic = [0xA3, 0x7F]] {
+  u32 uptime_ms = 1000;
+  fixed_string<NAME_LEN> name = "robot";
+  vector<fstring<8>, 4> tags;
+  Mode mode = IDLE;
+  array<Position, 2> pos;
+  bool ok = true;
+  extensions {
+    uint16 extra;
+  }
+  oneof body [max_size = 64, discriminator = field_order] {
+    Position p;
+    extensions {
+      Mode m;
+    }
+  }
+}
+
+service Config {
+  rpc get(Status) -> Status [idempotent];
+}
+
+message Legacy {
+  option msgid = 2;
+  repeated uint8 data = 1;
+}

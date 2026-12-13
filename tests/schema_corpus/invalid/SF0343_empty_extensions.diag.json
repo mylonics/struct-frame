@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0343",
+  "col": 3,
+  "hint": null,
+  "length": 10,
+  "line": 5,
+  "message": "empty 'extensions' block has no effect",
+  "severity": "warning",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0343",
+  "col": 5,
+  "hint": null,
+  "length": 10,
+  "line": 13,
+  "message": "empty 'extensions' block has no effect",
+  "severity": "warning",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0343",
+  "col": 3,
+  "hint": null,
+  "length": 10,
+  "line": 20,
+  "message": "empty 'extensions' block has no effect",
+  "severity": "warning",
+  "stage": "lower"
+ }
+]

@@ -449,6 +449,122 @@ SECTIONS = [
                     "for all seven targets."
                 ),
             },
+            {
+                "header": "Feature",
+                "columns": LANGS + ["Notes"],
+                "lang_cols": LANGS,
+                "subtitle": "3.4 System Messages (message id 0)",
+                "intro": (
+                    "struct-frame's own messages (`sf_system.sf`) as message id 0 of any "
+                    "profile; see conformance § 9."
+                ),
+                "rows": [
+                    _full("Known-answer frames (encode, all five profiles and a custom Tiny + Default)", "✅",
+                          "Spec encoder + Python in `tests/test_system_frames.py`; the other "
+                          "runtimes in `tests/test_system_frames_runtimes.py` (TS through the "
+                          "compiled JS)"),
+                    _full("Byte-at-a-time decode with delivery", "✅",
+                          "`tests/test_system_frames_runtimes.py`"),
+                    _full("Hidden by default / delivered on request, mixed streams", "✅",
+                          "`test_system_frames_in_streams` in `tests/test_stream_cross_lang.py` "
+                          "(all profiles, chunks 1/13/512, garbage, rejected id-0 frames, CRC "
+                          "failures, sequence gaps, a truncated system message)"),
+                    _full("Rejected id-0 frames, CRC failure, shared sequence space", "✅",
+                          "Counters compared across runtimes in `tests/test_stream_cross_lang.py`; "
+                          "every case in `tests/test_system_frames.py`"),
+                    _full("Encode refusals (tail on a length-less profile, over the tail limit, "
+                          "unknown message)", "✅",
+                          "`test_encode_refuses_what_the_wire_cannot_carry`, "
+                          "`test_largest_tail_round_trips` (Python); `test_*_runtime_encode_refusals` "
+                          "in `tests/test_system_frames_runtimes.py` (the other runtimes)"),
+                    _row("Reserved message ids (`@0`, low byte 0) rejected (`SF0349`)",
+                         {"C": "✅", "C++": "✅", "Python": "✅", "TS": "✅",
+                          "JS": "✅", "C#": "✅", "Rust": "✅"},
+                         "Generator check, language independent: "
+                         "`test_reserved_message_id_rejected` in "
+                         "`tests/test_generator_validation.py`"),
+                    _full("Golden files (`tests/golden/*system*`)", "✅",
+                          "`tests/check_golden.py`; decoded by every runtime in "
+                          "`test_system_frame_goldens_decode_everywhere`"),
+                    _row("Compile-time opt-out (`SF_DISABLE_SYSTEM_FRAMES`)",
+                         {"C": "✅", "C++": "✅", "Python": "N/A", "TS": "N/A",
+                          "JS": "N/A", "C#": "N/A", "Rust": "N/A"},
+                         "`test_c_runtime_compiles_without_system_frames`, "
+                         "`test_cpp_runtime_compiles_without_system_frames`"),
+                    _full("Built-in code in sync with `sf_system.sf`", "✅",
+                          "`tests/test_builtin_sync.py` (`python -m struct_frame.builtin --check`, "
+                          "field names, tail lists, info tables, Wireshark table)"),
+                ],
+            },
+            {
+                "header": "Feature",
+                "columns": LANGS + ["Notes"],
+                "lang_cols": LANGS,
+                "subtitle": "3.5 Node and Heartbeat (`SystemNode`)",
+                "intro": (
+                    "The sans-IO link endpoint and its heartbeat service; see conformance § 9.5 "
+                    "and `tests/node/README.md`."
+                ),
+                "rows": [
+                    _full("Heartbeat cadence (no drift, no burst), LinkStats every N", "✅",
+                          "Node scripts `cadence`, `link_stats` in `tests/test_node_cross_lang.py`; "
+                          "`tests/test_system_node.py`"),
+                    _full("Peer table: up/down at the exact k x interval boundary, restart by "
+                          "counter and by uptime, lost heartbeats, state change, schema mismatch, "
+                          "full table", "✅",
+                          "Scripts `timeout_boundary`, `restarts`, `state_and_schema`, `full_table`"),
+                    _full("Wrap-safe time and counters (2^32)", "✅",
+                          "Script `wraps`; Hypothesis properties in `tests/test_system_node.py`"),
+                    _full("Shared transmit/receive sequence, write failure, profiles without "
+                          "ids, IPC, corrupted and split frames", "✅",
+                          "Scripts `shared_sequence`, `write_failure`, `no_ids`, `ipc`, "
+                          "`corrupted`, `chunked`"),
+                    _full("Real processes through a faulty relay (drop, duplicate, reorder, "
+                          "delay, corrupt, blackhole, restart)", "✅",
+                          "`tests/test_relay_harness.py` with `tests/harness/relay.py`; each "
+                          "language's harness against Python's and its own"),
+                ],
+            },
+            {
+                "header": "Feature",
+                "columns": LANGS + ["Notes"],
+                "lang_cols": LANGS,
+                "subtitle": "3.6 Latency and Link Tests",
+                "intro": (
+                    "Ping/Pong latency and link-test sessions; see conformance § 9.6-9.7 and "
+                    "the Latency and Link Tests page."
+                ),
+                "rows": [
+                    _full("Ping responder (echoed padding, max_tail, addressing, off switch)", "✅",
+                          "Node scripts `ping_responder`, `ping_ipc`"),
+                    _row("Latency probe (percentiles, mean, jitter, loss, late)",
+                         {"C": "N/A", "C++": "✅", "Python": "✅", "TS": "✅", "JS": "✅",
+                          "C#": "✅", "Rust": "✅"},
+                         "Scripts `latency_probe`, `latency_wrap`; `tests/test_link_test.py`"),
+                    _full("PRBS known answers", "✅",
+                          "Script `prbs_vectors`; `tests/test_link_test.py` (independent spec copy)"),
+                    _full("Link-test responder: UPLINK counting and report, DOWNLINK pacing and "
+                          "retry, ECHO, BUSY/TOO_LARGE/UNSUPPORTED, idle end", "✅",
+                          "Scripts `linktest_*_responder`, `linktest_start_answers`"),
+                    _row("Link-test initiator (all modes, failed start)",
+                         {"C": "N/A", "C++": "✅", "Python": "✅", "TS": "✅", "JS": "✅",
+                          "C#": "✅", "Rust": "✅"},
+                         "Scripts `linktest_initiator_*`"),
+                    _full("Exact counting incl. the 256-number window edge", "✅",
+                          "Script `linktest_uplink_responder`; Hypothesis property in "
+                          "`tests/test_link_test.py`"),
+                    _row("Initiators against the Python and C responders through the relay",
+                         {"C": "N/A", "C++": "✅", "Python": "✅", "TS": "N/A", "JS": "✅",
+                          "C#": "✅", "Rust": "✅"},
+                         "`test_latency_through_the_relay`, `test_link_test_through_the_relay`, "
+                         "`test_link_test_counts_a_faulty_link`"),
+                    _row("`struct-frame link-test` CLI (stdio, TCP, UDP, WebSocket, serial PTY, "
+                         "JSON schema, exit codes, wheel)",
+                         {"C": "N/A", "C++": "N/A", "Python": "✅", "TS": "N/A", "JS": "N/A",
+                          "C#": "N/A", "Rust": "N/A"},
+                         "`tests/test_link_cli.py` (the PTY test runs on Linux)"),
+                ],
+            },
         ],
     },
     {
@@ -674,9 +790,9 @@ SECTIONS = [
                     "tested with mock transports in six languages:\n"
                     "> - **C++** -- `tests/cpp/test_sdk_subscribe.cpp` (17 `run_test` registrations)\n"
                     "> - **Python** -- `tests/py/test_sdk.py` (8 test functions, 32 `run_test` assertions)\n"
-                    "> - **TypeScript** -- `tests/ts/test_sdk.ts` (7 test functions, 25 `assert` assertions)\n"
+                    "> - **TypeScript** -- `tests/ts/test_sdk.ts` (11 test functions, 47 `assert` assertions)\n"
                     "> - **C#** -- `tests/csharp/TestSdkSubscribe.cs` (32 `Assert` assertions)\n"
-                    "> - **JavaScript** -- `tests/js/test_sdk.js` (7 test functions, 25 `assert` assertions)\n"
+                    "> - **JavaScript** -- `tests/js/test_sdk.js` (11 test functions, 47 `assert` assertions)\n"
                     "> - **Rust** -- `tests/rust/src/main.rs` `test_sdk_subscribe` "
                     "runner (5 test blocks, 13 `expect!` assertions)\n>\n"
                     "> **Lifecycle parity (handler isolation).** Python, TypeScript, "

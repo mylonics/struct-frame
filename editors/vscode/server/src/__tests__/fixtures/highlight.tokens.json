@@ -1,0 +1,1085 @@
+[
+ {
+  "line": 1,
+  "tokens": [
+   [
+    "///",
+    "comment.line.triple-slash.documentation.sf punctuation.definition.comment.sf"
+   ],
+   [
+    " Robot telemetry.",
+    "comment.line.triple-slash.documentation.sf"
+   ]
+  ]
+ },
+ {
+  "line": 2,
+  "tokens": [
+   [
+    "/**",
+    "comment.block.documentation.sf punctuation.definition.comment.begin.sf"
+   ],
+   [
+    " Block docs ",
+    "comment.block.documentation.sf"
+   ],
+   [
+    "*/",
+    "comment.block.documentation.sf punctuation.definition.comment.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 3,
+  "tokens": [
+   [
+    "package",
+    "keyword.other.package.sf"
+   ],
+   [
+    "robot",
+    "entity.name.namespace.sf"
+   ],
+   [
+    "@",
+    "punctuation.definition.id.sf"
+   ],
+   [
+    "1",
+    "constant.numeric.id.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ],
+   [
+    "//",
+    "comment.line.double-slash.sf punctuation.definition.comment.sf"
+   ],
+   [
+    " private",
+    "comment.line.double-slash.sf"
+   ]
+  ]
+ },
+ {
+  "line": 4,
+  "tokens": []
+ },
+ {
+  "line": 5,
+  "tokens": [
+   [
+    "import",
+    "keyword.control.import.sf"
+   ],
+   [
+    "\"",
+    "string.quoted.double.sf punctuation.definition.string.begin.sf"
+   ],
+   [
+    "types.sf",
+    "string.quoted.double.sf"
+   ],
+   [
+    "\"",
+    "string.quoted.double.sf punctuation.definition.string.end.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 6,
+  "tokens": []
+ },
+ {
+  "line": 7,
+  "tokens": [
+   [
+    "const",
+    "storage.type.const.sf"
+   ],
+   [
+    "uint8",
+    "support.type.primitive.sf"
+   ],
+   [
+    "NAME_LEN",
+    "variable.other.constant.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "16",
+    "constant.numeric.decimal.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 8,
+  "tokens": [
+   [
+    "const",
+    "storage.type.const.sf"
+   ],
+   [
+    "string",
+    "support.type.primitive.sf"
+   ],
+   [
+    "VERSION",
+    "variable.other.constant.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "\"",
+    "string.quoted.double.sf punctuation.definition.string.begin.sf"
+   ],
+   [
+    "1.4",
+    "string.quoted.double.sf"
+   ],
+   [
+    "\\n",
+    "string.quoted.double.sf constant.character.escape.sf"
+   ],
+   [
+    "\\q",
+    "string.quoted.double.sf invalid.illegal.escape.sf"
+   ],
+   [
+    "\"",
+    "string.quoted.double.sf punctuation.definition.string.end.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 9,
+  "tokens": []
+ },
+ {
+  "line": 10,
+  "tokens": [
+   [
+    "enum",
+    "storage.type.enum.sf"
+   ],
+   [
+    "Mode",
+    "entity.name.type.enum.sf"
+   ],
+   [
+    "[",
+    "meta.attributes.sf punctuation.definition.attributes.begin.sf"
+   ],
+   [
+    "x",
+    "meta.attributes.sf entity.other.attribute-name.unknown.sf"
+   ],
+   [
+    "]",
+    "meta.attributes.sf punctuation.definition.attributes.end.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 11,
+  "tokens": [
+   [
+    "IDLE",
+    "variable.other.enummember.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "0",
+    "constant.numeric.decimal.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 12,
+  "tokens": [
+   [
+    "DRIVING",
+    "variable.other.enummember.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "0x01",
+    "constant.numeric.hex.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 13,
+  "tokens": [
+   [
+    "extensions",
+    "keyword.other.extensions.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 14,
+  "tokens": [
+   [
+    "TURBO",
+    "variable.other.enummember.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "9",
+    "constant.numeric.decimal.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 15,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 16,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 17,
+  "tokens": []
+ },
+ {
+  "line": 18,
+  "tokens": [
+   [
+    "/*",
+    "comment.block.sf punctuation.definition.comment.begin.sf"
+   ],
+   [
+    " private block ",
+    "comment.block.sf"
+   ],
+   [
+    "*/",
+    "comment.block.sf punctuation.definition.comment.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 19,
+  "tokens": [
+   [
+    "struct",
+    "storage.type.struct.sf"
+   ],
+   [
+    "Position",
+    "entity.name.type.struct.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 20,
+  "tokens": [
+   [
+    "double",
+    "support.type.primitive.sf"
+   ],
+   [
+    "lat",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "-",
+    "keyword.operator.arithmetic.sf"
+   ],
+   [
+    "1.5e3",
+    "constant.numeric.decimal.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 21,
+  "tokens": [
+   [
+    "f64",
+    "support.type.primitive.sf"
+   ],
+   [
+    "lon",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "inf",
+    "constant.language.float.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 22,
+  "tokens": [
+   [
+    "common.Point",
+    "entity.name.type.sf"
+   ],
+   [
+    "origin",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "{",
+    "meta.struct-literal.sf punctuation.definition.block.begin.sf"
+   ],
+   [
+    "x",
+    "meta.struct-literal.sf variable.other.property.sf"
+   ],
+   [
+    ":",
+    "meta.struct-literal.sf punctuation.separator.key-value.sf"
+   ],
+   [
+    "1",
+    "meta.struct-literal.sf constant.numeric.decimal.sf"
+   ],
+   [
+    ", ",
+    "meta.struct-literal.sf"
+   ],
+   [
+    "y",
+    "meta.struct-literal.sf variable.other.property.sf"
+   ],
+   [
+    ":",
+    "meta.struct-literal.sf punctuation.separator.key-value.sf"
+   ],
+   [
+    "[",
+    "meta.struct-literal.sf meta.array-literal.sf punctuation.definition.array.begin.sf"
+   ],
+   [
+    "1",
+    "meta.struct-literal.sf meta.array-literal.sf constant.numeric.decimal.sf"
+   ],
+   [
+    ",",
+    "meta.struct-literal.sf meta.array-literal.sf punctuation.separator.comma.sf"
+   ],
+   [
+    "2",
+    "meta.struct-literal.sf meta.array-literal.sf constant.numeric.decimal.sf"
+   ],
+   [
+    "]",
+    "meta.struct-literal.sf meta.array-literal.sf punctuation.definition.array.end.sf"
+   ],
+   [
+    "}",
+    "meta.struct-literal.sf punctuation.definition.block.end.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 23,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 24,
+  "tokens": []
+ },
+ {
+  "line": 25,
+  "tokens": [
+   [
+    "message",
+    "storage.type.message.sf"
+   ],
+   [
+    "Status",
+    "entity.name.type.message.sf"
+   ],
+   [
+    "@",
+    "punctuation.definition.id.sf"
+   ],
+   [
+    "0x1F",
+    "constant.numeric.id.sf"
+   ],
+   [
+    "[",
+    "meta.attributes.sf punctuation.definition.attributes.begin.sf"
+   ],
+   [
+    "variable",
+    "meta.attributes.sf entity.other.attribute-name.sf"
+   ],
+   [
+    ",",
+    "meta.attributes.sf punctuation.separator.comma.sf"
+   ],
+   [
+    "magic",
+    "meta.attributes.sf entity.other.attribute-name.sf"
+   ],
+   [
+    "=",
+    "meta.attributes.sf keyword.operator.assignment.sf"
+   ],
+   [
+    "[",
+    "meta.attributes.sf meta.array-literal.sf punctuation.definition.array.begin.sf"
+   ],
+   [
+    "0xA3",
+    "meta.attributes.sf meta.array-literal.sf constant.numeric.hex.sf"
+   ],
+   [
+    ",",
+    "meta.attributes.sf meta.array-literal.sf punctuation.separator.comma.sf"
+   ],
+   [
+    "0x7F",
+    "meta.attributes.sf meta.array-literal.sf constant.numeric.hex.sf"
+   ],
+   [
+    "]",
+    "meta.attributes.sf meta.array-literal.sf punctuation.definition.array.end.sf"
+   ],
+   [
+    "]",
+    "meta.attributes.sf punctuation.definition.attributes.end.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 26,
+  "tokens": [
+   [
+    "u32",
+    "support.type.primitive.sf"
+   ],
+   [
+    "uptime_ms",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "1000",
+    "constant.numeric.decimal.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 27,
+  "tokens": [
+   [
+    "fixed_string",
+    "meta.type.parameters.sf support.type.container.sf"
+   ],
+   [
+    "<",
+    "meta.type.parameters.sf punctuation.definition.typeparameters.begin.sf"
+   ],
+   [
+    "NAME_LEN",
+    "meta.type.parameters.sf variable.other.constant.size.sf"
+   ],
+   [
+    ">",
+    "meta.type.parameters.sf punctuation.definition.typeparameters.end.sf"
+   ],
+   [
+    "name",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "\"",
+    "string.quoted.double.sf punctuation.definition.string.begin.sf"
+   ],
+   [
+    "robot",
+    "string.quoted.double.sf"
+   ],
+   [
+    "\"",
+    "string.quoted.double.sf punctuation.definition.string.end.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 28,
+  "tokens": [
+   [
+    "vector",
+    "meta.type.parameters.sf support.type.container.sf"
+   ],
+   [
+    "<",
+    "meta.type.parameters.sf punctuation.definition.typeparameters.begin.sf"
+   ],
+   [
+    "fstring",
+    "meta.type.parameters.sf meta.type.parameters.sf support.type.container.sf"
+   ],
+   [
+    "<",
+    "meta.type.parameters.sf meta.type.parameters.sf punctuation.definition.typeparameters.begin.sf"
+   ],
+   [
+    "8",
+    "meta.type.parameters.sf meta.type.parameters.sf constant.numeric.decimal.sf"
+   ],
+   [
+    ">",
+    "meta.type.parameters.sf meta.type.parameters.sf punctuation.definition.typeparameters.end.sf"
+   ],
+   [
+    ",",
+    "meta.type.parameters.sf punctuation.separator.comma.sf"
+   ],
+   [
+    "4",
+    "meta.type.parameters.sf constant.numeric.decimal.sf"
+   ],
+   [
+    ">",
+    "meta.type.parameters.sf punctuation.definition.typeparameters.end.sf"
+   ],
+   [
+    "tags",
+    "variable.other.member.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 29,
+  "tokens": [
+   [
+    "Mode",
+    "entity.name.type.sf"
+   ],
+   [
+    "mode",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "IDLE",
+    "variable.other.constant.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 30,
+  "tokens": [
+   [
+    "array",
+    "meta.type.parameters.sf support.type.container.sf"
+   ],
+   [
+    "<",
+    "meta.type.parameters.sf punctuation.definition.typeparameters.begin.sf"
+   ],
+   [
+    "Position",
+    "meta.type.parameters.sf entity.name.type.sf"
+   ],
+   [
+    ",",
+    "meta.type.parameters.sf punctuation.separator.comma.sf"
+   ],
+   [
+    "2",
+    "meta.type.parameters.sf constant.numeric.decimal.sf"
+   ],
+   [
+    ">",
+    "meta.type.parameters.sf punctuation.definition.typeparameters.end.sf"
+   ],
+   [
+    "pos",
+    "variable.other.member.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 31,
+  "tokens": [
+   [
+    "bool",
+    "support.type.primitive.sf"
+   ],
+   [
+    "ok",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "true",
+    "constant.language.boolean.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 32,
+  "tokens": [
+   [
+    "extensions",
+    "keyword.other.extensions.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 33,
+  "tokens": [
+   [
+    "uint16",
+    "support.type.primitive.sf"
+   ],
+   [
+    "extra",
+    "variable.other.member.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 34,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 35,
+  "tokens": [
+   [
+    "oneof",
+    "storage.type.oneof.sf"
+   ],
+   [
+    "body",
+    "variable.other.oneof.sf"
+   ],
+   [
+    "[",
+    "meta.attributes.sf punctuation.definition.attributes.begin.sf"
+   ],
+   [
+    "max_size",
+    "meta.attributes.sf entity.other.attribute-name.sf"
+   ],
+   [
+    "=",
+    "meta.attributes.sf keyword.operator.assignment.sf"
+   ],
+   [
+    "64",
+    "meta.attributes.sf constant.numeric.decimal.sf"
+   ],
+   [
+    ",",
+    "meta.attributes.sf punctuation.separator.comma.sf"
+   ],
+   [
+    "discriminator",
+    "meta.attributes.sf entity.other.attribute-name.sf"
+   ],
+   [
+    "=",
+    "meta.attributes.sf keyword.operator.assignment.sf"
+   ],
+   [
+    "field_order",
+    "meta.attributes.sf support.constant.discriminator.sf"
+   ],
+   [
+    "]",
+    "meta.attributes.sf punctuation.definition.attributes.end.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 36,
+  "tokens": [
+   [
+    "Position",
+    "entity.name.type.sf"
+   ],
+   [
+    "p",
+    "variable.other.member.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 37,
+  "tokens": [
+   [
+    "extensions",
+    "keyword.other.extensions.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 38,
+  "tokens": [
+   [
+    "Mode",
+    "entity.name.type.sf"
+   ],
+   [
+    "m",
+    "variable.other.member.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 39,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 40,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 41,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 42,
+  "tokens": []
+ },
+ {
+  "line": 43,
+  "tokens": [
+   [
+    "service",
+    "storage.type.service.sf"
+   ],
+   [
+    "Config",
+    "entity.name.type.service.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 44,
+  "tokens": [
+   [
+    "rpc",
+    "storage.type.rpc.sf"
+   ],
+   [
+    "get",
+    "entity.name.function.rpc.sf"
+   ],
+   [
+    "(",
+    "punctuation.definition.parameters.sf"
+   ],
+   [
+    "Status",
+    "entity.name.type.sf"
+   ],
+   [
+    ")",
+    "punctuation.definition.parameters.sf"
+   ],
+   [
+    "->",
+    "keyword.operator.arrow.sf"
+   ],
+   [
+    "Status",
+    "entity.name.type.sf"
+   ],
+   [
+    "[",
+    "meta.attributes.sf punctuation.definition.attributes.begin.sf"
+   ],
+   [
+    "idempotent",
+    "meta.attributes.sf entity.other.attribute-name.sf"
+   ],
+   [
+    "]",
+    "meta.attributes.sf punctuation.definition.attributes.end.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 45,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 46,
+  "tokens": []
+ },
+ {
+  "line": 47,
+  "tokens": [
+   [
+    "message",
+    "storage.type.message.sf"
+   ],
+   [
+    "Legacy",
+    "entity.name.type.message.sf"
+   ],
+   [
+    "{",
+    "punctuation.definition.block.begin.sf"
+   ]
+  ]
+ },
+ {
+  "line": 48,
+  "tokens": [
+   [
+    "option",
+    "invalid.deprecated.legacy.sf"
+   ],
+   [
+    "msgid",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "2",
+    "constant.numeric.decimal.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 49,
+  "tokens": [
+   [
+    "repeated",
+    "invalid.deprecated.legacy.sf"
+   ],
+   [
+    "uint8",
+    "support.type.primitive.sf"
+   ],
+   [
+    "data",
+    "variable.other.member.sf"
+   ],
+   [
+    "=",
+    "keyword.operator.assignment.sf"
+   ],
+   [
+    "1",
+    "constant.numeric.decimal.sf"
+   ],
+   [
+    ";",
+    "punctuation.terminator.sf"
+   ]
+  ]
+ },
+ {
+  "line": 50,
+  "tokens": [
+   [
+    "}",
+    "punctuation.definition.block.end.sf"
+   ]
+  ]
+ },
+ {
+  "line": 51,
+  "tokens": []
+ }
+]

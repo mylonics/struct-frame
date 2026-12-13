@@ -1,0 +1,7 @@
+# PRBS known answers (tests/test_link_test.py pins the same values).
+profile standard
+prbs 0 0 0 16
+prbs 1 2 3 8
+prbs 4294967295 255 4294967295 12
+prbs 2654435769 0 0 4
+prbs 12345 7 1000 33

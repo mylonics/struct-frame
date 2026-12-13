@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0102",
+  "col": 12,
+  "hint": "write 0o17 for octal, or drop the leading zero",
+  "length": 3,
+  "line": 3,
+  "message": "invalid number literal '017' (leading zero)",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

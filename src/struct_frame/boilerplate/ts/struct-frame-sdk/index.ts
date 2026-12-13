@@ -11,4 +11,7 @@ export {
   StructFrameSdkConfig,
   MessageHandler,
   MessageCodec,
+  SendOptions,
+  SdkNodeOptions,
+  LatencyOptions,
 } from './struct-frame-sdk';

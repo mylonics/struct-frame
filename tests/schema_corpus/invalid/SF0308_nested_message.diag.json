@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0308",
+  "col": 3,
+  "hint": "declare the message at package level",
+  "length": 7,
+  "line": 5,
+  "message": "nested message declarations are not supported",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

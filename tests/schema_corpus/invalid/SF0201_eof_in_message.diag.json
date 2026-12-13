@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0201",
+  "col": 1,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "expected '}', found end of file",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

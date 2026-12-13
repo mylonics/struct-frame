@@ -1,0 +1,98 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "A",
+   "name_pos": {
+    "col": 13,
+    "line": 3
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "uint8",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 3
+    },
+    "size": null,
+    "spelled": "uint8"
+   },
+   "value": {
+    "node": "IntLit",
+    "pos": {
+     "col": 17,
+     "line": 3
+    },
+    "text": "1",
+    "value": "1"
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "name": "A",
+   "name_pos": {
+    "col": 13,
+    "line": 4
+   },
+   "node": "ConstDecl",
+   "pos": {
+    "col": 1,
+    "line": 4
+   },
+   "type": {
+    "container": null,
+    "element": null,
+    "name": "uint8",
+    "node": "TypeRef",
+    "pos": {
+     "col": 7,
+     "line": 4
+    },
+    "size": null,
+    "spelled": "uint8"
+   },
+   "value": {
+    "node": "IntLit",
+    "pos": {
+     "col": 17,
+     "line": 4
+    },
+    "text": "2",
+    "value": "2"
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

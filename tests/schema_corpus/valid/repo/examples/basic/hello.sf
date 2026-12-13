@@ -1,0 +1,20 @@
+/// Minimal schema used by the hello.c, hello.py and hello.ts examples.
+
+package hello;
+
+enum VehicleType {
+  UNKNOWN = 0;
+  FIXED_WING = 1;
+  QUADCOPTER = 2;
+}
+
+message Pose @1 {
+  float pitch;
+  float yaw_rate;
+  uint32 sample;
+}
+
+message Heartbeat @2 {
+  uint8 id;
+  VehicleType type;
+}

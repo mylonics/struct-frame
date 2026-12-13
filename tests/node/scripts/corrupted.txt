@@ -1,0 +1,8 @@
+# A corrupted frame between heartbeats is a CRC failure; the heartbeats around it still count,
+# and the heartbeat it hid is counted as lost.
+profile network
+node sys=1 comp=1
+feed 100 90780002011300000001000000000000000000000000640001000000b0d4  # heartbeat from 2/1 seq=0 counter=0 uptime_ms=0 interval_ms=100
+feed 200 907801020113000000016400000001000000000000006400000000ff15ca  # heartbeat counter=1 with a corrupted byte
+feed 300 90780202011300000001c800000002000000000000006400010000007ccc  # heartbeat from 2/1 seq=2 counter=2 uptime_ms=200 interval_ms=100
+peers
