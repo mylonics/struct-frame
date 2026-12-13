@@ -1,0 +1,82 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "entries": [
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "A",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 4
+     },
+     "value": null
+    },
+    {
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "name": "B",
+     "node": "EnumEntry",
+     "pos": {
+      "col": 3,
+      "line": 5
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 7,
+       "line": 5
+      },
+      "text": "1",
+      "value": "1"
+     }
+    }
+   ],
+   "ext_comments": {
+    "after": [],
+    "before": []
+   },
+   "ext_dangling": [],
+   "ext_entries": null,
+   "ext_pos": null,
+   "name": "E",
+   "node": "EnumDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

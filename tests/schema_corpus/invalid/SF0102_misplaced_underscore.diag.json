@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0102",
+  "col": 18,
+  "hint": null,
+  "length": 6,
+  "line": 3,
+  "message": "invalid number literal '1__000' (misplaced '_')",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0102",
+  "col": 18,
+  "hint": null,
+  "length": 5,
+  "line": 4,
+  "message": "invalid number literal '1000_' (misplaced '_')",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

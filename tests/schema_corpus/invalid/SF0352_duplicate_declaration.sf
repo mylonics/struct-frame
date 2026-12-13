@@ -1,0 +1,17 @@
+package p;
+
+enum E {
+  A = 0;
+}
+
+enum E {
+  B = 0;
+}
+
+struct S {
+  uint8 a;
+}
+
+message S @1 {
+  uint8 a;
+}

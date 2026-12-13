@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0201",
+  "col": 9,
+  "hint": null,
+  "length": 1,
+  "line": 3,
+  "message": "expected a message name, found '@'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

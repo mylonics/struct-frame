@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0351",
+  "col": 13,
+  "hint": null,
+  "length": 1,
+  "line": 4,
+  "message": "constant 'A' is declared twice in package p",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

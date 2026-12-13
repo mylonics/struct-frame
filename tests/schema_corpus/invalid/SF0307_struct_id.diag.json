@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0307",
+  "col": 10,
+  "hint": "use 'message S @ID' for a type that is sent on its own",
+  "length": 1,
+  "line": 3,
+  "message": "struct S cannot have an id",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

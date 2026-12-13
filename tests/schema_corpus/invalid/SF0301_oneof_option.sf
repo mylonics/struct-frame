@@ -1,0 +1,8 @@
+package p;
+
+message M @1 {
+  oneof o {
+    option variable = true;
+    uint8 a;
+  }
+}

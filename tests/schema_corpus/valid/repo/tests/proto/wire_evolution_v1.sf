@@ -1,0 +1,75 @@
+/// Wire-evolution interop fixture — *version 1* (base schema, no extensions).
+///
+/// This is the "older" half of a paired schema set used to test genuine
+/// cross-version extension interop.  It is generated into its own package
+/// (`wire_evolution_v1`) so that the v1 side is truly unaware of the extra
+/// extension fields/variants that the v2 schema adds.
+///
+/// v1 defines only the BASE fields/variants of each message.  It deliberately
+/// does NOT declare `option extensions_start` or any extension fields, exactly
+/// as an older code-base predating the extension additions would look.
+///
+/// The message ids, base field layout, and base oneof variants are identical to
+/// `wire_evolution_v2.sf` so that:
+///   • magic bytes (computed from base fields only) match between versions, and
+///   • a v1 receiver can validate and decode the base portion of a v2 frame.
+///
+
+package wire_evolution_v1;
+
+/// ============================================================================
+/// Shared sub-message types used inside oneofs (base variants only)
+/// ============================================================================
+struct BaseCommandA {
+  uint32 value_a;
+  uint16 flags_a;
+}
+
+struct BaseCommandB {
+  int16 value_b;
+  bool active_b;
+}
+
+/// ============================================================================
+/// Scenario 1 — standard message, base fields only (no crc_seed extension)
+/// ============================================================================
+message BaseExtensionMessage @1 {
+  uint16 header;
+  uint8 seq;
+}
+
+/// ============================================================================
+/// Scenario 2 — variable-length message, base fields only (no ext_timestamp)
+/// ============================================================================
+message VariableExtensionMessage @2 [variable] {
+  uint8 node_id;
+  vector<uint16, 16> readings;
+}
+
+/// ============================================================================
+/// Scenario 3 — single oneof, base variants only (no ext variants)
+/// ============================================================================
+message OneOfExtensionMessage @3 {
+  uint8 device_id;
+
+  oneof command [discriminator = field_order] {
+    BaseCommandA cmd_a;
+    BaseCommandB cmd_b;
+  }
+}
+
+/// ============================================================================
+/// Scenario 4 — two oneofs, base variants only in both
+/// ============================================================================
+message MultiOneOfExtensionMessage @4 {
+  uint8 priority;
+
+  oneof base_union [discriminator = field_order] {
+    BaseCommandA first_a;
+    BaseCommandB first_b;
+  }
+
+  oneof ext_union [discriminator = field_order] {
+    BaseCommandA second_a;
+  }
+}

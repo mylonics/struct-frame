@@ -267,6 +267,9 @@ def to_json():
                             for name, (c, e, s) in CONTAINER_TYPES.items()},
         "keywords": list(KEYWORDS),
         "attributes": ATTRIBUTES,
+        # The JSON is written with sorted keys; this keeps the declared order, which
+        # diagnostics list ("message attributes: variable, envelope, magic").
+        "attribute_order": {kind: list(names) for kind, names in ATTRIBUTES.items()},
         "discriminator": {"modes": list(DISCRIMINATOR_MODES), "aliases": DISCRIMINATOR_ALIASES},
         "true_values": list(TRUE_VALUES),
         "false_values": list(FALSE_VALUES),

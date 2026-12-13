@@ -1,0 +1,9 @@
+package p;
+
+message M @1 {
+  uint8 a;
+  extensions {
+    uint8 b;
+  }
+  uint8 c;
+}

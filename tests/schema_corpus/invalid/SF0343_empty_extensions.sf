@@ -1,0 +1,22 @@
+package p;
+
+enum E {
+  A = 0;
+  extensions {
+  }
+}
+
+message M @1 {
+  uint8 a;
+  oneof o {
+    uint8 x;
+    extensions {
+    }
+  }
+}
+
+message N @2 {
+  uint8 a;
+  extensions {
+  }
+}

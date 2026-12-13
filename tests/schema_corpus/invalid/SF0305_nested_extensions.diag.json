@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0305",
+  "col": 5,
+  "hint": null,
+  "length": 10,
+  "line": 7,
+  "message": "'extensions' blocks cannot be nested",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0305",
+  "col": 5,
+  "hint": null,
+  "length": 5,
+  "line": 7,
+  "message": "an 'extensions' block of a message holds only fields",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

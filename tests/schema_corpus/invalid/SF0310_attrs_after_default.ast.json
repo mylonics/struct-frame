@@ -1,0 +1,98 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 12,
+     "line": 3
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [
+      {
+       "name": "flatten",
+       "node": "Attribute",
+       "pos": {
+        "col": 16,
+        "line": 4
+       },
+       "value": null
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": {
+      "node": "IntLit",
+      "pos": {
+       "col": 13,
+       "line": 4
+      },
+      "text": "1",
+      "value": "1"
+     },
+     "name": "a",
+     "name_pos": {
+      "col": 9,
+      "line": 4
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 4
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 4
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "M",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

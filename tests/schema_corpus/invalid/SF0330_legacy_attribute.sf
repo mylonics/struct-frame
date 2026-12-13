@@ -1,0 +1,6 @@
+package p;
+
+message M @1 [msgid = 1] {
+  fixed_string<8> s [size = 8];
+  uint8 a [default = 1];
+}

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
@@ -5,6 +6,51 @@ import starlight from '@astrojs/starlight';
 // For local dev, clone manually:
 //   git clone https://github.com/mylonics/mylonics-styles.git docs/mylonics-styles
 import { mylonicsStarlightDefaults } from './mylonics-styles/starlight/config-helpers';
+
+// Highlight ```sf code fences with the VS Code extension's TextMate grammar (the same
+// file the extension ships, so the docs and the editor always agree). Shiki takes the
+// language id from the grammar's `name`.
+const sfGrammar = {
+  ...JSON.parse(
+    readFileSync(new URL('../editors/vscode/syntaxes/sf.tmLanguage.json', import.meta.url), 'utf8'),
+  ),
+  name: 'sf',
+  aliases: ['struct-frame'],
+};
+
+const starlightDefaults = mylonicsStarlightDefaults('Struct Frame', {
+  github: 'https://github.com/mylonics/struct-frame',
+  extraCss: ['./src/styles/custom.css'],
+  headOptions: {
+    ogImage:
+      'https://raw.githubusercontent.com/mylonics/struct-frame/main/docs/src/assets/logo.png',
+    keywords: [
+      'struct frame',
+      'protocol buffer',
+      'code generation',
+      'serialization',
+      'C code generator',
+      'C++ code generator',
+      'TypeScript code generator',
+      'Python code generator',
+      'GraphQL code generator',
+      'embedded systems',
+      'message framing',
+      'cross-platform communication',
+    ],
+  },
+});
+
+// Keep whatever expressive-code settings the shared defaults bring, and add the sf grammar.
+const defaultExpressiveCode =
+  typeof starlightDefaults.expressiveCode === 'object' ? starlightDefaults.expressiveCode : {};
+const expressiveCode = {
+  ...defaultExpressiveCode,
+  shiki: {
+    ...(defaultExpressiveCode.shiki ?? {}),
+    langs: [...(defaultExpressiveCode.shiki?.langs ?? []), sfGrammar],
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -18,28 +64,8 @@ export default defineConfig({
         src: './src/assets/logo.png',
       },
       favicon: '/favicon.ico',
-      ...mylonicsStarlightDefaults('Struct Frame', {
-        github: 'https://github.com/mylonics/struct-frame',
-        extraCss: ['./src/styles/custom.css'],
-        headOptions: {
-          ogImage:
-            'https://raw.githubusercontent.com/mylonics/struct-frame/main/docs/src/assets/logo.png',
-          keywords: [
-            'struct frame',
-            'protocol buffer',
-            'code generation',
-            'serialization',
-            'C code generator',
-            'C++ code generator',
-            'TypeScript code generator',
-            'Python code generator',
-            'GraphQL code generator',
-            'embedded systems',
-            'message framing',
-            'cross-platform communication',
-          ],
-        },
-      }),
+      ...starlightDefaults,
+      expressiveCode,
       // Override social links with the object format required by Starlight 0.32
       // (mylonics-styles returns an array format which is incompatible)
       social: {
@@ -92,6 +118,7 @@ export default defineConfig({
             { label: 'Rust SDK', slug: 'extended-features/rust-sdk' },
             { label: 'System Messages', slug: 'extended-features/system-frames' },
             { label: 'Heartbeat and Nodes', slug: 'extended-features/heartbeat' },
+            { label: 'Latency and Link Tests', slug: 'extended-features/link-tests' },
             {
               label: 'Advanced Features',
               slug: 'extended-features/custom-features',

@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0309",
+  "col": 3,
+  "hint": null,
+  "length": 3,
+  "line": 4,
+  "message": "'map' is not supported by struct-frame",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0309",
+  "col": 3,
+  "hint": null,
+  "length": 8,
+  "line": 5,
+  "message": "'optional' is not supported by struct-frame",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

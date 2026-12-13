@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0312",
+  "col": 1,
+  "hint": "use // for a private comment",
+  "length": 3,
+  "line": 3,
+  "message": "doc comment before 'import' documents nothing",
+  "severity": "warning",
+  "stage": "parse"
+ }
+]

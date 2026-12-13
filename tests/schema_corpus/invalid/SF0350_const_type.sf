@@ -1,0 +1,5 @@
+package p;
+
+const bytes B = "x";
+const fixed_string<4> S = "abc";
+const Mode M = 1;

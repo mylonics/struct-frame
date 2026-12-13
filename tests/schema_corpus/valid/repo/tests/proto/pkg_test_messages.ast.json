@@ -1,0 +1,371 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 10,
+      "inline": false,
+      "ir_text": "// Message using types from common_types (which inherits pkgid=1)",
+      "pos": {
+       "col": 1,
+       "line": 10
+      },
+      "text": "/// Message using types from common_types (which inherits pkgid=1)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 29,
+     "line": 11
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "created_at",
+     "name_pos": {
+      "col": 13,
+      "line": 12
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 12
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Timestamp",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 12
+      },
+      "size": null,
+      "spelled": "Timestamp"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "current_status",
+     "name_pos": {
+      "col": 10,
+      "line": 13
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 13
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Status",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 13
+      },
+      "size": null,
+      "spelled": "Status"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "name",
+     "name_pos": {
+      "col": 20,
+      "line": 14
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 14
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 14
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 14
+       },
+       "text": "32",
+       "value": "32"
+      },
+      "spelled": "fixed_string"
+     }
+    }
+   ],
+   "name": "PackageTestMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 11
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 17,
+      "inline": false,
+      "ir_text": "// Message using types from pkg_test_a (which has pkgid=2)",
+      "pos": {
+       "col": 1,
+       "line": 17
+      },
+      "text": "/// Message using types from pkg_test_a (which has pkgid=2)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 30,
+     "line": 18
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "message_id",
+     "name_pos": {
+      "col": 10,
+      "line": 19
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 19
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 19
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "action",
+     "name_pos": {
+      "col": 14,
+      "line": 20
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 20
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "ActionType",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 20
+      },
+      "size": null,
+      "spelled": "ActionType"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "payload",
+     "name_pos": {
+      "col": 15,
+      "line": 21
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 21
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 21
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 21
+       },
+       "text": "128",
+       "value": "128"
+      },
+      "spelled": "string"
+     }
+    }
+   ],
+   "name": "CrossPackageMessage",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 18
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Package test messages that imports common_types and pkg_test_a",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Package test messages that imports common_types and pkg_test_a"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// common_types.proto has no pkgid, so it will inherit pkgid=1 from this file",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// common_types.proto has no pkgid, so it will inherit pkgid=1 from this file"
+  },
+  {
+   "doc": true,
+   "end_line": 3,
+   "inline": false,
+   "ir_text": "// pkg_test_a.proto has its own pkgid=2",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "text": "/// pkg_test_a.proto has its own pkgid=2"
+  }
+ ],
+ "imports": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "common_types.sf",
+   "pos": {
+    "col": 1,
+    "line": 7
+   }
+  },
+  {
+   "blank_before": false,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "pkg_test_a.sf",
+   "pos": {
+    "col": 1,
+    "line": 8
+   }
+  }
+ ],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 28,
+    "line": 5
+   },
+   "text": "1",
+   "value": "1"
+  },
+  "name": "pkg_test_messages",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 5
+  }
+ },
+ "path": null
+}

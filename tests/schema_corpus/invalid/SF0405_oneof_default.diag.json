@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0405",
+  "col": 13,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "oneof variants cannot have default values",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

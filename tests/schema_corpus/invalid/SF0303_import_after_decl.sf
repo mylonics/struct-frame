@@ -1,0 +1,5 @@
+package p;
+
+const uint8 A = 1;
+
+import "other.sf";

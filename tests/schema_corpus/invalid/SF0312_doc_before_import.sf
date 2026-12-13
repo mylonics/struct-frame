@@ -1,0 +1,4 @@
+package p;
+
+/// the common types
+import "../valid/syntax/common.sf";

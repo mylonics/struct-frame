@@ -1,0 +1,8 @@
+package p;
+
+message M @1 {
+  uint8 a;
+  message Inner {
+    uint8 b;
+  }
+}

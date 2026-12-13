@@ -1,0 +1,49 @@
+package literals;
+
+import "common.sf";
+
+const u64 MAX_U64 = 18446744073709551615;
+const i64 MIN_I64 = -9223372036854775808;
+const u32 MASK = 0xFF00_FF00;
+const u8 BITS = 0b1010_1010;
+const u16 OCT = 0o777;
+const double TINY = 1e-300;
+const double SMALL = 0.0001;
+const double BIG = 12345678901234567.0;
+const float F1 = 2.5e-3;
+const float F2 = 1E+2;
+const bool YES = true;
+const string ESCAPES = "a\nb\rc\td\0e\\f\"g\'h\x41é";
+const string EMPTY = "";
+const u8 COPY = common.NAME_LEN;
+
+struct Inner {
+  f32 x = 1.5;
+  f32 y = -2;
+  array<u8, 2> pair = [1, 2,];
+}
+
+message Values @0x1F {
+  f64 a = inf;
+  f64 b = -inf;
+  f32 c = nan;
+  i16 d = -40;
+  u32 e = MASK;
+  fixed_string<common.NAME_LEN> name = "robot";
+  fstring<8> version = common.VERSION;
+  fbytes<4> magic = [0xCA, 0xFE];
+  bytes<4> raw = "ab";
+  Inner inner = { x: 3, pair: [7] };
+  array<Inner, 2> pairs = [{ y: 1.25, }, {}];
+  vector<fixed_string<4>, 3> names = ["ab", "cd"];
+  common.Level level = common.Level.HIGH;
+  common.Point origin = { y: common.GAIN };
+  arr<i8, 3> neg = [-1, -2, -3];
+  bool flag = YES;
+}
+
+message Ids @0b10 [envelope, magic = [0xA3, 0x7F]] {
+  oneof payload [variable = false, min_size = 4] {
+    Values values;
+  }
+}

@@ -1,0 +1,2038 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 11,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 11
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 12,
+      "inline": false,
+      "ir_text": "// Extended Message ID Tests (msgid > 255)",
+      "pos": {
+       "col": 1,
+       "line": 12
+      },
+      "text": "/// Extended Message ID Tests (msgid > 255)"
+     },
+     {
+      "doc": true,
+      "end_line": 13,
+      "inline": false,
+      "ir_text": "// Three representative IDs cover the full range: boundary (257), mid (1000), high (4000).",
+      "pos": {
+       "col": 1,
+       "line": 13
+      },
+      "text": "/// Three representative IDs cover the full range: boundary (257), mid (1000), high (4000)."
+     },
+     {
+      "doc": true,
+      "end_line": 14,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 14
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 15,
+      "inline": false,
+      "ir_text": "// Message with ID 257 - tests the lowest extended ID (256 has a zero low byte, which is reserved)",
+      "pos": {
+       "col": 1,
+       "line": 15
+      },
+      "text": "/// Message with ID 257 - tests the lowest extended ID (256 has a zero low byte, which is reserved)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 30,
+     "line": 16
+    },
+    "text": "257",
+    "value": "257"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "small_value",
+     "name_pos": {
+      "col": 10,
+      "line": 17
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 17
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 17
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "short_text",
+     "name_pos": {
+      "col": 20,
+      "line": 18
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 18
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 18
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 18
+       },
+       "text": "16",
+       "value": "16"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "flag",
+     "name_pos": {
+      "col": 8,
+      "line": 19
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 19
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 19
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    }
+   ],
+   "name": "ExtendedIdMessage10",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 16
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 22,
+      "inline": false,
+      "ir_text": "// Message with ID 1000 - tests mid-range extended ID",
+      "pos": {
+       "col": 1,
+       "line": 22
+      },
+      "text": "/// Message with ID 1000 - tests mid-range extended ID"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 29,
+     "line": 23
+    },
+    "text": "1000",
+    "value": "1000"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sensor_id",
+     "name_pos": {
+      "col": 9,
+      "line": 24
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 24
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 24
+      },
+      "size": null,
+      "spelled": "int32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "reading",
+     "name_pos": {
+      "col": 10,
+      "line": 25
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 25
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 25
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status_code",
+     "name_pos": {
+      "col": 10,
+      "line": 26
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 26
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 26
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "description",
+     "name_pos": {
+      "col": 14,
+      "line": 27
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 27
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 27
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 27
+       },
+       "text": "64",
+       "value": "64"
+      },
+      "spelled": "string"
+     }
+    }
+   ],
+   "name": "ExtendedIdMessage2",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 23
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 30,
+      "inline": false,
+      "ir_text": "// Message with ID 4000 - tests high extended ID with 64-bit fields",
+      "pos": {
+       "col": 1,
+       "line": 30
+      },
+      "text": "/// Message with ID 4000 - tests high extended ID with 64-bit fields"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 29,
+     "line": 31
+    },
+    "text": "4000",
+    "value": "4000"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "big_number",
+     "name_pos": {
+      "col": 9,
+      "line": 32
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 32
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 32
+      },
+      "size": null,
+      "spelled": "int64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "big_unsigned",
+     "name_pos": {
+      "col": 10,
+      "line": 33
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 33
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 33
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "precision_value",
+     "name_pos": {
+      "col": 10,
+      "line": 34
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 34
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 34
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    }
+   ],
+   "name": "ExtendedIdMessage9",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 31
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 37,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 37
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 38,
+      "inline": false,
+      "ir_text": "// Extended Payload Tests (payload > 255 bytes)",
+      "pos": {
+       "col": 1,
+       "line": 38
+      },
+      "text": "/// Extended Payload Tests (payload > 255 bytes)"
+     },
+     {
+      "doc": true,
+      "end_line": 39,
+      "inline": false,
+      "ir_text": "// These require profiles with 2-byte length field",
+      "pos": {
+       "col": 1,
+       "line": 39
+      },
+      "text": "/// These require profiles with 2-byte length field"
+     },
+     {
+      "doc": true,
+      "end_line": 40,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 40
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 41,
+      "inline": false,
+      "ir_text": "// Large message with payload > 255 bytes (fixed arrays: 64 floats = 256 bytes)",
+      "pos": {
+       "col": 1,
+       "line": 41
+      },
+      "text": "/// Large message with payload > 255 bytes (fixed arrays: 64 floats = 256 bytes)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 31,
+     "line": 42
+    },
+    "text": "800",
+    "value": "800"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 43,
+        "inline": true,
+        "ir_text": "// 64 * 4 = 256 bytes",
+        "pos": {
+         "col": 38,
+         "line": 43
+        },
+        "text": "/// 64 * 4 = 256 bytes"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "sensor_readings",
+     "name_pos": {
+      "col": 20,
+      "line": 43
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 43
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "float",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 43
+       },
+       "size": null,
+       "spelled": "float"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 43
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 43
+       },
+       "text": "64",
+       "value": "64"
+      },
+      "spelled": "array"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "reading_count",
+     "name_pos": {
+      "col": 10,
+      "line": 44
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 44
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 44
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "timestamp",
+     "name_pos": {
+      "col": 9,
+      "line": 45
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 45
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "int64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 45
+      },
+      "size": null,
+      "spelled": "int64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "device_name",
+     "name_pos": {
+      "col": 20,
+      "line": 46
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 46
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 46
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 46
+       },
+       "text": "32",
+       "value": "32"
+      },
+      "spelled": "fixed_string"
+     }
+    }
+   ],
+   "name": "LargePayloadMessage1",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 42
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 49,
+      "inline": false,
+      "ir_text": "// Large message with fixed array of 280 bytes",
+      "pos": {
+       "col": 1,
+       "line": 49
+      },
+      "text": "/// Large message with fixed array of 280 bytes"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 31,
+     "line": 50
+    },
+    "text": "801",
+    "value": "801"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "large_data",
+     "name_pos": {
+      "col": 21,
+      "line": 51
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 51
+     },
+     "type": {
+      "container": "array",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 9,
+        "line": 51
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "array",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 51
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 51
+       },
+       "text": "280",
+       "value": "280"
+      },
+      "spelled": "array"
+     }
+    }
+   ],
+   "name": "LargePayloadMessage2",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 50
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 43,
+      "line": 58
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 54,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 54
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 55,
+      "inline": false,
+      "ir_text": "// Variable Length Message Tests for Extended IDs (msgid: 802)",
+      "pos": {
+       "col": 1,
+       "line": 55
+      },
+      "text": "/// Variable Length Message Tests for Extended IDs (msgid: 802)"
+     },
+     {
+      "doc": true,
+      "end_line": 56,
+      "inline": false,
+      "ir_text": "// ============================================================================",
+      "pos": {
+       "col": 1,
+       "line": 56
+      },
+      "text": "/// ============================================================================"
+     },
+     {
+      "doc": true,
+      "end_line": 57,
+      "inline": false,
+      "ir_text": "// Variable message with extended ID and single bounded array (msgid: 802)",
+      "pos": {
+       "col": 1,
+       "line": 57
+      },
+      "text": "/// Variable message with extended ID and single bounded array (msgid: 802)"
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 38,
+     "line": 58
+    },
+    "text": "802",
+    "value": "802"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "timestamp",
+     "name_pos": {
+      "col": 10,
+      "line": 59
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 59
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint64",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 59
+      },
+      "size": null,
+      "spelled": "uint64"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 60,
+        "inline": true,
+        "ir_text": "// Up to 250 bytes",
+        "pos": {
+         "col": 39,
+         "line": 60
+        },
+        "text": "/// Up to 250 bytes"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "telemetry_data",
+     "name_pos": {
+      "col": 22,
+      "line": 60
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 60
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 60
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 60
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 60
+       },
+       "text": "250",
+       "value": "250"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "crc",
+     "name_pos": {
+      "col": 10,
+      "line": 61
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 61
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 61
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    }
+   ],
+   "name": "ExtendedVariableSingleArray",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 58
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 42,
+      "line": 68
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 64,
+      "inline": false,
+      "ir_text": "// Variable message with bounded fields whose max_size > 255, forcing 2-byte",
+      "pos": {
+       "col": 1,
+       "line": 64
+      },
+      "text": "/// Variable message with bounded fields whose max_size > 255, forcing 2-byte"
+     },
+     {
+      "doc": true,
+      "end_line": 65,
+      "inline": false,
+      "ir_text": "// count/length prefixes in the variable encoding. Regression cover for the",
+      "pos": {
+       "col": 1,
+       "line": 65
+      },
+      "text": "/// count/length prefixes in the variable encoding. Regression cover for the"
+     },
+     {
+      "doc": true,
+      "end_line": 66,
+      "inline": false,
+      "ir_text": "// encoder/decoder/serialized_size prefix-width agreement: a 1-byte read on a",
+      "pos": {
+       "col": 1,
+       "line": 66
+      },
+      "text": "/// encoder/decoder/serialized_size prefix-width agreement: a 1-byte read on a"
+     },
+     {
+      "doc": true,
+      "end_line": 67,
+      "inline": false,
+      "ir_text": "// 2-byte prefix corrupts every following field.",
+      "pos": {
+       "col": 1,
+       "line": 67
+      },
+      "text": "/// 2-byte prefix corrupts every following field."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 37,
+     "line": 68
+    },
+    "text": "803",
+    "value": "803"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 10,
+      "line": 69
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 69
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 69
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 70,
+        "inline": true,
+        "ir_text": "// >255 -> 2-byte count prefix",
+        "pos": {
+         "col": 38,
+         "line": 70
+        },
+        "text": "/// >255 -> 2-byte count prefix"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "big_telemetry",
+     "name_pos": {
+      "col": 22,
+      "line": 70
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 70
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 70
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 70
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 70
+       },
+       "text": "300",
+       "value": "300"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 71,
+        "inline": true,
+        "ir_text": "// >255 -> 2-byte length prefix",
+        "pos": {
+         "col": 27,
+         "line": 71
+        },
+        "text": "/// >255 -> 2-byte length prefix"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "big_label",
+     "name_pos": {
+      "col": 15,
+      "line": 71
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 71
+     },
+     "type": {
+      "container": "string",
+      "element": null,
+      "name": "string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 71
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 10,
+        "line": 71
+       },
+       "text": "300",
+       "value": "300"
+      },
+      "spelled": "string"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "trailer",
+     "name_pos": {
+      "col": 10,
+      "line": 72
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 72
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 72
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "ExtendedVariableLargeArray",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 68
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 75,
+      "inline": false,
+      "ir_text": "// Fixed-size message carrying a string array whose max_size > 255. The count",
+      "pos": {
+       "col": 1,
+       "line": 75
+      },
+      "text": "/// Fixed-size message carrying a string array whose max_size > 255. The count"
+     },
+     {
+      "doc": true,
+      "end_line": 76,
+      "inline": false,
+      "ir_text": "// prefix is 2 bytes here too, and the fixed pack/unpack path must agree with",
+      "pos": {
+       "col": 1,
+       "line": 76
+      },
+      "text": "/// prefix is 2 bytes here too, and the fixed pack/unpack path must agree with"
+     },
+     {
+      "doc": true,
+      "end_line": 77,
+      "inline": false,
+      "ir_text": "// it: writing a 1-byte count shifts every following field by one and does not",
+      "pos": {
+       "col": 1,
+       "line": 77
+      },
+      "text": "/// it: writing a 1-byte count shifts every following field by one and does not"
+     },
+     {
+      "doc": true,
+      "end_line": 78,
+      "inline": false,
+      "ir_text": "// even compile in languages whose count field is a 16-bit type.",
+      "pos": {
+       "col": 1,
+       "line": 78
+      },
+      "text": "/// even compile in languages whose count field is a 16-bit type."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 35,
+     "line": 79
+    },
+    "text": "804",
+    "value": "804"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 10,
+      "line": 80
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 80
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 80
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 81,
+        "inline": true,
+        "ir_text": "// >255 -> 2-byte count prefix",
+        "pos": {
+         "col": 41,
+         "line": 81
+        },
+        "text": "/// >255 -> 2-byte count prefix"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "labels",
+     "name_pos": {
+      "col": 32,
+      "line": 81
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 81
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": "fixed_string",
+       "element": null,
+       "name": "fixed_string",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 81
+       },
+       "size": {
+        "node": "IntLit",
+        "pos": {
+         "col": 23,
+         "line": 81
+        },
+        "text": "4",
+        "value": "4"
+       },
+       "spelled": "fixed_string"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 81
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 27,
+        "line": 81
+       },
+       "text": "300",
+       "value": "300"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "trailer",
+     "name_pos": {
+      "col": 10,
+      "line": 82
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 82
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 82
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "ExtendedFixedStringArray",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 79
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 43,
+      "line": 88
+     },
+     "value": null
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 85,
+      "inline": false,
+      "ir_text": "// Variable message carrying string arrays, at both prefix widths. Exercises",
+      "pos": {
+       "col": 1,
+       "line": 85
+      },
+      "text": "/// Variable message carrying string arrays, at both prefix widths. Exercises"
+     },
+     {
+      "doc": true,
+      "end_line": 86,
+      "inline": false,
+      "ir_text": "// the variable-encoding path for repeated strings, which is distinct from the",
+      "pos": {
+       "col": 1,
+       "line": 86
+      },
+      "text": "/// the variable-encoding path for repeated strings, which is distinct from the"
+     },
+     {
+      "doc": true,
+      "end_line": 87,
+      "inline": false,
+      "ir_text": "// primitive-array and single-string paths next to it.",
+      "pos": {
+       "col": 1,
+       "line": 87
+      },
+      "text": "/// primitive-array and single-string paths next to it."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 38,
+     "line": 88
+    },
+    "text": "805",
+    "value": "805"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 10,
+      "line": 89
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 89
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 89
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 90,
+        "inline": true,
+        "ir_text": "// 1-byte count prefix",
+        "pos": {
+         "col": 37,
+         "line": 90
+        },
+        "text": "/// 1-byte count prefix"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "tags",
+     "name_pos": {
+      "col": 30,
+      "line": 90
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 90
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": "fixed_string",
+       "element": null,
+       "name": "fixed_string",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 90
+       },
+       "size": {
+        "node": "IntLit",
+        "pos": {
+         "col": 23,
+         "line": 90
+        },
+        "text": "8",
+        "value": "8"
+       },
+       "spelled": "fixed_string"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 90
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 27,
+        "line": 90
+       },
+       "text": "4",
+       "value": "4"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 91,
+        "inline": true,
+        "ir_text": "// >255 -> 2-byte count prefix",
+        "pos": {
+         "col": 43,
+         "line": 91
+        },
+        "text": "/// >255 -> 2-byte count prefix"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "big_tags",
+     "name_pos": {
+      "col": 32,
+      "line": 91
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 91
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": "fixed_string",
+       "element": null,
+       "name": "fixed_string",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 91
+       },
+       "size": {
+        "node": "IntLit",
+        "pos": {
+         "col": 23,
+         "line": 91
+        },
+        "text": "4",
+        "value": "4"
+       },
+       "spelled": "fixed_string"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 91
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 27,
+        "line": 91
+       },
+       "text": "300",
+       "value": "300"
+      },
+      "spelled": "vector"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "trailer",
+     "name_pos": {
+      "col": 10,
+      "line": 92
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 92
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint16",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 92
+      },
+      "size": null,
+      "spelled": "uint16"
+     }
+    }
+   ],
+   "name": "ExtendedVariableStringArray",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 88
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": true,
+      "end_line": 95,
+      "inline": false,
+      "ir_text": "// A >255 bounded array as the *last* field. The copy cap in the fixed-size",
+      "pos": {
+       "col": 1,
+       "line": 95
+      },
+      "text": "/// A >255 bounded array as the *last* field. The copy cap in the fixed-size"
+     },
+     {
+      "doc": true,
+      "end_line": 96,
+      "inline": false,
+      "ir_text": "// serializer is derived from the field size minus its count prefix; getting",
+      "pos": {
+       "col": 1,
+       "line": 96
+      },
+      "text": "/// serializer is derived from the field size minus its count prefix; getting"
+     },
+     {
+      "doc": true,
+      "end_line": 97,
+      "inline": false,
+      "ir_text": "// that prefix width wrong writes one byte past the end of the message buffer",
+      "pos": {
+       "col": 1,
+       "line": 97
+      },
+      "text": "/// that prefix width wrong writes one byte past the end of the message buffer"
+     },
+     {
+      "doc": true,
+      "end_line": 98,
+      "inline": false,
+      "ir_text": "// instead of harmlessly into the next field, where a following field's own",
+      "pos": {
+       "col": 1,
+       "line": 98
+      },
+      "text": "/// instead of harmlessly into the next field, where a following field's own"
+     },
+     {
+      "doc": true,
+      "end_line": 99,
+      "inline": false,
+      "ir_text": "// write would paper over it.",
+      "pos": {
+       "col": 1,
+       "line": 99
+      },
+      "text": "/// write would paper over it."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 37,
+     "line": 100
+    },
+    "text": "806",
+    "value": "806"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "id",
+     "name_pos": {
+      "col": 10,
+      "line": 101
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 101
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 101
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [
+       {
+        "doc": true,
+        "end_line": 102,
+        "inline": true,
+        "ir_text": "// >255 -> 2-byte count prefix, last field",
+        "pos": {
+         "col": 32,
+         "line": 102
+        },
+        "text": "/// >255 -> 2-byte count prefix, last field"
+       }
+      ],
+      "before": []
+     },
+     "default": null,
+     "name": "payload",
+     "name_pos": {
+      "col": 22,
+      "line": 102
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 102
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": null,
+       "element": null,
+       "name": "uint8",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 102
+       },
+       "size": null,
+       "spelled": "uint8"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 102
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 17,
+        "line": 102
+       },
+       "text": "300",
+       "value": "300"
+      },
+      "spelled": "vector"
+     }
+    }
+   ],
+   "name": "ExtendedTrailingLargeArray",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 100
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Extended test messages for struct-frame code generation framework",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Extended test messages for struct-frame code generation framework"
+  },
+  {
+   "doc": true,
+   "end_line": 2,
+   "inline": false,
+   "ir_text": "// Tests for message IDs > 255 (require extended profiles with pkg_id)",
+   "pos": {
+    "col": 1,
+    "line": 2
+   },
+   "text": "/// Tests for message IDs > 255 (require extended profiles with pkg_id)"
+  },
+  {
+   "doc": true,
+   "end_line": 3,
+   "inline": false,
+   "ir_text": "// Also tests for extended payloads > 255 bytes (require 2-byte length field)",
+   "pos": {
+    "col": 1,
+    "line": 3
+   },
+   "text": "/// Also tests for extended payloads > 255 bytes (require 2-byte length field)"
+  },
+  {
+   "doc": true,
+   "end_line": 4,
+   "inline": false,
+   "ir_text": "//",
+   "pos": {
+    "col": 1,
+    "line": 4
+   },
+   "text": "///"
+  },
+  {
+   "doc": true,
+   "end_line": 5,
+   "inline": false,
+   "ir_text": "// These messages are only compatible with extended profiles:",
+   "pos": {
+    "col": 1,
+    "line": 5
+   },
+   "text": "/// These messages are only compatible with extended profiles:"
+  },
+  {
+   "doc": true,
+   "end_line": 6,
+   "inline": false,
+   "ir_text": "// - profile_bulk (BasicExtended): supports extended msg_id and extended payload",
+   "pos": {
+    "col": 1,
+    "line": 6
+   },
+   "text": "/// - profile_bulk (BasicExtended): supports extended msg_id and extended payload"
+  },
+  {
+   "doc": true,
+   "end_line": 7,
+   "inline": false,
+   "ir_text": "// - profile_network (BasicExtendedMultiSystemStream): supports extended msg_id and extended payload",
+   "pos": {
+    "col": 1,
+    "line": 7
+   },
+   "text": "/// - profile_network (BasicExtendedMultiSystemStream): supports extended msg_id and extended payload"
+  }
+ ],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "extended_test",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 9
+  }
+ },
+ "path": null
+}

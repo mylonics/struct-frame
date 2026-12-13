@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0201",
+  "col": 1,
+  "hint": null,
+  "length": 5,
+  "line": 3,
+  "message": "expected a declaration (message, struct, enum, const, service or import), found 'uint8'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

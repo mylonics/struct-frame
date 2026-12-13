@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0202",
+  "col": 10,
+  "hint": null,
+  "length": 1,
+  "line": 1,
+  "message": "expected ';', found 'message'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

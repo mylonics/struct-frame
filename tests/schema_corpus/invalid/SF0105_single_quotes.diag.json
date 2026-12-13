@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0105",
+  "col": 18,
+  "hint": "write \"...\" instead of '...'",
+  "length": 1,
+  "line": 3,
+  "message": "strings use double quotes",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0105",
+  "col": 20,
+  "hint": "write \"...\" instead of '...'",
+  "length": 1,
+  "line": 3,
+  "message": "strings use double quotes",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

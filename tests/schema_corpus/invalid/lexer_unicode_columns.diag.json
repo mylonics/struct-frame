@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0101",
+  "col": 12,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "unexpected character '§'",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

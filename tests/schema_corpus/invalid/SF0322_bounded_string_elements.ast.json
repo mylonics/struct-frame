@@ -1,0 +1,107 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 12,
+     "line": 3
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "names",
+     "name_pos": {
+      "col": 24,
+      "line": 4
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 4
+     },
+     "type": {
+      "container": "vector",
+      "element": {
+       "container": "string",
+       "element": null,
+       "name": "string",
+       "node": "TypeRef",
+       "pos": {
+        "col": 10,
+        "line": 4
+       },
+       "size": {
+        "node": "IntLit",
+        "pos": {
+         "col": 17,
+         "line": 4
+        },
+        "text": "8",
+        "value": "8"
+       },
+       "spelled": "string"
+      },
+      "name": "vector",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 4
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 21,
+        "line": 4
+       },
+       "text": "4",
+       "value": "4"
+      },
+      "spelled": "vector"
+     }
+    }
+   ],
+   "name": "M",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0331",
+  "col": 25,
+  "hint": null,
+  "length": 8,
+  "line": 3,
+  "message": "attribute 'variable' is given twice",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

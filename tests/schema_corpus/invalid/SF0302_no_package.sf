@@ -1,0 +1,3 @@
+message M @1 {
+  uint8 a;
+}

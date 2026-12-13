@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0322",
+  "col": 10,
+  "hint": "use fixed_string<N>: each element is stored at full size",
+  "length": 6,
+  "line": 4,
+  "message": "vector elements cannot be bounded strings",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

@@ -1,0 +1,9 @@
+package p;
+
+struct P {
+  uint8 x;
+}
+
+message M @1 {
+  P p = { x = 1 };
+}

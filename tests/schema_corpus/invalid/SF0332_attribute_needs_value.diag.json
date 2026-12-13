@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0332",
+  "col": 25,
+  "hint": null,
+  "length": 5,
+  "line": 3,
+  "message": "attribute 'magic' needs a value: [magic = ...]",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0332",
+  "col": 12,
+  "hint": null,
+  "length": 8,
+  "line": 4,
+  "message": "attribute 'max_size' needs a value: [max_size = ...]",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

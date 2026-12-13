@@ -1,0 +1,308 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 24,
+     "line": 7
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "type",
+     "name_pos": {
+      "col": 14,
+      "line": 8
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 8
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "SensorType",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 8
+      },
+      "size": null,
+      "spelled": "SensorType"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "value",
+     "name_pos": {
+      "col": 9,
+      "line": 9
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 9
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 9
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "status",
+     "name_pos": {
+      "col": 16,
+      "line": 10
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 10
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "SensorStatus",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 10
+      },
+      "size": null,
+      "spelled": "SensorStatus"
+     }
+    }
+   ],
+   "name": "SensorReading",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 7
+   }
+  },
+  {
+   "attrs": [],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 23,
+     "line": 13
+    },
+    "text": "2",
+    "value": "2"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "type",
+     "name_pos": {
+      "col": 14,
+      "line": 14
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 14
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "SensorType",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 14
+      },
+      "size": null,
+      "spelled": "SensorType"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "sample_rate_hz",
+     "name_pos": {
+      "col": 10,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint32",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "uint32"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "enabled",
+     "name_pos": {
+      "col": 8,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "bool",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "bool"
+     }
+    }
+   ],
+   "name": "SensorConfig",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 13
+   }
+  }
+ ],
+ "header": [
+  {
+   "doc": true,
+   "end_line": 1,
+   "inline": false,
+   "ir_text": "// Sensor messages that use the types declared in sensor_types.sf.",
+   "pos": {
+    "col": 1,
+    "line": 1
+   },
+   "text": "/// Sensor messages that use the types declared in sensor_types.sf."
+  }
+ ],
+ "imports": [
+  {
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "node": "ImportDecl",
+   "path": "sensor_types.sf",
+   "pos": {
+    "col": 1,
+    "line": 5
+   }
+  }
+ ],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [
+    {
+     "doc": false,
+     "end_line": 3,
+     "inline": true,
+     "ir_text": null,
+     "pos": {
+      "col": 22,
+      "line": 3
+     },
+     "text": "// same package (and pkgid) as sensor_types.sf"
+    }
+   ],
+   "before": []
+  },
+  "id": {
+   "node": "IntLit",
+   "pos": {
+    "col": 18,
+    "line": 3
+   },
+   "text": "2",
+   "value": "2"
+  },
+  "name": "sensors",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 3
+  }
+ },
+ "path": null
+}

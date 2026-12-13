@@ -1,0 +1,22 @@
+/// Package test messages that imports common_types and pkg_test_a
+/// common_types.proto has no pkgid, so it will inherit pkgid=1 from this file
+/// pkg_test_a.proto has its own pkgid=2
+
+package pkg_test_messages @1;
+
+import "common_types.sf";
+import "pkg_test_a.sf";
+
+/// Message using types from common_types (which inherits pkgid=1)
+message PackageTestMessage @1 {
+  Timestamp created_at;
+  Status current_status;
+  fixed_string<32> name;
+}
+
+/// Message using types from pkg_test_a (which has pkgid=2)
+message CrossPackageMessage @2 {
+  uint32 message_id;
+  ActionType action;
+  string<128> payload;
+}

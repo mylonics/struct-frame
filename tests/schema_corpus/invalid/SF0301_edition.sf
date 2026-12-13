@@ -1,0 +1,3 @@
+package p;
+
+edition = "2023";

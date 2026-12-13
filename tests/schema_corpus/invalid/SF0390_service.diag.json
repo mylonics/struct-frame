@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0390",
+  "col": 1,
+  "hint": null,
+  "length": 7,
+  "line": 7,
+  "message": "service declarations are not supported yet",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

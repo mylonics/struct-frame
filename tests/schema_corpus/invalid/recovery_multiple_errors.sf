@@ -1,0 +1,17 @@
+package p;
+
+message A @1 {
+  uint8 a
+  uint8 b;
+  vec<uint8> c;
+  uint8 d = [1, 2;
+}
+
+enum E {
+  X = ;
+  Y = 2;
+}
+
+message B @2 {
+  uint8 ok;
+}

@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0345",
+  "col": 12,
+  "hint": null,
+  "length": 1,
+  "line": 6,
+  "message": "variant 'a' is declared twice in oneof o",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

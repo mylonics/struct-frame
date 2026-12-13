@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0347",
+  "col": 3,
+  "hint": "move the field into the block or above it",
+  "length": 1,
+  "line": 8,
+  "message": "fields cannot follow the 'extensions' block",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

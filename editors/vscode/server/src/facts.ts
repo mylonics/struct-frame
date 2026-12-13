@@ -2,12 +2,12 @@
 //
 // facts/language-facts.json is generated from src/struct_frame/language_facts.py in the
 // struct-frame repo (`python src/struct_frame/language_facts.py --write`) -- the same
-// tables the compiler uses -- so primitive types, option names, accepted values and
-// limits here always match the compiler. Never hand-edit the JSON; human-readable
+// tables the compiler uses -- so primitive types, containers, attributes, accepted values
+// and limits here always match the compiler. (The JSON also carries the option tables of
+// the old proto-style syntax, which the compiler still reads for `struct-frame migrate`;
+// the extension does not use them.) Never hand-edit the JSON; human-readable
 // documentation for each name lives in docs.ts.
 import * as rawFacts from './facts/language-facts.json';
-
-export type OptionScope = 'file' | 'message' | 'oneof' | 'enum' | 'field';
 
 interface Bounds { min: string; max: string }
 
@@ -17,12 +17,12 @@ interface LanguageFacts {
   integer_ranges: Record<string, Bounds>;
   float_max: number;
   enum: { size: number; value_range: Bounds };
-  option_qualifiers: string[];
-  options: Record<OptionScope, Record<string, string>>;
-  option_aliases: Partial<Record<OptionScope, Record<string, string>>>;
-  discriminator: { modes: string[]; aliases: Record<string, string> };
-  true_values: string[];
-  false_values: string[];
+  primitive_aliases: Record<string, string>;
+  container_types: Record<string, { canonical: string; element: string; sizing: string }>;
+  keywords: string[];
+  attributes: Record<string, Record<string, string>>;
+  attribute_order: Record<string, string[]>;
+  discriminator: { modes: string[] };
   limits: {
     msgid: Bounds;
     msgid_with_pkgid: Bounds;
@@ -61,7 +61,7 @@ export function primitiveSize(type: string): number | null | undefined {
   return PRIMITIVE_BY_NAME.get(type)?.size;
 }
 
-/** string and bytes: sized by [size=] / [max_size=], arrays also need [element_size=]. */
+/** string and bytes: they need a capacity (string<N>, fixed_bytes<N>, ...). */
 export function isStringLike(type: string): boolean {
   const kind = PRIMITIVE_BY_NAME.get(type)?.kind;
   return kind === 'string' || kind === 'bytes';
@@ -74,94 +74,10 @@ export const INT_RANGES: Readonly<Record<string, { min: bigint; max: bigint }>> 
 export const FLOAT_MAX = facts.float_max;
 export const ENUM_VALUE_RANGE = toRange(facts.enum.value_range);
 
-// ── Options ─────────────────────────────────────────────────────────────────
+// ── Discriminator modes ─────────────────────────────────────────────────────
 
-export const OPTION_SCOPES: readonly OptionScope[] = ['file', 'message', 'oneof', 'enum', 'field'];
-
-/** Canonical option names per scope (aliases excluded). */
-export const OPTION_NAMES: Readonly<Record<OptionScope, readonly string[]>> = {
-  file: Object.keys(facts.options.file),
-  message: Object.keys(facts.options.message),
-  oneof: Object.keys(facts.options.oneof),
-  enum: Object.keys(facts.options.enum),
-  field: Object.keys(facts.options.field)
-};
-
-/** alias -> canonical name, per scope. */
-export const OPTION_ALIASES: Readonly<Record<OptionScope, Readonly<Record<string, string>>>> = {
-  file: facts.option_aliases.file ?? {},
-  message: facts.option_aliases.message ?? {},
-  oneof: facts.option_aliases.oneof ?? {},
-  enum: facts.option_aliases.enum ?? {},
-  field: facts.option_aliases.field ?? {}
-};
-
-/** Every accepted spelling (canonical names and aliases) for a scope. */
-export function acceptedOptionNames(scope: OptionScope): string[] {
-  return [...OPTION_NAMES[scope], ...Object.keys(OPTION_ALIASES[scope])];
-}
-
-export function isKnownOption(scope: OptionScope, name: string): boolean {
-  return OPTION_NAMES[scope].includes(name) || name in OPTION_ALIASES[scope];
-}
-
-/** Resolve an alias (e.g. `envelope`) to its canonical name (`is_envelope`). */
-export function canonicalOption(scope: OptionScope, name: string): string {
-  return OPTION_ALIASES[scope][name] ?? name;
-}
-
-/** Read an option by canonical name, also accepting its aliases. */
-export function getOption(options: Record<string, string>, scope: OptionScope, canonical: string): string | undefined {
-  if (options[canonical] !== undefined) return options[canonical];
-  for (const [alias, target] of Object.entries(OPTION_ALIASES[scope])) {
-    if (target === canonical && options[alias] !== undefined) return options[alias];
-  }
-  return undefined;
-}
-
-export const OPTION_QUALIFIERS: readonly string[] = facts.option_qualifiers;
-const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Regex source matching a qualified field option name such as `(sf.size)`. */
-export const QUALIFIED_OPTION_SOURCE = `\\((?:${OPTION_QUALIFIERS.map(escapeRegExp).join('|')})\\.\\w+\\)`;
-
-/** Strip an optional `(sf.X)` / `(struct_frame.X)` qualifier, as the compiler does. */
-export function normalizeFieldOptionKey(key: string): string {
-  const trimmed = key.trim();
-  for (const qualifier of OPTION_QUALIFIERS) {
-    const prefix = `(${qualifier}.`;
-    if (trimmed.startsWith(prefix) && trimmed.endsWith(')')) return trimmed.substring(prefix.length, trimmed.length - 1);
-  }
-  return trimmed;
-}
-
-// ── Option values ───────────────────────────────────────────────────────────
-
+/** The values of a oneof's `discriminator` attribute. */
 export const DISCRIMINATOR_MODES: readonly string[] = facts.discriminator.modes;
-export const DISCRIMINATOR_ALIASES: Readonly<Record<string, string>> = facts.discriminator.aliases;
-
-/** Lower-cased option value with surrounding quotes removed. */
-export function optionValueText(value: string): string {
-  return value.trim().replace(/^["']|["']$/g, '').trim().toLowerCase();
-}
-
-/** Canonical discriminator mode, or null when the value is not one the compiler accepts. */
-export function normalizeDiscriminator(value: string): string | null {
-  const text = optionValueText(value);
-  const mode = DISCRIMINATOR_ALIASES[text] ?? text;
-  return DISCRIMINATOR_MODES.includes(mode) ? mode : null;
-}
-
-export const TRUE_VALUES: readonly string[] = facts.true_values;
-export const FALSE_VALUES: readonly string[] = facts.false_values;
-
-/** The compiler treats these spellings of a bool option as true, and anything else as false. */
-export function isTrueValue(value: string | undefined): boolean {
-  return value !== undefined && TRUE_VALUES.includes(optionValueText(value));
-}
-
-export function isFalseValue(value: string | undefined): boolean {
-  return value !== undefined && FALSE_VALUES.includes(optionValueText(value));
-}
 
 // ── Limits ──────────────────────────────────────────────────────────────────
 
@@ -176,3 +92,61 @@ export const LIMITS = {
   magicByte: toRange(facts.limits.magic_byte),
   oneofSizeMin: Number(facts.limits.oneof_size_min)
 } as const;
+
+// ── Native schema syntax ────────────────────────────────────────────────────
+
+/** Short spellings of the primitive types (u8 -> uint8, f32 -> float, ...). */
+export const PRIMITIVE_ALIASES: Readonly<Record<string, string>> = facts.primitive_aliases;
+
+/** Canonical primitive name for a long or short spelling. */
+export function canonicalPrimitive(name: string): string {
+  return PRIMITIVE_ALIASES[name] ?? name;
+}
+
+/** Every primitive spelling: long names and short aliases. */
+export const PRIMITIVE_SPELLINGS: readonly string[] = [...PRIMITIVE_TYPES, ...Object.keys(PRIMITIVE_ALIASES)];
+
+export interface ContainerInfo {
+  /** array, vector, string, bytes, fixed_string, fixed_bytes */
+  canonical: string;
+  /** "elements" (takes an element type), "string" or "bytes" */
+  element: string;
+  /** "fixed" (exactly N) or "bounded" (up to N, prefixed) */
+  sizing: string;
+}
+
+/** Sized container types by spelling (array, arr, vector, vec, string, fstring, ...). */
+export const CONTAINER_TYPES: Readonly<Record<string, ContainerInfo>> = facts.container_types;
+
+/** Words with a fixed meaning (only the declaration keywords are reserved, and only there). */
+export const KEYWORDS: readonly string[] = facts.keywords;
+
+export type AttributeKind = 'message' | 'struct' | 'field' | 'oneof' | 'rpc' | 'enum';
+
+/** Attributes per declaration kind: name -> value type (bool, int, discriminator, magic). */
+export function attributesOf(kind: string): Readonly<Record<string, string>> {
+  return facts.attributes[kind] ?? {};
+}
+
+/** Attribute names of a declaration kind, in the compiler's order. */
+export function attributeNames(kind: string): readonly string[] {
+  return facts.attribute_order[kind] ?? [];
+}
+
+export const ATTRIBUTE_KINDS: readonly string[] = Object.keys(facts.attributes);
+
+/** Exact (bigint) limits, for checks that must match the compiler to the last digit. */
+export const EXACT_LIMITS = {
+  msgid: { min: BigInt(facts.limits.msgid.min), max: BigInt(facts.limits.msgid.max) },
+  msgidWithPkgid: { min: BigInt(facts.limits.msgid_with_pkgid.min), max: BigInt(facts.limits.msgid_with_pkgid.max) },
+  pkgid: { min: BigInt(facts.limits.pkgid.min), max: BigInt(facts.limits.pkgid.max) },
+  sizeOption: { min: BigInt(facts.limits.size_option.min), max: BigInt(facts.limits.size_option.max) },
+  enumValue: { min: BigInt(facts.enum.value_range.min), max: BigInt(facts.enum.value_range.max) },
+  magicByte: { min: BigInt(facts.limits.magic_byte.min), max: BigInt(facts.limits.magic_byte.max) },
+  magicBytesCount: Number(facts.limits.magic_bytes_count),
+  oneofSizeMin: BigInt(facts.limits.oneof_size_min)
+} as const;
+
+export function primitiveKind(type: string): string | undefined {
+  return PRIMITIVE_BY_NAME.get(type)?.kind;
+}

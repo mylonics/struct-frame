@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0307",
+  "col": 9,
+  "hint": "use 'struct' for a type that is only embedded in other messages; if this file uses the old syntax: this looks like the old proto-style syntax; convert it with: struct-frame migrate FILE --in-place",
+  "length": 6,
+  "line": 3,
+  "message": "message Status needs an id: message Status @ID { ... }",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0301",
+  "col": 3,
+  "hint": "this looks like the old proto-style syntax; convert it with: struct-frame migrate FILE --in-place",
+  "length": 6,
+  "line": 4,
+  "message": "'option' statements are not part of the struct-frame language (write the id as 'message Name @ID' and other options as [attributes])",
+  "severity": "error",
+  "stage": "parse"
+ },
+ {
+  "code": "SF0301",
+  "col": 3,
+  "hint": "this looks like the old proto-style syntax; convert it with: struct-frame migrate FILE --in-place",
+  "length": 8,
+  "line": 6,
+  "message": "'repeated' is not part of the struct-frame language (use array<T, N> or vector<T, N>)",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

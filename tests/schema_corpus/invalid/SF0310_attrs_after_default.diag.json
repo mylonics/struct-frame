@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0310",
+  "col": 16,
+  "hint": "write: uint8 a [flatten] = ...;",
+  "length": 1,
+  "line": 4,
+  "message": "attributes go before the default value",
+  "severity": "error",
+  "stage": "parse"
+ }
+]

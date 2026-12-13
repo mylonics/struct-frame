@@ -1,0 +1,16 @@
+/// Package A for testing package imports and inheritance
+
+package pkg_test_a @2;
+
+enum ActionType {
+  START = 0;
+  STOP = 1;
+  PAUSE = 2;
+  RESUME = 3;
+}
+
+message ActionMessage @1 {
+  ActionType action;
+  uint32 target_id;
+  string<64> description;
+}

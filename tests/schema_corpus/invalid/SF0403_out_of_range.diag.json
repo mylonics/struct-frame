@@ -1,0 +1,12 @@
+[
+ {
+  "code": "SF0403",
+  "col": 12,
+  "hint": null,
+  "length": 3,
+  "line": 1,
+  "message": "id of package p 300 is out of range (0..255)",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

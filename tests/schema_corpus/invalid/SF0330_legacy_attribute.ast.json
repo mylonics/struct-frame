@@ -1,0 +1,173 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [
+    {
+     "name": "msgid",
+     "node": "Attribute",
+     "pos": {
+      "col": 15,
+      "line": 3
+     },
+     "value": {
+      "node": "IntLit",
+      "pos": {
+       "col": 23,
+       "line": 3
+      },
+      "text": "1",
+      "value": "1"
+     }
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 12,
+     "line": 3
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [
+      {
+       "name": "size",
+       "node": "Attribute",
+       "pos": {
+        "col": 22,
+        "line": 4
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 29,
+         "line": 4
+        },
+        "text": "8",
+        "value": "8"
+       }
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "s",
+     "name_pos": {
+      "col": 19,
+      "line": 4
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 4
+     },
+     "type": {
+      "container": "fixed_string",
+      "element": null,
+      "name": "fixed_string",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 4
+      },
+      "size": {
+       "node": "IntLit",
+       "pos": {
+        "col": 16,
+        "line": 4
+       },
+       "text": "8",
+       "value": "8"
+      },
+      "spelled": "fixed_string"
+     }
+    },
+    {
+     "attrs": [
+      {
+       "name": "default",
+       "node": "Attribute",
+       "pos": {
+        "col": 12,
+        "line": 5
+       },
+       "value": {
+        "node": "IntLit",
+        "pos": {
+         "col": 22,
+         "line": 5
+        },
+        "text": "1",
+        "value": "1"
+       }
+      }
+     ],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "a",
+     "name_pos": {
+      "col": 9,
+      "line": 5
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 5
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "uint8",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 5
+      },
+      "size": null,
+      "spelled": "uint8"
+     }
+    }
+   ],
+   "name": "M",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 3
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "p",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}
