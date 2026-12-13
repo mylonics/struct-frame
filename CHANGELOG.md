@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [v0.12.0](https://github.com/mylonics/struct-frame/releases/tag/v0.12.0) - 2026-12-13
+
+<small>[Compare with v0.11.1](https://github.com/mylonics/struct-frame/compare/v0.11.1...v0.12.0)</small>
+
+### Features
+
+- native schema language, system nodes and link tests (#386) ([d4436a8](https://github.com/mylonics/struct-frame/commit/d4436a8d81c1b02d2fcff33892aeba3c2cb1052a) by Rijesh Augustine).
+
 ## [v0.11.1](https://github.com/mylonics/struct-frame/releases/tag/v0.11.1) - 2026-11-13
 
 <small>[Compare with v0.11.0](https://github.com/mylonics/struct-frame/compare/v0.11.0...v0.11.1)</small>
