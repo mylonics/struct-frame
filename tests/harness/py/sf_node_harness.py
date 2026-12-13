@@ -65,8 +65,11 @@ def main() -> int:
     def now_ms() -> int:
         return int((time.monotonic() - start) * 1000) & 0xFFFFFFFF
 
+    start_us = time.perf_counter_ns() // 1000
+
     def now_us() -> int:
-        return int((time.monotonic() - start) * 1_000_000)
+        # perf_counter: monotonic ticks at ~15.6 ms on Windows, too coarse for round trips.
+        return time.perf_counter_ns() // 1000 - start_us
 
     def reader() -> None:
         fd = sys.stdin.buffer.fileno()

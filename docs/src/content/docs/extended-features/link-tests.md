@@ -46,7 +46,7 @@ the Pongs into round-trip times. It is sans-IO like the node: it reads time only
 import time
 from structframe.latency import LatencyProbe
 
-probe = LatencyProbe(node, clock_us=lambda: time.monotonic_ns() // 1000, target=(2, 1), padding=32)
+probe = LatencyProbe(node, clock_us=lambda: time.perf_counter_ns() // 1000, target=(2, 1), padding=32)
 for _ in range(20):
     probe.send()
     ...                 # feed the node as usual while you wait

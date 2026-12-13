@@ -128,13 +128,22 @@ class UdpLink(Link):
         super().__init__()
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.peer = None if listen else (host, port)
-        if listen:
-            self.sock.bind((host, port))
+        # A client binds an ephemeral port up front: the reader thread calls recvfrom before the
+        # first sendto, and Windows rejects recvfrom on an unbound socket (WSAEINVAL).
+        self.sock.bind((host, port) if listen else ("", 0))
 
         def recv():
-            data, addr = self.sock.recvfrom(65535)
-            self.peer = addr if listen else self.peer
-            return data
+            while True:
+                try:
+                    data, addr = self.sock.recvfrom(65535)
+                except ConnectionResetError:
+                    # Windows reports an ICMP port-unreachable for an earlier send (the peer
+                    # went away) as a reset on the next receive; UDP has no connection to lose.
+                    if self.closed.is_set():
+                        raise
+                    continue
+                self.peer = addr if listen else self.peer
+                return data
         self._start_reader(recv)
 
     def write(self, data: bytes) -> bool:

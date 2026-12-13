@@ -76,7 +76,7 @@ def test_help():
 
 def test_stdio_serve_and_latency_through_the_relay():
     with Relay(CLI + ["latency", "stdio:", "--count", "10", "--interval-ms", "10"],
-               CLI + ["serve", "stdio:", "--duration", "30"]) as relay:
+               CLI + ["serve", "stdio:", "--duration", "30"], env=ENV) as relay:
         assert relay.wait_for("a", "latency: 10/10 answered", 30), relay.lines("a") + relay.lines("b")
 
 

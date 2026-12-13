@@ -28,7 +28,9 @@ NO_ANSWER = -1
 
 
 def monotonic_us() -> int:
-    return time.monotonic_ns() // 1000
+    # perf_counter, not monotonic: monotonic ticks at ~15.6 ms on Windows, far too coarse for
+    # round-trip times (both are monotonic and never wrap).
+    return time.perf_counter_ns() // 1000
 
 
 def monotonic_ms() -> int:

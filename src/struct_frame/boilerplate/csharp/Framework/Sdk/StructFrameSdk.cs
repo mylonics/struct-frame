@@ -881,21 +881,24 @@ namespace StructFrame.Sdk
             byte[] ownedFrame = frame.FrameData.ToArray();
             var cloned = frame;
             cloned.FrameData = ownedFrame;
-            cloned.MsgData = ownedFrame;
 
-            int payloadOffset = frame.MsgDataOffset;
+            // The payload can be re-derived from the frame copy only when MsgData is the very
+            // buffer FrameData slices (as the readers produce it). Otherwise (for example a
+            // frame whose payload was already copied out) copy the payload on its own.
             if (MemoryMarshal.TryGetArray(frame.FrameData, out ArraySegment<byte> frameSegment) &&
-                frameSegment.Array != null)
+                ReferenceEquals(frameSegment.Array, frame.MsgData))
             {
-                payloadOffset = frame.MsgDataOffset - frameSegment.Offset;
+                int payloadOffset = frame.MsgDataOffset - frameSegment.Offset;
+                if (payloadOffset >= 0 && payloadOffset + frame.MsgLen <= ownedFrame.Length)
+                {
+                    cloned.MsgData = ownedFrame;
+                    cloned.MsgDataOffset = payloadOffset;
+                    return cloned;
+                }
             }
 
-            if (payloadOffset < 0 || payloadOffset + frame.MsgLen > ownedFrame.Length)
-            {
-                payloadOffset = 0;
-            }
-
-            cloned.MsgDataOffset = payloadOffset;
+            cloned.MsgData = frame.GetPayloadSpan().ToArray();
+            cloned.MsgDataOffset = 0;
             return cloned;
         }
 

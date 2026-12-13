@@ -146,7 +146,9 @@ jobs:
   # to ~ the time of the Python phase itself.
   python-matrix:
     name: python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    # actions/setup-python has no 3.9 build for the newest ubuntu-latest image; keep the
+    # oldest supported interpreter on the last image that ships it.
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     permissions:
       contents: read
     strategy:

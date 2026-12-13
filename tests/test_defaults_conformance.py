@@ -154,7 +154,7 @@ def test_cpp_defaults_match(generated, reference):
     d = generated / "cpp"
     (d / "dump_defaults.cpp").write_text(CPP_DRIVER, encoding="utf-8")
     exe = d / "dump_defaults.exe"
-    _run(["g++", "-std=c++20", "-Wall", "-Werror", "-Wno-class-memaccess", "-I", str(d),
+    _run(["g++", "-std=c++20", "-Wall", "-Werror", "-Wno-unknown-warning-option", "-Wno-class-memaccess", "-I", str(d),
           str(d / "dump_defaults.cpp"), "-o", str(exe)], d)
     _check(_parse(_run([str(exe)], d)), reference)
 

@@ -27,5 +27,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
+      - name: Let tshark read the checkout (AppArmor)
+        # Ubuntu 25.04+ confines tshark with an AppArmor profile that denies reading the
+        # dissector's Lua script from the workspace ("You don't have permission to read the
+        # file"). Allow the workspace through the profile's local override.
+        run: |
+          if [ -f /etc/apparmor.d/tshark ]; then
+            echo '${{ github.workspace }}/** r,' | sudo tee -a /etc/apparmor.d/local/tshark
+            sudo apparmor_parser -r /etc/apparmor.d/tshark
+          fi
       - name: Run dissector tests
         run: python wireshark/test_dissector.py

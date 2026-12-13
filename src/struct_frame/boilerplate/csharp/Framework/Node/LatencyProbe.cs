@@ -41,8 +41,9 @@ namespace StructFrame.Node
     /// Every node answers Pings (<see cref="SystemNode.RespondToPing"/>, on by default). A probe on
     /// the measuring side sends Pings carrying its own microsecond clock and turns the Pongs into
     /// round-trip times. Like the node it is sans-IO: it reads time only from the clock callback
-    /// (microseconds that do not wrap) and sends through the node. <see cref="Target"/> (sys, comp)
-    /// is the node that should answer; (0, 0) asks any node, and then a Pong from anyone counts.
+    /// (microseconds that do not wrap) and sends through the node. (<see cref="TargetSys"/>,
+    /// <see cref="TargetComp"/>) is the node that should answer; (0, 0) asks any node, and then a
+    /// Pong from anyone counts.
     /// The padding bytes ride in each Ping's tail and come back in the Pong (a responder whose
     /// profile cannot carry them answers without). A Ping still unanswered after the timeout is
     /// lost at the next <see cref="Expire"/>; its Pong, should it come, counts as late, as does a

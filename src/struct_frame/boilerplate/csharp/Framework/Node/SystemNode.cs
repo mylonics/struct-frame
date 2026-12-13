@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using StructFrame;
 using StructFrame.Framing;
 using StructFrame.Profiles;
@@ -332,14 +333,35 @@ namespace StructFrame.Node
                 }
                 else
                 {
-                    // The reader's buffers are reused: give the caller its own payload.
-                    byte[] payload = frame.GetPayloadSpan().ToArray();
-                    frame.MsgData = payload;
-                    frame.MsgDataOffset = 0;
-                    frames.Add(frame);
+                    frames.Add(Own(frame));
                 }
             }
             return frames;
+        }
+
+        // The reader's buffers are reused: give the caller its own copy of the frame, with
+        // FrameData and MsgData both pointing into it (consumers such as the SDK re-derive the
+        // payload from FrameData, so the two must stay consistent).
+        private static FrameMsgInfo Own(FrameMsgInfo frame)
+        {
+            if (!frame.FrameData.IsEmpty &&
+                MemoryMarshal.TryGetArray(frame.FrameData, out ArraySegment<byte> seg) &&
+                ReferenceEquals(seg.Array, frame.MsgData) &&
+                frame.MsgDataOffset >= seg.Offset &&
+                frame.MsgDataOffset + frame.MsgLen <= seg.Offset + seg.Count)
+            {
+                int payloadOffset = frame.MsgDataOffset - seg.Offset;
+                byte[] owned = frame.FrameData.ToArray();
+                frame.FrameData = owned;
+                frame.MsgData = owned;
+                frame.MsgDataOffset = payloadOffset;
+                return frame;
+            }
+            byte[] payload = frame.GetPayloadSpan().ToArray();
+            frame.FrameData = frame.FrameData.ToArray();
+            frame.MsgData = payload;
+            frame.MsgDataOffset = 0;
+            return frame;
         }
 
         private void OnSystem(FrameMsgInfo frame, uint nowMs)

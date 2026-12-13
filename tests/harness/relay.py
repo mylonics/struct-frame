@@ -69,7 +69,9 @@ class _Side:
 
 
 class Relay:
-    def __init__(self, cmd_a: List[str], cmd_b: List[str], seed: int = 1):
+    def __init__(self, cmd_a: List[str], cmd_b: List[str], seed: int = 1,
+                 env: Optional[Dict[str, str]] = None):
+        self.env = env
         self.rng = random.Random(seed)
         self.faults: Dict[str, Faults] = {"a": Faults(), "b": Faults()}
         self.forwarded = {"a": 0, "b": 0}
@@ -89,7 +91,7 @@ class Relay:
     def _start(self, side: _Side) -> None:
         side.generation += 1
         side.proc = subprocess.Popen(side.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     stderr=subprocess.PIPE, bufsize=0)
+                                     stderr=subprocess.PIPE, bufsize=0, env=self.env)
         gen = side.generation
         threading.Thread(target=self._pump, args=(side, side.proc, gen), daemon=True).start()
         threading.Thread(target=self._log, args=(side, side.proc), daemon=True).start()

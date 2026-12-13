@@ -5,7 +5,7 @@ the measuring side sends Pings carrying its own microsecond clock and turns the 
 round-trip times. Like the node it is sans-IO: it reads time only from the ``clock_us``
 callable you give it (an int of microseconds that does not wrap) and sends through the node.
 
-    probe = LatencyProbe(node, clock_us=lambda: time.monotonic_ns() // 1000, padding=32)
+    probe = LatencyProbe(node, clock_us=lambda: time.perf_counter_ns() // 1000, padding=32)
     probe.send()          # repeat at your interval; feed the node as usual
     probe.expire()        # count Pings that never got an answer
     print(probe.report())
