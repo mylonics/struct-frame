@@ -322,6 +322,74 @@ class FieldCppGen():
 
 
 
+_VARIABLE_ELEMENT_SIZES = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4,
+                           "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
+
+
+def _prefix_bytes(field):
+    """Width of a variable field's count/length prefix on the wire: 2 bytes when max_size is
+    above 255, else 1. The same in every runtime, and the width of the struct member."""
+    return 2 if field.max_size > 255 else 1
+
+
+def _variable_element_size(field):
+    """Bytes per element of a variable (bounded) array."""
+    if field.field_type in ("string", "bytes"):
+        return field.element_size if field.element_size else 1
+    return _VARIABLE_ELEMENT_SIZES.get(field.field_type,
+                                       (field.size - _prefix_bytes(field)) // field.max_size)
+
+
+def _clamped(var_name, member, field):
+    """`var.count` (or `.length`) as size_t, capped at max_size as the C and Python encoders
+    do: .data holds max_size elements, so a larger count must not be copied."""
+    ref = f'{var_name}.{member}'
+    if length_clamp_needed(field.max_size):
+        return f'static_cast<size_t>({ref} > {field.max_size} ? {field.max_size} : {ref})'
+    return f'static_cast<size_t>({ref})'
+
+
+def _times(n, element_size):
+    return n if element_size == 1 else f'{n} * {element_size}'
+
+
+def _serialize_prefixed(var_name, member, field, element_size):
+    """serialize() lines for a variable array or string: the count/length prefix (1 or 2
+    bytes, little-endian) and then the elements in use."""
+    nbytes = _times('_n', element_size)
+    out = f'        {{  // {var_name}\n'
+    out += f'            const size_t _n = {_clamped(var_name, member, field)};\n'
+    if _prefix_bytes(field) == 2:
+        out += '            const uint16_t _n16 = static_cast<uint16_t>(_n);\n'
+        out += '            std::memcpy(buffer + offset, &_n16, 2);\n'
+        out += '            offset += 2;\n'
+    else:
+        out += '            buffer[offset++] = static_cast<uint8_t>(_n);\n'
+    out += f'            std::memcpy(buffer + offset, {var_name}.data, {nbytes});\n'
+    out += f'            offset += {nbytes};\n'
+    out += '        }\n'
+    return out
+
+
+def _deserialize_prefixed(var_name, member, field, element_size):
+    """_deserialize_variable() lines for a variable array or string (see _serialize_prefixed)."""
+    ref = f'{var_name}.{member}'
+    if _prefix_bytes(field) == 2:
+        lines = ['if (offset + 2 > buffer_size) return 0;',
+                 f'std::memcpy(&{ref}, buffer + offset, 2);',
+                 'offset += 2;']
+    else:
+        lines = ['if (offset >= buffer_size) return 0;',
+                 f'{ref} = buffer[offset++];']
+    if length_clamp_needed(field.max_size):
+        lines.append(f'if ({ref} > {field.max_size}) {ref} = {field.max_size};')
+    nbytes = _times(f'static_cast<size_t>({ref})', element_size)
+    lines += [f'if (offset + {nbytes} > buffer_size) return 0;',
+              f'std::memcpy({var_name}.data, buffer + offset, {nbytes});',
+              f'offset += {nbytes};']
+    return lines
+
+
 class OneOfCppGen():
     @staticmethod
     def generate_discriminator_enum(oneof, use_namespace=False):
@@ -616,16 +684,15 @@ class MessageCppGen():
         for key, field in msg.fields.items():
             var_name = field.name
             if field.is_array and field.max_size is not None:
-                # Variable array
-                type_sizes = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4, "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
-                if field.field_type in ("string", "bytes"):
-                    element_size = field.element_size if field.element_size else 1
-                else:
-                    element_size = type_sizes.get(field.field_type, (field.size - 1) // field.max_size)
-                result += f'        size += 1 + ({var_name}.count * {element_size});  // {var_name}\n'
+                # Variable array: count prefix (1 or 2 bytes) + the elements in use
+                prefix = _prefix_bytes(field)
+                element_size = _variable_element_size(field)
+                result += (f'        size += {prefix} + {_times(_clamped(var_name, "count", field), element_size)};'
+                           f'  // {var_name}\n')
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
-                # Variable string
-                result += f'        size += 1 + {var_name}.length;  // {var_name}\n'
+                # Variable string: length prefix (1 or 2 bytes) + the bytes in use
+                prefix = _prefix_bytes(field)
+                result += f'        size += {prefix} + {_clamped(var_name, "length", field)};  // {var_name}\n'
             else:
                 result += f'        size += {field.size};  // {var_name}\n'
         
@@ -687,20 +754,11 @@ class MessageCppGen():
             if field.is_array and field.max_size is not None:
                 if packed_structs:
                     _flush_fixed_run()
-                type_sizes = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4, "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
-                if field.field_type in ("string", "bytes"):
-                    element_size = field.element_size if field.element_size else 1
-                else:
-                    element_size = type_sizes.get(field.field_type, (field.size - 1) // field.max_size)
-                result += f'        buffer[offset++] = {var_name}.count;\n'
-                result += f'        std::memcpy(buffer + offset, {var_name}.data, {var_name}.count * {element_size});\n'
-                result += f'        offset += {var_name}.count * {element_size};\n'
+                result += _serialize_prefixed(var_name, 'count', field, _variable_element_size(field))
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
                 if packed_structs:
                     _flush_fixed_run()
-                result += f'        buffer[offset++] = {var_name}.length;\n'
-                result += f'        std::memcpy(buffer + offset, {var_name}.data, {var_name}.length);\n'
-                result += f'        offset += {var_name}.length;\n'
+                result += _serialize_prefixed(var_name, 'length', field, 1)
             else:
                 if packed_structs:
                     # Fixed-size field - accumulate into the current contiguous run
@@ -785,28 +843,11 @@ class MessageCppGen():
             field_lines = []
             min_prefix = 0
             if field.is_array and field.max_size is not None:
-                type_sizes = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4, "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
-                if field.field_type in ("string", "bytes"):
-                    element_size = field.element_size if field.element_size else 1
-                else:
-                    element_size = type_sizes.get(field.field_type, (field.size - 1) // field.max_size)
-                min_prefix = 1
-                field_lines.append(f'if (offset >= buffer_size) return 0;')
-                field_lines.append(f'{var_name}.count = buffer[offset++];')
-                if length_clamp_needed(field.max_size):
-                    field_lines.append(f'if ({var_name}.count > {field.max_size}) {var_name}.count = {field.max_size};')
-                field_lines.append(f'if (offset + {var_name}.count * {element_size} > buffer_size) return 0;')
-                field_lines.append(f'std::memcpy({var_name}.data, buffer + offset, {var_name}.count * {element_size});')
-                field_lines.append(f'offset += {var_name}.count * {element_size};')
+                min_prefix = _prefix_bytes(field)
+                field_lines += _deserialize_prefixed(var_name, 'count', field, _variable_element_size(field))
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
-                min_prefix = 1
-                field_lines.append(f'if (offset >= buffer_size) return 0;')
-                field_lines.append(f'{var_name}.length = buffer[offset++];')
-                if length_clamp_needed(field.max_size):
-                    field_lines.append(f'if ({var_name}.length > {field.max_size}) {var_name}.length = {field.max_size};')
-                field_lines.append(f'if (offset + {var_name}.length > buffer_size) return 0;')
-                field_lines.append(f'std::memcpy({var_name}.data, buffer + offset, {var_name}.length);')
-                field_lines.append(f'offset += {var_name}.length;')
+                min_prefix = _prefix_bytes(field)
+                field_lines += _deserialize_prefixed(var_name, 'length', field, 1)
             else:
                 min_prefix = field.size
                 field_lines.append(f'if (offset + {field.size} > buffer_size) return 0;')

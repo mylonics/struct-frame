@@ -1948,3 +1948,108 @@ internal static class Program
     subprocess.run([dotnet, "build-server", "shutdown"], capture_output=True, timeout=120)
     assert run.returncode == 0, (run.stdout + run.stderr)[-3000:]
     assert run.stdout.split() == expected
+
+
+# A variable message whose bounded fields have max_size > 255: their count/length prefix is
+# 2 bytes on the wire. `words` also has 2-byte elements; `tail_bytes` keeps a 1-byte prefix.
+WIDE_PREFIX_SF = """package wide_prefix;
+
+message Wide @1 [variable] {
+  uint32 id;
+  vector<uint8, 300> blob;
+  vector<uint16, 260> words;
+  string<300> label;
+  vector<uint8, 8> tail_bytes;
+  uint16 trailer;
+}
+"""
+
+_WIDE_FULL = ("m.id = 2; for (int i = 0; i < 300; i++) m.blob.data[i] = (uint8_t)i; "
+              "memset(m.label.data, 'x', 300); m.trailer = 0xBEEF;")
+
+# (field setup, valid C and C++; the Python fields of the bytes it must produce)
+WIDE_PREFIX_CASES = [
+    ("m.id = 1; m.blob.count = 2; m.blob.data[0] = 0xAA; m.blob.data[1] = 0xBB; "
+     "m.words.count = 2; m.words.data[0] = 1; m.words.data[1] = 0x1234; "
+     'm.label.length = 2; memcpy(m.label.data, "ab", 2); '
+     "m.tail_bytes.count = 1; m.tail_bytes.data[0] = 9; m.trailer = 7;",
+     dict(id=1, blob=[0xAA, 0xBB], words=[1, 0x1234], label=b"ab", tail_bytes=[9], trailer=7)),
+    (_WIDE_FULL + " m.blob.count = 300; m.label.length = 300;",
+     dict(id=2, blob=[i & 0xFF for i in range(300)], words=[], label=b"x" * 300, tail_bytes=[],
+          trailer=0xBEEF)),
+    # A count/length above max_size is capped at max_size by the encoder (.data holds only
+    # max_size elements), as the C and Python encoders do.
+    (_WIDE_FULL + " m.blob.count = 400; m.label.length = 400;",
+     dict(id=2, blob=[i & 0xFF for i in range(300)], words=[], label=b"x" * 300, tail_bytes=[],
+          trailer=0xBEEF)),
+]
+
+# Per language: declare a zeroed message, serialize, serialized size, deserialize.
+WIDE_PREFIX_API = {
+    "c": ('#include "wide_prefix.structframe.h"\n'
+          "#define DECL(m) WidePrefixWide m; WidePrefixWide_init(&m);\n"
+          "#define SER(m, b) WidePrefixWide_serialize(&m, b)\n"
+          "#define SIZE(m) WidePrefixWide_serialized_size(&m)\n"
+          "#define DESER(m, in, n) WidePrefixWide_deserialize(in, n, &m)\n"),
+    "cpp": ('#include "wide_prefix.structframe.hpp"\n'
+            "using structframe::wide_prefix::Wide;\n"
+            "#define DECL(m) Wide m{};\n"
+            "#define SER(m, b) m.serialize(b)\n"
+            "#define SIZE(m) m.serialized_size()\n"
+            "#define DESER(m, in, n) m.deserialize(in, n)\n"),
+}
+
+
+def _c_family_compiler(lang: str) -> str:
+    names = ("CC", "gcc", "clang", "cc") if lang == "c" else ("CXX", "g++", "clang++", "c++")
+    for name in (os.environ.get(names[0]),) + names[1:]:
+        if name and shutil.which(name):
+            return shutil.which(name)
+    if lang in {x.strip() for x in os.environ.get("SF_REQUIRE_LANGS", "").split(",")}:
+        pytest.fail(f"{lang} required (SF_REQUIRE_LANGS) but no compiler is installed")
+    pytest.skip(f"no {lang} compiler installed")
+
+
+@pytest.mark.parametrize("lang", ["c", "cpp"])
+def test_variable_fields_above_255_use_2_byte_prefixes_like_python(tmp_path, lang):
+    """C++ wrote and read a 1-byte count/length prefix for variable fields with max_size >
+    255, where C, Rust, Python and the rest use 2 bytes (and C++'s own MAX_SIZE assumed 2), so
+    C++ frames of such messages were unreadable elsewhere and vice versa. It also copied
+    `count` elements without capping at max_size. Both C-family encoders must produce the
+    Python bytes, and decode them back."""
+    compiler = _c_family_compiler(lang)
+    sf = write(tmp_path, "wide_prefix.sf", WIDE_PREFIX_SF)
+    py = tmp_path / "py"
+    assert gen(tmp_path, sf, "--build_py", "--py_path", str(py)).returncode == 0
+    mod = load_generated_module(py / "structframe" / "wide_prefix.py", f"wide_prefix_{lang}")
+    expected = [mod.Wide(**fields).serialize() for _, fields in WIDE_PREFIX_CASES]
+    assert expected[0].hex().startswith("01000000" "0200aabb" "020001003412" "02006162" "0109")
+
+    out_dir = tmp_path / lang
+    r = gen(tmp_path, sf, f"--build_{lang}", f"--{lang}_path", str(out_dir))
+    assert r.returncode == 0, out(r)
+    body = [f"  {{ DECL(m) {setup}\n"
+            "    size_t n = SER(m, buf);\n"
+            '    if (n != SIZE(m)) { printf("serialized_size disagrees\\n"); return 1; }\n'
+            "    dump(buf, n); }"
+            for setup, _ in WIDE_PREFIX_CASES]
+    for data in expected[:2]:
+        literal = ", ".join(f"0x{b:02x}" for b in data)
+        body.append(f"  {{ static const uint8_t in[] = {{{literal}}};\n"
+                    "    DECL(m)\n"
+                    '    if (DESER(m, in, sizeof in) != sizeof in) { printf("decode failed\\n"); return 2; }\n'
+                    "    dump(buf, SER(m, buf)); }")
+    src = write(tmp_path, f"main.{lang}",
+                "#include <stdio.h>\n#include <string.h>\n" + WIDE_PREFIX_API[lang] +
+                "static void dump(const uint8_t* b, size_t n) {\n"
+                '  for (size_t i = 0; i < n; i++) printf("%02x", b[i]);\n  printf("\\n");\n}\n'
+                "int main(void) {\n  static uint8_t buf[2048];\n" + "\n".join(body) +
+                "\n  return 0;\n}\n")
+    exe = tmp_path / ("app.exe" if sys.platform == "win32" else "app.out")
+    std = "-std=c11" if lang == "c" else "-std=c++20"
+    build = subprocess.run([compiler, std, "-Wall", "-Wextra", f"-I{out_dir}", str(src), "-o", str(exe)],
+                           capture_output=True, text=True, timeout=300)
+    assert build.returncode == 0, build.stderr[-3000:]
+    run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert run.stdout.split() == [d.hex() for d in expected + expected[:2]]
