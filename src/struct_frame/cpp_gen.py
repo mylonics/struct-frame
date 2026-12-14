@@ -372,7 +372,10 @@ def _serialize_prefixed(var_name, member, field, element_size):
 
 
 def _deserialize_prefixed(var_name, member, field, element_size):
-    """_deserialize_variable() lines for a variable array or string (see _serialize_prefixed)."""
+    """_deserialize_variable() lines for a variable array or string (see _serialize_prefixed).
+    A count above max_size (from a sender whose schema allows more) keeps the first max_size
+    elements and skips the rest, so the fields after it still line up; only a buffer too
+    short for the count is an error."""
     ref = f'{var_name}.{member}'
     if _prefix_bytes(field) == 2:
         lines = ['if (offset + 2 > buffer_size) return 0;',
@@ -381,13 +384,33 @@ def _deserialize_prefixed(var_name, member, field, element_size):
     else:
         lines = ['if (offset >= buffer_size) return 0;',
                  f'{ref} = buffer[offset++];']
+    lines += ['{',
+              f'    const size_t _wire = {_times(f"static_cast<size_t>({ref})", element_size)};  // bytes on the wire',
+              '    if (offset + _wire > buffer_size) return 0;']
     if length_clamp_needed(field.max_size):
-        lines.append(f'if ({ref} > {field.max_size}) {ref} = {field.max_size};')
-    nbytes = _times(f'static_cast<size_t>({ref})', element_size)
-    lines += [f'if (offset + {nbytes} > buffer_size) return 0;',
-              f'std::memcpy({var_name}.data, buffer + offset, {nbytes});',
-              f'offset += {nbytes};']
+        lines.append(f'    if ({ref} > {field.max_size}) {ref} = {field.max_size};  // keep max_size, skip the rest')
+    lines += [f'    std::memcpy({var_name}.data, buffer + offset, {_times(f"static_cast<size_t>({ref})", element_size)});',
+              '    offset += _wire;',
+              '}']
     return lines
+
+
+def _cap_counts(msg, indent):
+    """After a raw copy of the struct: cap each count/length at its max_size, as the
+    variable decoder does, so no count points past .data."""
+    out = ''
+    for field in msg.fields.values():
+        if field.max_size is None or not length_clamp_needed(field.max_size):
+            continue
+        if field.is_array:
+            member = 'count'
+        elif field.field_type in ("string", "bytes"):
+            member = 'length'
+        else:
+            continue
+        ref = f'{field.name}.{member}'
+        out += f'{indent}if ({ref} > {field.max_size}) {ref} = {field.max_size};\n'
+    return out
 
 
 class OneOfCppGen():
@@ -992,6 +1015,7 @@ class MessageCppGen():
                 result += f'        if (buffer_size == MAX_SIZE) {{\n'
                 result += f'            // Minimal profile format (MAX_SIZE encoding)\n'
                 result += f'            std::memcpy(this, buffer, MAX_SIZE);\n'
+                result += _cap_counts(msg, '            ')
                 result += f'            return MAX_SIZE;\n'
                 result += f'        }} else {{\n'
                 result += f'            // Variable-length format\n'
@@ -1015,6 +1039,7 @@ class MessageCppGen():
             result += f'        size_t copy_len = buffer_size < MAX_SIZE ? buffer_size : MAX_SIZE;\n'
             result += f'        *this = {structName}();\n'
             result += f'        if (copy_len > 0) std::memcpy(this, buffer, copy_len);\n'
+            result += _cap_counts(msg, '        ')
             result += f'        return copy_len;\n'
         
         result += f'    }}\n'

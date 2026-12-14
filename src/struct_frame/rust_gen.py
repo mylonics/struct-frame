@@ -9,7 +9,7 @@ pack/unpack methods for binary compatibility across platforms.
 
 from struct_frame.base import render_line_comments
 from struct_frame import version, NamingStyleC, camel_to_snake_case, normalize_bytes_type
-from struct_frame.base import format_file_docs
+from struct_frame.base import format_file_docs, length_clamp_needed
 from struct_frame import literals as _lit
 import math
 import os
@@ -398,12 +398,9 @@ def _generate_pack_field(field, indent='        ', variable=False):
 
 
 def _unpack_byte_elems(lines, indent, var_name, count, cap, value):
-    """Unpack a one-byte-per-element array: zip it with the input bytes. *count* is the
-    number of elements on the wire (None: all *cap*); *value* converts the byte `*_b`."""
-    n = cap
-    if count:
-        lines.append(f'{indent}let _n = {count};')
-        n = '_n'
+    """Unpack a one-byte-per-element array: zip it with the input bytes. *count* names the
+    number of elements to keep (None: all *cap*); *value* converts the byte `*_b`."""
+    n = count if count else cap
     lines.append(f'{indent}for (_v, _b) in {var_name}.iter_mut().zip(buf.get(_pos.._pos+{n})?) {{')
     lines.append(f'{indent}    *_v = {value};')
     lines.append(f'{indent}}}')
@@ -432,9 +429,11 @@ def _generate_unpack_field(field, indent='        ', variable=False):
         if type_name == "string":
             elem_size = field.element_size if field.element_size else 16
             kind, elem_t, init = 'string array', f'[u8; {elem_size}]', f'[[0u8; {elem_size}]; {cap}]'
+            elem_bytes = elem_size
         elif type_name in rust_type_sizes:
             rust_t = rust_types[type_name]
             kind, elem_t, init = 'array', rust_t, f'[{rust_t}::default(); {cap}]'
+            elem_bytes = rust_type_sizes[type_name]
         elif field.is_enum:
             type_msg = getattr(field, 'type_message', None)
             if type_msg:
@@ -442,10 +441,12 @@ def _generate_unpack_field(field, indent='        ', variable=False):
             else:
                 elem_t = _rust_struct_name(getattr(field, "type_package", None) or field.package, field.field_type)
             kind, init = 'enum array', f'[{elem_t}::default(); {cap}]'
+            elem_bytes = 1
         else:
             # A5: nested message array — bounded slice, always fixed-size decode
             elem_t = _rust_struct_name(getattr(field, "type_package", None) or field.package, field.field_type)
             kind, init = 'nested message array', f'core::array::from_fn(|_| {elem_t}::default())'
+            elem_bytes = f'{elem_t}::SIZE'
         lines.append(f'{indent}// {"Bounded" if bounded else "Fixed"} {kind}: {var_name}')
         if bounded:
             count_size = 2 if field.max_size > 255 else 1
@@ -453,13 +454,21 @@ def _generate_unpack_field(field, indent='        ', variable=False):
             lines.append(f'{indent}let {var_name}_count = {count_type}::from_le_bytes(buf.get(_pos.._pos+{count_size})?.try_into().ok()?);')
             lines.append(f'{indent}_pos += {count_size};')
         lines.append(f'{indent}let mut {var_name}: [{elem_t}; {cap}] = {init};')
-        # A variably encoded bounded array carries `count` elements (at most its capacity).
-        count = f'({var_name}_count as usize).min({cap})' if bounded and variable else None
-        elems = f'{var_name}.iter_mut().take({var_name}_count as usize)' if count else f'&mut {var_name}'
+        # A variably encoded bounded array carries `count` elements. A count above the
+        # capacity (from a sender whose schema allows more) keeps the first `cap` elements
+        # and skips the rest, so the fields after it still line up.
+        count = None
+        if bounded and variable:
+            wire = f'{var_name}_count as usize' + ('' if elem_bytes == 1 else f' * {elem_bytes}')
+            lines.append(f'{indent}if buf.len() < _pos + {wire} {{')
+            lines.append(f'{indent}    return None;')
+            lines.append(f'{indent}}}')
+            lines.append(f'{indent}let _n = ({var_name}_count as usize).min({cap});')
+            count = '_n'
+        elems = f'{var_name}.iter_mut().take(_n)' if count else f'&mut {var_name}'
         # A1: every read is a checked buf.get(...)?
         if type_name == "uint8":
             if count:
-                lines.append(f'{indent}let _n = {count};')
                 lines.append(f'{indent}{var_name}[.._n].copy_from_slice(buf.get(_pos.._pos+_n)?);')
                 lines.append(f'{indent}_pos += _n;')
             else:
@@ -489,6 +498,12 @@ def _generate_unpack_field(field, indent='        ', variable=False):
             lines.append(f'{indent}    *_m = {elem_t}::unpack(buf.get(_pos.._pos+{elem_t}::SIZE)?)?;')
             lines.append(f'{indent}    _pos += {elem_t}::SIZE;')
             lines.append(f'{indent}}}')
+        if count:
+            skipped = (f'{var_name}_count as usize - _n' if elem_bytes == 1
+                       else f'({var_name}_count as usize - _n) * {elem_bytes}')
+            lines.append(f'{indent}_pos += {skipped};  // elements beyond the capacity')
+        if bounded and length_clamp_needed(field.max_size):
+            lines.append(f'{indent}let {var_name}_count = {var_name}_count.min({cap});')
     elif type_name == "string":
         if field.size_option is not None:
             lines.append(f'{indent}// Fixed string: {var_name}')
@@ -504,14 +519,17 @@ def _generate_unpack_field(field, indent='        ', variable=False):
             lines.append(f'{indent}_pos += {count_size};')
             lines.append(f'{indent}let mut {var_name} = [0u8; {field.max_size}];')
             if variable:
-                lines.append(f'{indent}let _str_len = ({var_name}_length as usize).min({field.max_size});')
-                lines.append(f'{indent}let _str_slice = buf.get(_pos.._pos+_str_len)?;')
-                lines.append(f'{indent}{var_name}[.._str_len].copy_from_slice(_str_slice);')
-                lines.append(f'{indent}_pos += _str_len;')
+                # A length above max_size: keep max_size bytes and skip the rest.
+                lines.append(f'{indent}let _str_slice = buf.get(_pos.._pos+{var_name}_length as usize)?;')
+                lines.append(f'{indent}let _str_len = _str_slice.len().min({field.max_size});')
+                lines.append(f'{indent}{var_name}[.._str_len].copy_from_slice(&_str_slice[.._str_len]);')
+                lines.append(f'{indent}_pos += _str_slice.len();')
             else:
                 lines.append(f'{indent}let _str_slice = buf.get(_pos.._pos+{field.max_size})?;')
                 lines.append(f'{indent}{var_name}.copy_from_slice(_str_slice);')
                 lines.append(f'{indent}_pos += {field.max_size};')
+            if length_clamp_needed(field.max_size):
+                lines.append(f'{indent}let {var_name}_length = {var_name}_length.min({field.max_size});')
     else:
         if type_name in rust_unpack_fns:
             unpack_expr, type_size = rust_unpack_fns[type_name]

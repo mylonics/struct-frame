@@ -375,6 +375,48 @@ class OneOfCGen():
         return result
 
 
+def _c_read_prefixed(var_name, member, field, element_size):
+    """_deserialize_variable() lines for a variable array or string: the count/length prefix
+    (1 or 2 bytes), then the elements. A count above max_size (from a sender whose schema
+    allows more) keeps the first max_size elements and skips the rest, so the fields after
+    it still line up; only a buffer too short for the count is an error."""
+    ref = f'msg->{var_name}.{member}'
+    if field.max_size > 255:
+        lines = ['if (offset + 2 > buffer_size) return 0;',
+                 f'memcpy(&{ref}, buffer + offset, 2); offset += 2;']
+    else:
+        lines = ['if (offset >= buffer_size) return 0;',
+                 f'{ref} = buffer[offset++];']
+    times = '' if element_size == 1 else f' * {element_size}'
+    lines += ['{',
+              f'    const size_t _wire = (size_t){ref}{times};  /* bytes on the wire */',
+              '    if (offset + _wire > buffer_size) return 0;']
+    if length_clamp_needed(field.max_size):
+        lines.append(f'    if ({ref} > {field.max_size}) {ref} = {field.max_size};  /* keep max_size, skip the rest */')
+    lines += [f'    memcpy(msg->{var_name}.data, buffer + offset, (size_t){ref}{times});',
+              '    offset += _wire;',
+              '}']
+    return lines
+
+
+def _c_cap_counts(msg, indent):
+    """After a raw copy of the struct: cap each count/length at its max_size, as the
+    variable decoder does, so no count points past .data."""
+    out = ''
+    for field in msg.fields.values():
+        if field.max_size is None or not length_clamp_needed(field.max_size):
+            continue
+        if field.is_array:
+            member = 'count'
+        elif field.field_type in ("string", "bytes"):
+            member = 'length'
+        else:
+            continue
+        ref = f'msg->{field.name}.{member}'
+        out += f'{indent}if ({ref} > {field.max_size}) {ref} = {field.max_size};\n'
+    return out
+
+
 class MessageCGen():
     @staticmethod
     def _generate_field_comparison(field):
@@ -828,56 +870,19 @@ class MessageCGen():
                 if field.field_type in ("string", "bytes"):
                     element_size = field.element_size if field.element_size else 1
                     field_lines.append(f'// {var_name}: variable string array')
-                    if count_bytes == 2:
-                        field_lines.append(f'if (offset + 2 > buffer_size) return 0;')
-                        field_lines.append(f'memcpy(&msg->{var_name}.count, buffer + offset, 2); offset += 2;')
-                        if length_clamp_needed(field.max_size):
-                            field_lines.append(f'if (msg->{var_name}.count > {field.max_size}) return 0;')
-                    else:
-                        field_lines.append(f'if (offset >= buffer_size) return 0;')
-                        field_lines.append(f'msg->{var_name}.count = buffer[offset++];')
-                        if length_clamp_needed(field.max_size):
-                            field_lines.append(f'if (msg->{var_name}.count > {field.max_size}) return 0;')
-                    field_lines.append(f'if (offset + msg->{var_name}.count * {element_size} > buffer_size) return 0;')
-                    field_lines.append(f'memcpy(msg->{var_name}.data, buffer + offset, msg->{var_name}.count * {element_size});')
-                    field_lines.append(f'offset += msg->{var_name}.count * {element_size};')
                 else:
                     if field.field_type in _type_sizes2:
                         element_size = _type_sizes2[field.field_type]
                     else:
                         element_size = (field.size - count_bytes) // field.max_size
                     field_lines.append(f'// {var_name}: variable array')
-                    if count_bytes == 2:
-                        field_lines.append(f'if (offset + 2 > buffer_size) return 0;')
-                        field_lines.append(f'memcpy(&msg->{var_name}.count, buffer + offset, 2); offset += 2;')
-                        if length_clamp_needed(field.max_size):
-                            field_lines.append(f'if (msg->{var_name}.count > {field.max_size}) return 0;')
-                    else:
-                        field_lines.append(f'if (offset >= buffer_size) return 0;')
-                        field_lines.append(f'msg->{var_name}.count = buffer[offset++];')
-                        if length_clamp_needed(field.max_size):
-                            field_lines.append(f'if (msg->{var_name}.count > {field.max_size}) return 0;')
-                    field_lines.append(f'if (offset + msg->{var_name}.count * {element_size} > buffer_size) return 0;')
-                    field_lines.append(f'memcpy(msg->{var_name}.data, buffer + offset, msg->{var_name}.count * {element_size});')
-                    field_lines.append(f'offset += msg->{var_name}.count * {element_size};')
+                field_lines += _c_read_prefixed(var_name, 'count', field, element_size)
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
                 # Variable string: length stored as uint8_t or uint16_t on the wire
                 length_bytes = 2 if field.max_size > 255 else 1
                 min_prefix = length_bytes
                 field_lines.append(f'// {var_name}: variable string')
-                if length_bytes == 2:
-                    field_lines.append(f'if (offset + 2 > buffer_size) return 0;')
-                    field_lines.append(f'memcpy(&msg->{var_name}.length, buffer + offset, 2); offset += 2;')
-                    if length_clamp_needed(field.max_size):
-                        field_lines.append(f'if (msg->{var_name}.length > {field.max_size}) return 0;')
-                else:
-                    field_lines.append(f'if (offset >= buffer_size) return 0;')
-                    field_lines.append(f'msg->{var_name}.length = buffer[offset++];')
-                    if length_clamp_needed(field.max_size):
-                        field_lines.append(f'if (msg->{var_name}.length > {field.max_size}) return 0;')
-                field_lines.append(f'if (offset + msg->{var_name}.length > buffer_size) return 0;')
-                field_lines.append(f'memcpy(msg->{var_name}.data, buffer + offset, msg->{var_name}.length);')
-                field_lines.append(f'offset += msg->{var_name}.length;')
+                field_lines += _c_read_prefixed(var_name, 'length', field, 1)
             else:
                 # Fixed-size field
                 min_prefix = field.size
@@ -993,6 +998,7 @@ class MessageCGen():
             result += f'    if (buffer_size == {defineName}_MAX_SIZE) {{\n'
             result += f'        /* MAX_SIZE encoding (from minimal profiles or non-variable encoding) */\n'
             result += f'        memcpy(msg, buffer, {defineName}_MAX_SIZE);\n'
+            result += _c_cap_counts(msg, '        ')
             result += f'        return {defineName}_MAX_SIZE;\n'
             result += f'    }} else {{\n'
             result += f'        /* Variable-length encoding */\n'
@@ -1040,6 +1046,7 @@ class MessageCGen():
             result += f'    size_t copy_len = buffer_size < {defineName}_MAX_SIZE ? buffer_size : {defineName}_MAX_SIZE;\n'
             result += f'    {structName}_init(msg);\n'
             result += f'    if (copy_len > 0) memcpy(msg, buffer, copy_len);\n'
+            result += _c_cap_counts(msg, '    ')
             result += f'    return copy_len;\n'
             result += f'}}\n'
             

@@ -8,7 +8,7 @@ classes with manual Pack/Unpack methods for binary compatibility.
 """
 
 from struct_frame import version, NamingStyleC, pascal_case, get_discriminator_enum_name, build_discriminator_enum_values, normalize_bytes_type
-from struct_frame.base import format_file_docs
+from struct_frame.base import format_file_docs, length_clamp_needed
 from struct_frame import literals as _lit
 from xml.sax.saxutils import escape as xml_escape
 import os
@@ -310,6 +310,15 @@ def format_xml_summary(comments, indent='    ', fallback=None):
     result += f'{indent}/// </summary>\n'
     return result
 
+
+
+def _cs_capped(read, field):
+    """`read` (a count/length read from the fixed layout) capped at max_size, as the
+    variable decoder does: the layout has room for max_size elements only."""
+    if not length_clamp_needed(field.max_size):
+        return read
+    cast = 'ushort' if field.max_size > 255 else 'byte'
+    return f'({cast})Math.Min((int){read}, {field.max_size})'
 
 class EnumCSharpGen():
     @staticmethod
@@ -687,9 +696,9 @@ class FieldCSharpGen():
                     total_size = field.max_size * field.element_size
                     count_size = 2 if field.max_size > 255 else 1
                     if count_size == 2:
-                        lines.append(f'            msg.{var_name}Count = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2));')
+                        lines.append(f'            msg.{var_name}Count = {_cs_capped(f"BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2))", field)};')
                     else:
-                        lines.append(f'            msg.{var_name}Count = data[{offset}];')
+                        lines.append(f'            msg.{var_name}Count = {_cs_capped(f"data[{offset}]", field)};')
                     lines.append(f'            msg.{var_name}Data = new byte[{total_size}];')
                     lines.append(f'            data.Slice({offset + count_size}, {total_size}).CopyTo(msg.{var_name}Data.AsSpan());')
             else:
@@ -718,9 +727,9 @@ class FieldCSharpGen():
                     # Variable array
                     count_size = 2 if field.max_size > 255 else 1
                     if field.max_size > 255:
-                        lines.append(f'            msg.{var_name}Count = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2));')
+                        lines.append(f'            msg.{var_name}Count = {_cs_capped(f"BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2))", field)};')
                     else:
-                        lines.append(f'            msg.{var_name}Count = data[{offset}];')
+                        lines.append(f'            msg.{var_name}Count = {_cs_capped(f"data[{offset}]", field)};')
                     if field.is_enum:
                         lines.append(f'            msg.{var_name}Data = new byte[{field.max_size}];')
                         lines.append(f'            data.Slice({offset + count_size}, {field.max_size}).CopyTo(msg.{var_name}Data.AsSpan());')
@@ -772,9 +781,9 @@ class FieldCSharpGen():
                 # Variable string
                 length_size = 2 if field.max_size > 255 else 1
                 if field.max_size > 255:
-                    lines.append(f'            msg.{var_name}Length = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2));')
+                    lines.append(f'            msg.{var_name}Length = {_cs_capped(f"BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2))", field)};')
                 else:
-                    lines.append(f'            msg.{var_name}Length = data[{offset}];')
+                    lines.append(f'            msg.{var_name}Length = {_cs_capped(f"data[{offset}]", field)};')
                 lines.append(f'            msg.{var_name}Data = new byte[{field.max_size}];')
                 lines.append(f'            data.Slice({offset + length_size}, {field.max_size}).CopyTo(msg.{var_name}Data.AsSpan());')
         elif field.is_enum:
@@ -1492,11 +1501,17 @@ class MessageCSharpGen():
                 field_lines.append(f'// {f.name}: variable array')
                 if f.max_size > 255:
                     field_lines.append(f'if (offset + 2 > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} count");')
-                    field_lines.append(f'msg.{var_name}Count = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2)), (ushort){f.max_size});')
+                    field_lines.append(f'int _{var_name}Wire = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2));')
                     field_lines.append(f'offset += 2;')
+                    field_lines.append(f'msg.{var_name}Count = (ushort)Math.Min(_{var_name}Wire, {f.max_size});')
                 else:
                     field_lines.append(f'if (offset >= data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} count");')
-                    field_lines.append(f'msg.{var_name}Count = Math.Min(data[offset++], (byte){f.max_size});')
+                    field_lines.append(f'int _{var_name}Wire = data[offset++];')
+                    field_lines.append(f'msg.{var_name}Count = (byte)Math.Min(_{var_name}Wire, {f.max_size});')
+                # A count above max_size (from a sender whose schema allows more): keep the
+                # first max_size elements and skip the rest, so later fields still line up.
+                field_lines.append(f'int _{var_name}End = offset + _{var_name}Wire * {element_size};')
+                field_lines.append(f'if (_{var_name}End > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                 if normalize_bytes_type(type_name) == "string":
                     # Variable string array: a flat byte[] of max_size * element_size,
                     # carrying Count elements of element_size bytes each.
@@ -1504,39 +1519,39 @@ class MessageCSharpGen():
                     field_lines.append(f'msg.{var_name}Data = new byte[{total_size}];')
                     field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'data.Slice(offset, msg.{var_name}Count * {element_size}).CopyTo(msg.{var_name}Data.AsSpan());')
-                    field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
                 elif type_name in type_sizes:
                     base_type = csharp_types.get(type_name, type_name)
                     field_lines.append(f'msg.{var_name}Data = new {base_type}[{f.max_size}];')
                     field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'WireArray.Read<{base_type}>(data.Slice(offset, msg.{var_name}Count * {element_size}), msg.{var_name}Data.AsSpan());')
-                    field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
                 elif f.is_enum:
                     field_lines.append(f'msg.{var_name}Data = new byte[{f.max_size}];')
                     field_lines.append(f'if (offset + msg.{var_name}Count > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'data.Slice(offset, msg.{var_name}Count).CopyTo(msg.{var_name}Data.AsSpan());')
-                    field_lines.append(f'offset += msg.{var_name}Count;')
                 else:
                     nested_type = type_name
                     field_lines.append(f'msg.{var_name}Data = new {nested_type}[{f.max_size}];')
                     field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'for (int i = 0; i < msg.{var_name}Count; i++)')
                     field_lines.append(f'    msg.{var_name}Data[i] = {nested_type}.Deserialize(data[(offset + i * {element_size})..(offset + (i + 1) * {element_size})]);')
-                    field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
+                field_lines.append(f'offset = _{var_name}End;')
             elif normalize_bytes_type(type_name) == "string" and f.max_size is not None:
                 min_prefix = 2 if f.max_size > 255 else 1
                 field_lines.append(f'// {f.name}: variable string')
                 if f.max_size > 255:
                     field_lines.append(f'if (offset + 2 > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} length");')
-                    field_lines.append(f'msg.{var_name}Length = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2)), (ushort){f.max_size});')
+                    field_lines.append(f'int _{var_name}Wire = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2));')
                     field_lines.append(f'offset += 2;')
+                    field_lines.append(f'msg.{var_name}Length = (ushort)Math.Min(_{var_name}Wire, {f.max_size});')
                 else:
                     field_lines.append(f'if (offset >= data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} length");')
-                    field_lines.append(f'msg.{var_name}Length = Math.Min(data[offset++], (byte){f.max_size});')
+                    field_lines.append(f'int _{var_name}Wire = data[offset++];')
+                    field_lines.append(f'msg.{var_name}Length = (byte)Math.Min(_{var_name}Wire, {f.max_size});')
+                # A length above max_size: keep max_size bytes and skip the rest.
                 field_lines.append(f'msg.{var_name}Data = new byte[{f.max_size}];')
-                field_lines.append(f'if (offset + msg.{var_name}Length > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name}");')
+                field_lines.append(f'if (offset + _{var_name}Wire > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name}");')
                 field_lines.append(f'data.Slice(offset, msg.{var_name}Length).CopyTo(msg.{var_name}Data.AsSpan());')
-                field_lines.append(f'offset += msg.{var_name}Length;')
+                field_lines.append(f'offset += _{var_name}Wire;')
             else:
                 # Fixed field. Every branch below reads exactly min_prefix bytes, so a
                 # single guard in front of them covers the whole branch (added after the
