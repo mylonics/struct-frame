@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Same package the generated StructFrame.csproj uses with -p:IncludeSerialTransport=true. -->
-    <PackageReference Include="System.IO.Ports" Version="8.*" />
+    <PackageReference Include="System.IO.Ports" Version="11.*" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
