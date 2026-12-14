@@ -16,7 +16,7 @@ import sys
 
 import pytest
 
-from test_utils import REPO_ROOT, SRC_DIR
+from test_utils import REPO_ROOT, SRC_DIR, read_package_header
 
 BOILERPLATE = REPO_ROOT / "src" / "struct_frame" / "boilerplate"
 
@@ -64,8 +64,8 @@ def test_generated_code_reflects_the_schema(schema):
     """Every field of every system message appears in each language's generated file. Guards
     against generating from (or being overwritten by) a previous generation."""
     files = {
-        "c": (BOILERPLATE / "c" / "sf_system.structframe.h").read_text(encoding="utf-8"),
-        "cpp": (BOILERPLATE / "cpp" / "sf_system.structframe.hpp").read_text(encoding="utf-8"),
+        "c": read_package_header(BOILERPLATE / "c" / "sf_system.structframe.h"),
+        "cpp": read_package_header(BOILERPLATE / "cpp" / "sf_system.structframe.hpp"),
         "py": (BOILERPLATE / "py" / "sf_system.py").read_text(encoding="utf-8"),
         "ts": (BOILERPLATE / "ts" / "sf-system.structframe.ts").read_text(encoding="utf-8"),
         "js": (BOILERPLATE / "js" / "sf-system.structframe.js").read_text(encoding="utf-8"),

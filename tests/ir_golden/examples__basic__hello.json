@@ -116,6 +116,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        17,
        19
@@ -221,6 +222,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        27,
        55
@@ -245,12 +247,16 @@
   "schema_hash": "0755f6f15c7b6713077f6535ab44d554e90941b4a396c59dea3a84f0ded3b109"
  },
  "outputs": {
-  "c/hello.structframe.h": "1c7a19137f924d8532efb06137f54b11fafd3478b7d9fae232a6dec1edabf0ee",
+  "c/hello.structframe.h": "184307d0ae7fb739c42babd985340ce35d59aced6b4c79ab84d5d979f8e1c3d8",
   "c/hello.tests.h": "c180bbf7c144e0dd145c906a7172804f1372b6b6afb3a8d98a60cb711f40736a",
+  "c/hello/Pose.h": "fc76b46dc906f7994794235cb841d828ddc38557d0ce9fb38561850bd5cfd00f",
+  "c/hello/VehicleType.h": "fa100ce8707d41ac754b97ab2612ecad3f1261e79dea2c3b430043bed61e1f64",
   "c/structframe_all.h": "b384e5c070e9e2c83f78c9163666e5826ebecf189085c3ceb70a12cdb87552fe",
   "c/test_roundtrip_hello.c": "3aad232f9ca294e5d2c841e7491194ba6a553812fac6f4549ccb4270d5bb806c",
-  "cpp/hello.structframe.hpp": "b62058c6361687ac70c6e008be53343c5265edc53073354b729e083adf210ec5",
+  "cpp/hello.structframe.hpp": "a29592c41892d69f4a9cd4082901d5e95630e0c9e86b92fbf4c04d4763be7f17",
   "cpp/hello.tests.hpp": "8519bf1ec7e2fb730633730c9b69a199a2a4aabb4f5cb745a79cf099e4417321",
+  "cpp/hello/Pose.hpp": "15368c569feb09f5140382ab86d86a77494c102621786635edde2ae9c83223a7",
+  "cpp/hello/VehicleType.hpp": "88fa1a1277db92bef0549470acb101435769c062a3644777886621badec28da0",
   "cpp/structframe_all.hpp": "a6502454f529b4e929861f7d8cc152bf2015c2e3e50513a0e84c04e3543b306b",
   "cpp/test_roundtrip_hello.cpp": "478a7ea6c4b73b85552a2da702a02ad0046b5ebf728a3a1be75fc5cfad5d6b54",
   "csharp/AllPackages.cs": "8080629d7168ab94b8ee9c3c5b700462db46abdfdb9316b344ecbd6116a02cbf",
@@ -272,18 +278,22 @@
   "rust/Cargo.toml": "5dfb99de37eadc478cf75c7db993bd024c30dc0d39a1a0bb711a52c819758fb8",
   "rust/hello.structframe.rs": "92afff5398e21685bcf7c5847ab7ceb5959dbbd23400eb26b1ea94564515eb14",
   "rust/test_roundtrip_hello.rs": "bee9041af2c492301cb39afa04ad7435ad88cb85ff4d2aad87b428f52ed160a4",
-  "sf_compile.json": "0704a7576cdcf0b2dcd0d84f3d7f65a9ca59fc476a3b018bc8f6288e24c7220d",
+  "sf_compile.json": "525c25149649c49ede4930bc78e5c1f613fd1a3afcac3e3c95cd7b444b0080fd",
   "ts/hello.structframe.ts": "35c0d56c5d9f49f6e8a1c1bf42d9367185ae9ef91a37844550eb3c0e29582476",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_hello.ts": "12c719067065e13ddcb0ef5d28ffdacb09fe5194140af38f8a6c40b4d743c6fd"
  },
  "outputs_no_packed": {
-  "c/hello.structframe.h": "f72d33380dcb38fb2e8b7e68a322e0e8d9a5fafe2ebc274332b389da40169a57",
+  "c/hello.structframe.h": "b2aa5d02988dc8c473b9b7077e2fcbd496d74b5342b4fa608ffa688e767d8530",
   "c/hello.tests.h": "c180bbf7c144e0dd145c906a7172804f1372b6b6afb3a8d98a60cb711f40736a",
+  "c/hello/Pose.h": "87f8ee5086eede8ed06cedd30b186ab80d47b39dc8dbd97093cdf1b93c108d42",
+  "c/hello/VehicleType.h": "fa100ce8707d41ac754b97ab2612ecad3f1261e79dea2c3b430043bed61e1f64",
   "c/structframe_all.h": "475aca8de05d55defd653ad5c29dce63609989198eaa0be7b3e4bc58268ea11d",
   "c/test_roundtrip_hello.c": "3aad232f9ca294e5d2c841e7491194ba6a553812fac6f4549ccb4270d5bb806c",
-  "cpp/hello.structframe.hpp": "620c4c9e4ef0437985d6e892fdf238caa21b029430dd9159f7bd528392d77534",
+  "cpp/hello.structframe.hpp": "9e814f05ae7b97a68ab4e888b92b7a22aff7a2b168d8e1ddcfc58d582dc0dc79",
   "cpp/hello.tests.hpp": "8519bf1ec7e2fb730633730c9b69a199a2a4aabb4f5cb745a79cf099e4417321",
+  "cpp/hello/Pose.hpp": "c3c8c49d3e7d1130d7c363f4acd13a724598112849ef05c69abd6bee66ac2e54",
+  "cpp/hello/VehicleType.hpp": "88fa1a1277db92bef0549470acb101435769c062a3644777886621badec28da0",
   "cpp/structframe_all.hpp": "afb70f107df6519e1bd644f4ede717ee660b96af531089bb20c7f0e6e6e39223",
   "cpp/test_roundtrip_hello.cpp": "478a7ea6c4b73b85552a2da702a02ad0046b5ebf728a3a1be75fc5cfad5d6b54",
   "csharp/AllPackages.cs": "e771bd185e9b00464863b9a4582a5730f772f05dd9b27d43508d10fbb25f96e2",
@@ -305,7 +315,7 @@
   "rust/Cargo.toml": "5dfb99de37eadc478cf75c7db993bd024c30dc0d39a1a0bb711a52c819758fb8",
   "rust/hello.structframe.rs": "5d34e2f63a817e2e8159180783a43cabb61a698fae52b5ddffe598c95e3da874",
   "rust/test_roundtrip_hello.rs": "bee9041af2c492301cb39afa04ad7435ad88cb85ff4d2aad87b428f52ed160a4",
-  "sf_compile.json": "3389411fe7e851d9d473a9aa079aa9ba06dc6d5a9de0d6af6e1461b9147c4cde",
+  "sf_compile.json": "d2caefeb6c77c955bd8fc5a7a2d0f84d9a6b4053f9200a3a07c2bce426865049",
   "ts/hello.structframe.ts": "cdaf73d8bf32eabe6dc065a211977f4079c817bfa0c97e2a04c83e4e86cdcaac",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_hello.ts": "12c719067065e13ddcb0ef5d28ffdacb09fe5194140af38f8a6c40b4d743c6fd"

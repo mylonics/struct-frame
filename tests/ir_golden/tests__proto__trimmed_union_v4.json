@@ -88,6 +88,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        2,
        2
@@ -398,6 +399,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        60,
        220
@@ -453,6 +455,7 @@
       "is_enum": false,
       "is_envelope": true,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        135,
        112
@@ -674,6 +677,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        29,
        68
@@ -700,12 +704,22 @@
  "outputs": {
   "c/structframe_all.h": "48f8d6142b7c961fba3e925481f4d75504ea738980f4e2f1ad9df999fed06b27",
   "c/test_roundtrip_trimmed_union_v4.c": "50d55190f7f1b55919d7fe79955f2fee13c0cbf1905b27235045875c11a49a00",
-  "c/trimmed_union_v4.structframe.h": "0c288e6f6140a09164ee77ea13e61e2f4129a0fe5edc59835f048ee8a9e2429f",
+  "c/trimmed_union_v4.structframe.h": "963d2ef77c1223c7291e794ef6fb0331bc33ad2879fde7a456e7da97dfd42495",
   "c/trimmed_union_v4.tests.h": "ecf983bed0e8c186d81638f8bd36ff0b765c77d975e0187d1ba28fa9a11d5c73",
+  "c/trimmed_union_v4/ActionMode.h": "660b521aba8c16cf17c3c2f92c125d9a8ea669148c179cb062b944f097bd6655",
+  "c/trimmed_union_v4/BulkConfigCommand.h": "a2009fe7520486c6e491eb7b3357ba926ed7ee428dd68311d7e3acfaa6ce0975",
+  "c/trimmed_union_v4/ScanTaskCommand.h": "e5fbb017c671cbd8fbff63b7880a4ae9767e4fcec00a071068358cd0729bdc75",
+  "c/trimmed_union_v4/TaskEnvelope.h": "f2670b90411514ec21f7be2c1b3b4698d76f7f20224d22c126d82f3a91b73cfe",
+  "c/trimmed_union_v4/WarmupConfig.h": "830c8606ccb6af499ac5e7b323feabbf4610051de4a560b734a5f4870e954234",
   "cpp/structframe_all.hpp": "816c88c306b646cc0773071aeffc8e3a3a2927cb3469a5b716caa29b7748c151",
   "cpp/test_roundtrip_trimmed_union_v4.cpp": "d98b012db77e94ca0b04fc737fd7e13853d13da64a7b4124f2aa102d80315e17",
-  "cpp/trimmed_union_v4.structframe.hpp": "de3aa96069b073957003f60fde282681f3c147d7e41db4d846b86320f5af7204",
+  "cpp/trimmed_union_v4.structframe.hpp": "21640ea9c4dc33eea056773fb8839bbd2323ec3f828221f28184d25842d2b22f",
   "cpp/trimmed_union_v4.tests.hpp": "9a763630a8b9759ff261ca7034e60e35af1c848de7b0f874283eccb6f11bc2db",
+  "cpp/trimmed_union_v4/ActionMode.hpp": "ccd7bd72ed7fde8bfe4aec1719193a2d092b3f186e34a18b44ddf26aa787650a",
+  "cpp/trimmed_union_v4/BulkConfigCommand.hpp": "d1e0a9178b99cac796e12604da37e282535b5a9f8b166291e162587f0fdcfb17",
+  "cpp/trimmed_union_v4/ScanTaskCommand.hpp": "8bcf5ca4b2956293b3bbc8207bd848bbe21536358d87180d25f080ce93bd08b4",
+  "cpp/trimmed_union_v4/TaskEnvelope.hpp": "533dbc4f3cd310a2993ca82ef89be8abbcfacd80cb3d35051dfb43c1c2142462",
+  "cpp/trimmed_union_v4/WarmupConfig.hpp": "f815ba6a7302b44d116f517e12055ab9bf5acc88d6aa82c2a1957f765e5f3520",
   "csharp/AllPackages.cs": "c60bff43f60955fb2d2e4d10a7f519a6c2604d62fc84e1680e5c0fd9a2afbd1f",
   "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
   "csharp/TrimmedUnionV4/Constants.cs": "d70bca21a1ee45b72b4afcafede90a27f1fc576b5356e1ee7cf6f1e7983a0b8f",
@@ -728,7 +742,7 @@
   "rust/Cargo.toml": "426d240d2f2c0c6ee9b073dd73683aba414a28d6d9aadf4fbf1bd03b2f13f411",
   "rust/test_roundtrip_trimmed_union_v4.rs": "2f67884d5404b707d298e09f13abd6c071fc0602d5f415f83d97e663aa3e0c5c",
   "rust/trimmed_union_v4.structframe.rs": "f45dce9fb0b0ae7eae4f640e6a827d35d5a65cb61b1c3884c4569cc956c0c6c2",
-  "sf_compile.json": "63a7bc8931a78d095504ddcc6ed82a35d79f0f69dd2c81bf3bac24db59c7a472",
+  "sf_compile.json": "25f2fe2debdedc0cac1b8dfa50d94ef0f9e52d291511084c13714262cd4ebb99",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_trimmed_union_v4.ts": "8d8f762abfede64772ee00fefda17d312f30c9b2ade41e24d0a0433e856d083f",
   "ts/trimmed-union-v4.structframe.ts": "4c60e804ebba2d776c0c3551935f63480943b81b139fae02a76e43ec1efb431d"
@@ -736,12 +750,22 @@
  "outputs_no_packed": {
   "c/structframe_all.h": "48f8d6142b7c961fba3e925481f4d75504ea738980f4e2f1ad9df999fed06b27",
   "c/test_roundtrip_trimmed_union_v4.c": "50d55190f7f1b55919d7fe79955f2fee13c0cbf1905b27235045875c11a49a00",
-  "c/trimmed_union_v4.structframe.h": "a57ef168cdd14837fc54e6d605cfd9fbda4729ed7f24b681d2ccce6e718ea5a4",
+  "c/trimmed_union_v4.structframe.h": "963d2ef77c1223c7291e794ef6fb0331bc33ad2879fde7a456e7da97dfd42495",
   "c/trimmed_union_v4.tests.h": "ecf983bed0e8c186d81638f8bd36ff0b765c77d975e0187d1ba28fa9a11d5c73",
+  "c/trimmed_union_v4/ActionMode.h": "660b521aba8c16cf17c3c2f92c125d9a8ea669148c179cb062b944f097bd6655",
+  "c/trimmed_union_v4/BulkConfigCommand.h": "5836608611063c0c1fe43113bbc66592e210561c8df80ac2fe4832fa17ec9b7d",
+  "c/trimmed_union_v4/ScanTaskCommand.h": "e6eeffcba1e6f73530c1f17650fe9ddedc2dcb0e1e503515ae37f52a22a213ea",
+  "c/trimmed_union_v4/TaskEnvelope.h": "71b0660a3ef74593802fb3fb344e4abb738820fe07910787ef3aa298291e7bd7",
+  "c/trimmed_union_v4/WarmupConfig.h": "1fe785d503b4c0b4a68265af2e73f9a4d8b08c9a71bc1a3121e8389a2d136e8d",
   "cpp/structframe_all.hpp": "816c88c306b646cc0773071aeffc8e3a3a2927cb3469a5b716caa29b7748c151",
   "cpp/test_roundtrip_trimmed_union_v4.cpp": "d98b012db77e94ca0b04fc737fd7e13853d13da64a7b4124f2aa102d80315e17",
-  "cpp/trimmed_union_v4.structframe.hpp": "fb1cd132b8af17c5d225586592bf67cf30089db2b9d49818c90ad42a1fdc4d81",
+  "cpp/trimmed_union_v4.structframe.hpp": "21640ea9c4dc33eea056773fb8839bbd2323ec3f828221f28184d25842d2b22f",
   "cpp/trimmed_union_v4.tests.hpp": "9a763630a8b9759ff261ca7034e60e35af1c848de7b0f874283eccb6f11bc2db",
+  "cpp/trimmed_union_v4/ActionMode.hpp": "ccd7bd72ed7fde8bfe4aec1719193a2d092b3f186e34a18b44ddf26aa787650a",
+  "cpp/trimmed_union_v4/BulkConfigCommand.hpp": "5b7902db11a6a1a2286fe66f98a93132f56b6109a6413d87562ffb58ad689137",
+  "cpp/trimmed_union_v4/ScanTaskCommand.hpp": "797bac2c34e9ba6e1b98ad673593b68e265221deccfbb1da3c91c5412cb7cf05",
+  "cpp/trimmed_union_v4/TaskEnvelope.hpp": "fef9faf04e46f4b32a63839e71e97a4e0c4f15650dadf9d740ea910b8fffaaf2",
+  "cpp/trimmed_union_v4/WarmupConfig.hpp": "fff617f319ae2ca2c570aedecea1945af4084979b0ad26ae136ab0f5b01c50f4",
   "csharp/AllPackages.cs": "c60bff43f60955fb2d2e4d10a7f519a6c2604d62fc84e1680e5c0fd9a2afbd1f",
   "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
   "csharp/TrimmedUnionV4/Constants.cs": "d70bca21a1ee45b72b4afcafede90a27f1fc576b5356e1ee7cf6f1e7983a0b8f",
@@ -764,7 +788,7 @@
   "rust/Cargo.toml": "426d240d2f2c0c6ee9b073dd73683aba414a28d6d9aadf4fbf1bd03b2f13f411",
   "rust/test_roundtrip_trimmed_union_v4.rs": "2f67884d5404b707d298e09f13abd6c071fc0602d5f415f83d97e663aa3e0c5c",
   "rust/trimmed_union_v4.structframe.rs": "0a596c406312abf63949d6f7057de6eab1a3df1a119b2fe7e6f1dd9280b03740",
-  "sf_compile.json": "bd4c76cb53e050ec995b30a76c991d85cf058a7e8e247f14a45d6f8ad01627f4",
+  "sf_compile.json": "777af4f90b8c43a43c51b097ac26e4bc63ce8e02381ea024a92ded109c282e58",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_trimmed_union_v4.ts": "8d8f762abfede64772ee00fefda17d312f30c9b2ade41e24d0a0433e856d083f",
   "ts/trimmed-union-v4.structframe.ts": "bce5d22f8d4c9859e1616c1931a9fa6858acbd413aa0657ed397662ea16915e3"

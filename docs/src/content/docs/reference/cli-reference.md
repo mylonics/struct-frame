@@ -80,7 +80,7 @@ The generated `StructFrame.csproj` targets `net10.0` (override with `-p:TargetFr
 | Option | Description |
 |--------|-------------|
 | `--validate` | Check the schema without writing files. With no language selected, it is checked against every language, so a schema that passes cannot fail later when a language is enabled. |
-| `--force` | Regenerate even when nothing changed. The generation hash covers the schema structure **and** documentation (comments that reach generated output), the options, the `--name-overrides` file and the generator itself, so editing a comment regenerates without `--force`. Generation also runs when an expected output directory is missing. |
+| `--force` | Regenerate even when nothing changed, and rewrite every output file (see [Unchanged files](#unchanged-files)). The generation hash covers the schema structure **and** documentation (comments that reach generated output), the options, the `--name-overrides` file and the generator itself, so editing a comment regenerates without `--force`. Generation also runs when an expected output directory is missing. |
 | `--config FILE` | Read options from a TOML file (see below) |
 | `-q`, `--quiet` | Print only warnings and errors |
 | `--debug` | Print the parsed model and cache decisions |
@@ -118,6 +118,12 @@ status = main(["robot.sf", "--lang", "c,py", "--out", "gen", "--quiet"])
 
 Each output directory also holds `.structframe-manifest.json`, which records the files every root schema generated there. When a schema is generated again, files it produced last time but no longer produces (a renamed or removed message or package) are deleted and reported as `Removed stale output ...`. Files that another schema generated into the same directory are kept, and the Rust `lib.rs` / `Cargo.toml` are rebuilt to match. Commit the manifest along with the generated code if you check generated code in.
 
+## Unchanged files
+
+A file is only written when its content changes. A generated file that would come out the same, apart from the struct-frame version named in its header comment, is left as it is: it keeps its timestamp, so build systems do not recompile the code that includes it, and it keeps naming the struct-frame version that last changed it. The runtime files copied next to the generated code are skipped the same way when they are identical. The run reports how many files were left unchanged.
+
+`--force` (or `force = true` in `structframe.toml`) rewrites every file, so all of them name the current version.
+
 ## Error messages
 
 Schema errors start with `path:line:col:` and a code, show the offending source line and usually a hint, for example:
@@ -153,7 +159,7 @@ Compares two schema revisions and reports whether the wire format is still compa
 | **Source-only renames** | Same wire identity (message ID, field position, enum value, variant position), different source name | Renamed messages, fields, enums, enum values, oneofs and variants |
 | **File moves** | A declaration moved to another source file | Splitting a schema into imported files |
 
-Comments, documentation and the declaration order of messages and enums are ignored. A renamed message is reported as a rename, but because magic bytes include the *name* of embedded message types, messages that embed it also report a changed magic bytes value (breaking).
+Comments, documentation and the declaration order of messages and enums are ignored. A renamed message is reported as a rename, but because magic bytes include the *name* of embedded message types, messages that embed it also report a changed magic bytes value (breaking). Give the renamed type [`[legacy_name = OldName]`](/basic-usage/message-definitions/#renaming-a-type) to keep those magic bytes: the old and new type are then paired by that name (structs too, which have no message ID to match on) and only the rename is reported.
 
 Exit status: `0` when nothing in the failing groups was found, `1` otherwise, `2` when a schema or snapshot cannot be loaded. By default only wire-breaking changes fail; `--fail-on rename` also fails on source-only renames and `--fail-on any` also fails on additive changes. File moves never fail.
 
@@ -249,15 +255,19 @@ given, mapped to whether it passed).
 Every language also receives `.structframe.hash` (in the hash directory) and `.structframe-manifest.json`.
 
 ### C
-- `<package>.structframe.h` - Message structs, `_serialize` / `_deserialize`, typed frame writers `<Type>_write(writer, &msg)` / `<Type>_write_ext(...)`, and `<package>_get_message_info`
+- `<package>/<Type>.h` - One header per enum, struct and message: the type, its `_serialize` / `_deserialize` functions and, for messages, the typed frame writers `<Type>_write(writer, &msg)` / `<Type>_write_ext(...)`. It includes the headers of the types it uses and nothing else
+- `<package>.structframe.h` - Includes every `<package>/<Type>.h` and adds the package ID, the constants, `WIRE_HASH` and `<package>_get_message_info`
 - `structframe_all.h` - Includes every package header and defines `structframe_all_get_message_info`, which looks an ID up across all packages
 - Frame runtime (`frame_base.h`, `frame_headers.h`, `payload_types.h`, `frame_profiles.h`, `frame_parsers.h`)
 
 ### C++
-- `<package>.structframe.hpp` - Message structs in `structframe::<package>`, plus `get_message_info`
+- `<package>/<Type>.hpp` - One header per enum, struct and message, in `structframe::<package>`. It includes the headers of the types it uses and nothing else
+- `<package>.structframe.hpp` - Includes every `<package>/<Type>.hpp` and adds `PACKAGE_ID`, the constants, `WIRE_HASH` and `get_message_info`
 - `structframe_all.hpp` - Includes every package header and defines `structframe::get_message_info` across all packages
 - Frame runtime (`frame_base.hpp`, `frame_headers.hpp`, `frame_profiles.hpp`, ...)
 - `struct_frame_sdk/` - SDK files (with `--sdk` or `--sdk-embedded`)
+
+Include `<package>.structframe.h(pp)` (or `structframe_all.h(pp)`) to get everything. A source file that includes only the types it uses, for example `#include "robot/Status.hpp"`, is not recompiled when other messages of the schema change: together with [unchanged files](#unchanged-files) keeping their timestamps, a schema edit only rebuilds the code that uses what changed. Because every type has its own file, two types of a package whose names differ only in case (`Pose` and `POSE`) are rejected for C and C++.
 
 ### TypeScript
 - `<package>.structframe.ts` - Message classes, `getMessageInfo` and `decodeMessage` (file names are kebab-case, e.g. `pkg-test-a.structframe.ts`)

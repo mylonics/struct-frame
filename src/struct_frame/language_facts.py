@@ -148,10 +148,11 @@ KEYWORDS = ("package", "import", "const", "enum", "struct", "message", "oneof",
             "extensions", "service", "rpc", "true", "false")
 
 # Attributes ([name] or [name = value]) per declaration kind. "value" describes what the
-# attribute takes: bool (a bare name means true), int, discriminator, magic (two bytes).
+# attribute takes: bool (a bare name means true), int, discriminator, magic (two bytes),
+# name (an identifier).
 ATTRIBUTES = {
-    "message": {"variable": "bool", "envelope": "bool", "magic": "magic"},
-    "struct": {"variable": "bool"},
+    "message": {"variable": "bool", "envelope": "bool", "magic": "magic", "legacy_name": "name"},
+    "struct": {"variable": "bool", "legacy_name": "name"},
     "field": {"flatten": "bool"},
     "oneof": {"discriminator": "discriminator", "variable": "bool",
               "max_size": "int", "min_size": "int"},

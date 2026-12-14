@@ -305,6 +305,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        35,
        95
@@ -329,12 +330,14 @@
   "schema_hash": "9cc9aa373f44ee5679360308a686d2db74c90b4456954e0cf82f6154e8666e61"
  },
  "outputs": {
-  "c/constants.structframe.h": "be7245e952f7d55ff49bbc1e71f71ebb81b66e804be2b432ecca8426aa48af15",
+  "c/constants.structframe.h": "5f3839f26af755b39dfb295b0ac0f5acd9b265551cedcd93440d92a4c7d93625",
   "c/constants.tests.h": "9cce1505c6b2fff67a59dd1c425f772c5c3816ba41056396cf7b6b464f108a29",
+  "c/constants/Device.h": "9bffe0ccf52da6f53c9adc2076c950e42ef3708d209631898eca9b41d64e12c9",
   "c/structframe_all.h": "b0c45446c252c18c744880456d5b0ca684a1e43595fd92b64ded8e82eda87141",
   "c/test_roundtrip_constants.c": "4852c8c13275d5134d2e1e9611795dd0264baf225b04b9ae92c4d35dfb5d5ca2",
-  "cpp/constants.structframe.hpp": "a0d8775f159d4a4d10e474a078add321f7c78bb52a45026563a24e3b7d78b2fd",
+  "cpp/constants.structframe.hpp": "4b6a5054ab2592372238051fe8b1237602b02af0df88f9e718ee5bff9c470715",
   "cpp/constants.tests.hpp": "1148ab0b62262fa96e781ffc129f182f21c98bb54fe571022d4e341bdc92e973",
+  "cpp/constants/Device.hpp": "2ff28b1d3c142b845c007b90eba098cd342183f4c44a1ba61d76272b974bca77",
   "cpp/structframe_all.hpp": "b419f50e6767017050542baea042a60abc8a2a3962b3d2dd4454c49edd353304",
   "cpp/test_roundtrip_constants.cpp": "fc7cfd8b06fdfb6057599a09aed5c8a0b8d4a68be909ca7d40d6e0c69cc71eb7",
   "csharp/AllPackages.cs": "6ea07625ba85252c3fe579635334536697452ff1ffc8c86056792888525a8c99",
@@ -355,18 +358,20 @@
   "rust/Cargo.toml": "c66811b98aa116e92d36ebe4500036a6f7a33f47452cd93deff20881f1643d17",
   "rust/constants.structframe.rs": "69637c49dbadece02acf5d2e055317d3bb72e3491716ecdadc9d12e2b209265e",
   "rust/test_roundtrip_constants.rs": "92848db9a3f4f7ecb8afd24a587d9b01fcba048b0f00cb4bea6b4e98043fb9cf",
-  "sf_compile.json": "bb5be1f7362d138e9bc71c6948f24981bede5d47f6b9eb5ae77c5f62319dff13",
+  "sf_compile.json": "5066fc85edfbf740d20899e77e884ab1725467d329c2136135c9b6cf8aee7174",
   "ts/constants.structframe.ts": "f7dfcb4721f63a4a158b4221a2548471a6bc24b352e4b9a2220a2fe8dc9fefa6",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_constants.ts": "bc75cc2b4763454bccb174e392d13c77126ecc450a5843a9e7459151f69af0ca"
  },
  "outputs_no_packed": {
-  "c/constants.structframe.h": "034bbdb405d032d444b0778b8225a9f9a58703f56cb011b5668543304dbaf028",
+  "c/constants.structframe.h": "77842af5db292ae2a6c0fb886202e5e68794d1ff53e76160ee522a09b56c97a6",
   "c/constants.tests.h": "9cce1505c6b2fff67a59dd1c425f772c5c3816ba41056396cf7b6b464f108a29",
+  "c/constants/Device.h": "dcd89c7a1ff523736f41bcbe235dc0da23146c1ceab7e61c644f25f0008afe2f",
   "c/structframe_all.h": "e6c6aa8fb5bd7032e8e7ad1c5d43c1c17106a7b4e02d3a3899f7a30c50ed06dc",
   "c/test_roundtrip_constants.c": "4852c8c13275d5134d2e1e9611795dd0264baf225b04b9ae92c4d35dfb5d5ca2",
-  "cpp/constants.structframe.hpp": "355ff3f435a5de84c00728211771f26123acd7c5382a739c73556ac42b6709fc",
+  "cpp/constants.structframe.hpp": "8ce3e393f00ee24071a45789d08199df817a5b4cee90e18dff1fb35e56ef2454",
   "cpp/constants.tests.hpp": "1148ab0b62262fa96e781ffc129f182f21c98bb54fe571022d4e341bdc92e973",
+  "cpp/constants/Device.hpp": "1b47ab5f0270b5e33398bde7a7dceee641636a4d400365a6306afb355c5f7ab2",
   "cpp/structframe_all.hpp": "1bc9d6fe12bcdaa5dc763f508f2d2d933549fa18e497089ba7316c3b2916b3bb",
   "cpp/test_roundtrip_constants.cpp": "fc7cfd8b06fdfb6057599a09aed5c8a0b8d4a68be909ca7d40d6e0c69cc71eb7",
   "csharp/AllPackages.cs": "32d831f2f028ed3b28d161a7fb59e11caf3912bfcc8376843088f89c5b053a32",
@@ -387,7 +392,7 @@
   "rust/Cargo.toml": "c66811b98aa116e92d36ebe4500036a6f7a33f47452cd93deff20881f1643d17",
   "rust/constants.structframe.rs": "e56f05cf396b4897c198302f955f19bc522ba4c1dc1b20ff505a6f7617ece339",
   "rust/test_roundtrip_constants.rs": "92848db9a3f4f7ecb8afd24a587d9b01fcba048b0f00cb4bea6b4e98043fb9cf",
-  "sf_compile.json": "27819286d2f4bb06eb76fda7d28772c353694893799467195cee1bddc405fd05",
+  "sf_compile.json": "da4f91c16768413c87c61579553dd0ebec3c14a902716f382b9117d13f73d8f4",
   "ts/constants.structframe.ts": "e304da627db6044880dc28647ea9a3754dd9c64791c3fcf701fa3016498cdde4",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_constants.ts": "bc75cc2b4763454bccb174e392d13c77126ecc450a5843a9e7459151f69af0ca"

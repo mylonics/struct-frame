@@ -130,6 +130,14 @@ def generate_lsp_file_strings(catalog_path, build_flags=None, paths=None, name_o
             }
         return entries
 
+    def _type_headers(gen_files, pkg_name, type_name):
+        """C and C++: one header per type — {pkg}/{TypeName}.h / .hpp."""
+        for lang, ext in (('c', 'h'), ('cpp', 'hpp')):
+            if build_flags.get(lang):
+                gen_files[lang] = _relpath(os.path.join(
+                    os.path.abspath(paths[lang]), pkg_name,
+                    f'{_ov(lang, pkg_name, type_name)}.{ext}'))
+
     ordered = topological_sort_packages(packages, package_imports)
 
     messages = []
@@ -144,6 +152,7 @@ def generate_lsp_file_strings(catalog_path, build_flags=None, paths=None, name_o
 
         for msg_name, msg in pkg.messages.items():
             gen_files = dict(pkg_files)
+            _type_headers(gen_files, pkg_name, msg_name)
             # C#: one file per message — {PascalPkg}/Messages/{MsgName}.cs
             if build_flags.get('csharp'):
                 gen_files['csharp'] = _relpath(
@@ -260,6 +269,7 @@ def generate_lsp_file_strings(catalog_path, build_flags=None, paths=None, name_o
 
         for enum_name, enum in pkg.enums.items():
             gen_files = dict(pkg_files)
+            _type_headers(gen_files, pkg_name, enum_name)
             # C#: one file per enum — {PascalPkg}/Enums/{EnumName}.cs
             if build_flags.get('csharp'):
                 gen_files['csharp'] = _relpath(

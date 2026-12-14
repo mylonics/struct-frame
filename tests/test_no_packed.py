@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from test_utils import _check, run_generator, PROTO_FILE
+from test_utils import _check, read_package_header, run_generator, PROTO_FILE
 
 
 def _run_generator_for_proto(proto_file: Path, out_dir: Path, extra_args) -> None:
@@ -41,6 +41,8 @@ def _run_generator(extra_args, out_dir: Path) -> None:
 
 
 def _read(path: Path) -> str:
+    if path.name.endswith((".structframe.h", ".structframe.hpp")):
+        return read_package_header(path)
     return path.read_text(encoding="utf-8")
 
 

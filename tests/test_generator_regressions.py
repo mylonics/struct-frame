@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from test_utils import REPO_ROOT, SRC_DIR, load_generated_module, run_generator
+from test_utils import REPO_ROOT, SRC_DIR, load_generated_module, read_package_header, run_generator
 
 
 # ---------------------------------------------------------------------------
@@ -387,7 +387,7 @@ def test_imported_type_resolves_in_owning_package(tmp_path):
     o = tmp_path / "c"
     r = gen(tmp_path, a, "--build_c", "--c_path", str(o))
     assert r.returncode == 0, out(r)
-    pb = (o / "pb.structframe.h").read_text(encoding="utf-8")
+    pb = read_package_header(o / "pb.structframe.h")
     m = re.search(r"#define\s+PB_OUTER_MAX_SIZE\s+(\d+)", pb)
     assert m, "PB_OUTER_MAX_SIZE missing"
     assert m.group(1) == "16", f"pb.Outer sized {m.group(1)}: Inner resolved in the wrong package"
@@ -565,7 +565,7 @@ def test_extension_marker_in_trailing_comment_does_not_change_layout(tmp_path):
         o = sub / "c"
         r = gen(sub, sf, "--build_c", "--c_path", str(o))
         assert r.returncode == 0, out(r)
-        hdr = (o / "ext.structframe.h").read_text(encoding="utf-8")
+        hdr = read_package_header(o / "ext.structframe.h")
         found = re.findall(r"#define\s+EXT_M_MAGIC\w*\s+(\S+)", hdr)
         assert found, "no magic defines found in generated header"
         return found
@@ -591,7 +591,7 @@ message M @1 {
     o = tmp_path / "c"
     r = gen(tmp_path, sf, "--build_c", "--c_path", str(o))
     assert r.returncode == 0, out(r)
-    hdr = (o / "u.structframe.h").read_text(encoding="utf-8")
+    hdr = read_package_header(o / "u.structframe.h")
     assert "°C — range ≤ 100" in hdr, "UTF-8 comment mangled (schema read with locale encoding)"
 
 

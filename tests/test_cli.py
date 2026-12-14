@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from test_utils import REPO_ROOT, SRC_DIR
+from test_utils import REPO_ROOT, SRC_DIR, read_package_header
 
 try:  # structframe.toml needs tomllib (3.11+) or tomli
     import tomllib  # noqa: F401
@@ -124,7 +124,7 @@ def test_config_file_paths_are_relative_to_the_file(tmp_path):
     r = run(tmp_path, "--config", "proj/structframe.toml")
     assert r.returncode == 0, r.stderr
     assert (proj / "gen" / "c" / "hello.structframe.h").is_file()
-    assert "_equals" in (proj / "gen" / "c" / "hello.structframe.h").read_text(encoding="utf-8")
+    assert "_equals" in read_package_header(proj / "gen" / "c" / "hello.structframe.h")
     assert (proj / "gen" / "py").is_dir()
 
 

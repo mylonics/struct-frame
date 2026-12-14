@@ -151,6 +151,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        38,
        72
@@ -1057,6 +1058,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        43,
        251
@@ -1137,6 +1139,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        9
@@ -1247,6 +1250,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        35,
        63
@@ -1421,6 +1425,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        51,
        118
@@ -1445,12 +1450,24 @@
   "schema_hash": "da34d27e1dd6edac2aaf8ee9895364c04aa6ff9eaf7a8476e6d89666d5966ac2"
  },
  "outputs": {
-  "c/default_edges.structframe.h": "80d211e9c4ff97b72d8628a2ea1a68795768e8abef47df956c3e0baae01361c4",
+  "c/default_edges.structframe.h": "29e022f57af1d7c1fa0eeea8ee11adc20ed061b606ecde9181d525a1279444bc",
   "c/default_edges.tests.h": "73e498be0d7bb65c77c0395691d823a2ea9b5189d5df1af3006eb4691432e23e",
+  "c/default_edges/Box.h": "db2250aa7be8f907c889cacb3d56cc85a4a20c8bd59147bd6747d50c69c59cb7",
+  "c/default_edges/Color.h": "086774caf3e738c6266a66c37333827a72ad8864545795e08a7c066636c6a782",
+  "c/default_edges/Edges.h": "462cd18f83d977de674b82b053a7fb9e862157ae3626901617675291fceb2d8f",
+  "c/default_edges/Plain.h": "e50732c3ae98e41697c705dafa6272c4ee703e704898a50e648bbc63b4bf3614",
+  "c/default_edges/Point.h": "77c01c26703930708160abf19281d670bd2236d1101d7b7ed15a6e920f71ba5d",
+  "c/default_edges/VarEdges.h": "a6586259fe80377a1ad06cd1124372f1217341aba220bfed66a13ca089a38216",
   "c/structframe_all.h": "70b2f5e2543facb8c19b0830fcfc268de5a1b9a9822303c1e88078177b3df6e9",
   "c/test_roundtrip_default_edges.c": "b230ce0ece3ff4680cd4bd80fd173e371747958b1e4ee4dc4e2a19bfe522cbdc",
-  "cpp/default_edges.structframe.hpp": "b08bc918dc98eeadf94fa307c8b5d67d227a9ab8dcb1817baec64df541aed569",
+  "cpp/default_edges.structframe.hpp": "cf9a791af5e2a116d6dd860c534fb5a68ff1be027a0462f537a6a0ca720abbd5",
   "cpp/default_edges.tests.hpp": "beb2829d10c80911a84cb44ca0bf11d97499c51cddcae31eb1a42e95fc99e520",
+  "cpp/default_edges/Box.hpp": "5bea714e8e02c7947e737819676a2e9fa0796eb9c87b6a7b830899c103a06f4d",
+  "cpp/default_edges/Color.hpp": "0ccc3d71b556cd1c382c41fd54ffc9987b8a507a47ee3252c7ab538e3168a4ea",
+  "cpp/default_edges/Edges.hpp": "7a4151a7a18925911038e89bdd032af917dbd7a0787dbda88aeef0d01cc0eaa9",
+  "cpp/default_edges/Plain.hpp": "1416861e417be315784813bdf8999e273aef42c8ba1c05ac7eb4bcf28486723f",
+  "cpp/default_edges/Point.hpp": "f10a7286c4aaff62fbf936a6efaac2d4328f69f7c9ff12165d474796370040f0",
+  "cpp/default_edges/VarEdges.hpp": "378f32c97ff737877da6b89a1e5cd57c80efff4f849463d3120b08ecb166a258",
   "cpp/structframe_all.hpp": "4665deaba090edc05844ff19bad9481b9fc46670469454702a903c10c509fff0",
   "cpp/test_roundtrip_default_edges.cpp": "54a633a745c3098deee96adbfe1e3741a3cb757c6383374358b35ae124a01c85",
   "csharp/AllPackages.cs": "d8faf51de7c226217a4fa73c9aa9a01c851119fe7c9294f6ba5314fbc26a021b",
@@ -1476,18 +1493,30 @@
   "rust/Cargo.toml": "10eea751f1c5f15aee32998746c96163d9c204071d732e82625c6ad8d0710fbe",
   "rust/default_edges.structframe.rs": "eadd6679bc25c8fbd2f9b5d6342d983868c6e86551883402f7705b3d9d321bda",
   "rust/test_roundtrip_default_edges.rs": "4ec101db72b678654e068986275d7326fec45b1d22f58e387b7b2b9db1c9dd31",
-  "sf_compile.json": "0a31b2ad6ae7e78c28ae050edd34a6797e7348c183373fc570b6ee55a07bbf7d",
+  "sf_compile.json": "06a572b0351bcb88ee9adfad48647ff99fe33826f074816d5ee68ffdf8883045",
   "ts/default-edges.structframe.ts": "33ce0b22206423494081470853c74d414b0edf5d540675fda3369c0c0ead855a",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_default_edges.ts": "31d422208adba7be60e8955deca74145b47de7c7c48f218cb880b3228d8cee1c"
  },
  "outputs_no_packed": {
-  "c/default_edges.structframe.h": "88b40ff66a1f9579a22fc44714914b594cc058d5755c465accd2b58d98e50f3e",
+  "c/default_edges.structframe.h": "7db1c80516463696935446e11b5d96867bbf97d4c9ff13f265c534342e1aba5a",
   "c/default_edges.tests.h": "73e498be0d7bb65c77c0395691d823a2ea9b5189d5df1af3006eb4691432e23e",
+  "c/default_edges/Box.h": "07e09c298d171bdb2af2c8b61c617c961752668fa4a48d193d4291e0800ce806",
+  "c/default_edges/Color.h": "086774caf3e738c6266a66c37333827a72ad8864545795e08a7c066636c6a782",
+  "c/default_edges/Edges.h": "b7a47f1b3cccfcca0ee99634721441922e599aae32eedfa4cd4fcbc42be49e9e",
+  "c/default_edges/Plain.h": "c79a0cc002febd0a089e93d8d87e71e30dc0830c33e8d2ec5f399b8e4f2d9571",
+  "c/default_edges/Point.h": "87fd615de35c4d012a44076304d3b5b92b46b18a1c502dee0cbbb2beb8f4ec84",
+  "c/default_edges/VarEdges.h": "73f756d0aafe6f9c4ee5d42aa5a60ed0d0155ac086613442b41c3842197418c6",
   "c/structframe_all.h": "181c9f28039bd1daa2554c703292f0c368a9b7dbf3ab0e5f7dcd90f580aedcf8",
   "c/test_roundtrip_default_edges.c": "b230ce0ece3ff4680cd4bd80fd173e371747958b1e4ee4dc4e2a19bfe522cbdc",
-  "cpp/default_edges.structframe.hpp": "a5746610be52b0c3b7c6c18c5f2ed1e7a10043e69c148d480dbcf5aa023f45d9",
+  "cpp/default_edges.structframe.hpp": "a5fdf09ceb50ad21449409707db40ab5c51db58af2ff2c50da013ec4661d0187",
   "cpp/default_edges.tests.hpp": "beb2829d10c80911a84cb44ca0bf11d97499c51cddcae31eb1a42e95fc99e520",
+  "cpp/default_edges/Box.hpp": "a62a4c5796ce1645eb994b6cad34cdf7ee1627799f28ff096ae73ac8aa853ad7",
+  "cpp/default_edges/Color.hpp": "0ccc3d71b556cd1c382c41fd54ffc9987b8a507a47ee3252c7ab538e3168a4ea",
+  "cpp/default_edges/Edges.hpp": "5cf0ec1c5c116becc79b4684240821b18ee4c2ab62b727de6a89aead8fdbecca",
+  "cpp/default_edges/Plain.hpp": "31a4fcd2a4ccee563ea06ea7c585e41973210f3f0fc2ed08d6daef33d1d63606",
+  "cpp/default_edges/Point.hpp": "94376bfc7310c6f255f9a82de432361858c2ed0b7c61758d5d881c4d0f2e0eb3",
+  "cpp/default_edges/VarEdges.hpp": "e62c2b3916275519c03a3857641031a29d72eec38b3ef0cf8c75c4516f627593",
   "cpp/structframe_all.hpp": "6d6206985235726406bd10ec2933ec06669c5140f7413bd1db6f0ff8702e4103",
   "cpp/test_roundtrip_default_edges.cpp": "54a633a745c3098deee96adbfe1e3741a3cb757c6383374358b35ae124a01c85",
   "csharp/AllPackages.cs": "80d435def674cf032fefb749341e136f94f1afe0571e418ba5f796cc616c2883",
@@ -1513,7 +1542,7 @@
   "rust/Cargo.toml": "10eea751f1c5f15aee32998746c96163d9c204071d732e82625c6ad8d0710fbe",
   "rust/default_edges.structframe.rs": "12304713ec951dd190b3f922e0c649a207d874615a2479051f5ae8c150af0ac3",
   "rust/test_roundtrip_default_edges.rs": "4ec101db72b678654e068986275d7326fec45b1d22f58e387b7b2b9db1c9dd31",
-  "sf_compile.json": "61295f22499433d146ec4cb9ae153ad31c90845857c9d101bb727bd9e310161e",
+  "sf_compile.json": "6e4e4f7b2aa06fb0d643b30f338d601e6310a6ca9d51f159aafe470a5c9d2ca3",
   "ts/default-edges.structframe.ts": "d087d47acb10375d2b6e80c65e236b69bfde179add92325fb1b5b5fd3d94f93e",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_default_edges.ts": "31d422208adba7be60e8955deca74145b47de7c7c48f218cb880b3228d8cee1c"

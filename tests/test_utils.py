@@ -4,6 +4,7 @@
 from __future__ import annotations
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +12,15 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
 PROTO_FILE = REPO_ROOT / "tests" / "proto" / "test_messages.sf"
+
+
+def read_package_header(path: Path | str) -> str:
+    """A generated C/C++ package header with the per-type headers it includes
+    (``#include "<package>/<Type>.h"``) inlined: the whole package as one text."""
+    path = Path(path)
+    text = path.read_text(encoding="utf-8")
+    return re.sub(r'^#include "([^"/]+/[^"/]+\.h(?:pp)?)"\n',
+                  lambda m: (path.parent / m.group(1)).read_text(encoding="utf-8"), text, flags=re.M)
 
 
 def _check(condition: bool, msg: str) -> None:

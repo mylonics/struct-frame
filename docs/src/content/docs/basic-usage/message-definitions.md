@@ -115,6 +115,7 @@ message SensorData @3 [variable] {
 | `variable` | message, struct | Variable-length encoding: arrays and strings only send the bytes in use |
 | `envelope` | message | Envelope message (see [Envelope messages](#envelope-messages)) |
 | `magic = [B1, B2]` | message | Fixed magic bytes instead of the computed ones (see [Magic bytes](#magic-bytes)) |
+| `legacy_name = Name` | message, struct | The type's name before a rename; messages that embed it keep their magic bytes (see [Renaming a type](#renaming-a-type)) |
 | `flatten` | field | Flatten a struct field's members into the parent in `to_dict()` and GraphQL |
 | `discriminator = MODE` | oneof | How the active variant is identified (see [Oneof](#oneof-unions)) |
 | `variable` | oneof | Length-prefixed variant payload |
@@ -792,7 +793,7 @@ var payloadId = envelope.GetPayloadMessageId();
 
 The generator computes two magic bytes for every message from the types, positions and sizes of its base fields. They seed the checksum and act as a structural fingerprint: a receiver built against a different layout rejects the frame.
 
-`[magic = [B1, B2]]` overrides the computed bytes. Use it when an existing message must stay wire-compatible across a schema change that would otherwise alter the magic bytes — for example, renaming a struct that the message embeds, or moving an enum definition into the message.
+`[magic = [B1, B2]]` overrides the computed bytes. Use it when an existing message must stay wire-compatible across a schema change that would otherwise alter the magic bytes. To rename a struct that the message embeds, prefer [`legacy_name`](#renaming-a-type), which keeps the computed bytes checking the layout.
 
 ```sf
 message JobStatusMessage @53 [magic = [0xA3, 0x7F]] {
@@ -820,7 +821,30 @@ message JobStatusMessage @53 [magic = [0xA3, 0x7F]] {
 
 > **When to use this:** prefer the computed magic bytes — they validate the structure automatically. Only override them when you intentionally need two schema revisions to be treated as wire-compatible by existing parsers, and you have verified that the wire layout is genuinely unchanged.
 
-The computed magic bytes include the *name* of every embedded struct or message type, so renaming a type that other messages embed changes their magic bytes; `struct-frame diff` reports this.
+The computed magic bytes include the *name* of every embedded struct or message type, so renaming a type that other messages embed changes their magic bytes; `struct-frame diff` reports this. Give the renamed type a `legacy_name` to avoid that (next section). Field names are not part of the magic bytes: renaming a field never changes them.
+
+### Renaming a type
+
+`[legacy_name = OldName]` records the name a struct or message had before it was renamed. Messages that embed the type compute their magic bytes from the legacy name, so they, and the package's `WIRE_HASH`, stay exactly as they were:
+
+```sf
+// Was "struct Position". Status keeps its magic bytes.
+struct Pose [legacy_name = Position] {
+  double lat;
+  double lon;
+}
+
+message Status @1 {
+  uint32 uptime_ms;
+  Pose   pos;
+}
+```
+
+- The value is the name the checksum was computed from: keep the *original* name through later renames (`struct Placement [legacy_name = Position]`).
+- It only affects the magic bytes of messages that embed the type (fields and `oneof` variants, including envelope payloads). A message's own magic bytes never depend on its own name.
+- Generated code uses the new name everywhere; only the checksum uses the legacy one.
+- [`struct-frame diff`](/reference/cli-reference/#schema-diff-wire-compatibility-check) pairs the old and new type and reports a source-only rename instead of a removed and an added type.
+- Unlike `[magic = ...]` on the embedding messages, their magic bytes are still computed: a later change to their own fields still changes them, and a change to the size of the renamed type still changes their size and the `WIRE_HASH`.
 
 ## Wire evolution (extensions)
 

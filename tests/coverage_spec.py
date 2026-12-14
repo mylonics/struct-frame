@@ -131,7 +131,9 @@ SECTIONS = [
                           "Verified by `tests/test_caching.py` (hash file creation, "
                           "skip-on-match, `--force` bypass, structural change invalidation, "
                           "documentation-only changes (leading, trailing and file-header "
-                          "comments) regenerate, field/oneof-variant order invalidates). "
+                          "comments) regenerate, field/oneof-variant order invalidates, "
+                          "files unchanged apart from the version stamp and identical runtime "
+                          "files are not rewritten, `--force` rewrites them). "
                           "Generator-level: exercised through the Python and C++ "
                           "outputs only; the cache key does not depend on the language"),
                     _full("Comment ownership (file / leading / trailing docs)", "✅",
@@ -155,6 +157,17 @@ SECTIONS = [
                           "JS": "✅", "C#": "✅", "Rust": "✅"},
                          "Verified by `tests/test_naming.py` (per-language and `all` overrides, "
                          "wire format unchanged, cache invalidation, error handling)"),
+                    _row("One header per type (`<package>/<Type>.h(pp)`)",
+                         {"C": "✅", "C++": "✅", "Python": "N/A", "TS": "N/A",
+                          "JS": "N/A", "C#": "N/A", "Rust": "N/A"},
+                         "Verified by `tests/test_split_headers.py` (layout and includes, every "
+                         "header compiles on its own, an edit rewrites only the affected headers, "
+                         "names differing only in case rejected)"),
+                    _full("`legacy_name` attribute (renamed types keep magic bytes)", "✅",
+                          "Verified by `tests/test_legacy_name.py` (embedders' magic bytes and "
+                          "`WIRE_HASH` unchanged, envelope payloads, chained renames, `diff` "
+                          "pairing, generation hash, `fmt`). Generator-level: the magic bytes "
+                          "are computed once for every language"),
                     _full("`diff` subcommand (wire-compatibility check)", "✅",
                           "Verified by `tests/test_schema_diff.py` (message IDs, magic bytes, "
                           "field types/numbers, enum values, extensions, order-sensitive oneof "

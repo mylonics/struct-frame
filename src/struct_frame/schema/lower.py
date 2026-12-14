@@ -10,6 +10,7 @@ declarations, attribute values, sizes, literal types) happen here; the remaining
 
 import math
 import os
+import re
 
 from struct_frame import language_facts as facts
 
@@ -234,6 +235,9 @@ _LEGACY_ATTRIBUTE_HINTS = {
 }
 
 
+_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
 def _attrs(ctx, attrs, kind, decl_name):
     """Validate attribute names/values for a declaration kind; returns {name: _Value|True}."""
     allowed = facts.ATTRIBUTES.get(kind, {})
@@ -261,6 +265,17 @@ def _attrs(ctx, attrs, kind, decl_name):
                           attr.pos, len(attr.name))
                 continue
             out[attr.name] = True
+            continue
+        if vtype == "name":
+            # An identifier, taken as written (never resolved as a constant); a string works too.
+            lit = attr.value
+            text = lit.name if isinstance(lit, ast.NameRef) else (
+                lit.value if isinstance(lit, ast.StrLit) else None)
+            if not isinstance(text, str) or not _IDENTIFIER.fullmatch(text):
+                ctx.error("SF0336", f"attribute '{attr.name}' takes a name, e.g. "
+                          f"[{attr.name} = OldName]", lit.pos)
+                continue
+            out[attr.name] = text
             continue
         val = ctx.evaluate(attr.value)
         if vtype == "bool":
@@ -483,6 +498,8 @@ def _message(ctx, decl):
         m.is_envelope = True
     if "magic" in attrs:
         m.magic_bytes_override = attrs["magic"]
+    if "legacy_name" in attrs:
+        m.legacy_name = attrs["legacy_name"]
 
     names = {}
 

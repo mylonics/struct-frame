@@ -162,6 +162,7 @@
        "// ============================================================================",
        "// ADC (Analog-to-Digital Converter) Command"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        17,
        26
@@ -276,6 +277,7 @@
       "leading_comments": [
        "// ADC Response"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        23,
        32
@@ -397,6 +399,7 @@
        "// CommandEnvelope is a container message that can hold any of the above commands.",
        "// The is_envelope option enables special SDK helper methods for wrapping/unwrapping."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        188,
        166
@@ -707,6 +710,7 @@
       "leading_comments": [
        "// DAC (Digital-to-Analog Converter) Command"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        17,
        26
@@ -796,6 +800,7 @@
       "leading_comments": [
        "// DAC Response"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        17,
        19
@@ -905,6 +910,7 @@
       "leading_comments": [
        "// Motor Control Command"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        18,
        31
@@ -994,6 +1000,7 @@
       "leading_comments": [
        "// Motor Response"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        20,
        25
@@ -1078,6 +1085,7 @@
       "leading_comments": [
        "// Config payload without msgid - forces field_order discriminator"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        9
@@ -1168,6 +1176,7 @@
        "// the auto-discriminator uses field_order, generating a discriminator enum.",
        "// This is the scenario that exposed the enum naming bug in SdkInterface.cs."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        176,
        29
@@ -1398,6 +1407,7 @@
        "// ============================================================================",
        "// Payload type without msgid - forces field_order discriminator"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        16,
        30
@@ -1492,6 +1502,7 @@
        "// ============================================================================",
        "// ResponseEnvelope wraps all response types"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        118,
        153
@@ -1775,6 +1786,7 @@
       "leading_comments": [
        "// Sensor Read Command"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        9
@@ -1889,6 +1901,7 @@
       "leading_comments": [
        "// Sensor Response"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        28,
        42
@@ -1913,12 +1926,40 @@
   "schema_hash": "1120ae361a58267bd7a7969e0e79351c71ac89f4a1e415ef10b0563c05f87e31"
  },
  "outputs": {
-  "c/envelope_test.structframe.h": "8a879b9bfcf4bbbb97a35223f42bf97b9acb91b1dd266371e85509e834132b6d",
+  "c/envelope_test.structframe.h": "da19a410dc2f5a53df51d70d461d7dad97109bb55d7dbfd4eec9aed5c8a61f8b",
   "c/envelope_test.tests.h": "7150c84874b039ca11f7b524a3cd8cba9c252e34aed8a240e9cbe5aa9a490b78",
+  "c/envelope_test/ADCCommand.h": "0368eb6e69b9102142600a0a357762814d4023b7f10fb106473b7b7264c5bfd6",
+  "c/envelope_test/ADCResponse.h": "f979815925c021ae6b744ff23a304a77e3e7d61c20d638de3fba78b4f231746e",
+  "c/envelope_test/CommandEnvelope.h": "6c7a6a24466332ad10c361776b5f848c2395152b3829ca1f6faec44bbf1f5fa7",
+  "c/envelope_test/DACCommand.h": "1e51715608221cabf0ce6ca15a3204bf4ca4f3676708b14634048da6f2f07022",
+  "c/envelope_test/DACResponse.h": "15f563f89fab84bfd3ac9b72431e741098e3042619234c6ea2c391f54d12e67e",
+  "c/envelope_test/MotorCommand.h": "9f5215982e252ac37d6cf2b7124f3290e7e599f8dc4b792531879785fa94b4aa",
+  "c/envelope_test/MotorResponse.h": "5bc7010a7c24f90352b6bd8397e962ec09d167d14f1d96155cf2c89ad5debaec",
+  "c/envelope_test/RawConfigPayload.h": "31a34e2db5ed3a252fc8673b0b1584e9b2aa1a728085cbd4c536d191c2377bbb",
+  "c/envelope_test/RawDataEnvelope.h": "97605c963edfccde1172fa83aa39aee6f813c0ab48b3104498c0f441a54d743b",
+  "c/envelope_test/RawSamplePayload.h": "d2c94ca8dbeaf13f96eefd9cb7d1c609791f526c188e07126aa64dcc52f083ba",
+  "c/envelope_test/ResponseEnvelope.h": "98d5ed7665e9b822c8742f93d0b094d877d44b24db7df9b6aa4c9fa4216cbb45",
+  "c/envelope_test/ResponseStatus.h": "583fa90fc6a4eaed7b9ceb46fa9159ad70c042fd94e89399dafe1615a11e1787",
+  "c/envelope_test/SensorReadCommand.h": "bce5befe3cbc023464d36b5fd026874fe88909cfb1c1242752acfb11548f775d",
+  "c/envelope_test/SensorResponse.h": "f91b49b4ad5dda48ba9610b8011c1236e05ae758cd55b82cb0c13816f0384bdc",
   "c/structframe_all.h": "46e5f11200b062b58b33f646619929377c8857e74b7037a32f4562b3b0623eb3",
   "c/test_roundtrip_envelope_test.c": "57c3cae08c33516aef1804d65aacc9b9485864cc787876efda44a79a951950fd",
-  "cpp/envelope_test.structframe.hpp": "1d5fbe28aeba5e6519392ac0c7178eb2fa2b9b0b5c4eeb16be4681a81c8e89a5",
+  "cpp/envelope_test.structframe.hpp": "48ce7bd23dea6aa6c821da97cc27e276f492340f081014896180f7da5fe4dbf7",
   "cpp/envelope_test.tests.hpp": "cce2529b620653b542a36f7db68e388887e6ed808c54cc288f00137d2f6c0bfc",
+  "cpp/envelope_test/ADCCommand.hpp": "9c63bdb19b7a43cfa87666f1d00adbdee9f290337751c3eb3df83178f831cf52",
+  "cpp/envelope_test/ADCResponse.hpp": "e6bb1f60b912fa10718689d9281519cfc9cdc7fba4c98040895a1c348719b12e",
+  "cpp/envelope_test/CommandEnvelope.hpp": "e7eaee9a4406672740c72c5e1e5aaf4154a5b88da79f808b2cd802d0c7c494a2",
+  "cpp/envelope_test/DACCommand.hpp": "b4ddec86867534a45dc88644cc2fc5e934cf0fb0daec5cafa50ce6abb11dc833",
+  "cpp/envelope_test/DACResponse.hpp": "f1e7fb3c971de2148e20027e1ca964621de911563059625928c20f6d36e1abda",
+  "cpp/envelope_test/MotorCommand.hpp": "6acb6241e537426eef7e21f51a611348a443f7bde25bf0d641ab200c46b36071",
+  "cpp/envelope_test/MotorResponse.hpp": "a54892c34d814610d87b362a3f6060542a8d606a03bf5bd20727f29c68326a60",
+  "cpp/envelope_test/RawConfigPayload.hpp": "810d1078bbadc3be7afec973825547c0f883f13f87f59062bb34e2b004569b53",
+  "cpp/envelope_test/RawDataEnvelope.hpp": "eabc2f9e40e9337b50edea81bfa9bd2bffc627cb847510fde81d8a30251efeda",
+  "cpp/envelope_test/RawSamplePayload.hpp": "a21440ff0e8ebe00735d91b8f4ede5b852b918b467e0265702af03bfffe31cc1",
+  "cpp/envelope_test/ResponseEnvelope.hpp": "d48255527e58ad922b9d0bc86524fa93f90b1a037c1c3e107d5fb5c902e59776",
+  "cpp/envelope_test/ResponseStatus.hpp": "6a23774ed34b7276adbecb37cf2279be133eec68aa4463027d277897422dfc50",
+  "cpp/envelope_test/SensorReadCommand.hpp": "dabc8fc1187425b2fc210042ae1a93ec5683e7f71db0626e46f36d8e6a888d8d",
+  "cpp/envelope_test/SensorResponse.hpp": "3be1dd53b810fb16e5830b6a4afe0ef1b6b2998006dc2a0fb260cab4189e81be",
   "cpp/structframe_all.hpp": "12881b48eb3604bdf9d396d40b933100d95bc0dfc9d5540c1d6d90c71fd6b753",
   "cpp/test_roundtrip_envelope_test.cpp": "713379e9de2286d64566e24d6f717ad2bf893ccb1051a41eab897208d8c8a216",
   "csharp/AllPackages.cs": "c9392aa5aa27f4458b06ecfaa59be93df7d825767874b5d97d45a53648ff36c5",
@@ -1952,18 +1993,46 @@
   "rust/Cargo.toml": "fcc7711ec0649b39939edbb1d12874ce668cc47e3a0b1f4291823c72ea589044",
   "rust/envelope_test.structframe.rs": "ef0cc67884981d38161823333f1415661859ccc357b5fa6e28756e5add96d196",
   "rust/test_roundtrip_envelope_test.rs": "1aac72f288304e3c2d8de6bbf41947b4a613ceeb468ab925efd5a5333839d2ac",
-  "sf_compile.json": "34aa72cb9e2608dafa079d39b7f946c64418d5240f72ccd76f4c4021945ab4c2",
+  "sf_compile.json": "be5a6ae3f8f7efebb1b2b210f31f18700374e2c02bea223f3deded024a7c7914",
   "ts/envelope-test.structframe.ts": "2973db183633cee1bc88746b3bf92f83360deca1575f290448dc169b12ce1a03",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_envelope_test.ts": "bfb75e1ca69e7f3d005ea2fdc434c3a9889ae708e2a4f0f3d4bb101f1eaad83a"
  },
  "outputs_no_packed": {
-  "c/envelope_test.structframe.h": "fcc25efe957145ca322450dc10ea936b81e61e6b7ca82bb560b912aee0f2385a",
+  "c/envelope_test.structframe.h": "13527f204bc2227e2d5a6f68908808e3bb97bd1708897dfc1d22d888de200c93",
   "c/envelope_test.tests.h": "7150c84874b039ca11f7b524a3cd8cba9c252e34aed8a240e9cbe5aa9a490b78",
+  "c/envelope_test/ADCCommand.h": "f86aa4741e83475c719cb4bc2ab39e9da841532530ac3d5bd4982444da434a98",
+  "c/envelope_test/ADCResponse.h": "181e929ee99169e34fbc0bf181fe9e3be0a226a7880e4651899b94a379cb7c61",
+  "c/envelope_test/CommandEnvelope.h": "33881997b755b4ff80cb2676d538ee828c3f245a8967139170180543992e0d80",
+  "c/envelope_test/DACCommand.h": "8f8fd84bc5346e76c046e52bb96e597a27e2ef13b0661026f30eb4d9d4dcd714",
+  "c/envelope_test/DACResponse.h": "5a421ad9011e225905728811e9bb7d1a151bc12e26654983173c26ee6046c051",
+  "c/envelope_test/MotorCommand.h": "c87725d85f44ca01ccb88abbd4fd580c6f448ce53b511aaccdf4e673094e5208",
+  "c/envelope_test/MotorResponse.h": "24dbb624c894af1ed7e9ce44e4029fdfc3fcdb4b5c9bda8df73e3bb89f558b40",
+  "c/envelope_test/RawConfigPayload.h": "f821c941a79a8fb2e10c79f313377a7768259bd9c525e01c30da3e24f62c7b42",
+  "c/envelope_test/RawDataEnvelope.h": "9ef1c42d9583d0ee9144cacf68b192a2b4e268203775a37d3f9f3c89a005377f",
+  "c/envelope_test/RawSamplePayload.h": "cdc8baa2a4d0e6db8b077d797916d78ff7e128e230b666a9c9a23187109ac32a",
+  "c/envelope_test/ResponseEnvelope.h": "bce901185363df2c7196c6c5b20cc5e79d9dfd398dc04060510c7add46d74271",
+  "c/envelope_test/ResponseStatus.h": "583fa90fc6a4eaed7b9ceb46fa9159ad70c042fd94e89399dafe1615a11e1787",
+  "c/envelope_test/SensorReadCommand.h": "82913cbc4e2411a838215b64cc0f769af15cbb7635a9d67241ee2d187c7eef6e",
+  "c/envelope_test/SensorResponse.h": "df9fd6bf07d1897e090c1b096a714cacbf6521e68c795a1b854e5918a4a0b0df",
   "c/structframe_all.h": "68ecd1d37cd1240ad8019b9ab7f5e6cbe1f39c6f03e83472bab450848875983c",
   "c/test_roundtrip_envelope_test.c": "57c3cae08c33516aef1804d65aacc9b9485864cc787876efda44a79a951950fd",
-  "cpp/envelope_test.structframe.hpp": "81f40fe1a53d6ed3e344f6d50657f840579ba41f84a80dbca3f8b0c3327c8232",
+  "cpp/envelope_test.structframe.hpp": "75347e1453d31499161e98a4def8054094275de468e4a044bd581be451e78e88",
   "cpp/envelope_test.tests.hpp": "cce2529b620653b542a36f7db68e388887e6ed808c54cc288f00137d2f6c0bfc",
+  "cpp/envelope_test/ADCCommand.hpp": "b909101c61a2274f279312cbadadf33062c9d51c56be24f15f1c0a537c5e8533",
+  "cpp/envelope_test/ADCResponse.hpp": "a9cd27de7156394e819d11dc4ee72dd62042387bf4ea87222116c6a5ca362cb0",
+  "cpp/envelope_test/CommandEnvelope.hpp": "84cec6abca208969a8d8a4283241aecf4e5f92a6da8d875ecd26ff7afbca3645",
+  "cpp/envelope_test/DACCommand.hpp": "a15307aab33833ca01c029e36e3a9b7c6337304c30dbe070f3675af4aa45bc9f",
+  "cpp/envelope_test/DACResponse.hpp": "734437720555f042396406d188d5ce91b32b197daa6d781974e8d5c4ca06f7a2",
+  "cpp/envelope_test/MotorCommand.hpp": "5cdbed182d92b6966a9bcd8b3cfd795177e0712f07e2cd4c2ee92996decfc66b",
+  "cpp/envelope_test/MotorResponse.hpp": "81fb477876dc2b06e964c9a6cab591fc75cc8ecf117cb1da6e60d8a338e13a07",
+  "cpp/envelope_test/RawConfigPayload.hpp": "2907b45a5e7e7e32a8545f6edd3b742cc7e514c3f04bea07b5e4e9822035ba9a",
+  "cpp/envelope_test/RawDataEnvelope.hpp": "0bec49f0e9045162c5bca88c5a69e10269a167fd6df90835ea0be5f0e9c360d2",
+  "cpp/envelope_test/RawSamplePayload.hpp": "f590352dfd478ab172381433bda91687d41b1d577713c0ec70d97869fae30789",
+  "cpp/envelope_test/ResponseEnvelope.hpp": "d288e9cf27cf38b07f8c1cd91a7442b2725e01423ee278fde89e949131a341c0",
+  "cpp/envelope_test/ResponseStatus.hpp": "6a23774ed34b7276adbecb37cf2279be133eec68aa4463027d277897422dfc50",
+  "cpp/envelope_test/SensorReadCommand.hpp": "6a0a16fb9b57f4f405cd22c94c7b47ae8a0ac454d1295bf17bad5fc9f569b87e",
+  "cpp/envelope_test/SensorResponse.hpp": "c4a0c8cfa1a97c252e777cb97363c286d842e41336276e0d272eeda8bd8f6458",
   "cpp/structframe_all.hpp": "583dc14e2a6f97e2f6afc0afed590b7035ab721ad829d6c87962de4d47c3955b",
   "cpp/test_roundtrip_envelope_test.cpp": "713379e9de2286d64566e24d6f717ad2bf893ccb1051a41eab897208d8c8a216",
   "csharp/AllPackages.cs": "294b0064cf720f54d1148259f8efb012c579320d2976052f41076d81f2557247",
@@ -1997,7 +2066,7 @@
   "rust/Cargo.toml": "fcc7711ec0649b39939edbb1d12874ce668cc47e3a0b1f4291823c72ea589044",
   "rust/envelope_test.structframe.rs": "a0fc36794af15f2295aefabae91b879c3eefabf015806674302a4cf71df4995c",
   "rust/test_roundtrip_envelope_test.rs": "1aac72f288304e3c2d8de6bbf41947b4a613ceeb468ab925efd5a5333839d2ac",
-  "sf_compile.json": "6c87c18b9aa350d70fa16ee108087a670b6a70d9b0e15403e89c0bc0acfee440",
+  "sf_compile.json": "6a6a3316899576f91ccc593e86d98d94fe141952d8a8590640e648feb7958a47",
   "ts/envelope-test.structframe.ts": "560f5632d98d92e7304ed36cb7d02531bfd66ee84ef37362b04ba0acd3f270a9",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_envelope_test.ts": "bfb75e1ca69e7f3d005ea2fdc434c3a9889ae708e2a4f0f3d4bb101f1eaad83a"

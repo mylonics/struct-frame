@@ -123,6 +123,7 @@
        "// it: writing a 1-byte count shifts every following field by one and does not",
        "// even compile in languages whose count field is a 16-bit type."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        26,
        52
@@ -240,6 +241,7 @@
        "// ============================================================================",
        "// Message with ID 257 - tests the lowest extended ID (256 has a zero low byte, which is reserved)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        28,
        50
@@ -374,6 +376,7 @@
       "leading_comments": [
        "// Message with ID 1000 - tests mid-range extended ID"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        40,
        89
@@ -483,6 +486,7 @@
       "leading_comments": [
        "// Message with ID 4000 - tests high extended ID with 64-bit fields"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        36,
        71
@@ -579,6 +583,7 @@
        "// instead of harmlessly into the next field, where a following field's own",
        "// write would paper over it."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        9,
        15
@@ -727,6 +732,7 @@
        "// encoder/decoder/serialized_size prefix-width agreement: a 1-byte read on a",
        "// 2-byte prefix corrupts every following field."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        31,
        70
@@ -846,6 +852,7 @@
        "// ============================================================================",
        "// Variable message with extended ID and single bounded array (msgid: 802)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        23,
        50
@@ -992,6 +999,7 @@
        "// the variable-encoding path for repeated strings, which is distinct from the",
        "// primitive-array and single-string paths next to it."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        42,
        103
@@ -1138,6 +1146,7 @@
        "// ============================================================================",
        "// Large message with payload > 255 bytes (fixed arrays: 64 floats = 256 bytes)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        45,
        99
@@ -1197,6 +1206,7 @@
       "leading_comments": [
        "// Large message with fixed array of 280 bytes"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        2,
        2
@@ -1221,12 +1231,32 @@
   "schema_hash": "2ccac3653b454f3bdf60fde9adcdce827f20bcb8fde24b7a1397f6b25dd6b5f3"
  },
  "outputs": {
-  "c/extended_test.structframe.h": "0b532df72bf80367a06becfe982b778653e4582e9ff71cd569dad33c0c167c1f",
+  "c/extended_test.structframe.h": "b0448b909fd45c332ba9b06afa330703691b9ccc42a68c0a56fbf1c82a40aff0",
   "c/extended_test.tests.h": "fa0bcfffe337aa180e62a9d56c8ad796c53e486490d218554909beee74e4572f",
+  "c/extended_test/ExtendedFixedStringArray.h": "93c425ea9672d573195e5a2f640337f75ef2b4800a42d69eaf29dc4476c769eb",
+  "c/extended_test/ExtendedIdMessage10.h": "daeea9893914082cc7b2e1f2af43ca6c1252e8525377b9050b7b56e563da1619",
+  "c/extended_test/ExtendedIdMessage2.h": "64cfe8df26364c528f81190a22181595a916249e9048008eab5e146760d9a290",
+  "c/extended_test/ExtendedIdMessage9.h": "2e5a2f96c8f6c836b146d4e12c6e786cc454b0573a25f44ab33b3b469ed3a0c9",
+  "c/extended_test/ExtendedTrailingLargeArray.h": "7cdeebd1b7f8673a8492bcd4e3bc5776134d57de7edf5a07b29b98900f7c7a99",
+  "c/extended_test/ExtendedVariableLargeArray.h": "84b93f4ea7e7178b20b66869ea0bb7276b48463d41678f074dd145357c2f758a",
+  "c/extended_test/ExtendedVariableSingleArray.h": "e81abe4740409a720ad1d62ecd6c16ce68612ec66947bfaeb0d3c8a42ddf7a7b",
+  "c/extended_test/ExtendedVariableStringArray.h": "9f8ac4f353c9ef12e580e7eb21bc4d38621100d00ef9a90b92e4a4d3069cd709",
+  "c/extended_test/LargePayloadMessage1.h": "aeb9baadb6e54439731906142693a6474cc5edab5faa04a4bbe7ab11276658dc",
+  "c/extended_test/LargePayloadMessage2.h": "eb37a263b12e93a22f980c5d9f5244fd8371076284739db59336b6c8369b1fc3",
   "c/structframe_all.h": "803f82f14867803866d2bb3c0029d10252174e2306832d2b792ae0a686209bcb",
   "c/test_roundtrip_extended_test.c": "e1fd9b92b47b272074462a7fb582d2ced16c2b3c6257ee914caf1eb4197b69c9",
-  "cpp/extended_test.structframe.hpp": "b9226bfb9dc6b0b406f03746279bc1ec3e158902094de69c7b030fb7bf52057b",
+  "cpp/extended_test.structframe.hpp": "a9625fa0b1a1c79b69d63712dec2f1a832e52319b3b1da508e234ce7dc4789c5",
   "cpp/extended_test.tests.hpp": "34fd2cd6ff108067154ef6aa480ea138675cd91a96f166f9101a822c31828044",
+  "cpp/extended_test/ExtendedFixedStringArray.hpp": "18544ce9150096fe00b86ed876ce2f42e8fa5c8abe69997656e58466632da392",
+  "cpp/extended_test/ExtendedIdMessage10.hpp": "e0092cda17f4bac738b4874d8c98eb5ec0a5276d39abe8dbbd1e8c5094210ddc",
+  "cpp/extended_test/ExtendedIdMessage2.hpp": "c1cb7508dea0aaecd98e8963efc004808129275b9046f6a64ccc4801108df983",
+  "cpp/extended_test/ExtendedIdMessage9.hpp": "720d906c2f6b8d452aa81fd3b6ecc31a5b9d9706b1d939c96d8bf4901c9ff453",
+  "cpp/extended_test/ExtendedTrailingLargeArray.hpp": "daed4fcfed5a21c06481ce0d6d70e364b54a2c1cbf14c4b943237d6e3245f383",
+  "cpp/extended_test/ExtendedVariableLargeArray.hpp": "e892731b0fbc6d7d81e50ee617047cdeffbbb62b034ef54359de1bb92be24363",
+  "cpp/extended_test/ExtendedVariableSingleArray.hpp": "23a897566e5c97e9133246a0b9eeead6daab5ec94d64f92a221251bb4a28fbaf",
+  "cpp/extended_test/ExtendedVariableStringArray.hpp": "05f3bc2af77f379ef9a354520525c9257bb51723870509c0514aa07b046eaf79",
+  "cpp/extended_test/LargePayloadMessage1.hpp": "1c89307f5de9680c0975768ded1f3cf2dafa0a52a2d3515f134535ba5c10789f",
+  "cpp/extended_test/LargePayloadMessage2.hpp": "d9e053ab3a59bcad75d6a069a9401bc2549c8941345ecf259a82a52bc10f8e05",
   "cpp/structframe_all.hpp": "e8a8f7cacb1a23220af6fe199a93f46270bb54e8cd3568a4a54f265acb226f97",
   "cpp/test_roundtrip_extended_test.cpp": "5df791cb4817b53b7afad909e2d9f8abe9a912277552b4a8316a00f4a6b029f0",
   "csharp/AllPackages.cs": "23c752d23ee813b43d3b284771cb7926382c062cc04472cb880fdb132876fb4b",
@@ -1255,18 +1285,38 @@
   "rust/Cargo.toml": "f1a81ac801937d8e1a55b9c88c51b584c22035d0d861a60bc6c6ddd5bde7211d",
   "rust/extended_test.structframe.rs": "1aa03af852d410fe41da4b2e27cfb189c823968bf3efd36c02857c83b926275c",
   "rust/test_roundtrip_extended_test.rs": "91150b4e1cd74d6b87a4c85d690ab6656898725aaf2a7ab6f4a63c1507579c8a",
-  "sf_compile.json": "1f6ac3465f430bd3d243024cab47d75a7d70bc82054bc9eb7eb160adb926ec3d",
+  "sf_compile.json": "f92990252a33a47d97356c0182b7f69f9a32e811b1d8664dce6cf0f2b8e790be",
   "ts/extended-test.structframe.ts": "13cd49a4f39435ecc02be4fcc01c4cb9dd4af91e01566c0680f9cb9cf916af61",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_extended_test.ts": "f82ed3f5b930e8a8f53632324da6a654b36659e2c5a426fb48831d264ec175e5"
  },
  "outputs_no_packed": {
-  "c/extended_test.structframe.h": "02eb08f4ba450b0013674405b426d3fa8cdf566de5c89f70b4540e4c5bdebcbd",
+  "c/extended_test.structframe.h": "95e3cfa574fa7a326f54a692e65d6ec4990d89894bbfeff1e3adbb99afffa80a",
   "c/extended_test.tests.h": "fa0bcfffe337aa180e62a9d56c8ad796c53e486490d218554909beee74e4572f",
+  "c/extended_test/ExtendedFixedStringArray.h": "6a2ead954eee8f8a0a047eda19335b3fb3f5cc2ee82ee137f0df26af52cc5f10",
+  "c/extended_test/ExtendedIdMessage10.h": "3943fb96e002f1c66f20a311d83596e873a64ef5eac3807212ab2812f8901ff9",
+  "c/extended_test/ExtendedIdMessage2.h": "31f789371228a095828161b38e3b4af4e1fe1ee00724b7f69a17dcb35fc25be9",
+  "c/extended_test/ExtendedIdMessage9.h": "912771b8ea864d821d7af8f10f150e8026e2834f1f39662af2d994d05c204231",
+  "c/extended_test/ExtendedTrailingLargeArray.h": "7912e885502679768384e7e779b3cac3caba0ef5426a10631b3d551bf61abaae",
+  "c/extended_test/ExtendedVariableLargeArray.h": "a4ec08506714a9332dd85ddaeb40bf7eb29040998eb053d7c570b058b4d45cff",
+  "c/extended_test/ExtendedVariableSingleArray.h": "890a01901e63f4b1c9d316aabeb8e092f4b450dd2e32f1bf63a533b3e2763c93",
+  "c/extended_test/ExtendedVariableStringArray.h": "e3ade6cec402270649acf7b5de42489099135b398c2eacc81d84d40806ae0047",
+  "c/extended_test/LargePayloadMessage1.h": "9723947cf654865998cba0ae1108e9fa3bd304aebbba2f5c28f773d0e2a96ba9",
+  "c/extended_test/LargePayloadMessage2.h": "5a66c09fdb0a0236acd82673262aeb373603db00b14883a76b52a53fcff0ad3e",
   "c/structframe_all.h": "f260a46641fec8e0f04f16a3d6908be96af1691b500016f253bd673622ad3659",
   "c/test_roundtrip_extended_test.c": "e1fd9b92b47b272074462a7fb582d2ced16c2b3c6257ee914caf1eb4197b69c9",
-  "cpp/extended_test.structframe.hpp": "bef400cdebe1555f6026f61dd7007cdb6c568351538e26f245e374541b4aa68f",
+  "cpp/extended_test.structframe.hpp": "d1401501ba5b8ef8efa76a644a5dae4190f9548b5078d0488964bd005fdc1121",
   "cpp/extended_test.tests.hpp": "34fd2cd6ff108067154ef6aa480ea138675cd91a96f166f9101a822c31828044",
+  "cpp/extended_test/ExtendedFixedStringArray.hpp": "d4099b77d1e8388085516fd5736ab26f4f04f9b4f65598c0a4ebea00055916bf",
+  "cpp/extended_test/ExtendedIdMessage10.hpp": "5c2529d5d1f7d6cce1ef0e3c1cdcc68f70b79ca61ade4bdd5d2b4cb718c6aafb",
+  "cpp/extended_test/ExtendedIdMessage2.hpp": "52838ec8c6f4a093e794f90108fda4689ab30a1b66e63ed38ad828995a717cb4",
+  "cpp/extended_test/ExtendedIdMessage9.hpp": "a387da2b0841ec1105a6cfee9b32932496ba6d210dc8ab3b51c8aa26b4709016",
+  "cpp/extended_test/ExtendedTrailingLargeArray.hpp": "7aa9b50aa5d0150c4924816e694872343294e47b1c41f1459fd025f37e38c4f2",
+  "cpp/extended_test/ExtendedVariableLargeArray.hpp": "fa9f8dec01a8a4604da84955e760856e4018fd2bb83d61337b8f1e72777a407c",
+  "cpp/extended_test/ExtendedVariableSingleArray.hpp": "8c083b27fc43333a558cd0789bd7dd80592420adc2468e51a4b9d3334d2ba555",
+  "cpp/extended_test/ExtendedVariableStringArray.hpp": "f28699fbc7ae9c87f6fc9672b1ce98ffd4a66011b874c50fa62a713327d8a92d",
+  "cpp/extended_test/LargePayloadMessage1.hpp": "011eb980744959cec67f114daa9e0cecf2f33a9a95300104b424c3201be2af45",
+  "cpp/extended_test/LargePayloadMessage2.hpp": "9c671801011295f65677dd4da84a4b19fd50df14cc0405d8476d575e73b9017b",
   "cpp/structframe_all.hpp": "036deea07e91bc9349bbe01b572fe0d990b2cc1e3f78f53c7579a4bb9864a59d",
   "cpp/test_roundtrip_extended_test.cpp": "5df791cb4817b53b7afad909e2d9f8abe9a912277552b4a8316a00f4a6b029f0",
   "csharp/AllPackages.cs": "ebee1b4ded92c2ddaf493e02e78bdc4dadc0397e811d8766308f14ba1879f3ad",
@@ -1295,7 +1345,7 @@
   "rust/Cargo.toml": "f1a81ac801937d8e1a55b9c88c51b584c22035d0d861a60bc6c6ddd5bde7211d",
   "rust/extended_test.structframe.rs": "e2ab3bc84615121f81bf4123140d722b2c06dddbd649ac957f035a90cde52a03",
   "rust/test_roundtrip_extended_test.rs": "91150b4e1cd74d6b87a4c85d690ab6656898725aaf2a7ab6f4a63c1507579c8a",
-  "sf_compile.json": "03583d63fefea10256984b7f9ab9994140948a3b7fbc1a7f63102b533ec07923",
+  "sf_compile.json": "7d0e8bce9420de379909e9a237c3093b67d7beb50b8a3975bae5daea377f7443",
   "ts/extended-test.structframe.ts": "792059f811fd545aaab86a5f967a056460c55aaf1b1599e5bb3cd661586d4288",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_extended_test.ts": "f82ed3f5b930e8a8f53632324da6a654b36659e2c5a426fb48831d264ec175e5"

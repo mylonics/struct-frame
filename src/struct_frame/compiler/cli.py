@@ -15,7 +15,7 @@ from struct_frame.compiler.model import _did_you_mean
 from struct_frame.compiler.cache import compute_generation_hash, expected_outputs_exist, get_hash_file_path, get_version, prune_stale_outputs, read_previous_hash, write_generation_hash
 from struct_frame.compiler.parse import parseFile
 from struct_frame.compiler.validate import add_wire_hash_consts, validate_packages
-from struct_frame.compiler.outputs import _BOILERPLATE_EXCLUDES, _GENERATION_ORDER, _SDK_LANGS, _generate_language, _write_file, check_python_package_names, copy_all_files, copy_sdk_files, language_model, normalize_output_order, printPackages, rust_crate_files
+from struct_frame.compiler.outputs import _BOILERPLATE_EXCLUDES, _GENERATION_ORDER, _SDK_LANGS, _generate_language, check_python_package_names, copy_all_files, copy_sdk_files, language_model, normalize_output_order, printPackages, rust_crate_files, write_if_changed
 from struct_frame.compiler.catalog import generate_lsp_file_strings
 import sys
 
@@ -132,7 +132,9 @@ def build_parser():
                      help='Check the schema (against every language unless some are selected) '
                           'without writing files')
     run.add_argument('--force', action='store_true',
-                     help='Regenerate even when the schema, options and generator are unchanged')
+                     help='Regenerate even when the schema, options and generator are unchanged, '
+                          'and rewrite every output file (by default a file whose content is '
+                          'unchanged apart from the struct-frame version is left untouched)')
     run.add_argument('--config', default=None, metavar='FILE',
                      help=f'Read options from a TOML file (default: ./{CONFIG_FILENAME} when no '
                           f'SCHEMA is given). Command-line options override it.')
@@ -460,8 +462,14 @@ def main(argv=None):
                 files.update(rust_crate_files(
                     out_dir, [p.name for p in packages.values()], args.generate_tests))
 
+    # Files whose content is unchanged (apart from the struct-frame version in their header
+    # comment) are not rewritten, so build systems do not recompile what includes them.
+    unchanged = 0
     for filename, filedata in files.items():
-        _write_file(filename, filedata)
+        if not write_if_changed(filename, filedata, force=args.force):
+            unchanged += 1
+            if args.debug:
+                print(f"Unchanged: {filename}")
 
     # Copy the runtime next to the generated code (for Python, into the generated package).
     # The SDK is handled below.
@@ -473,7 +481,7 @@ def main(argv=None):
     for lang in _GENERATION_ORDER:
         if lang in langs and lang in _BOILERPLATE_EXCLUDES:
             copy_all_files(os.path.join(_state.BOILERPLATE_ROOT, lang), runtime_dir(lang),
-                           _BOILERPLATE_EXCLUDES[lang])
+                           _BOILERPLATE_EXCLUDES[lang], force=args.force)
 
     if args.sdk or args.sdk_embedded:
         embedded_only = args.sdk_embedded and not args.sdk
@@ -488,12 +496,16 @@ def main(argv=None):
                 # ASIO is only included for C++ when the full SDK is requested.
                 copy_sdk_files(lang, os.path.join(_state.BOILERPLATE_ROOT, lang),
                                runtime_dir(lang), embedded_only,
-                               include_asio=args.sdk and not args.sdk_embedded)
+                               include_asio=args.sdk and not args.sdk_embedded,
+                               force=args.force)
 
     write_generation_hash(hash_file_path, current_hash)
     if args.debug:
         print(f"Generation hash written to {hash_file_path}")
         printPackages()
+    if unchanged:
+        info(f"{len(files) - unchanged} generated file(s) written, {unchanged} unchanged "
+             f"(use --force to rewrite them)")
     info("Struct Frame successfully completed")
     return 0
 

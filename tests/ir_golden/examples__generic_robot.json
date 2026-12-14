@@ -202,6 +202,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        46,
        149
@@ -387,6 +388,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        138,
        10
@@ -497,6 +499,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        242,
        7
@@ -577,6 +580,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        9,
        15
@@ -682,6 +686,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        32,
        63
@@ -797,6 +802,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        69,
        103
@@ -982,6 +988,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        131,
        69
@@ -1073,6 +1080,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        147,
        154
@@ -1102,6 +1110,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        90,
        165
@@ -1126,12 +1135,32 @@
   "schema_hash": "06e3a13083eb9881ad6dc3f632e411f7520977d160ad6d6a9753d7efef5e992f"
  },
  "outputs": {
-  "c/generic_robot.structframe.h": "ae9f1bc0ecfaf81f0243e8a9ab23f40cb5e24e9bd9192b03eacfeca1e1a9b9f7",
+  "c/generic_robot.structframe.h": "2ce38cea13c6e985161eb7ffcd30a212b791fd1ec55c00640a9f9586e74f0749",
   "c/generic_robot.tests.h": "e5cf12ae3b72987b51d1e173a1e668959d3893942d8511c93c31dc1c9d8109d5",
+  "c/generic_robot/Accuracy.h": "21e01a65d7589a88a4c1991ebd823c1c7a05f85aaaf9ef5ece449033f03a343c",
+  "c/generic_robot/BaseStationStatus.h": "ed83e6ca5e7bace058bbe83fb64bec6b79cc494f93b81fe5f922822510cc368c",
+  "c/generic_robot/BaseStationStatusEntry.h": "ee64b79664ca277ed0131068fb8a0c194f5e6d778561519e493e3c0e41ade30b",
+  "c/generic_robot/GpsFix.h": "f00bbb3510641689c1474958a8ac4c05b7ef254b71363b99287a5328aeb78566",
+  "c/generic_robot/LoraNetworkId.h": "7d8e8365bcfb5fecda14d498106f88f2bcdefbd866cad500e9db09df418c483d",
+  "c/generic_robot/Point.h": "46f635a56d36733531b226c4f4ada86870dfeeeba7d8e44a5c30febac91ac92b",
+  "c/generic_robot/Position.h": "a310f95b14953dc0d472902dbbb0b3759c31222a101d31af70bc6ec3f03de5b1",
+  "c/generic_robot/RobotStatus.h": "93e4616d1fb50fb984bb545acd997d99a9d93eab1a5e1106693ee5a5a5b9fcf0",
+  "c/generic_robot/RobotStatusEntry.h": "b299af554c066fd3e00c4bb4f08b54bdf005436fef35573dedc8ee889b9afc34",
+  "c/generic_robot/Rtcm.h": "4934b26754290974bdfa56b4e66c572ceb94386b266bd421d3dd866014c6f116",
   "c/structframe_all.h": "57eb32c9f5f6dce6f8469418b1e91892b63c4472cfa28dbeae21fcfd7c9fa0ea",
   "c/test_roundtrip_generic_robot.c": "1d6a5524742e76de6068950032ebb81a73846de1922674a53cbb46b52c128556",
-  "cpp/generic_robot.structframe.hpp": "cf6332cc2fad693b7c72e99b54237be6b1bc8672544373575d2b85246e618dc6",
+  "cpp/generic_robot.structframe.hpp": "06e1e6e28455d18bc038526908ff2664f659d08029243cfa62d0fec282bc481f",
   "cpp/generic_robot.tests.hpp": "c2d13b8d78b363117a6f0f08912f57c6324866e6d3d3f8ce5d201d78ccd91190",
+  "cpp/generic_robot/Accuracy.hpp": "11b1323b328e0ca8b49bac357a07222b448d7bb78f0db23b323c577d29df2759",
+  "cpp/generic_robot/BaseStationStatus.hpp": "b76b6d487cf3bb99cd25358e22a7800602c0d6b0b615bcddff6c170ece71295c",
+  "cpp/generic_robot/BaseStationStatusEntry.hpp": "619fe38ccf85946fdd41ddb154d9e0e020175db8ed5083a85be8d03da18033b3",
+  "cpp/generic_robot/GpsFix.hpp": "1d1ddc2f54834a47feed6967e91f2020bee1068eb9b1cc8db2c8f8f52f4cf4c0",
+  "cpp/generic_robot/LoraNetworkId.hpp": "bcf3e57e1b87946806b6cf2b9543d3c7312cbc25b0d03f2022eff8905c25cf36",
+  "cpp/generic_robot/Point.hpp": "12bb91000de76ed08e25fe0b4a60ac41f078ddc28dc584d0e448deaf9be5ff45",
+  "cpp/generic_robot/Position.hpp": "328277ff55146ace25404d63675b49542875a70d417936366d8b476693acf81e",
+  "cpp/generic_robot/RobotStatus.hpp": "bd497702253774eb4aebb018b69db925b4d832feaf98a73f0275929a7c81adb3",
+  "cpp/generic_robot/RobotStatusEntry.hpp": "ccc6bd0953c6ea6b18f32231c5688b1077ca86ac942b729b1863844b72a59dbd",
+  "cpp/generic_robot/Rtcm.hpp": "4f957911be5f43550d7d444dc10920deb1ee6cfad9876a4923fc48c5c8b62768",
   "cpp/structframe_all.hpp": "fcef8ce574605490fc2b32ab03418f189ea4e397f5e89aa5199bfc879ece1bee",
   "cpp/test_roundtrip_generic_robot.cpp": "d0af3cdff10e70fc1b8d58b71b008bdca8c3225cc96e4cb088c4aebc4d46accd",
   "csharp/AllPackages.cs": "78bffb2412531be76fee3c94fc9c2bdca6ecd3668d9c40c9d3e7f5d6f80c817e",
@@ -1160,18 +1189,38 @@
   "rust/Cargo.toml": "f2ffcc4343adb4cb02b4b92dc9a22e1f973f1eb094d8f5f7d48131198ac8f4d8",
   "rust/generic_robot.structframe.rs": "c86058c6c7b57afb223e11847c65751aa06f6fbf536334d648c1120d7836a23f",
   "rust/test_roundtrip_generic_robot.rs": "762c5880b6bd4c281b0f9908c839b16e21595f3c37050b5f5d2ac681e0acd1d9",
-  "sf_compile.json": "372cff8b8e189487516403f0384cc1952c505a5f2ec63f53b743a1ae55b53a2d",
+  "sf_compile.json": "c430ed8e50c23557513ffb7a73f7fc843a548debde653fe1dce84b7197ced6a4",
   "ts/generic-robot.structframe.ts": "89744e18a47d920ecc748b3525413cc491c12b12d323df5329de44d5643e474d",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_generic_robot.ts": "eab700602cd3e79af4343a3cd340a8b5ad13177e215b8d336776cff060cf612e"
  },
  "outputs_no_packed": {
-  "c/generic_robot.structframe.h": "6aa396ffbe9c8c00b21562ac4a0d6c2bc5ddf565c16e0f652436e6fea380cc85",
+  "c/generic_robot.structframe.h": "b0b752b884b15b50c19197c3be0688b7892f7935f9e166c97f04748faa93c14d",
   "c/generic_robot.tests.h": "e5cf12ae3b72987b51d1e173a1e668959d3893942d8511c93c31dc1c9d8109d5",
+  "c/generic_robot/Accuracy.h": "813d51a648583fc305cab696904562a93f96a1cabc0ff6eacd993ad80997c54a",
+  "c/generic_robot/BaseStationStatus.h": "cd714d92c66be068e4b6511766b5646f89fad9eecc8198c4df9e7cc13b85e604",
+  "c/generic_robot/BaseStationStatusEntry.h": "54a7f5564b17746d01eac9edb6f1b52bea50ba12268192e985ecda48b30afdb9",
+  "c/generic_robot/GpsFix.h": "f00bbb3510641689c1474958a8ac4c05b7ef254b71363b99287a5328aeb78566",
+  "c/generic_robot/LoraNetworkId.h": "d6637363541173cd4e2eda74338d433f6d74fafc184028432384056fc5d69180",
+  "c/generic_robot/Point.h": "34907bf223ca4cf4291d97968bf9287d0de1b1bb7237508c724949028ed2e218",
+  "c/generic_robot/Position.h": "ee0949ec351a346bf107afeb81e08780da546d93a3092f71a53885cf7533a34c",
+  "c/generic_robot/RobotStatus.h": "bedd856515b9b57ba8ffc1bd27538cf17d7a4a37aca08d9fa3c1a8e2a295d4a3",
+  "c/generic_robot/RobotStatusEntry.h": "d2c5a577609ef51fc69b757ed205b637018a8f31679beffe46874a8c40cb2fb0",
+  "c/generic_robot/Rtcm.h": "7c3aae8502927b586dfe02fdfdf36ca063623d5cf1575b2b6a65def1ed288fff",
   "c/structframe_all.h": "57f58877e83a4d1435166afcd55436ad60ecd2af7f6a5013d679bfd2059dfdba",
   "c/test_roundtrip_generic_robot.c": "1d6a5524742e76de6068950032ebb81a73846de1922674a53cbb46b52c128556",
-  "cpp/generic_robot.structframe.hpp": "931c73b23f16c8809fe5b1159176233995e611fcd7220e38487e089b46f9a738",
+  "cpp/generic_robot.structframe.hpp": "35d61905fa5ae0a7694e0df42ab1d95461e2c9c7f8cd9ff40ed6938168b2c05e",
   "cpp/generic_robot.tests.hpp": "c2d13b8d78b363117a6f0f08912f57c6324866e6d3d3f8ce5d201d78ccd91190",
+  "cpp/generic_robot/Accuracy.hpp": "649825c77f8dd3ae5bf3223fb2926a45a5043ed32ffca490070cdd06083ac4c5",
+  "cpp/generic_robot/BaseStationStatus.hpp": "4624e92376529ff81c52f72b981c132e2bd8fff7b483932ade8bbf91c2401621",
+  "cpp/generic_robot/BaseStationStatusEntry.hpp": "7f15da10470d428a5e32b3712f86f9601f0d6ebfe475e16836180d40ec93c2a2",
+  "cpp/generic_robot/GpsFix.hpp": "1d1ddc2f54834a47feed6967e91f2020bee1068eb9b1cc8db2c8f8f52f4cf4c0",
+  "cpp/generic_robot/LoraNetworkId.hpp": "33ba55d69e675258ee55c4c67057655530225bb11d392f6b134e727ceac00b64",
+  "cpp/generic_robot/Point.hpp": "0784de7728b5a9fe0575c227abba48367f8a5d354a968fe45286f6a378e8644c",
+  "cpp/generic_robot/Position.hpp": "255d4102256d7c9c45eb81f262339100524550ed43e5cfc5218fd840b9166d22",
+  "cpp/generic_robot/RobotStatus.hpp": "d5716eca6025bfa81b6463849cc5a0982d1a1ea5260a860b8c461e20008908c6",
+  "cpp/generic_robot/RobotStatusEntry.hpp": "ee15b1b02733144df665bbae9e0387ca11776d2389baa8c5e91c31ce3592cd54",
+  "cpp/generic_robot/Rtcm.hpp": "2fc44f85b1859af4cc3a52564032e2be0b78556ee4bfa81160ac29c3cdb40921",
   "cpp/structframe_all.hpp": "20f639f71ab7b40fac94f51ca9067f5b5e326aa30218781b9438b5293764fecd",
   "cpp/test_roundtrip_generic_robot.cpp": "d0af3cdff10e70fc1b8d58b71b008bdca8c3225cc96e4cb088c4aebc4d46accd",
   "csharp/AllPackages.cs": "de6e9f5bb39d508f081f1383270a45fb3297d03f214d81bfd1d93d1230b01bcd",
@@ -1200,7 +1249,7 @@
   "rust/Cargo.toml": "f2ffcc4343adb4cb02b4b92dc9a22e1f973f1eb094d8f5f7d48131198ac8f4d8",
   "rust/generic_robot.structframe.rs": "62ed1dfc996e4fe50839fb984b0a2460c2bdd0cbe1ab4e2e394a320d5b8b788d",
   "rust/test_roundtrip_generic_robot.rs": "762c5880b6bd4c281b0f9908c839b16e21595f3c37050b5f5d2ac681e0acd1d9",
-  "sf_compile.json": "54cd6352551c9f4fd04ffa2856ac0887a9313c0d03c2aecca28477cda0d84e0c",
+  "sf_compile.json": "c06f6279f0d70d61c705ce0a4e79174b5fd4e83373bd6e0004bbd0ad2a28eadf",
   "ts/generic-robot.structframe.ts": "1eed69142e27fb42243faf6686cc782c189116d86f19b59df64bb8cb2e32daa7",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_generic_robot.ts": "eab700602cd3e79af4343a3cd340a8b5ad13177e215b8d336776cff060cf612e"

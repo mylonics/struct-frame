@@ -115,6 +115,38 @@ class NamingStyleCpp(NamingStyleC):
         return pascal_case(name)
 
 
+def type_header_include(from_package, to_package, type_name, ext):
+    """Quoted include path from a per-type header of *from_package* to the header of
+    *type_name* in *to_package*. Per-type headers live in ``<package>/<Type>.<ext>`` next to
+    the package header, so the path is relative and needs no include directory."""
+    if from_package == to_package:
+        return f'{type_name}.{ext}'
+    return f'../{to_package}/{type_name}.{ext}'
+
+
+def message_type_dependencies(msg):
+    """The declared types *msg* uses, as sorted ``[(package, type name)]``.
+
+    Covers the enum and message types of its fields and oneof variants. Primitive types,
+    message-scoped enums (declared inside *msg*) and *msg* itself are left out. Used by the C
+    and C++ generators to give each per-type header the includes it needs, and no others.
+    """
+    deps = set()
+    fields = list(msg.fields.values())
+    for oneof in msg.oneofs.values():
+        fields.extend(oneof.fields.values())
+    for field in fields:
+        if field.is_default_type or getattr(field, 'type_ref', None) is None:
+            continue
+        if getattr(field, 'type_message', None) is not None:
+            continue  # an enum declared inside the message
+        package = field.type_package or field.package
+        if package == msg.package and field.field_type == msg.name:
+            continue
+        deps.add((package, field.field_type))
+    return sorted(deps)
+
+
 def pascal_case(st):
     """Convert string to PascalCase (first letter uppercase).
 

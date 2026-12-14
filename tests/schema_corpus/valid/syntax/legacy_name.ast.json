@@ -1,0 +1,327 @@
+{
+ "dangling": [],
+ "decls": [
+  {
+   "attrs": [
+    {
+     "name": "legacy_name",
+     "node": "Attribute",
+     "pos": {
+      "col": 14,
+      "line": 4
+     },
+     "value": {
+      "name": "Position",
+      "node": "NameRef",
+      "pos": {
+       "col": 28,
+       "line": 4
+      }
+     }
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": false,
+      "end_line": 3,
+      "inline": false,
+      "ir_text": null,
+      "pos": {
+       "col": 1,
+       "line": 3
+      },
+      "text": "// Renamed from Position: messages that embed it keep their magic bytes."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "lat",
+     "name_pos": {
+      "col": 10,
+      "line": 5
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 5
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 5
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "lon",
+     "name_pos": {
+      "col": 10,
+      "line": 6
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 6
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "double",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 6
+      },
+      "size": null,
+      "spelled": "double"
+     }
+    }
+   ],
+   "name": "Pose",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 4
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "variable",
+     "node": "Attribute",
+     "pos": {
+      "col": 17,
+      "line": 10
+     },
+     "value": null
+    },
+    {
+     "name": "legacy_name",
+     "node": "Attribute",
+     "pos": {
+      "col": 27,
+      "line": 10
+     },
+     "value": {
+      "node": "StrLit",
+      "pos": {
+       "col": 41,
+       "line": 10
+      },
+      "text": "\"Bearing\"",
+      "value": "Bearing"
+     }
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": [
+     {
+      "doc": false,
+      "end_line": 9,
+      "inline": false,
+      "ir_text": null,
+      "pos": {
+       "col": 1,
+       "line": 9
+      },
+      "text": "// A string is accepted too."
+     }
+    ]
+   },
+   "dangling": [],
+   "id": null,
+   "kind": "struct",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "degrees",
+     "name_pos": {
+      "col": 9,
+      "line": 11
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 11
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "float",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 11
+      },
+      "size": null,
+      "spelled": "float"
+     }
+    }
+   ],
+   "name": "Heading",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 10
+   }
+  },
+  {
+   "attrs": [
+    {
+     "name": "legacy_name",
+     "node": "Attribute",
+     "pos": {
+      "col": 20,
+      "line": 14
+     },
+     "value": {
+      "name": "StatusV1",
+      "node": "NameRef",
+      "pos": {
+       "col": 34,
+       "line": 14
+      }
+     }
+    }
+   ],
+   "blank_before": true,
+   "comments": {
+    "after": [],
+    "before": []
+   },
+   "dangling": [],
+   "id": {
+    "node": "IntLit",
+    "pos": {
+     "col": 17,
+     "line": 14
+    },
+    "text": "1",
+    "value": "1"
+   },
+   "kind": "message",
+   "members": [
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "pos",
+     "name_pos": {
+      "col": 11,
+      "line": 15
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 15
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Pose",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 15
+      },
+      "size": null,
+      "spelled": "Pose"
+     }
+    },
+    {
+     "attrs": [],
+     "blank_before": false,
+     "comments": {
+      "after": [],
+      "before": []
+     },
+     "default": null,
+     "name": "heading",
+     "name_pos": {
+      "col": 11,
+      "line": 16
+     },
+     "node": "FieldDecl",
+     "pos": {
+      "col": 3,
+      "line": 16
+     },
+     "type": {
+      "container": null,
+      "element": null,
+      "name": "Heading",
+      "node": "TypeRef",
+      "pos": {
+       "col": 3,
+       "line": 16
+      },
+      "size": null,
+      "spelled": "Heading"
+     }
+    }
+   ],
+   "name": "Status",
+   "node": "MessageDecl",
+   "pos": {
+    "col": 1,
+    "line": 14
+   }
+  }
+ ],
+ "header": [],
+ "imports": [],
+ "node": "File",
+ "package": {
+  "comments": {
+   "after": [],
+   "before": []
+  },
+  "id": null,
+  "name": "renames",
+  "node": "PackageDecl",
+  "pos": {
+   "col": 1,
+   "line": 1
+  }
+ },
+ "path": null
+}

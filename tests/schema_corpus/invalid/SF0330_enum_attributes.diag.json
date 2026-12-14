@@ -12,7 +12,7 @@
  {
   "code": "SF0330",
   "col": 11,
-  "hint": "struct attributes: variable",
+  "hint": "struct attributes: variable, legacy_name",
   "length": 8,
   "line": 7,
   "message": "unknown attribute 'envelope' on struct S",

@@ -44,7 +44,7 @@ The language server reports, with the compiler's codes, messages and positions:
 |---|---|
 | lexer | SF0101–SF0105 |
 | parser | SF0201, SF0202, SF0301–SF0313, SF0320, SF0405 |
-| lowering (`check.ts`) | SF0305, SF0321, SF0322, SF0330–SF0335, SF0340–SF0349, SF0350–SF0352, SF0360, SF0390, SF0401–SF0404, SF0407 |
+| lowering (`check.ts`) | SF0305, SF0321, SF0322, SF0330–SF0336, SF0340–SF0349, SF0350–SF0352, SF0360, SF0390, SF0401–SF0404, SF0407 |
 
 That is every code the Python front end has. As in the compiler, the lowering checks run
 only when the file has no syntax errors, imported files are read first (their constants

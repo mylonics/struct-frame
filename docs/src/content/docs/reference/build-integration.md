@@ -44,19 +44,29 @@ set(SF_OUT ${CMAKE_BINARY_DIR}/gen)
 file(GLOB SF_SCHEMAS ${CMAKE_SOURCE_DIR}/proto/*.sf)
 
 add_custom_command(
-    OUTPUT ${SF_OUT}/c/structframe_all.h
+    OUTPUT ${SF_OUT}/c/.structframe.hash
     COMMAND ${Python3_EXECUTABLE} -m struct_frame ${CMAKE_SOURCE_DIR}/proto/robot.sf
             --lang c --out ${SF_OUT} --quiet
     DEPENDS ${SF_SCHEMAS}
 )
-add_custom_target(generate_structs DEPENDS ${SF_OUT}/c/structframe_all.h)
+add_custom_target(generate_structs DEPENDS ${SF_OUT}/c/.structframe.hash)
 
 add_executable(app main.c)
 add_dependencies(app generate_structs)
 target_include_directories(app PRIVATE ${SF_OUT}/c)
 ```
 
-`structframe_all.h` (and `structframe_all.hpp` for C++) is generated on every run and includes every package header, which makes it a convenient `OUTPUT`.
+The generation hash file is rewritten on every regeneration, which makes it the `OUTPUT`. The headers are not: a header whose content did not change keeps its timestamp (see [Unchanged files](/reference/cli-reference/#unchanged-files)), so a schema edit only recompiles the sources that include what changed.
+
+## Rebuilding less (C/C++)
+
+Every enum, struct and message has its own header, `<package>/<Type>.h` (`.hpp` for C++), which includes only the headers of the types it uses. `<package>.structframe.h` and `structframe_all.h` include all of them, which is convenient but makes every source file that includes them depend on the whole schema. Include just the types a file uses to keep rebuilds small:
+
+```c
+#include "robot/Status.h"   /* not robot.structframe.h */
+```
+
+Package-wide declarations (the package ID, constants, `WIRE_HASH` and `<package>_get_message_info`) are only in the package header.
 
 ## npm scripts (TypeScript)
 

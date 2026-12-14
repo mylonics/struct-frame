@@ -173,6 +173,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        54,
        130
@@ -307,6 +308,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        42,
        110
@@ -333,12 +335,18 @@
   "schema_hash": "1f9833f181cc94ac1970967c193ef0d9c9e604febd8278c47cff1453cd1c0b5c"
  },
  "outputs": {
-  "c/sensor_data.structframe.h": "9a08bec4b7c5d67a736048ca167e5ea96683effd5e59107d8a0d3b722f3f08a6",
+  "c/sensor_data.structframe.h": "a9320a46410c2e0dbac524b3f2b878dd1bdfd5b3f0190612043776c6b7d92883",
   "c/sensor_data.tests.h": "4bab958dae58fdcc7e2a908fe37214664683f3853ab242898f63df02b0cc1297",
+  "c/sensor_data/SensorReading.h": "9441129f60a246f6a7402f645a8a3a34a054e33e407fff1f7ca42db25a42e21e",
+  "c/sensor_data/SensorStatus.h": "569f10e0854b97fcd7c678c9606367ce9147a0bcde0d04f88f6b6ffd2f70f4be",
+  "c/sensor_data/SensorType.h": "0b438504a80a109c4d1af9d04d8cb71db545b6fe58f6e9bc5cd58d2b844f92bc",
   "c/structframe_all.h": "f62c5d94eccd4f90d07bf85cf428ccab5c1c607fd8d62225ae067ffaea0f78e8",
   "c/test_roundtrip_sensor_data.c": "8e1dc3ab4ab9a3ad53c73bd0b3a78f349d6d0dda20745142139e718117f8c6f7",
-  "cpp/sensor_data.structframe.hpp": "263cd6b3fb328250536216cf65f888db6d118a7905fe5b21436eb5f60fa5a543",
+  "cpp/sensor_data.structframe.hpp": "e2e505ae606df9542806312cc8a9f69966a09bb9e5f265042bbde81ac342971e",
   "cpp/sensor_data.tests.hpp": "88b0e4fb16c9e87c0c22767390b3ecaf6ab83b8a110f1699df15b27c66c60972",
+  "cpp/sensor_data/SensorReading.hpp": "588c1adddcbc073df32a7a525dda146f94fc6c850bf94b94034ca5f30d8420c0",
+  "cpp/sensor_data/SensorStatus.hpp": "7f46c8e7ab6100b6b6e5ca54a91e0d0a702d0387b273e1d636de1f9762f0a851",
+  "cpp/sensor_data/SensorType.hpp": "31a7bf8fc2aa5cf85ac5aa6e6d0c9e4cb2fb4e2397a79919d22af56ded16ebb7",
   "cpp/structframe_all.hpp": "41791f962287aec4bd116d733bd45f733d1c5900b7559523bd870f504fce8b2c",
   "cpp/test_roundtrip_sensor_data.cpp": "97947047ea457bb61188a4259935b8d75c916f41a562efebafaff1c4b91975f3",
   "csharp/AllPackages.cs": "c084dc74abfab7b5fe48b9d8883b533898612376d1e7473f8b513714f895c4df",
@@ -361,18 +369,24 @@
   "rust/Cargo.toml": "950b47e053671fd873a8e75e115210da473e24eaf0ad754540b775f4af1af7eb",
   "rust/sensor_data.structframe.rs": "f95dc6fa6e8a9b553f270f0c9c957a90fabb3ea601831a0f2c6522f5ba79d054",
   "rust/test_roundtrip_sensor_data.rs": "63df057a16c7b442a3d13de9261fcadb024d288a575421bffc3650b658f84667",
-  "sf_compile.json": "c3b6898ad13b4be0dfb7c73c14e4470a98dacb5192957a4cd71c11577f91505f",
+  "sf_compile.json": "aa313cac5b238c8db7eab0d6ed2a34e6ebad5db6ace12c5443f7aa5f6e99e129",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/sensor-data.structframe.ts": "ee20f42d76b0cea8154219ee6c06c3519bba749471569aba1c46c8082a7786b2",
   "ts/test_roundtrip_sensor_data.ts": "0d05e148b5085fd0ec6e24e99f703aea3c68690999bb946137ee643dfea08872"
  },
  "outputs_no_packed": {
-  "c/sensor_data.structframe.h": "d8bb388bd71dcd70c3fd86659c32c132a85f9b4586311fdf867a13a0e38ad5f0",
+  "c/sensor_data.structframe.h": "1d16adad854837554615977c7607305a0ab7b72c95e065b9358b636a3cf061cf",
   "c/sensor_data.tests.h": "4bab958dae58fdcc7e2a908fe37214664683f3853ab242898f63df02b0cc1297",
+  "c/sensor_data/SensorReading.h": "9807c8ad47d3f3859717d8935a917b841a97ed08d645007ecb6c62453972a9bf",
+  "c/sensor_data/SensorStatus.h": "a81c1c22c4677c0d5aa374d84bed57f51f57ae087e3ee4f7b6e86b557f73152d",
+  "c/sensor_data/SensorType.h": "0b438504a80a109c4d1af9d04d8cb71db545b6fe58f6e9bc5cd58d2b844f92bc",
   "c/structframe_all.h": "cac358ced40ef5db9c52ec6739f54f6dd90b8aa1df0c4bad6219301a0d1b13db",
   "c/test_roundtrip_sensor_data.c": "8e1dc3ab4ab9a3ad53c73bd0b3a78f349d6d0dda20745142139e718117f8c6f7",
-  "cpp/sensor_data.structframe.hpp": "28068c55a7f060b6debfaefe37def3996774c663dd0545e9fa01fe9e6e8714b8",
+  "cpp/sensor_data.structframe.hpp": "5825be7a8536833a59d44dbd36ab5ab357988f43a9a667dd6e8e1aab058bf7ae",
   "cpp/sensor_data.tests.hpp": "88b0e4fb16c9e87c0c22767390b3ecaf6ab83b8a110f1699df15b27c66c60972",
+  "cpp/sensor_data/SensorReading.hpp": "313bef898fc1beaa22189e48394ae05bea5cccd064e977694d6b1cdbf25a2fef",
+  "cpp/sensor_data/SensorStatus.hpp": "4ebd888ee1bbe91fe31974d3839ff1dc710f18c40ebc9a98f2492774e9e9d0e8",
+  "cpp/sensor_data/SensorType.hpp": "31a7bf8fc2aa5cf85ac5aa6e6d0c9e4cb2fb4e2397a79919d22af56ded16ebb7",
   "cpp/structframe_all.hpp": "0f606af904ff3b23ce285629a5c2779980d35d47e3d32c23cd9c8b20d4f2cbe1",
   "cpp/test_roundtrip_sensor_data.cpp": "97947047ea457bb61188a4259935b8d75c916f41a562efebafaff1c4b91975f3",
   "csharp/AllPackages.cs": "334a16a995b5d8d53b52cf17921135b01f905b35e5c854dc7faa7b5c842ff128",
@@ -395,7 +409,7 @@
   "rust/Cargo.toml": "950b47e053671fd873a8e75e115210da473e24eaf0ad754540b775f4af1af7eb",
   "rust/sensor_data.structframe.rs": "7b75d7ec321737b85ae740e45c2bb145f465a2de6dbed8375b57827a8e520e83",
   "rust/test_roundtrip_sensor_data.rs": "63df057a16c7b442a3d13de9261fcadb024d288a575421bffc3650b658f84667",
-  "sf_compile.json": "6b7ebebad7711c5b862f001566541248f2ecbb091b494ecc31613e801ce1711d",
+  "sf_compile.json": "ac3c461f3249180ee3ef805e6883365b56bb9a1b32e39adc45b7c0ce967cec0e",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/sensor-data.structframe.ts": "3a536db8fd8a7d91b1e82936af2934c77bd35cb840d3fe243c469e9fcbd1671b",
   "ts/test_roundtrip_sensor_data.ts": "0d05e148b5085fd0ec6e24e99f703aea3c68690999bb946137ee643dfea08872"

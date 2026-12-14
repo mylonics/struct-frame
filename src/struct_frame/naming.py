@@ -622,3 +622,18 @@ def _validate_language_names(lang, packages):
                 for entry_name in enum.data:
                     record(f"enum '{pkg_name}.{msg_name}.{enum_name}'", enum_entry_name(entry_name),
                            f"{pkg_name}.{msg_name}.{enum_name}.{entry_name}", entries)
+
+        if lang in ('c', 'cpp'):
+            # One header per type, <package>/<Type>.h(pp): two names that differ only in case
+            # would be the same file on a case-insensitive file system (Windows, macOS).
+            ext = 'h' if lang == 'c' else 'hpp'
+            headers = {}
+            for type_name, decl in [*pkg.enums.items(), *pkg.messages.items()]:
+                other = headers.setdefault(type_name.casefold(), type_name)
+                if other != type_name:
+                    raise NameOverrideError(
+                        f"{_where(decl)}{lang}: types '{pkg_name}.{other}' and "
+                        f"'{pkg_name}.{type_name}' differ only in case, so their headers "
+                        f"{pkg_name}/{other}.{ext} and {pkg_name}/{type_name}.{ext} would be the "
+                        f"same file on case-insensitive file systems; rename one or map it with "
+                        f"--name-overrides")

@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from test_utils import SRC_DIR, _check, run_generator
+from test_utils import SRC_DIR, _check, read_package_header, run_generator
 
 NAMES_SCHEMA = """\
 package names_test;
@@ -197,6 +197,8 @@ def _generate(tmp: Path, extra=(), schema: str = NAMES_SCHEMA) -> dict[str, Path
 
 
 def _read(path: Path) -> str:
+    if path.name.endswith((".structframe.h", ".structframe.hpp")):
+        return read_package_header(path)
     return path.read_text(encoding="utf-8")
 
 

@@ -54,6 +54,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        2,
        2
@@ -109,6 +110,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        2,
        2
@@ -164,6 +166,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        2,
        2
@@ -188,12 +191,18 @@
   "schema_hash": "ad8aa6d275bc0bf207ddb17e1a65699fd5d39b872234b7a989110b08b6c015d7"
  },
  "outputs": {
-  "c/bench.structframe.h": "66c1a5f8b616621e975620e4d79dfc759ff305c5c0e7148633a11d3c7d0a5f55",
+  "c/bench.structframe.h": "099ab719409053346e7eae91a61388b899f15b788a088b8525dad32c44f801e8",
   "c/bench.tests.h": "0cab3d840a69cf9ebbcbb7b423d838c2864cdbcf327400d8c9de8324e7986a4b",
+  "c/bench/Large.h": "647fd4e49a9df66de6038b57f2fedab01f162dfa162e638e58f6dc2e40843149",
+  "c/bench/Medium.h": "abcb60956ea90eef82c3b308462642978f746159a82a92e48e6b0e2ae9b89d75",
+  "c/bench/Small.h": "504b9eaceb50dae3f10a54573f656a26fec1458a4d773b16fdaa84e96f54a378",
   "c/structframe_all.h": "3176f538859c58bfa117c6b7e3dff4aad4e2d372ebac0c777c0c75c34e67ef1f",
   "c/test_roundtrip_bench.c": "d751b0e5153c4f66b194b615f33655df56a29936765aa958ef85f0efaa1746f8",
-  "cpp/bench.structframe.hpp": "93009198e9c49d2faa39dfa3264da4afda0879b1f19970e0fdd1137c0db70c24",
+  "cpp/bench.structframe.hpp": "4e1619d9d99329ba8b7bb7740048b42ccdc9a516622adc0f1e08e0659dea1e1f",
   "cpp/bench.tests.hpp": "06f5dc6898259b835aeaea74c39dbb10556e4696668e0c205fefb2670e35fba7",
+  "cpp/bench/Large.hpp": "a3436e3e0443117216eaa24b73dc7db3e0581ba6db16c7e16a0785f461801168",
+  "cpp/bench/Medium.hpp": "fabaf67384876367c1c97516b884987853ee0529ad84ad94345dcfe8ce1df80a",
+  "cpp/bench/Small.hpp": "62e0fcb0b3a0063b685a2aacf5dfb178a716eaafe3c5049b30e9fa41dede711c",
   "cpp/structframe_all.hpp": "51c380163515c086ba13da4208e0d45b688ed4ddc3d2f4c5f774de2763a441e7",
   "cpp/test_roundtrip_bench.cpp": "c607b9bfe9c533131e0bc9a0588734dcd861b4bf4d9da66edcdcfff311971d78",
   "csharp/AllPackages.cs": "481e38d08fa07a6c03597d673ad2a6ff564d6cea474e13f8f71954bf6bc3f9a9",
@@ -215,18 +224,24 @@
   "rust/Cargo.toml": "28d23ba1d32b7ed0f5114a9b0ae08706cb534c765dd494c0e1cb066a0b77ba25",
   "rust/bench.structframe.rs": "c0ff79a39d3638f08bee268af9b07bab6558021510974c72cd8cd497a41eba03",
   "rust/test_roundtrip_bench.rs": "0b4a32e3e715d09a14e72c4c4608dcc90610dce493966a647daacf171e08a1ee",
-  "sf_compile.json": "849bfd1ea6bad1cb7dc72c94381ca12b4ab1dfb5f8499e4855986aa31c734a2a",
+  "sf_compile.json": "f6cac62fbaea0df8569a80bb81d8f45e1ede6272b725943d14e600628ce963a0",
   "ts/bench.structframe.ts": "034c3df861ae51affa4aa977980ac2c74316fc162aac0253ef99fce3c119388d",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_bench.ts": "a8b6b158da760bfe37eba3174b190dbbad70b2ccc7104b285ffc8232ce6ccf2a"
  },
  "outputs_no_packed": {
-  "c/bench.structframe.h": "1de5ac53b886c7d45745dd088ca412073e66353ce6ff5677201fc59250934023",
+  "c/bench.structframe.h": "6a8c1ea50f17eee8099328a9c6b98e637c8d1863f28f00a72a0e6846882ebdc4",
   "c/bench.tests.h": "0cab3d840a69cf9ebbcbb7b423d838c2864cdbcf327400d8c9de8324e7986a4b",
+  "c/bench/Large.h": "78a1b2e0adcf92188e0a2a2ef610c6f0a42ff68f44860e724be21a9bf5102290",
+  "c/bench/Medium.h": "3bcd186730c6e67aebe6109c5a76023da9bca814bc24e0d2f9281b95a5ac1c83",
+  "c/bench/Small.h": "59dbf4923470f56b2343c7406a29c13c7744a4f9c671a19ca2a12afca2455d46",
   "c/structframe_all.h": "eeaf2fe359b8818584f58d56ad11db2ae44168c110556a0580a95cf70e45eaeb",
   "c/test_roundtrip_bench.c": "d751b0e5153c4f66b194b615f33655df56a29936765aa958ef85f0efaa1746f8",
-  "cpp/bench.structframe.hpp": "e97f69d7555f3eb49969eb3eee95548fd01accaf8b34288a9b43f2e57adc32bb",
+  "cpp/bench.structframe.hpp": "3ef492640c2711721af063034edcb0827af4bcbe0ce0b652b1b68680dec42607",
   "cpp/bench.tests.hpp": "06f5dc6898259b835aeaea74c39dbb10556e4696668e0c205fefb2670e35fba7",
+  "cpp/bench/Large.hpp": "ee3b466fa7c18c9bd0c594ce65128071d42351300a0e0b0a722b6d85bb7478ed",
+  "cpp/bench/Medium.hpp": "f5f2b9eee916f96e1cff906e15c3d16e6026f1d9827a836e46359167cc16a048",
+  "cpp/bench/Small.hpp": "44b159f821d594cc486cf9ab69bea8c21832d3ab0ca1ea91e7f394afd95f0936",
   "cpp/structframe_all.hpp": "9fb09d00a8d87a62c1c2e86c931e29032aa408343905bf57da73c88bf04b1c2d",
   "cpp/test_roundtrip_bench.cpp": "c607b9bfe9c533131e0bc9a0588734dcd861b4bf4d9da66edcdcfff311971d78",
   "csharp/AllPackages.cs": "63ba4d2279ecbf96a57ce07e21aba90afc52975cbd3aaf3d08e990755e28662b",
@@ -248,7 +263,7 @@
   "rust/Cargo.toml": "28d23ba1d32b7ed0f5114a9b0ae08706cb534c765dd494c0e1cb066a0b77ba25",
   "rust/bench.structframe.rs": "e578e275b4d3f446a39fca84af6c915b416a1444ac6902f347568a397932c027",
   "rust/test_roundtrip_bench.rs": "0b4a32e3e715d09a14e72c4c4608dcc90610dce493966a647daacf171e08a1ee",
-  "sf_compile.json": "9892813388c19af896e51390a7f97b71181f48d90c72c928824567245c1d39cf",
+  "sf_compile.json": "468414e592dab1021e1ec55414155197603da63f2b459a90b7820729a0081116",
   "ts/bench.structframe.ts": "16d3e2fb2a502f2a791015065409c0710811be7acfb6c3c444d8a5694607367f",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_bench.ts": "a8b6b158da760bfe37eba3174b190dbbad70b2ccc7104b285ffc8232ce6ccf2a"

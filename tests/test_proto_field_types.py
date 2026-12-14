@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from test_utils import _check, run_generator, load_generated_module, PROTO_FILE
+from test_utils import _check, read_package_header, run_generator, load_generated_module, PROTO_FILE
 
 
 def _generate(out_dir: Path) -> None:
@@ -101,7 +101,7 @@ def _c_enum_to_string(c_dir: Path) -> None:
     _check(result.returncode == 0,
            f"C enum-to-string binary failed:\n{result.stdout}{result.stderr}")
     # Verify actual constant names in generated header
-    header = (c_dir / "serialization_test.structframe.h").read_text(encoding="utf-8")
+    header = read_package_header(c_dir / "serialization_test.structframe.h")
     _check("SERIALIZATION_TEST_PRIORITY_HIGH" in header,
            "C header missing SERIALIZATION_TEST_PRIORITY_HIGH constant")
     _check("SerializationTestPriority_to_string" in header,
@@ -147,7 +147,7 @@ def _cpp_enum_to_string(cpp_dir: Path) -> None:
     result = subprocess.run([str(out)], capture_output=True, text=True)
     _check(result.returncode == 0,
            f"C++ enum-to-string binary failed:\n{result.stdout}{result.stderr}")
-    header = (cpp_dir / "serialization_test.structframe.hpp").read_text(encoding="utf-8")
+    header = read_package_header(cpp_dir / "serialization_test.structframe.hpp")
     _check("Priority_to_string" in header,
            "C++ header missing Priority_to_string function")
     _check("Status_to_string" in header,

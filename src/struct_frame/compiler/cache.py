@@ -208,6 +208,9 @@ def compute_schema_hash(packages_dict):
                 _hash_line(hasher, f"    extensions_start:{msg.extensions_start}")
             if msg.magic_bytes_override is not None:
                 _hash_line(hasher, f"    magic_bytes:{msg.magic_bytes_override[0]},{msg.magic_bytes_override[1]}")
+            if getattr(msg, 'legacy_name', None):
+                # Changes the magic bytes of the messages that embed this one.
+                _hash_line(hasher, f"    legacy_name:{msg.legacy_name}")
 
             # Message-scoped enums (sorted by name; entries in declaration order)
             for enum_name in sorted(msg.enums.keys()):
