@@ -1080,6 +1080,9 @@ function migrateAction(uri: string, diagnostics: Diagnostic[] | undefined, kind:
   };
 }
 
+// LSP 3.18 lets a diagnostic's message be MarkupContent; struct-frame's own are plain strings.
+const diagMessage = (d: Diagnostic): string => typeof d.message === 'string' ? d.message : d.message.value;
+
 connection.onCodeAction((params: CodeActionParams): CodeAction[] => {
   const uri = params.textDocument.uri;
   const a = workspace.get(uri);
@@ -1088,26 +1091,27 @@ connection.onCodeAction((params: CodeActionParams): CodeAction[] => {
   const only = params.context.only;
   const wants = (kind: string): boolean => !only || only.some(k => kind === k || kind.startsWith(`${k}.`));
   const legacyDiags = params.context.diagnostics.filter(d => d.source === 'struct-frame' &&
-    (d.code === LEGACY_CODE || d.code === 'SF0301' || (d.code === 'SF0307' && /migrate/.test(d.message))));
+    (d.code === LEGACY_CODE || d.code === 'SF0301' || (d.code === 'SF0307' && /migrate/.test(diagMessage(d)))));
   if (a.legacy && wants(CodeActionKind.QuickFix) && legacyDiags.length) actions.push(migrateAction(uri, legacyDiags, CodeActionKind.QuickFix));
   if (a.legacy && wants(CodeActionKind.Source) && (only || !legacyDiags.length)) actions.push(migrateAction(uri, undefined, `${CodeActionKind.Source}.migrate`));
 
   for (const diag of params.context.diagnostics) {
     if (diag.source !== 'struct-frame' || !wants(CodeActionKind.QuickFix)) continue;
     const data = diag.data as DiagData | undefined;
-    const text = `${diag.message} ${data?.hint ?? ''}`;
+    const message = diagMessage(diag);
+    const text = `${message} ${data?.hint ?? ''}`;
     const suggestion = /did you mean '([^']+)'/.exec(text);
     if (suggestion) {
       actions.push({ title: `Change to '${suggestion[1]}'`, kind: CodeActionKind.QuickFix, diagnostics: [diag], isPreferred: true,
         edit: { changes: { [uri]: [TextEdit.replace(diag.range, suggestion[1])] } } });
     }
-    if (diag.code === 'SF0307' && /needs an id/.test(diag.message)) {
+    if (diag.code === 'SF0307' && /needs an id/.test(message)) {
       const id = nextFreeMessageId(a);
       actions.push({ title: `Add message id @${id}`, kind: CodeActionKind.QuickFix, diagnostics: [diag],
         edit: { changes: { [uri]: [TextEdit.insert(diag.range.end, ` @${id}`)] } } });
     }
-    if (diag.code === 'SF0320' && /needs a capacity/.test(diag.message)) {
-      const word = /'(\w+)'/.exec(diag.message)?.[1] ?? 'string';
+    if (diag.code === 'SF0320' && /needs a capacity/.test(message)) {
+      const word = /'(\w+)'/.exec(message)?.[1] ?? 'string';
       for (const fix of [`${word}<16>`, `fixed_${word}<16>`]) {
         actions.push({ title: `Change to ${fix}`, kind: CodeActionKind.QuickFix, diagnostics: [diag],
           edit: { changes: { [uri]: [TextEdit.replace(diag.range, fix)] } } });
