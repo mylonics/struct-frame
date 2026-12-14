@@ -7,11 +7,11 @@ This module generates C# code for struct serialization using
 classes with manual Pack/Unpack methods for binary compatibility.
 """
 
-from struct_frame import version, NamingStyleC, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values, get_discriminator_enum_name, build_discriminator_enum_values, normalize_bytes_type
+from struct_frame import version, NamingStyleC, pascal_case, get_discriminator_enum_name, build_discriminator_enum_values, normalize_bytes_type
 from struct_frame.base import format_file_docs
 from struct_frame import literals as _lit
+from xml.sax.saxutils import escape as xml_escape
 import os
-import time
 
 _style_c = NamingStyleC()
 
@@ -140,6 +140,75 @@ def _cs_struct_array_fill(field, capacity):
     return f'Array.ConvertAll(new {t}[{capacity}], _ => new {t}())'
 
 
+# BinaryPrimitives method suffix and width of each multi-byte primitive.
+_CS_BINARY = {"uint16": ("UInt16", 2), "int16": ("Int16", 2), "uint32": ("UInt32", 4),
+              "int32": ("Int32", 4), "uint64": ("UInt64", 8), "int64": ("Int64", 8),
+              "float": ("Single", 4), "double": ("Double", 8)}
+
+
+def _cs_variant_kind(field):
+    """How a oneof variant is stored: 'message', 'fixed_bytes', 'enum' or 'primitive'.
+
+    Variants are not only messages/structs: the documented form is
+    ``oneof value { float temperature; int32 pressure; ... }``. Treating every variant
+    as a message (``x.SerializeTo`` / ``T.Deserialize``) did not compile for those and,
+    in the fixed layout, silently skipped them on decode.
+    """
+    t = normalize_bytes_type(field.field_type)
+    if t == "string":
+        return "fixed_bytes"
+    if field.is_enum:
+        return "enum"
+    if t in csharp_types:
+        return "primitive"
+    return "message"
+
+
+def _cs_variant_write(field, var, off):
+    """C# statement writing oneof variant property *var* into ``buffer`` at *off*."""
+    kind = _cs_variant_kind(field)
+    t = normalize_bytes_type(field.field_type)
+    if kind == "fixed_bytes":
+        n = field.size_option if field.size_option is not None else field.size
+        return f'if ({var} != null) Array.Copy({var}, 0, buffer, {off}, Math.Min({var}.Length, {n}));'
+    if kind == "enum" or t == "int8":
+        return f'buffer[{off}] = (byte){var};'
+    if t == "uint8":
+        return f'buffer[{off}] = {var};'
+    if t == "bool":
+        return f'buffer[{off}] = (byte)({var} ? 1 : 0);'
+    if kind == "primitive":
+        name, width = _CS_BINARY[t]
+        return f'BinaryPrimitives.Write{name}LittleEndian(buffer.AsSpan({off}, {width}), {var});'
+    return f'if ({var} != null) {var}.SerializeTo(buffer, {off});'
+
+
+def _cs_variant_read(field, target, span):
+    """C# statement setting *target* from a variant's bytes, the C# span expression *span*."""
+    kind = _cs_variant_kind(field)
+    t = normalize_bytes_type(field.field_type)
+    if kind == "fixed_bytes":
+        n = field.size_option if field.size_option is not None else field.size
+        return (f'{{ var _v = {span}; {target} = new byte[{n}]; '
+                f'_v[..Math.Min(_v.Length, {n})].CopyTo({target}.AsSpan()); }}')
+    if kind == "enum":
+        return f'{target} = ({field.field_type}){span}[0];'
+    if t == "uint8":
+        return f'{target} = {span}[0];'
+    if t == "int8":
+        return f'{target} = (sbyte){span}[0];'
+    if t == "bool":
+        return f'{target} = {span}[0] != 0;'
+    if kind == "primitive":
+        return f'{target} = BinaryPrimitives.Read{_CS_BINARY[t][0]}LittleEndian({span});'
+    return f'{target} = {field.field_type}.Deserialize({span});'
+
+
+def _cs_variant_span_size(field, size):
+    """Bytes a variant reads: a message reads its MaxSize, anything else its own size."""
+    return f'{field.field_type}.MaxSize' if _cs_variant_kind(field) == "message" else str(size)
+
+
 def _oneof_payload_cases(oneof):
     """Return ``(discriminator_value, field_name, field)`` for each union variant.
 
@@ -189,7 +258,7 @@ def _oneof_payload_switch(oneof, oneof_name, indent, target_offset, clear_span=N
     for disc_val, field_name, _field in _oneof_payload_cases(oneof):
         field_var = pascal_case(field_name)
         body += f'{indent}    case {disc_val}:  // {field_name}\n'
-        body += f'{indent}        if ({field_var} != null) {field_var}.SerializeTo(buffer, {target_offset});\n'
+        body += f'{indent}        {_cs_variant_write(_field, field_var, target_offset)}\n'
         body += f'{indent}        break;\n'
     body += indent + '}\n'
     return body
@@ -205,10 +274,13 @@ def _oneof_payload_declaration_order(oneof, indent, target_offset):
     first = True
     for field_name, _field in oneof.fields.items():
         field_var = pascal_case(field_name)
-        body += f'{indent}{"if" if first else "else if"} ({field_var} != null)\n'
+        # Value types are never null: a non-default value marks them as set.
+        is_set = (f'{field_var} != null' if _cs_variant_kind(_field) in ("message", "fixed_bytes")
+                  else f'{field_var} != default')
+        body += f'{indent}{"if" if first else "else if"} ({is_set})\n'
         first = False
         body += indent + '{\n'
-        body += f'{indent}    {field_var}.SerializeTo(buffer, {target_offset});\n'
+        body += f'{indent}    {_cs_variant_write(_field, field_var, target_offset)}\n'
         body += indent + '}\n'
     return body
 
@@ -231,8 +303,9 @@ def format_xml_summary(comments, indent='    ', fallback=None):
     
     result = f'{indent}/// <summary>\n'
     for comment in comments:
-        # Strip leading/trailing slashes and whitespace
-        clean_comment = comment.strip('/').strip()
+        # Strip leading/trailing slashes and whitespace. The text is XML: a schema comment
+        # such as "(2 << 8) | 1" must be escaped or the compiler reports CS1570.
+        clean_comment = xml_escape(comment.strip('/').strip())
         result += f'{indent}/// {clean_comment}\n'
     result += f'{indent}/// </summary>\n'
     return result
@@ -358,7 +431,6 @@ class FieldCSharpGen():
             base_type = csharp_types[type_name]
         else:
             # Use the type name directly - namespace/using directives handle scoping
-            type_pkg = field.type_package if field.type_package else field.package
             base_type = renamed_enums.get(type_name, type_name) if renamed_enums else type_name
 
         # Schema default of an array/string/struct field: property initializers.
@@ -549,7 +621,6 @@ class FieldCSharpGen():
                             lines.append(f'                    if ({var_name}Data[i] != null) {var_name}Data[i].SerializeTo(buffer, {base_offset + count_size} + i * {element_size});')
         elif type_name in csharp_type_sizes:
             # Single primitive field (not array)
-            size = csharp_type_sizes[type_name]
             if type_name == "uint8":
                 lines.append(f'            buffer[{fmt_offset(base_offset)}] = {var_name};')
             elif type_name == "int8":
@@ -589,8 +660,6 @@ class FieldCSharpGen():
             lines.append(f'            buffer[{fmt_offset(base_offset)}] = (byte){var_name};')
         else:
             # Nested struct - use SerializeTo for efficiency
-            type_pkg = field.type_package if field.type_package else field.package
-            nested_type = type_name
             if use_offset_param:
                 lines.append(f'            if ({var_name} != null) {var_name}.SerializeTo(buffer, {fmt_offset(base_offset)});')
             else:
@@ -637,7 +706,6 @@ class FieldCSharpGen():
                         lines.append(f'            WireArray.Read<{base_type}>(data.Slice({offset}, {total_data_size}), msg.{var_name}.AsSpan());')
                     else:
                         # Nested struct array
-                        type_pkg = field.type_package if field.type_package else field.package
                         nested_type = field.field_type
                         element_size = field.element_size if field.element_size else (field.size // field.size_option)
                         lines.append(f'            msg.{var_name} = new {nested_type}[{field.size_option}];')
@@ -663,7 +731,6 @@ class FieldCSharpGen():
                         lines.append(f'            WireArray.Read<{base_type}>(data.Slice({offset + count_size}, {total_data_size}), msg.{var_name}Data.AsSpan());')
                     else:
                         # Nested struct array
-                        type_pkg = field.type_package if field.type_package else field.package
                         nested_type = field.field_type
                         element_size = field.element_size if field.element_size else ((field.size - count_size) // field.max_size)
                         lines.append(f'            msg.{var_name}Data = new {nested_type}[{field.max_size}];')
@@ -712,12 +779,10 @@ class FieldCSharpGen():
                 lines.append(f'            data.Slice({offset + length_size}, {field.max_size}).CopyTo(msg.{var_name}Data.AsSpan());')
         elif field.is_enum:
             # Single enum field - enums are byte values, cast to enum type
-            type_pkg = field.type_package if field.type_package else field.package
             enum_type = renamed_enums.get(type_name, type_name) if renamed_enums else type_name
             lines.append(f'            msg.{var_name} = ({enum_type})data[{offset}];')
         else:
             # Nested struct
-            type_pkg = field.type_package if field.type_package else field.package
             nested_type = type_name
             struct_size = field.size
             lines.append(f'            msg.{var_name} = {nested_type}.Deserialize(data[{offset}..({offset} + {struct_size})]);')
@@ -1046,19 +1111,15 @@ class MessageCSharpGen():
                         field = oneof.fields[field_name]
                         enum_entry = pascal_case(field_name)
                         field_var = pascal_case(field_name)
-                        if field.is_default_type or field.is_enum:
-                            # Primitive or enum - we need to handle this differently
-                            pass  # Handled below in else case
+                        if first:
+                            result += f'            if ({oneof_name}_discriminator == {enum_name}.{enum_entry})\n'
+                            first = False
                         else:
-                            type_name = field.field_type
-                            if first:
-                                result += f'            if ({oneof_name}_discriminator == {enum_name}.{enum_entry})\n'
-                                first = False
-                            else:
-                                result += f'            else if ({oneof_name}_discriminator == {enum_name}.{enum_entry})\n'
-                            result += '            {\n'
-                            result += f'                msg.{field_var} = {type_name}.Deserialize(data[{offset}..({offset} + {type_name}.MaxSize)]);\n'
-                            result += '            }\n'
+                            result += f'            else if ({oneof_name}_discriminator == {enum_name}.{enum_entry})\n'
+                        span_end = _cs_variant_span_size(field, field.size)
+                        result += '            {\n'
+                        result += f'                {_cs_variant_read(field, "msg." + field_var, f"data[{offset}..({offset} + {span_end})]")}\n'
+                        result += '            }\n'
             offset += oneof.size
 
         result += '            return msg;\n'
@@ -1119,7 +1180,7 @@ class MessageCSharpGen():
             result += '        /// Note: This message does not have a message ID defined.\n'
             result += '        /// </summary>\n'
             result += '        /// <exception cref="System.NotSupportedException">This message type does not have a message ID</exception>\n'
-            result += f'        public ushort GetMsgId() => throw new System.NotSupportedException("{escaped_name} does not have a message ID defined");\n'
+            result += f'        public ushort GetMsgId() => throw new global::System.NotSupportedException("{escaped_name} does not have a message ID defined");\n'
         result += '\n'
         result += '        /// <summary>\n'
         result += '        /// Get the message size (IStructFrameMessage)\n'
@@ -1211,14 +1272,14 @@ class MessageCSharpGen():
             if f.is_array and f.max_size is not None:
                 type_sizes = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4, "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
                 count_bytes = 2 if f.max_size > 255 else 1
-                if f.field_type == "string":
+                if normalize_bytes_type(f.field_type) == "string":
                     element_size = f.element_size if f.element_size else 1
                 else:
                     element_size = type_sizes.get(f.field_type, (f.size - count_bytes) // f.max_size)
                 # Clamp to max_size so this stays in lockstep with _SerializeVariable,
                 # which writes at most max_size elements no matter what the caller set.
                 result += f'            size += {count_bytes} + (Math.Min((int){var_name}Count, {f.max_size}) * {element_size}); // {f.name}\n'
-            elif f.field_type == "string" and f.max_size is not None:
+            elif normalize_bytes_type(f.field_type) == "string" and f.max_size is not None:
                 length_bytes = 2 if f.max_size > 255 else 1
                 result += f'            size += {length_bytes} + Math.Min((int){var_name}Length, {f.max_size}); // {f.name}\n'
             else:
@@ -1315,7 +1376,6 @@ class MessageCSharpGen():
             else:
                 # Fixed field - generate pack code inline
                 if type_name in csharp_type_sizes:
-                    size = csharp_type_sizes[type_name]
                     if type_name == "uint8":
                         result += f'            buffer[offset++] = {var_name};\n'
                     elif type_name == "int8":
@@ -1373,7 +1433,7 @@ class MessageCSharpGen():
                     result += f'                case {disc_val}:  // {field_name}\n'
                     result += f'                    BinaryPrimitives.WriteUInt16LittleEndian(buffer.AsSpan(offset, 2), (ushort){effective_size});\n'
                     result += f'                    offset += 2;\n'
-                    result += f'                    if ({field_var} != null) {field_var}.SerializeTo(buffer, offset);\n'
+                    result += f'                    {_cs_variant_write(field, field_var, "offset")}\n'
                     result += f'                    offset += {effective_size};\n'
                     result += f'                    break;\n'
                 result += '                default:\n'
@@ -1431,36 +1491,35 @@ class MessageCSharpGen():
                 min_prefix = 2 if f.max_size > 255 else 1
                 field_lines.append(f'// {f.name}: variable array')
                 if f.max_size > 255:
-                    field_lines.append(f'if (offset + 2 > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name} count");')
+                    field_lines.append(f'if (offset + 2 > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} count");')
                     field_lines.append(f'msg.{var_name}Count = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2)), (ushort){f.max_size});')
                     field_lines.append(f'offset += 2;')
                 else:
-                    field_lines.append(f'if (offset >= data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name} count");')
+                    field_lines.append(f'if (offset >= data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} count");')
                     field_lines.append(f'msg.{var_name}Count = Math.Min(data[offset++], (byte){f.max_size});')
                 if normalize_bytes_type(type_name) == "string":
                     # Variable string array: a flat byte[] of max_size * element_size,
                     # carrying Count elements of element_size bytes each.
                     total_size = f.max_size * element_size
                     field_lines.append(f'msg.{var_name}Data = new byte[{total_size}];')
-                    field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name} array");')
+                    field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'data.Slice(offset, msg.{var_name}Count * {element_size}).CopyTo(msg.{var_name}Data.AsSpan());')
                     field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
                 elif type_name in type_sizes:
                     base_type = csharp_types.get(type_name, type_name)
                     field_lines.append(f'msg.{var_name}Data = new {base_type}[{f.max_size}];')
-                    field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name} array");')
+                    field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'WireArray.Read<{base_type}>(data.Slice(offset, msg.{var_name}Count * {element_size}), msg.{var_name}Data.AsSpan());')
                     field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
                 elif f.is_enum:
                     field_lines.append(f'msg.{var_name}Data = new byte[{f.max_size}];')
-                    field_lines.append(f'if (offset + msg.{var_name}Count > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name} array");')
+                    field_lines.append(f'if (offset + msg.{var_name}Count > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'data.Slice(offset, msg.{var_name}Count).CopyTo(msg.{var_name}Data.AsSpan());')
                     field_lines.append(f'offset += msg.{var_name}Count;')
                 else:
-                    type_pkg = f.type_package if f.type_package else f.package
                     nested_type = type_name
                     field_lines.append(f'msg.{var_name}Data = new {nested_type}[{f.max_size}];')
-                    field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name} array");')
+                    field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'for (int i = 0; i < msg.{var_name}Count; i++)')
                     field_lines.append(f'    msg.{var_name}Data[i] = {nested_type}.Deserialize(data[(offset + i * {element_size})..(offset + (i + 1) * {element_size})]);')
                     field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
@@ -1468,14 +1527,14 @@ class MessageCSharpGen():
                 min_prefix = 2 if f.max_size > 255 else 1
                 field_lines.append(f'// {f.name}: variable string')
                 if f.max_size > 255:
-                    field_lines.append(f'if (offset + 2 > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name} length");')
+                    field_lines.append(f'if (offset + 2 > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} length");')
                     field_lines.append(f'msg.{var_name}Length = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2)), (ushort){f.max_size});')
                     field_lines.append(f'offset += 2;')
                 else:
-                    field_lines.append(f'if (offset >= data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name} length");')
+                    field_lines.append(f'if (offset >= data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} length");')
                     field_lines.append(f'msg.{var_name}Length = Math.Min(data[offset++], (byte){f.max_size});')
                 field_lines.append(f'msg.{var_name}Data = new byte[{f.max_size}];')
-                field_lines.append(f'if (offset + msg.{var_name}Length > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name}");')
+                field_lines.append(f'if (offset + msg.{var_name}Length > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name}");')
                 field_lines.append(f'data.Slice(offset, msg.{var_name}Length).CopyTo(msg.{var_name}Data.AsSpan());')
                 field_lines.append(f'offset += msg.{var_name}Length;')
             else:
@@ -1515,11 +1574,9 @@ class MessageCSharpGen():
                     field_lines.append(f'offset += {f.size};')
                 elif f.is_enum:
                     min_prefix = 1
-                    type_pkg = f.type_package if f.type_package else f.package
                     enum_type = renamed_enums.get(type_name, type_name) if renamed_enums else type_name
                     field_lines.append(f'msg.{var_name} = ({enum_type})data[offset++];')
                 else:
-                    type_pkg = f.type_package if f.type_package else f.package
                     nested_type = type_name
                     min_prefix = f.size
                     field_lines.append(f'msg.{var_name} = {nested_type}.Deserialize(data[offset..(offset + {nested_type}.MaxSize)]); offset += {nested_type}.MaxSize;')
@@ -1528,7 +1585,7 @@ class MessageCSharpGen():
                 # Non-extension fixed field: a short buffer is malformed input, not wire
                 # evolution, so fail with the same typed error the variable branches use
                 # instead of an ArgumentOutOfRangeException from Slice.
-                field_lines.insert(0, f'if (offset + {min_prefix} > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {f.name}");')
+                field_lines.insert(0, f'if (offset + {min_prefix} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name}");')
 
             if getattr(f, 'is_extension', False):
                 # Extension field: older senders may omit it entirely. Only attempt
@@ -1550,13 +1607,13 @@ class MessageCSharpGen():
             if oneof.auto_discriminator:
                 result += f'            // Oneof {oneof_name} discriminator\n'
                 if oneof.discriminator_type == "msgid":
-                    result += f'            if (offset + 2 > data.Length) throw new System.IO.InvalidDataException("Truncated data reading {oneof_name} discriminator");\n'
+                    result += f'            if (offset + 2 > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {oneof_name} discriminator");\n'
                     result += f'            msg.{oneof_pascal}Discriminator = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2));\n'
                     result += f'            var {oneof_name}_discriminator = msg.{oneof_pascal}Discriminator;\n'
                     result += f'            offset += 2;\n'
                 else:  # field_order
                     enum_name = EnumCSharpGen.get_discriminator_enum_name(oneof, structName)
-                    result += f'            if (offset >= data.Length) throw new System.IO.InvalidDataException("Truncated data reading {oneof_name} discriminator");\n'
+                    result += f'            if (offset >= data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {oneof_name} discriminator");\n'
                     result += f'            msg.{oneof_pascal}Discriminator = ({enum_name})data[offset++];\n'
                     result += f'            var {oneof_name}_discriminator = msg.{oneof_pascal}Discriminator;\n'
             if oneof.variable:
@@ -1566,10 +1623,10 @@ class MessageCSharpGen():
                 result += f'            offset += 2;\n'
                 result += f'            if (offset + _{oneof_name}_len > data.Length) return msg;\n'
                 for disc_val, field_name, field_size in oneof.variant_info:
-                    type_name = oneof.fields[field_name].field_type
+                    field = oneof.fields[field_name]
                     field_var = pascal_case(field_name)
                     result += f'            if ((int){oneof_name}_discriminator == {disc_val} && _{oneof_name}_len >= {field_size})\n'
-                    result += f'                msg.{field_var} = {type_name}.Deserialize(data[offset..(offset + {field_size})]);\n'
+                    result += f'                {_cs_variant_read(field, "msg." + field_var, f"data[offset..(offset + {field_size})]")}\n'
                 result += f'            offset += _{oneof_name}_len;  // Always skip full payload\n'
             elif oneof.discriminator_type is not None:
                 _min_sz = oneof.min_size_override or 0
@@ -1579,13 +1636,14 @@ class MessageCSharpGen():
                 _trailing = oneof_name == list(msg.oneofs.keys())[-1]
                 result += f'                int _{oneof_name}_avail = data.Length - offset;\n'
                 for _i, (disc_val, field_name, field_size) in enumerate(oneof.variant_info):
-                    type_name = oneof.fields[field_name].field_type
+                    field = oneof.fields[field_name]
                     field_var = pascal_case(field_name)
                     _kw = 'if' if _i == 0 else 'else if'
                     result += f'                {_kw} ((int)msg.{oneof_pascal}Discriminator == {disc_val})\n'
                     result += '                {\n'
-                    result += f'                    if (_{oneof_name}_avail < {oneof.variant_min_wire(_i)}) throw new System.IO.InvalidDataException("Truncated data reading {oneof_name} payload");\n'
-                    result += f'                    msg.{field_var} = {type_name}.Deserialize(data.Slice(offset, Math.Min(_{oneof_name}_avail, {type_name}.MaxSize)));\n'
+                    result += f'                    if (_{oneof_name}_avail < {oneof.variant_min_wire(_i)}) throw new global::System.IO.InvalidDataException("Truncated data reading {oneof_name} payload");\n'
+                    _span = f'data.Slice(offset, Math.Min(_{oneof_name}_avail, {_cs_variant_span_size(field, field_size)}))'
+                    result += f'                    {_cs_variant_read(field, "msg." + field_var, _span)}\n'
                     if _trailing:
                         result += f'                    offset += _{oneof_name}_avail;\n'
                     else:
@@ -1594,7 +1652,7 @@ class MessageCSharpGen():
                 result += '                else\n'
                 result += '                {\n'
                 if _min_sz:
-                    result += f'                    if (_{oneof_name}_avail < {_min_sz}) throw new System.IO.InvalidDataException("Truncated data reading {oneof_name} payload");\n'
+                    result += f'                    if (_{oneof_name}_avail < {_min_sz}) throw new global::System.IO.InvalidDataException("Truncated data reading {oneof_name} payload");\n'
                 result += f'                    offset += {"_" + oneof_name + "_avail" if _trailing else _min_sz};\n'
                 result += '                }\n'
                 result += f'            }}\n'
@@ -1627,8 +1685,9 @@ class MessageCSharpGen():
                                 first = False
                             else:
                                 result += f'            else if ({oneof_name}_discriminator == {enum_name}.{enum_entry})\n'
+                            span_end = _cs_variant_span_size(field, field.size)
                             result += '            {\n'
-                            result += f'                msg.{field_var} = {type_name}.Deserialize(data[offset..(offset + {type_name}.MaxSize)]);\n'
+                            result += f'                {_cs_variant_read(field, "msg." + field_var, f"data[offset..(offset + {span_end})]")}\n'
                             result += '            }\n'
                 result += f'            offset += {oneof.size};\n'
         
@@ -1724,8 +1783,8 @@ class MessageCSharpGen():
                     comparisons.append(f'{field_name}Count == other.{field_name}Count')
                     comparisons.append(f'{field_name}Data.AsSpan(0, {field_name}Count).SequenceEqual(other.{field_name}Data.AsSpan(0, other.{field_name}Count))')
 
-            # Handle strings
-            elif f.field_type == "string":
+            # Handle strings and bytes (same storage: fixed byte[] or Length + Data)
+            elif normalize_bytes_type(f.field_type) == "string":
                 if f.size_option is not None:
                     # Fixed string - use SequenceEqual
                     comparisons.append(f'{field_name}.SequenceEqual(other.{field_name})')
@@ -1752,7 +1811,13 @@ class MessageCSharpGen():
                 comparisons.append(f'{pascal_case(oneof_name)}Discriminator == other.{pascal_case(oneof_name)}Discriminator')
             for field_name, field in oneof.fields.items():
                 field_var = pascal_case(field_name)
-                comparisons.append(f'({field_var}?.Equals(other.{field_var}) ?? other.{field_var} is null)')
+                kind = _cs_variant_kind(field)
+                if kind == "message":
+                    comparisons.append(f'({field_var}?.Equals(other.{field_var}) ?? other.{field_var} is null)')
+                elif kind == "fixed_bytes":
+                    comparisons.append(f'{field_var}.AsSpan().SequenceEqual(other.{field_var}.AsSpan())')
+                else:
+                    comparisons.append(f'{field_var} == other.{field_var}')
         
         if comparisons:
             result += '            return ' + ' &&\n                   '.join(comparisons) + ';\n'
@@ -1787,7 +1852,7 @@ class MessageCSharpGen():
                     # Variable array: hash only the live elements
                     result += f'            hash.Add({field_name}Count);\n'
                     result += f'            foreach (var b in {field_name}Data.AsSpan(0, {field_name}Count)) hash.Add(b);\n'
-            elif f.field_type == "string":
+            elif normalize_bytes_type(f.field_type) == "string":
                 if f.size_option is not None:
                     # Fixed string
                     result += f'            foreach (var b in {field_name}) hash.Add(b);\n'
@@ -1801,7 +1866,10 @@ class MessageCSharpGen():
             if oneof.auto_discriminator:
                 result += f'            hash.Add({pascal_case(oneof_name)}Discriminator);\n'
             for field_name, field in oneof.fields.items():
-                result += f'            hash.Add({pascal_case(field_name)});\n'
+                if _cs_variant_kind(field) == "fixed_bytes":
+                    result += f'            foreach (var b in {pascal_case(field_name)}.AsSpan()) hash.Add(b);\n'
+                else:
+                    result += f'            hash.Add({pascal_case(field_name)});\n'
         result += '            return hash.ToHashCode();\n'
         result += '        }\n\n'
         
@@ -1847,7 +1915,6 @@ class MessageCSharpGen():
         # Generate Wrap static method for each payload type
         for idx, (field_name, field) in enumerate(oneof.fields.items()):
             # Get the payload type name
-            type_pkg = field.type_package if field.type_package else field.package
             payload_type = field.field_type
             
             # Generate parameter list for envelope fields (non-oneof fields)
@@ -1855,9 +1922,8 @@ class MessageCSharpGen():
             for f_name, f in msg.fields.items():
                 csharp_type = csharp_types.get(f.field_type)
                 if csharp_type is None:
-                    type_pkg = f.type_package if f.type_package else f.package
                     csharp_type = f.field_type
-                if f.is_array or f.field_type == "string":
+                if f.is_array or normalize_bytes_type(f.field_type) == "string":
                     # Arrays and strings are complex types
                     continue  # Skip for simplicity, user can set these after wrap
                 field_params.append(f'{csharp_type} {f.name}')
@@ -1871,7 +1937,7 @@ class MessageCSharpGen():
             result += '        /// </summary>\n'
             result += f'        /// <param name="payload">The {payload_type} message to wrap</param>\n'
             for f_name, f in msg.fields.items():
-                if f.is_array or f.field_type == "string":
+                if f.is_array or normalize_bytes_type(f.field_type) == "string":
                     continue
                 result += f'        /// <param name="{f.name}">Envelope field value</param>\n'
             result += f'        /// <returns>A fully initialized {structName} envelope</returns>\n'
@@ -1881,7 +1947,7 @@ class MessageCSharpGen():
             
             # Initialize envelope fields
             for f_name, f in msg.fields.items():
-                if f.is_array or f.field_type == "string":
+                if f.is_array or normalize_bytes_type(f.field_type) == "string":
                     continue
                 result += f'            envelope.{pascal_case(f.name)} = {f.name};\n'
             
@@ -2045,7 +2111,6 @@ class FileCSharpGen():
     def _generate_message_definitions(package):
         """Generate the MessageDefinitions static class content."""
         result = ''
-        namespace_name_local = pascal_case(package.name)
         result += '    /// <summary>\n'
         result += '    /// Message registry and utilities for automatic message lookup and deserialization.\n'
         result += '    /// </summary>\n'
@@ -2415,7 +2480,6 @@ class TestCSharpGen():
             if normalize_bytes_type(type_name) == "string":
                 if field.size_option is not None:
                     # Fixed string array: byte[] flattened, size_option strings * element_size bytes
-                    total = field.size_option * field.element_size
                     elem_bytes = b''.join(
                         f"test_{i}".encode('utf-8')[:field.element_size].ljust(field.element_size, b'\x00')
                         for i in range(field.size_option)

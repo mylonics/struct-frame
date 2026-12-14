@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0401",
+  "col": 23,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "'max_size' must be an integer, not a string",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0331",
+  "col": 30,
+  "hint": null,
+  "length": 8,
+  "line": 5,
+  "message": "attribute 'max_size' is given twice",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

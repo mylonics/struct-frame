@@ -115,7 +115,11 @@ class _Ctx:
 
     def integer(self, lit, what, lo=None, hi=None):
         """Evaluate *lit* as an integer in [lo, hi]; report and return None otherwise."""
-        val = self.evaluate(lit)
+        return self.integer_value(self.evaluate(lit), what, lo, hi)
+
+    def integer_value(self, val, what, lo=None, hi=None):
+        """Check an already evaluated *val* as an integer in [lo, hi] (evaluating a literal
+        twice would report its errors twice)."""
         if val.kind == "name":
             self.error("SF0402", f"unknown constant '{val.value}'", val.pos, len(val.value),
                        hint=self._const_hint(val.value))
@@ -234,6 +238,7 @@ def _attrs(ctx, attrs, kind, decl_name):
     """Validate attribute names/values for a declaration kind; returns {name: _Value|True}."""
     allowed = facts.ATTRIBUTES.get(kind, {})
     out = {}
+    seen = set()  # every attribute name given so far, valid or not (for SF0331)
     for attr in attrs:
         if attr.name not in allowed:
             legacy = _LEGACY_ATTRIBUTE_HINTS.get(attr.name)
@@ -245,9 +250,10 @@ def _attrs(ctx, attrs, kind, decl_name):
             else:
                 ctx.error("SF0330", f"{kind}s take no attributes", attr.pos, len(attr.name))
             continue
-        if attr.name in out:
+        if attr.name in seen:
             ctx.error("SF0331", f"attribute '{attr.name}' is given twice", attr.pos, len(attr.name))
             continue
+        seen.add(attr.name)
         vtype = allowed[attr.name]
         if attr.value is None:
             if vtype != "bool":
@@ -264,19 +270,22 @@ def _attrs(ctx, attrs, kind, decl_name):
                 continue
             out[attr.name] = val.value
         elif vtype == "int":
-            v = ctx.integer(attr.value, f"'{attr.name}'", facts.ONEOF_SIZE_MIN, facts.SIZE_OPTION_RANGE[1])
+            v = ctx.integer_value(val, f"'{attr.name}'", facts.ONEOF_SIZE_MIN, facts.SIZE_OPTION_RANGE[1])
             if v is not None:
                 out[attr.name] = v
         elif vtype == "discriminator":
-            text = val.value if val.kind in ("name", "str") else None
-            mode = text if text in facts.DISCRIMINATOR_MODES else None
-            if mode is None:
-                ctx.error("SF0334", f"invalid discriminator '{val.value}'"
-                          f"{did_you_mean(str(val.value), facts.DISCRIMINATOR_MODES)}",
-                          val.pos, len(str(val.value)),
-                          hint=f"one of: {', '.join(facts.DISCRIMINATOR_MODES)}")
+            modes_hint = f"one of: {', '.join(facts.DISCRIMINATOR_MODES)}"
+            if val.kind not in ("name", "str"):
+                # Not a name at all: say what it is instead of echoing a Python repr of it.
+                ctx.error("SF0334", f"discriminator must be a name, not {_KIND_WORDS[val.kind]}",
+                          val.pos, hint=modes_hint)
                 continue
-            out[attr.name] = mode
+            if val.value not in facts.DISCRIMINATOR_MODES:
+                ctx.error("SF0334", f"invalid discriminator '{val.value}'"
+                          f"{did_you_mean(val.value, facts.DISCRIMINATOR_MODES)}",
+                          val.pos, len(val.value), hint=modes_hint)
+                continue
+            out[attr.name] = val.value
         elif vtype == "magic":
             lo, hi = facts.MAGIC_BYTE_RANGE
             if val.kind != "array" or len(val.value) != facts.MAGIC_BYTES_COUNT:

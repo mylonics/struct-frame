@@ -25,7 +25,7 @@ class FrameChecksum:
         return (self.byte1, self.byte2)
 
 
-def fletcher_checksum(data: Union[bytes, List[int]], start: int = 0, end: Optional[int] = None, 
+def fletcher_checksum(data: Union[bytes, bytearray, memoryview, List[int]], start: int = 0, end: Optional[int] = None, 
                       init1: int = 0, init2: int = 0) -> FrameChecksum:
     """
     Calculate Fletcher-16 checksum over the given data.
@@ -58,7 +58,7 @@ def fletcher_checksum(data: Union[bytes, List[int]], start: int = 0, end: Option
     return FrameChecksum(byte1, byte2)
 
 
-def fletcher_checksum_ext(data: Union[bytes, List[int]], start: int, base_end: int, end: int,
+def fletcher_checksum_ext(data: Union[bytes, bytearray, memoryview, List[int]], start: int, base_end: int, end: int,
                           init1: int = 0, init2: int = 0) -> FrameChecksum:
     """
     Extension-aware Fletcher-16 checksum.

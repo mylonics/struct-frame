@@ -33,7 +33,7 @@ A ``;`` after a closing ``}`` is accepted (the formatter removes it).
 """
 
 from . import ast
-from .diagnostics import DiagnosticSink, SchemaError
+from .diagnostics import DiagnosticSink
 from .lexer import COMMENT, EOF, FLOAT, IDENT, INT, PUNCT, STRING, tokenize
 from struct_frame import language_facts as facts
 
@@ -416,7 +416,6 @@ class Parser:
             else:
                 node.id = value
         elif kw.text == "message":
-            tok = self.peek()
             self.sink.error("SF0307", f"message {name.text} needs an id: message {name.text} @ID {{ ... }}",
                             name.pos, len(name.text),
                             hint="use 'struct' for a type that is only embedded in other messages"

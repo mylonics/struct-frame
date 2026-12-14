@@ -19,7 +19,6 @@
 
 import struct
 from enum import IntEnum
-from typing import List, Union
 
 # String fields accept str (encoded as UTF-8) or bytes
 def _to_bytes(val) -> bytes:
@@ -39,30 +38,30 @@ MAX_TAIL = 1024
 WIRE_HASH = 2865079104
 
 # Enum definitions
-#// Capability bits of Heartbeat.flags.
+# Capability bits of Heartbeat.flags.
 class Capability(IntEnum):
     NONE = 0
     LINK_TEST = 1
     RPC_SERVER = 2
     LINK_STATS = 4
 
-#// Direction of a link test.
+# Direction of a link test.
 class LinkTestMode(IntEnum):
-#// The initiator sends data frames; the responder counts them.
+    # The initiator sends data frames; the responder counts them.
     UPLINK = 0
-#// The responder sends data frames; the initiator counts them.
+    # The responder sends data frames; the initiator counts them.
     DOWNLINK = 1
-#// The initiator sends data frames; the responder sends each one back.
+    # The initiator sends data frames; the responder sends each one back.
     ECHO = 2
 
-#// Result codes of LinkTestAck.
+# Result codes of LinkTestAck.
 class LinkTestStatus(IntEnum):
     OK = 0
     BUSY = 1
     TOO_LARGE = 2
     UNSUPPORTED = 3
 
-#// Operating state a node reports in its heartbeat.
+# Operating state a node reports in its heartbeat.
 class NodeState(IntEnum):
     BOOT = 0
     ACTIVE = 1
@@ -70,7 +69,7 @@ class NodeState(IntEnum):
     ERROR = 3
     SHUTDOWN = 4
 
-#// Result codes of RpcResponse.
+# Result codes of RpcResponse.
 class RpcStatus(IntEnum):
     OK = 0
     UNKNOWN_METHOD = 1
@@ -80,7 +79,7 @@ class RpcStatus(IntEnum):
     BUSY = 5
 
 # Message definitions 
-#// Liveness and identity of a node, sent every interval_ms.
+# Liveness and identity of a node, sent every interval_ms.
 class Heartbeat:
     msg_size = 18
     MAX_SIZE = 18  # C++ compatible alias
@@ -201,16 +200,13 @@ class Heartbeat:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// Link counters of the sender's receive path, sent with every Nth heartbeat.
+# Link counters of the sender's receive path, sent with every Nth heartbeat.
 class LinkStats:
     msg_size = 40
     MAX_SIZE = 40  # C++ compatible alias
@@ -331,16 +327,13 @@ class LinkStats:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// The responder's answer to LinkTestStart.
+# The responder's answer to LinkTestStart.
 class LinkTestAck:
     msg_size = 4
     MAX_SIZE = 4  # C++ compatible alias
@@ -441,16 +434,13 @@ class LinkTestAck:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// One test frame. Tail: payload_size bytes of the pseudo-random pattern for seq.
+# One test frame. Tail: payload_size bytes of the pseudo-random pattern for seq.
 class LinkTestData:
     msg_size = 5
     MAX_SIZE = 5  # C++ compatible alias
@@ -547,16 +537,13 @@ class LinkTestData:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// Counters of the receiving side of a link test session.
+# Counters of the receiving side of a link test session.
 class LinkTestReport:
     msg_size = 41
     MAX_SIZE = 41  # C++ compatible alias
@@ -685,16 +672,13 @@ class LinkTestReport:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// Starts a link test session.
+# Starts a link test session.
 class LinkTestStart:
     msg_size = 20
     MAX_SIZE = 20  # C++ compatible alias
@@ -819,16 +803,13 @@ class LinkTestStart:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// Ends a link test session; the receiving side answers with a LinkTestReport.
+# Ends a link test session; the receiving side answers with a LinkTestReport.
 class LinkTestStop:
     msg_size = 1
     MAX_SIZE = 1  # C++ compatible alias
@@ -920,16 +901,13 @@ class LinkTestStop:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// Round-trip probe. Tail: padding, echoed back in the Pong.
+# Round-trip probe. Tail: padding, echoed back in the Pong.
 class Ping:
     msg_size = 14
     MAX_SIZE = 14  # C++ compatible alias
@@ -1034,16 +1012,13 @@ class Ping:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// Answer to a Ping. Tail: the Ping's padding.
+# Answer to a Ping. Tail: the Ping's padding.
 class Pong:
     msg_size = 14
     MAX_SIZE = 14  # C++ compatible alias
@@ -1144,16 +1119,13 @@ class Pong:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// A remote call. Tail: the request message's payload.
+# A remote call. Tail: the request message's payload.
 class RpcRequest:
     msg_size = 8
     MAX_SIZE = 8  # C++ compatible alias
@@ -1266,17 +1238,14 @@ class RpcRequest:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization
         return cls._deserialize_fixed(data)
 
-#// The answer to an RpcRequest. Tail: the response message's payload (empty for an
-#// acknowledgement-only rpc or a failure).
+# The answer to an RpcRequest. Tail: the response message's payload (empty for an
+# acknowledgement-only rpc or a failure).
 class RpcResponse:
     msg_size = 7
     MAX_SIZE = 7  # C++ compatible alias
@@ -1385,10 +1354,7 @@ class RpcResponse:
             Deserialized message instance
         """
         # Check if data is FrameMsgInfo (duck typing - has msg_data attribute)
-        variable_encoding = None
         if hasattr(data, "msg_data"):
-            # The reader records which layout the frame used (None when unknown).
-            variable_encoding = getattr(data, "variable_encoding", None)
             data = data.msg_data
         
         # Fixed-size message - use standard deserialization

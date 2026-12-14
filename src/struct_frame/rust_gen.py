@@ -7,11 +7,11 @@ This module generates Rust code for struct serialization with explicit
 pack/unpack methods for binary compatibility across platforms.
 """
 
-from struct_frame import version, NamingStyleC, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values, normalize_bytes_type
+from struct_frame.base import render_line_comments
+from struct_frame import version, NamingStyleC, camel_to_snake_case, normalize_bytes_type
 from struct_frame.base import format_file_docs
 from struct_frame import literals as _lit
 import os
-import time
 
 _style_c = NamingStyleC()
 
@@ -31,6 +31,10 @@ rust_types = {
     "string": "u8",  # strings are byte arrays in Rust
     "bytes": "u8",   # bytes fields are byte arrays in Rust (same wire format as string)
 }
+
+# Encoded width of each Rust primitive, for in-place oneof variant access.
+_RUST_PRIMITIVE_WIDTH = {"u8": 1, "i8": 1, "u16": 2, "i16": 2, "u32": 4, "i32": 4, "f32": 4,
+                         "u64": 8, "i64": 8, "f64": 8}
 
 # Rust reserved keywords that need escaping with r# prefix
 RUST_KEYWORDS = {
@@ -112,7 +116,7 @@ def _rust_const_prefix(package, name):
 class EnumRustGen():
     @staticmethod
     def generate(field):
-        result = build_enum_leading_comments(field.comments, comment_prefix='//')
+        result = ''.join(line + '\n' for line in render_line_comments(field.comments, '///'))
 
         enum_name = _rust_struct_name(field.package, field.name)
         result += '#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]\n'
@@ -122,9 +126,8 @@ class EnumRustGen():
         enum_entries = list(field.data.items())
 
         for idx, (entry_key, (value, comments)) in enumerate(enum_entries):
-            if comments:
-                for c in comments:
-                    result += '    //%s\n' % c
+            for line in render_line_comments(comments, '///', indent='    '):
+                result += line + '\n'
             display_name = _style_c.enum_entry(entry_key)
             # First variant gets #[default]
             if idx == 0:
@@ -155,9 +158,8 @@ class EnumRustGen():
         emitted at module scope with a prefixed name: MsgNameEnumName.
         """
         result = ''
-        if field.comments:
-            for c in field.comments:
-                result += '//%s\n' % c
+        for line in render_line_comments(field.comments, '///'):
+            result += line + '\n'
         enum_name = f'{msg_name}{field.name}'
         result += '/// Nested enum %s::%s (module-scoped for Rust)\n' % (msg_name, field.name)
         result += '#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]\n'
@@ -166,8 +168,8 @@ class EnumRustGen():
 
         entries = list(field.data.items())
         for idx, (entry_key, (value, comments)) in enumerate(entries):
-            for c in comments:
-                result += '    //%s\n' % c
+            for line in render_line_comments(comments, '///', indent='    '):
+                result += line + '\n'
             display_name = _style_c.enum_entry(entry_key)
             if idx == 0:
                 result += '    #[default]\n'
@@ -264,7 +266,6 @@ def _generate_pack_field(field, indent='        ', variable=False):
                 lines.append(f'{indent}}}')
             elif field.max_size is not None:
                 count_size = 2 if field.max_size > 255 else 1
-                count_fmt = "u16" if field.max_size > 255 else "u8"
                 loop_limit = f'self.{var_name}_count as usize' if variable else str(field.max_size)
                 lines.append(f'{indent}// Bounded string array: {var_name}')
                 lines.append(f'{indent}buf[_pos.._pos+{count_size}].copy_from_slice(&self.{var_name}_count.to_le_bytes());')
@@ -833,15 +834,15 @@ class MessageRustGen():
 
         result = ''
 
-        # Comments
-        if msg.comments:
-            for c in msg.comments:
-                result += '//%s\n' % c
-
         # Emit nested enum definitions before the struct (Rust has no nested types in structs)
         for enum_name, enum in msg.enums.items():
             result += EnumRustGen.generate_for_message(enum, struct_name)
             result += '\n'
+
+        # Doc comments go right above the struct's attributes so rustdoc attaches them to
+        # the struct, not to a nested enum emitted before it.
+        for line in render_line_comments(msg.comments, '///'):
+            result += line + '\n'
 
         # Derive attributes (Default is manually implemented if large arrays are present)
         needs_manual_default = _needs_manual_default(msg)
@@ -854,17 +855,15 @@ class MessageRustGen():
 
         # Regular fields
         for key, field in msg.fields.items():
-            if field.comments:
-                for c in field.comments:
-                    result += '    //%s\n' % c
+            for line in render_line_comments(field.comments, '///', indent='    '):
+                result += line + '\n'
             decl = _generate_field_decl(field)
             result += decl + '\n'
 
         # Oneof fields: discriminator + raw bytes storage (union semantics)
         for oneof_name, oneof in msg.oneofs.items():
-            if oneof.comments:
-                for c in oneof.comments:
-                    result += '    //%s\n' % c
+            for line in render_line_comments(oneof.comments, '///', indent='    '):
+                result += line + '\n'
             if oneof.auto_discriminator:
                 if oneof.discriminator_type == "msgid":
                     result += f'    pub {oneof_name}_discriminator: u16,  // Auto-generated message ID discriminator\n'
@@ -920,27 +919,58 @@ class MessageRustGen():
         if has_defaults:
             result += f'    const DEFAULT_BYTES: [u8; {msg.size}] = [{_rust_byte_array_literal(msg.default_bytes)}];\n'
 
-        # Oneof accessor methods
+        # Oneof accessor methods. Variants can be messages/structs, but also primitives,
+        # enums and fixed strings/bytes (the documented `oneof value { float t; ... }`):
+        # those have no unpack()/pack_max_size(), so they are read and written in place.
         for oneof_name, oneof in msg.oneofs.items():
             for field_name, field in oneof.fields.items():
-                nested_type = _rust_struct_name(getattr(field, "type_package", None) or field.package, field.field_type)
-                result += f'\n    /// Get {field_name} from the {oneof_name} oneof.\n'
-                result += f'    pub fn get_{field_name}(&self) -> Option<{nested_type}> {{\n'
-                # A4: slice to exactly MAX_SIZE so unpack dispatches to the fixed path
-                result += f'        {nested_type}::unpack(&self.{oneof_name}_bytes[..{nested_type}::MAX_SIZE])\n'
-                result += f'    }}\n'
-                result += f'\n    /// Set {field_name} in the {oneof_name} oneof.\n'
-                result += f'    pub fn set_{field_name}(&mut self, msg: &{nested_type}) {{\n'
+                store = f'self.{oneof_name}_bytes'
+                disc = ''
                 if oneof.auto_discriminator:
                     if oneof.discriminator_type == "msgid":
-                        result += f'        self.{oneof_name}_discriminator = {nested_type}::MSG_ID;\n'
+                        nested = _rust_struct_name(getattr(field, "type_package", None) or field.package, field.field_type)
+                        disc = f'        self.{oneof_name}_discriminator = {nested}::MSG_ID;\n'
                     else:
-                        # field_order: find the 1-based index of this field
+                        # field_order: the 1-based index of this field
                         idx = list(oneof.fields.keys()).index(field_name) + 1
-                        result += f'        self.{oneof_name}_discriminator = {idx};\n'
-                result += f'        let mut tmp = [0u8; {oneof.size}];\n'
-                result += f'        msg.pack_max_size(&mut tmp);\n'
-                result += f'        self.{oneof_name}_bytes.copy_from_slice(&tmp[..{oneof.size}]);\n'
+                        disc = f'        self.{oneof_name}_discriminator = {idx};\n'
+                clear = f'        {store} = [0u8; {oneof.size}];\n'
+                ftype = _normalize_bytes_type(field.field_type)
+                if ftype == "string" and field.size_option is not None:
+                    n = field.size_option
+                    rtype, arg = f'[u8; {n}]', f'value: &[u8; {n}]'
+                    getter = f'<[u8; {n}]>::try_from(&{store}[..{n}]).ok()'
+                    setter = clear + f'        {store}[..{n}].copy_from_slice(value);\n'
+                elif field.is_enum:
+                    rtype = _get_field_type(field)
+                    arg = f'value: {rtype}'
+                    getter = f'{rtype}::from_u8({store}[0])'
+                    setter = clear + f'        {store}[0] = value as u8;\n'
+                elif field.is_default_type and field.field_type == "bool":
+                    rtype, arg = 'bool', 'value: bool'
+                    getter = f'Some({store}[0] != 0)'
+                    setter = clear + f'        {store}[0] = value as u8;\n'
+                elif field.is_default_type:
+                    rtype = rust_types[field.field_type]
+                    width = _RUST_PRIMITIVE_WIDTH[rtype]
+                    arg = f'value: {rtype}'
+                    getter = f'{store}[..{width}].try_into().ok().map({rtype}::from_le_bytes)'
+                    setter = clear + f'        {store}[..{width}].copy_from_slice(&value.to_le_bytes());\n'
+                else:
+                    rtype = _rust_struct_name(getattr(field, "type_package", None) or field.package, field.field_type)
+                    arg = f'msg: &{rtype}'
+                    # A4: slice to exactly MAX_SIZE so unpack dispatches to the fixed path
+                    getter = f'{rtype}::unpack(&{store}[..{rtype}::MAX_SIZE])'
+                    setter = (f'        let mut tmp = [0u8; {oneof.size}];\n'
+                              f'        msg.pack_max_size(&mut tmp);\n'
+                              f'        {store}.copy_from_slice(&tmp[..{oneof.size}]);\n')
+                result += f'\n    /// Get {field_name} from the {oneof_name} oneof.\n'
+                result += f'    pub fn get_{field_name}(&self) -> Option<{rtype}> {{\n'
+                result += f'        {getter}\n'
+                result += f'    }}\n'
+                result += f'\n    /// Set {field_name} in the {oneof_name} oneof.\n'
+                result += f'    pub fn set_{field_name}(&mut self, {arg}) {{\n'
+                result += disc + setter
                 result += f'    }}\n'
 
         # Helper to generate oneof pack code
@@ -1001,6 +1031,8 @@ class MessageRustGen():
         if is_variable:
             result += '    /// For variable messages, only actual data is written (not padded to MAX_SIZE).\n'
         result += '    pub fn pack(&self, buf: &mut [u8]) -> usize {\n'
+        if not msg.fields and not msg.oneofs:
+            result += '        let _ = buf;  // a message without fields writes nothing\n'
         result += '        let mut _pos = 0usize;\n'
         for key, field in msg.fields.items():
             pack_code = _generate_pack_field(field, variable=is_variable)
@@ -1014,6 +1046,8 @@ class MessageRustGen():
         result += '\n    /// Serialize the message to exactly MAX_SIZE bytes (fixed-size encoding).\n'
         result += '    /// Use this for profiles without a length field (sensor, ipc).\n'
         result += '    pub fn pack_max_size(&self, buf: &mut [u8]) -> usize {\n'
+        if not msg.fields and not msg.oneofs:
+            result += '        let _ = buf;  // a message without fields writes nothing\n'
         result += '        let mut _pos = 0usize;\n'
         for key, field in msg.fields.items():
             pack_code = _generate_pack_field(field, variable=False)
@@ -1228,6 +1262,8 @@ class MessageRustGen():
             result += '        let _n = buf.len().min(Self::SIZE);\n'
             result += '        _padded[.._n].copy_from_slice(&buf[.._n]);\n'
             result += '        let buf = &_padded[..];\n'
+            if not msg.fields and not msg.oneofs:
+                result += '        let _ = buf;  // a message without fields reads nothing\n'
             result += '        let mut _pos = 0usize;\n'
             result += '        #[allow(unused_variables)]\n'
             result += '        let _ = _pos;\n'
@@ -1439,7 +1475,8 @@ path = "lib.rs"
         """Generate a lib.rs that mods the boilerplate and all generated packages."""
         result = '// Auto-generated lib.rs for struct-frame SDK\n'
         result += '// DO NOT EDIT - regenerate using struct-frame\n\n'
-        result += '#![allow(unused_imports, dead_code, non_camel_case_types)]\n\n'
+        # approx_constant: schema constants and defaults such as 3.14159 are the user's values.
+        result += '#![allow(unused_imports, dead_code, non_camel_case_types, clippy::approx_constant)]\n\n'
         result += '// Boilerplate SDK modules\n'
         result += 'pub mod frame_base;\n'
         result += 'pub mod frame_headers;\n'

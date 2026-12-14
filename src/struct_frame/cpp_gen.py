@@ -10,7 +10,6 @@ Pack/Unpack methods and optional namespace support.
 from struct_frame import version, NamingStyleCpp, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values
 from struct_frame.base import format_file_docs
 from struct_frame import literals as _lit
-import time
 
 _style_cpp = NamingStyleCpp()
 
@@ -243,7 +242,6 @@ class FieldCppGen():
     def generate(field, use_namespace=False):
         result = ''
         var_name = field.name
-        type_name = field.field_type
         base_type = _cpp_field_base_type(field, use_namespace)
 
         # Handle arrays
@@ -487,11 +485,8 @@ class MessageCppGen():
         # When using namespaces, don't prefix struct name
         if use_namespace:
             structName = msg.name
-            defineName = camel_to_snake_case(msg.name).upper()
         else:
             structName = '%s%s' % (pascal_case(msg.package), msg.name)
-            defineName = '%s_%s' % (camel_to_snake_case(
-                msg.package).upper(), camel_to_snake_case(msg.name).upper())
 
         size = 1
         if not msg.fields and not msg.oneofs:
@@ -1112,7 +1107,6 @@ class MessageCppGen():
             
             # Generate separate wrap methods for each payload type
             for idx, (field_name, payload_type) in enumerate(payload_types):
-                field_order = idx + 1  # 1-based index
                 enum_value = camel_to_snake_case(field_name).upper()
                 all_wrap_params = param_list + [f'const {payload_type}& payload']
                 

@@ -1,0 +1,8 @@
+package p;
+
+// A bad integer attribute is reported once, not once per evaluation.
+message M @1 {
+  oneof a [max_size = -"x"] {
+    uint8 x;
+  }
+}

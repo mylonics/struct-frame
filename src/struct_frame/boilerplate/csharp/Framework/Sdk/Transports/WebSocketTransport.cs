@@ -127,10 +127,10 @@ namespace StructFrame.Sdk
         }
 
         /// <summary>Reports socket errors (including a refused connection).</summary>
-        protected override void OnError(System.Net.Sockets.SocketError error)
+        protected override void OnError(global::System.Net.Sockets.SocketError error)
         {
             _handshake?.TrySetResult(false);
-            ErrorOccurred?.Invoke(this, new System.Net.Sockets.SocketException((int)error));
+            ErrorOccurred?.Invoke(this, new global::System.Net.Sockets.SocketException((int)error));
         }
 
         /// <summary>Sends a byte-array message through the WebSocket.</summary>

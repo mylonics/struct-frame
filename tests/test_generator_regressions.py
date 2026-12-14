@@ -14,6 +14,8 @@ Run with ``pytest tests/test_generator_regressions.py``.
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import re
 import subprocess
 import sys
@@ -1660,3 +1662,284 @@ def test_fieldless_message_generates_valid_python(tmp_path):
     assert msg.serialize() == b""
     assert mod.Empty.deserialize(b"").serialize() == b""
     assert msg.is_default()
+
+
+# ---------------------------------------------------------------------------
+# Interpreter caches in the installed boilerplate never reach the output
+# ---------------------------------------------------------------------------
+
+def test_runtime_copy_skips_pycache_and_bytecode(tmp_path):
+    """Importing the Python runtime from site-packages leaves ``__pycache__`` folders in
+    the boilerplate; the generator used to copy them into every Python output (and its
+    SDK subfolder) along with the runtime."""
+    sys.path.insert(0, str(SRC_DIR))
+    try:
+        from struct_frame.generate import copy_all_files, copy_sdk_files
+    finally:
+        sys.path.remove(str(SRC_DIR))
+
+    src = tmp_path / "boilerplate"
+    for d in ("", "struct_frame_sdk", "sub"):
+        (src / d / "__pycache__").mkdir(parents=True, exist_ok=True)
+        (src / d / "__pycache__" / "m.cpython-311.pyc").write_bytes(b"\0")
+        (src / d / "m.py").write_text("x = 1\n")
+        (src / d / "stray.pyc").write_bytes(b"\0")
+
+    dst = tmp_path / "out"
+    copy_all_files(str(src), str(dst), exclude_dirs=["struct_frame_sdk"])
+    copy_sdk_files("py", str(src), str(dst))
+
+    copied = sorted(p.relative_to(dst).as_posix() for p in dst.rglob("*") if p.is_file())
+    assert copied == ["m.py", "struct_frame_sdk/m.py", "sub/m.py"], copied
+
+
+# ---------------------------------------------------------------------------
+# Python oneofs with primitive, enum and fixed-string variants
+# ---------------------------------------------------------------------------
+
+PRIMITIVE_ONEOF_SF = """package prim_oneof;
+
+enum Mode { A = 0; B = 1; }
+
+message Reading @10 {
+  uint32 timestamp;
+  oneof value {
+    float  temperature;
+    int32  pressure;
+    uint16 humidity;
+    Mode   mode;
+  }
+}
+
+message Trimmed @11 [variable] {
+  uint8 x;
+  oneof payload [discriminator = field_order] {
+    fixed_string<16> name;
+    uint32 code;
+  }
+}
+
+message Prefixed @12 [variable] {
+  uint32 timestamp;
+  oneof value [discriminator = field_order, variable] {
+    double big;
+    uint8 small;
+    fixed_string<6> tag;
+  }
+}
+
+message VarBytes @13 [variable] {
+  uint8 head;
+  bytes<8> raw;
+  string<6> s;
+}
+"""
+
+# (message, oneof, variant, Python value, C initialiser of the union member)
+PRIMITIVE_ONEOF_CASES = [
+    ("Reading", "value", "temperature", 21.5, ".timestamp = 3, .value.temperature = 21.5f"),
+    ("Reading", "value", "pressure", -7, ".timestamp = 3, .value.pressure = -7"),
+    ("Reading", "value", "humidity", 60000, ".timestamp = 3, .value.humidity = 60000"),
+    ("Reading", "value", "mode", 1, ".timestamp = 3, .value.mode = PRIM_ONEOF_MODE_B"),
+    ("Trimmed", "payload", "code", 5, ".x = 1, .payload.code = 5"),
+    ("Trimmed", "payload", "name", b"hi", '.x = 1, .payload.name = "hi"'),
+    ("Prefixed", "value", "big", 1.25, ".timestamp = 4, .value.big = 1.25"),
+    ("Prefixed", "value", "small", 9, ".timestamp = 4, .value.small = 9"),
+    ("Prefixed", "value", "tag", b"abc", '.timestamp = 4, .value.tag = "abc"'),
+]
+
+
+def _py_kwargs(msg, oneof, variant, value):
+    base = {"Reading": {"timestamp": 3}, "Trimmed": {"x": 1}, "Prefixed": {"timestamp": 4}}[msg]
+    return dict(base, **{oneof: {variant: value}, f"{oneof}_which": variant})
+
+
+def test_python_oneof_primitive_variants_roundtrip_and_match_c(tmp_path):
+    """The documented ``oneof value { float temperature; int32 pressure; ... }`` could not
+    be encoded or decoded in Python: every path called ``.serialize()`` on the int/float
+    (AttributeError), and trimmed reads called ``uint32._deserialize_fixed`` (NameError).
+    Variants that are primitives, enums or fixed strings now round-trip and produce the
+    same bytes as the C runtime."""
+    import shutil
+    sf = write(tmp_path, "prim_oneof.sf", PRIMITIVE_ONEOF_SF)
+    py = tmp_path / "py"
+    r = gen(tmp_path, sf, "--build_py", "--py_path", str(py))
+    assert r.returncode == 0, out(r)
+    mod = load_generated_module(py / "structframe" / "prim_oneof.py", "prim_oneof_variants")
+
+    py_hex = {}
+    for msg, oneof, variant, value, _ in PRIMITIVE_ONEOF_CASES:
+        cls = getattr(mod, msg)
+        m = cls(**_py_kwargs(msg, oneof, variant, value))
+        data = m.serialize()
+        back = cls._deserialize_variable(data) if msg == "Prefixed" else cls.deserialize(data)
+        got = getattr(back, oneof)[variant]
+        if isinstance(value, bytes):
+            got = got.rstrip(b"\x00")
+        assert getattr(back, f"{oneof}_which") == variant and got == value, (msg, variant, got)
+        py_hex[(msg, variant)] = data.hex()
+
+    gcc = shutil.which("gcc") or shutil.which("cc")
+    if gcc is None:
+        return
+    c = tmp_path / "c"
+    r = gen(tmp_path, sf, "--build_c", "--c_path", str(c))
+    assert r.returncode == 0, out(r)
+    body = []
+    for msg, oneof, variant, _, init in PRIMITIVE_ONEOF_CASES:
+        disc = f"PRIM_ONEOF_{camel_upper(msg)}_{oneof.upper()}_FIELD_{variant.upper()}"
+        body.append(f"  {{ PrimOneof{msg} m = {{{init}, .{oneof}_discriminator = {disc}}};\n"
+                    f"    dump(buf, PrimOneof{msg}_serialize(&m, buf)); }}")
+    src = write(tmp_path, "main.c", '#include <stdio.h>\n#include "prim_oneof.structframe.h"\n'
+                "static void dump(const uint8_t* b, size_t n) {\n"
+                '  for (size_t i = 0; i < n; i++) printf("%02x", b[i]);\n  printf("\\n");\n}\n'
+                "int main(void) {\n  uint8_t buf[64];\n" + "\n".join(body) + "\n  return 0;\n}\n")
+    exe = tmp_path / ("c.exe" if sys.platform == "win32" else "c.out")
+    build = subprocess.run([gcc, "-std=c11", f"-I{c}", str(src), "-o", str(exe)],
+                           capture_output=True, text=True, timeout=300)
+    assert build.returncode == 0, build.stderr[-2000:]
+    c_lines = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60).stdout.split()
+    expected = [py_hex[(m, v)] for m, _, v, _, _ in PRIMITIVE_ONEOF_CASES]
+    assert c_lines == expected
+
+
+# Rust setter call and the getter value expected back, per case (same order as above).
+RUST_PRIMITIVE_ONEOF = [
+    ("m.timestamp = 3; m.set_temperature(21.5);", "get_temperature", "Some(21.5)"),
+    ("m.timestamp = 3; m.set_pressure(-7);", "get_pressure", "Some(-7)"),
+    ("m.timestamp = 3; m.set_humidity(60000);", "get_humidity", "Some(60000)"),
+    ("m.timestamp = 3; m.set_mode(Mode::B);", "get_mode", "Some(Mode::B)"),
+    ("m.x = 1; m.set_code(5);", "get_code", "Some(5)"),
+    ("m.x = 1; let mut n = [0u8; 16]; n[..2].copy_from_slice(b\"hi\"); m.set_name(&n);", "get_name", "Some(n)"),
+    ("m.timestamp = 4; m.set_big(1.25);", "get_big", "Some(1.25)"),
+    ("m.timestamp = 4; m.set_small(9);", "get_small", "Some(9)"),
+    ("m.timestamp = 4; m.set_tag(b\"abc\\0\\0\\0\");", "get_tag", "Some(*b\"abc\\0\\0\\0\")"),
+]
+
+
+def test_rust_oneof_primitive_variants_compile_and_match_python(tmp_path):
+    """Generated Rust did not compile for a oneof with primitive, enum or fixed-string
+    variants: the accessors called ``float::unpack`` / ``Mode::unpack``. They now read and
+    write the union bytes in place, and the encoding matches the Python one."""
+    import shutil
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        required = {x.strip() for x in os.environ.get("SF_REQUIRE_LANGS", "").split(",")}
+        if "rust" in required:
+            pytest.fail("rust required (SF_REQUIRE_LANGS) but cargo is not installed")
+        pytest.skip("cargo not installed")
+    sf = write(tmp_path, "prim_oneof.sf", PRIMITIVE_ONEOF_SF)
+    py = tmp_path / "py"
+    assert gen(tmp_path, sf, "--build_py", "--py_path", str(py)).returncode == 0
+    mod = load_generated_module(py / "structframe" / "prim_oneof.py", "prim_oneof_rust")
+    expected = [getattr(mod, msg)(**_py_kwargs(msg, oneof, variant, value)).serialize().hex()
+                for msg, oneof, variant, value, _ in PRIMITIVE_ONEOF_CASES]
+
+    lib = tmp_path / "rs"
+    r = gen(tmp_path, sf, "--build_rust", "--rust_path", str(lib))
+    assert r.returncode == 0, out(r)
+    app = tmp_path / "app"
+    (app / "src").mkdir(parents=True)
+    (app / "Cargo.toml").write_text(
+        '[package]\nname = "prim_oneof_app"\nversion = "0.1.0"\nedition = "2021"\n\n'
+        f'[dependencies]\nstruct_frame_sdk = {{ path = "{lib.as_posix()}" }}\n', encoding="utf-8")
+    body = []
+    for (msg, *_), (setup, getter, want) in zip(PRIMITIVE_ONEOF_CASES, RUST_PRIMITIVE_ONEOF):
+        body.append(f"    {{ let mut m = {msg}::default(); {setup}\n"
+                    f"      let n_ = m.pack(&mut buf); dump(&buf[..n_]);\n"
+                    f"      assert_eq!(m.{getter}(), {want}); }}")
+    (app / "src" / "main.rs").write_text(
+        "use struct_frame_sdk::prim_oneof::*;\n"
+        "fn dump(b: &[u8]) { println!(\"{}\", b.iter().map(|x| format!(\"{:02x}\", x)).collect::<String>()); }\n"
+        "fn main() {\n    let mut buf = [0u8; 64];\n" + "\n".join(body) + "\n}\n", encoding="utf-8")
+    run = subprocess.run([cargo, "run", "-q", "--manifest-path", str(app / "Cargo.toml")],
+                         capture_output=True, text=True, timeout=900,
+                         env=dict(os.environ, CARGO_TARGET_DIR=str(tmp_path / "target")))
+    assert run.returncode == 0, run.stderr[-3000:]
+    assert run.stdout.split() == expected
+
+
+def camel_upper(name: str) -> str:
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper()
+
+
+# (C# initialiser, check on the decoded message `b`) per PRIMITIVE_ONEOF_CASES entry.
+CSHARP_PRIMITIVE_ONEOF = [
+    ("new Reading { Timestamp = 3, ValueDiscriminator = ReadingValueField.Temperature, Temperature = 21.5f }", "b.Temperature == 21.5f"),
+    ("new Reading { Timestamp = 3, ValueDiscriminator = ReadingValueField.Pressure, Pressure = -7 }", "b.Pressure == -7"),
+    ("new Reading { Timestamp = 3, ValueDiscriminator = ReadingValueField.Humidity, Humidity = 60000 }", "b.Humidity == 60000"),
+    ("new Reading { Timestamp = 3, ValueDiscriminator = ReadingValueField.Mode, Mode = Mode.B }", "b.Mode == Mode.B"),
+    ("new Trimmed { X = 1, PayloadDiscriminator = TrimmedPayloadField.Code, Code = 5 }", "b.Code == 5"),
+    ("new Trimmed { X = 1, PayloadDiscriminator = TrimmedPayloadField.Name, Name = Pad(\"hi\", 16) }", "b.Name.AsSpan(0, 3).SequenceEqual(Pad(\"hi\", 3))"),
+    ("new Prefixed { Timestamp = 4, ValueDiscriminator = PrefixedValueField.Big, Big = 1.25 }", "b.Big == 1.25"),
+    ("new Prefixed { Timestamp = 4, ValueDiscriminator = PrefixedValueField.Small, Small = 9 }", "b.Small == 9"),
+    ("new Prefixed { Timestamp = 4, ValueDiscriminator = PrefixedValueField.Tag, Tag = Pad(\"abc\", 6) }", "b.Tag.AsSpan().SequenceEqual(Pad(\"abc\", 6))"),
+]
+
+
+def test_csharp_oneof_primitive_variants_and_variable_bytes_match_python(tmp_path):
+    """C# did not compile for a oneof with primitive, enum or fixed-string variants
+    (``Code.SerializeTo``, ``uint32.Deserialize``), and its fixed-layout decode skipped such
+    variants. Separately, ``SerializedSize()`` of a variable message counted a ``bytes<N>``
+    field at full size, so the payload carried trailing zero bytes no other runtime sends."""
+    dotnet = shutil.which("dotnet")
+    if dotnet is None:
+        required = {x.strip() for x in os.environ.get("SF_REQUIRE_LANGS", "").split(",")}
+        if "csharp" in required:
+            pytest.fail("csharp required (SF_REQUIRE_LANGS) but dotnet is not installed")
+        pytest.skip("dotnet not installed")
+    sf = write(tmp_path, "prim_oneof.sf", PRIMITIVE_ONEOF_SF)
+    py = tmp_path / "py"
+    assert gen(tmp_path, sf, "--build_py", "--py_path", str(py)).returncode == 0
+    mod = load_generated_module(py / "structframe" / "prim_oneof.py", "prim_oneof_cs")
+    expected = [getattr(mod, msg)(**_py_kwargs(msg, oneof, variant, value)).serialize().hex()
+                for msg, oneof, variant, value, _ in PRIMITIVE_ONEOF_CASES]
+    expected.append(mod.VarBytes(head=7, raw=b"\x01\x02", s=b"hi").serialize().hex())
+
+    lib = tmp_path / "cs"
+    r = gen(tmp_path, sf, "--build_csharp", "--csharp_path", str(lib), "--equality")
+    assert r.returncode == 0, out(r)
+    body = []
+    for (msg, *_), (init, check) in zip(PRIMITIVE_ONEOF_CASES, CSHARP_PRIMITIVE_ONEOF):
+        # Variable messages also have a fixed (MAX_SIZE) layout; fixed ones only that.
+        is_variable = msg in ("Trimmed", "Prefixed")
+        variable = "Variable" if is_variable else ""
+        fixed_bytes, fixed_read = (("m.SerializeMaxSize()", "DeserializeFixed") if is_variable
+                                   else ("m.Serialize()", "Deserialize"))
+        body.append(f"        {{ var m = {init}; Dump(m.Serialize());\n"
+                    f"          var b = {msg}.Deserialize{variable}(m.Serialize()); Check({check}, \"{msg} wire\");\n"
+                    f"          b = {msg}.{fixed_read}({fixed_bytes}); Check({check}, \"{msg} fixed\");\n"
+                    f"          Check(b.Equals(m), \"{msg} equals\"); }}")
+    body.append("        Dump(new VarBytes { Head = 7, RawLength = 2, RawData = Pad(\"\\u0001\\u0002\", 8),"
+                " SLength = 2, SData = Pad(\"hi\", 6) }.Serialize());")
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "app.csproj").write_text(f"""<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="{(lib / 'StructFrame.csproj').as_posix()}" /></ItemGroup>
+</Project>
+""", encoding="utf-8")
+    (app / "Program.cs").write_text("""using System;
+using System.Linq;
+using StructFrame.PrimOneof;
+
+internal static class Program
+{
+    static byte[] Pad(string s, int n) { var b = new byte[n]; for (int i = 0; i < s.Length && i < n; i++) b[i] = (byte)s[i]; return b; }
+    static void Dump(byte[] b) => Console.WriteLine(Convert.ToHexString(b).ToLowerInvariant());
+    static void Check(bool ok, string what) { if (!ok) throw new Exception("check failed: " + what); }
+    static void Main()
+    {
+""" + "\n".join(body) + """
+    }
+}
+""", encoding="utf-8")
+    run = subprocess.run([dotnet, "run", "--project", str(app / "app.csproj")],
+                         capture_output=True, text=True, timeout=1500)
+    subprocess.run([dotnet, "build-server", "shutdown"], capture_output=True, timeout=120)
+    assert run.returncode == 0, (run.stdout + run.stderr)[-3000:]
+    assert run.stdout.split() == expected

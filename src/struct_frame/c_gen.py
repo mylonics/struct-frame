@@ -7,10 +7,9 @@ This module generates C code for struct serialization with manual Pack/Unpack
 functions for binary compatibility across platforms.
 """
 
-from struct_frame import version, NamingStyleC, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values, get_discriminator_enum_name, build_discriminator_enum_values, normalize_bytes_type
+from struct_frame import version, NamingStyleC, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values, get_discriminator_enum_name, build_discriminator_enum_values
 from struct_frame.base import format_file_docs
 from struct_frame import literals as _lit
-import time
 
 _style_c = NamingStyleC()
 

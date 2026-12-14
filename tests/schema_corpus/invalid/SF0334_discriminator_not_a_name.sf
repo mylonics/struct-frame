@@ -1,0 +1,14 @@
+package p;
+
+// A discriminator that is not a name is described, not echoed as a value.
+message M @1 {
+  oneof a [discriminator = true] {
+    uint8 x;
+  }
+  oneof b [discriminator = [1, 2]] {
+    uint8 y;
+  }
+  oneof c [discriminator = 1.5] {
+    uint8 z;
+  }
+}

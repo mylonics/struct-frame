@@ -113,10 +113,12 @@ class LinkSession:
         if runner.state == "starting":
             return _lt.LinkTestResult(NO_ANSWER, None, payload_size)
         if runner.state == "failed":
+            assert runner.result is not None  # set by the runner when it fails
             return runner.result
         self.wait(lambda: runner.sending_done, timeout_s)
         if mode != Mode.UPLINK and frames:
-            self.wait(lambda: runner._counter.received >= frames, settle_ms / 1000 * 10)
+            self.wait(lambda: runner._counter is not None and runner._counter.received >= frames,
+                      settle_ms / 1000 * 10)
         self.run_for(settle_ms / 1000)
         for _ in range(10):
             with self.lock:

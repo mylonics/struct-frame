@@ -20,7 +20,7 @@ matching the C++ frame_profiles.hpp pattern.
 """
 
 from dataclasses import dataclass
-from typing import Optional, Callable, List, NamedTuple
+from typing import Optional, Callable, List, NamedTuple, Union
 from enum import Enum
 
 try:
@@ -451,8 +451,8 @@ def _frame_format_encode_minimal(
 
 def _frame_format_parse_with_crc(
     config: ProfileConfig,
-    buffer: bytes,
-    get_message_info: Callable[[int], Optional[MessageInfo]] = None
+    buffer: Union[bytes, bytearray, memoryview],
+    get_message_info: Optional[Callable[[int], Optional[MessageInfo]]] = None
 ) -> FrameMsgInfo:
     """
     Generic parse function for frames with CRC.
@@ -606,8 +606,8 @@ def _frame_format_parse_with_crc(
 
 def _frame_format_parse_minimal(
     config: ProfileConfig,
-    buffer: bytes,
-    get_message_info: Callable[[int], Optional[MessageInfo]]
+    buffer: Union[bytes, bytearray, memoryview],
+    get_message_info: Optional[Callable[[int], Optional[MessageInfo]]]
 ) -> FrameMsgInfo:
     """
     Generic parse function for minimal frames (requires get_message_info callback for size).
@@ -1232,7 +1232,7 @@ class AccumulatingReader:
             return self._with_diag(FrameMsgInfo())
 
         # Parse from current buffer
-        if self._current_buffer is None or self._current_offset >= self._current_size:
+        if self._current_view is None or self._current_offset >= self._current_size:
             return self._with_diag(FrameMsgInfo())
 
         remaining = self._current_view[self._current_offset:]
@@ -1606,7 +1606,7 @@ class AccumulatingReader:
         payload_len = data[off] if cfg.length_bytes == 1 else data[off] | (data[off + 1] << 8)
         return cfg.overhead + payload_len > self._buffer_size
 
-    def _parse_buffer(self, buffer: bytes) -> FrameMsgInfo:
+    def _parse_buffer(self, buffer: Union[bytes, bytearray, memoryview]) -> FrameMsgInfo:
         """Parse a buffer using the appropriate parser"""
         if self._config.has_crc or self._config.has_length:
             return _frame_format_parse_with_crc(self._config, buffer, self._get_message_info)
@@ -1699,4 +1699,4 @@ except ImportError:  # flat layout (the runtime directory itself is on sys.path)
     try:
         import system_frames as _SYSTEM_FRAMES
     except ImportError:  # pragma: no cover - a runtime copied without system_frames.py
-        _SYSTEM_FRAMES = None
+        _SYSTEM_FRAMES = None  # type: ignore[assignment]

@@ -1,0 +1,22 @@
+[
+ {
+  "code": "SF0401",
+  "col": 23,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "'-' needs a number, not a string",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0403",
+  "col": 23,
+  "hint": null,
+  "length": 1,
+  "line": 5,
+  "message": "'max_size' 0 is out of range (1..65535)",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

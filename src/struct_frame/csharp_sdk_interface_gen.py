@@ -10,7 +10,6 @@ for each message in the package.
 """
 
 from struct_frame import version, pascal_case
-import time
 
 
 def _get_nested_enum_name(field, type_name, package):
@@ -148,6 +147,21 @@ class SdkInterfaceGen:
         yield '        /// </summary>\n'
         yield '        public StructFrameSdk Sdk => _sdk;\n'
         yield '\n'
+
+        # Header fields: all unset sends through the SDK's node when it has one (the node's
+        # sequence number and SysId/CompId, shared with its heartbeats). Any explicit value
+        # sends exactly those fields (unset ones are 0) and bypasses the node, like
+        # StructFrameSdk.SendAsync(message, seq, sysId, compId).
+        yield '        private Task<SendResult> SendMessageAsync<T>(T message, byte? seq, byte? sysId, byte? compId) where T : IStructFrameMessage<T>\n'
+        yield '            => seq is null && sysId is null && compId is null\n'
+        yield '                ? _sdk.SendAsync(message)\n'
+        yield '                : _sdk.SendAsync(message, seq ?? 0, sysId ?? 0, compId ?? 0);\n'
+        yield '\n'
+        yield '        private Task<SendResult> SendRawMessageAsync(IStructFrameMessage message, byte? seq, byte? sysId, byte? compId)\n'
+        yield '            => seq is null && sysId is null && compId is null\n'
+        yield '                ? _sdk.SendRawAsync(message)\n'
+        yield '                : _sdk.SendRawAsync(message, seq ?? 0, sysId ?? 0, compId ?? 0);\n'
+        yield '\n'
         
         # Find envelope messages for later use
         envelope_msgs = {key: msg for key, msg in package.messages.items() if msg.is_envelope}
@@ -197,12 +211,12 @@ class SdkInterfaceGen:
         yield f'        /// Send {msg.name} message\n'
         yield '        /// </summary>\n'
         yield f'        /// <param name="message">The {msg.name} message to send</param>\n'
-        yield f'        /// <param name="seq">Sequence number (optional)</param>\n'
+        yield f'        /// <param name="seq">Sequence number (optional; leave seq, sysId and compId unset to send through the SDK node)</param>\n'
         yield f'        /// <param name="sysId">System ID (optional)</param>\n'
         yield f'        /// <param name="compId">Component ID (optional)</param>\n'
-        yield f'        public async Task<SendResult> {method_name}({struct_name} message, byte seq = 0, byte sysId = 0, byte compId = 0)\n'
+        yield f'        public async Task<SendResult> {method_name}({struct_name} message, byte? seq = null, byte? sysId = null, byte? compId = null)\n'
         yield '        {\n'
-        yield '            return await _sdk.SendAsync(message, seq, sysId, compId);\n'
+        yield '            return await SendMessageAsync(message, seq, sysId, compId);\n'
         yield '        }\n'
         yield '\n'
         
@@ -284,12 +298,12 @@ class SdkInterfaceGen:
         yield '        /// devices have been upgraded to firmware that understands the extension fields.\n'
         yield '        /// </remarks>\n'
         yield f'        [Obsolete("Use Send{struct_name} for extension-aware devices. {method_name} is a transitional helper for legacy firmware only.")]\n'
-        yield f'        public async Task<SendResult> {method_name}({struct_name} message, byte seq = 0, byte sysId = 0, byte compId = 0)\n'
+        yield f'        public async Task<SendResult> {method_name}({struct_name} message, byte? seq = null, byte? sysId = null, byte? compId = null)\n'
         yield '        {\n'
         yield f'#pragma warning disable CS0618 // {non_ext_name} is intentionally obsolete\n'
         yield f'            var wrapper = new {non_ext_name}(message);\n'
         yield '#pragma warning restore CS0618\n'
-        yield '            return await _sdk.SendRawAsync(wrapper, seq, sysId, compId);\n'
+        yield '            return await SendRawMessageAsync(wrapper, seq, sysId, compId);\n'
         yield '        }\n'
         yield '\n'
 
@@ -316,7 +330,6 @@ class SdkInterfaceGen:
                 continue
             csharp_type = csharp_types.get(f.field_type)
             if csharp_type is None:
-                type_pkg = f.type_package if f.type_package else f.package
                 csharp_type = f.field_type
             envelope_fields.append((f_name, f, csharp_type))
         
@@ -327,9 +340,9 @@ class SdkInterfaceGen:
         
         # Generate helper with appropriate discriminator parameter type
         if oneof.auto_discriminator and oneof.discriminator_type == "field_order":
-            yield f'        private async Task<SendResult> SendAs{envelope_msg.name}<T>(T message, Action<{envelope_type}, T> setField, {enum_name} discriminator, byte seq = 0, byte sysId = 0, byte compId = 0) where T : class, IStructFrameMessage\n'
+            yield f'        private async Task<SendResult> SendAs{envelope_msg.name}<T>(T message, Action<{envelope_type}, T> setField, {enum_name} discriminator, byte? seq = null, byte? sysId = null, byte? compId = null) where T : class, IStructFrameMessage\n'
         else:
-            yield f'        private async Task<SendResult> SendAs{envelope_msg.name}<T>(T message, Action<{envelope_type}, T> setField, byte seq = 0, byte sysId = 0, byte compId = 0) where T : class, IStructFrameMessage\n'
+            yield f'        private async Task<SendResult> SendAs{envelope_msg.name}<T>(T message, Action<{envelope_type}, T> setField, byte? seq = null, byte? sysId = null, byte? compId = null) where T : class, IStructFrameMessage\n'
         
         yield '        {\n'
         yield f'            var envelope = new {envelope_type}();\n'
@@ -349,7 +362,7 @@ class SdkInterfaceGen:
                 yield f'            envelope.{pascal_case(oneof_name)}Discriminator = discriminator;\n'
         
         yield '            setField(envelope, message);\n'
-        yield '            return await _sdk.SendAsync(envelope, seq, sysId, compId);\n'
+        yield '            return await SendMessageAsync(envelope, seq, sysId, compId);\n'
         yield '        }\n'
         yield '\n'
         
@@ -360,9 +373,9 @@ class SdkInterfaceGen:
             yield '        /// </summary>\n'
             
             if oneof.auto_discriminator and oneof.discriminator_type == "field_order":
-                yield f'        private async Task<SendResult> SendAs{envelope_msg.name}<T>(T message, Action<{envelope_type}, T> setField, {enum_name} discriminator, Action<{envelope_type}> configureEnvelope, byte seq = 0, byte sysId = 0, byte compId = 0) where T : class, IStructFrameMessage\n'
+                yield f'        private async Task<SendResult> SendAs{envelope_msg.name}<T>(T message, Action<{envelope_type}, T> setField, {enum_name} discriminator, Action<{envelope_type}> configureEnvelope, byte? seq = null, byte? sysId = null, byte? compId = null) where T : class, IStructFrameMessage\n'
             else:
-                yield f'        private async Task<SendResult> SendAs{envelope_msg.name}<T>(T message, Action<{envelope_type}, T> setField, Action<{envelope_type}> configureEnvelope, byte seq = 0, byte sysId = 0, byte compId = 0) where T : class, IStructFrameMessage\n'
+                yield f'        private async Task<SendResult> SendAs{envelope_msg.name}<T>(T message, Action<{envelope_type}, T> setField, Action<{envelope_type}> configureEnvelope, byte? seq = null, byte? sysId = null, byte? compId = null) where T : class, IStructFrameMessage\n'
             
             yield '        {\n'
             yield f'            var envelope = new {envelope_type}();\n'
@@ -376,7 +389,7 @@ class SdkInterfaceGen:
                     yield f'            envelope.{pascal_case(oneof_name)}Discriminator = discriminator;\n'
             
             yield '            setField(envelope, message);\n'
-            yield '            return await _sdk.SendAsync(envelope, seq, sysId, compId);\n'
+            yield '            return await SendMessageAsync(envelope, seq, sysId, compId);\n'
             yield '        }\n'
             yield '\n'
     
@@ -385,8 +398,6 @@ class SdkInterfaceGen:
         """Generate send methods for each message type that can be wrapped in the envelope"""
         from struct_frame.csharp_gen import EnumCSharpGen, csharp_types
         
-        package_name = package.name
-        envelope_type = envelope_msg.name
         
         # Get the single oneof
         oneof_name = list(envelope_msg.oneofs.keys())[0]
@@ -437,13 +448,13 @@ class SdkInterfaceGen:
                 yield f'        /// <param name="message">The {field.field_type} message to send</param>\n'
                 for f_name, f, csharp_type in envelope_fields:
                     yield f'        /// <param name="{f_name}">{envelope_msg.name} envelope field: {f_name}</param>\n'
-                yield '        /// <param name="seq">Sequence number (optional)</param>\n'
+                yield '        /// <param name="seq">Sequence number (optional; leave seq, sysId and compId unset to send through the SDK node)</param>\n'
                 yield '        /// <param name="sysId">System ID (optional)</param>\n'
                 yield '        /// <param name="compId">Component ID (optional)</param>\n'
                 
                 # Build parameter list
                 env_params = ', '.join([f'{csharp_type} {f_name}' for f_name, f, csharp_type in envelope_fields])
-                yield f'        public async Task<SendResult> {method_name}({payload_type} message, {env_params}, byte seq = 0, byte sysId = 0, byte compId = 0)\n'
+                yield f'        public async Task<SendResult> {method_name}({payload_type} message, {env_params}, byte? seq = null, byte? sysId = null, byte? compId = null)\n'
                 yield '        {\n'
                 
                 # Build the configure action
@@ -473,14 +484,14 @@ class SdkInterfaceGen:
                 for f_name, f, csharp_type in envelope_fields:
                     yield f'        /// <param name="{f_name}">{envelope_msg.name} envelope field: {f_name}</param>\n'
                 
-                yield '        /// <param name="seq">Sequence number (optional)</param>\n'
+                yield '        /// <param name="seq">Sequence number (optional; leave seq, sysId and compId unset to send through the SDK node)</param>\n'
                 yield '        /// <param name="sysId">System ID (optional)</param>\n'
                 yield '        /// <param name="compId">Component ID (optional)</param>\n'
                 
                 # Build parameter list: payload fields first, then envelope fields
                 payload_params = ', '.join([f'{pf_csharp_type} {pascal_case(pf_name).lower()}' for pf_name, pf, pf_csharp_type in payload_fields])
                 env_params = ', '.join([f'{csharp_type} {f_name}' for f_name, f, csharp_type in envelope_fields])
-                yield f'        public async Task<SendResult> {method_name}({payload_params}, {env_params}, byte seq = 0, byte sysId = 0, byte compId = 0)\n'
+                yield f'        public async Task<SendResult> {method_name}({payload_params}, {env_params}, byte? seq = null, byte? sysId = null, byte? compId = null)\n'
                 yield '        {\n'
                 yield f'            var message = new {payload_type}();\n'
                 

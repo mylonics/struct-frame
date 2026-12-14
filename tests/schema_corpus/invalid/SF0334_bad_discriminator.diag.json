@@ -25,7 +25,7 @@
   "hint": "one of: auto, msgid, field_order, none",
   "length": 1,
   "line": 10,
-  "message": "invalid discriminator '3'",
+  "message": "discriminator must be a name, not an integer",
   "severity": "error",
   "stage": "lower"
  }

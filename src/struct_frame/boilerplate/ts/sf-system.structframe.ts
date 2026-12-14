@@ -204,6 +204,7 @@ export class Heartbeat extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): Heartbeat {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -354,6 +355,7 @@ export class LinkStats extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): LinkStats {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -460,6 +462,7 @@ export class LinkTestAck extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): LinkTestAck {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -551,6 +554,7 @@ export class LinkTestData extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): LinkTestData {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -715,6 +719,7 @@ export class LinkTestReport extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): LinkTestReport {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -882,6 +887,7 @@ export class LinkTestStart extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): LinkTestStart {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -970,6 +976,7 @@ export class LinkTestStop extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): LinkTestStop {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -1079,6 +1086,7 @@ export class Ping extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): Ping {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -1183,6 +1191,7 @@ export class Pong extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): Pong {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -1314,6 +1323,7 @@ export class RpcRequest extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): RpcRequest {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);
@@ -1439,6 +1449,7 @@ export class RpcResponse extends MessageBase {
    * @returns New instance with deserialized data
    */
   static deserialize(buffer: Buffer | Uint8Array | { msgData: Uint8Array; msgLen: number }, mode: "wire" | "fixed" | "auto" = "auto"): RpcResponse {
+    void mode;  // a fixed-size message has a single layout
     const buf: Buffer = (buffer && typeof buffer === "object" && "msgData" in buffer)
       ? Buffer.from(buffer.msgData)
       : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as Uint8Array);

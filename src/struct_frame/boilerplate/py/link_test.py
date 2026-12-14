@@ -13,7 +13,7 @@ milliseconds and, on the initiator, a ``clock_us`` callable.
 """
 
 from dataclasses import dataclass
-from typing import Callable, Optional, Tuple
+from typing import Callable, Optional, Set, Tuple
 
 try:
     from . import sf_system, system_frames
@@ -67,7 +67,7 @@ class LinkTestCounter:
         self.payload_size, self.frame_count = payload_size, frame_count
         self.crc_start, self.sync_start = crc_start, sync_start
         self.highest = -1
-        self._seen = set()          # sequence numbers in (highest - WINDOW, highest]
+        self._seen: Set[int] = set()  # sequence numbers in (highest - WINDOW, highest]
         self.missing = 0
         self.received = 0
         self.corrupted = 0
@@ -294,7 +294,7 @@ class LinkTestRunner:
         self.result: Optional[LinkTestResult] = None
         self.on_ack: Optional[Callable[[int, int], None]] = None          # (status, max_tail)
         self.on_done: Optional[Callable[[LinkTestResult], None]] = None
-        self._start = None
+        self._start: Optional[sf_system.LinkTestStart] = None
         self._sender: Optional[_DataSender] = None
         self._counter: Optional[LinkTestCounter] = None
         cap = 0
@@ -318,7 +318,8 @@ class LinkTestRunner:
         return self.target == (0, 0) or (frame.system_id, frame.component_id) == self.target
 
     def _on_ack(self, frame, ack, _tail, now_ms) -> None:
-        if self.state != "starting" or ack.test_id != self._start.test_id or not self._from_target(frame):
+        s = self._start
+        if s is None or self.state != "starting" or ack.test_id != s.test_id or not self._from_target(frame):
             return
         self.status, self.max_tail = ack.status, ack.max_tail
         if self.on_ack is not None:
@@ -328,20 +329,19 @@ class LinkTestRunner:
             self._finish(None)
             return
         self.state = "running"
-        s = self._start
-        if s.mode in (Mode.UPLINK, Mode.ECHO):
+        if s.mode == Mode.UPLINK or s.mode == Mode.ECHO:
             self._sender = _DataSender(self.node, s, now_ms)
-        if s.mode in (Mode.DOWNLINK, Mode.ECHO):
+        if s.mode == Mode.DOWNLINK or s.mode == Mode.ECHO:
             crc, sync = _snapshot(self.node)
             self._counter = LinkTestCounter(s.seed, s.test_id, s.payload_size, s.frame_count, crc, sync)
 
     def _on_data(self, frame, data, tail, _now_ms) -> None:
-        if (self._counter is not None and self.state in ("running", "stopping")
+        if (self._counter is not None and self._start is not None and self.state in ("running", "stopping")
                 and data.test_id == self._start.test_id and self._from_target(frame)):
             self._counter.add(data.seq, tail, frame.frame_size, self.clock_us())
 
     def _on_report(self, frame, report, _tail, _now_ms) -> None:
-        if (self.state == "stopping" and self._start.mode == Mode.UPLINK
+        if (self.state == "stopping" and self._start is not None and self._start.mode == Mode.UPLINK
                 and report.test_id == self._start.test_id and self._from_target(frame)):
             self._finish(report)
 
@@ -362,7 +362,7 @@ class LinkTestRunner:
         ok = self.node.send_system(sf_system.LinkTestStop(test_id=self._start.test_id))
         if self._start.mode == Mode.UPLINK:
             self.state = "stopping"
-        elif self.state == "running":
+        elif self.state == "running" and self._counter is not None:
             self._finish(self._counter.report(*_snapshot(self.node)))
         return ok
 

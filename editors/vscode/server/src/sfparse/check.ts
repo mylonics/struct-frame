@@ -14,7 +14,7 @@
 import * as ast from './ast';
 import { DiagnosticSink, Position, didYouMean, closestMatch } from './diagnostics';
 import { cpLength } from './lexer';
-import { floatRepr, pyStr } from './pyformat';
+import { floatRepr } from './pyformat';
 import {
   ATTRIBUTE_KINDS, DISCRIMINATOR_MODES, EXACT_LIMITS, FLOAT_MAX, INT_RANGES, attributeNames, attributesOf, canonicalPrimitive,
   isPrimitive, primitiveKind
@@ -155,7 +155,11 @@ class Ctx {
 
   /** Evaluate *lit* as an integer in [lo, hi]; report and return null otherwise. */
   integer(lit: ast.Literal, what: string, lo: bigint | null, hi: bigint | null): bigint | null {
-    const val = this.evaluate(lit);
+    return this.integerValue(this.evaluate(lit), what, lo, hi);
+  }
+
+  /** Check an already evaluated *val* (evaluating a literal twice reports its errors twice). */
+  integerValue(val: Value, what: string, lo: bigint | null, hi: bigint | null): bigint | null {
     if (val.kind === 'name') {
       const name = val.value as string;
       this.error('SF0402', `unknown constant '${name}'`, val.pos, cpLength(name), this.constHint(name));
@@ -238,6 +242,7 @@ function attrs(ctx: Ctx, list: ast.Attribute[], kind: string, declName: string):
   const allowed = attributesOf(kind);
   const allowedNames = attributeNames(kind);
   const out = new Map<string, unknown>();
+  const seen = new Set<string>(); // every attribute name given so far, valid or not (SF0331)
   for (const attr of list) {
     if (!has(allowed, attr.name)) {
       const legacy = has(LEGACY_ATTRIBUTE_HINTS, attr.name) ? LEGACY_ATTRIBUTE_HINTS[attr.name] : undefined;
@@ -250,10 +255,11 @@ function attrs(ctx: Ctx, list: ast.Attribute[], kind: string, declName: string):
       }
       continue;
     }
-    if (out.has(attr.name)) {
+    if (seen.has(attr.name)) {
       ctx.error('SF0331', `attribute '${attr.name}' is given twice`, attr.pos, cpLength(attr.name));
       continue;
     }
+    seen.add(attr.name);
     const vtype = allowed[attr.name];
     if (attr.value === null) {
       if (vtype !== 'bool') {
@@ -271,18 +277,21 @@ function attrs(ctx: Ctx, list: ast.Attribute[], kind: string, declName: string):
       }
       out.set(attr.name, val.value);
     } else if (vtype === 'int') {
-      const v = ctx.integer(attr.value, `'${attr.name}'`, EXACT_LIMITS.oneofSizeMin, EXACT_LIMITS.sizeOption.max);
+      const v = ctx.integerValue(val, `'${attr.name}'`, EXACT_LIMITS.oneofSizeMin, EXACT_LIMITS.sizeOption.max);
       if (v !== null) out.set(attr.name, v);
     } else if (vtype === 'discriminator') {
-      const text = val.kind === 'name' || val.kind === 'str' ? val.value as string : null;
-      const mode = text !== null && DISCRIMINATOR_MODES.includes(text) ? text : null;
-      if (mode === null) {
-        const shown = valueText(val);
-        ctx.error('SF0334', `invalid discriminator '${shown}'${didYouMean(shown, DISCRIMINATOR_MODES)}`,
-          val.pos, cpLength(shown), `one of: ${DISCRIMINATOR_MODES.join(', ')}`);
+      const modesHint = `one of: ${DISCRIMINATOR_MODES.join(', ')}`;
+      if (val.kind !== 'name' && val.kind !== 'str') {
+        ctx.error('SF0334', `discriminator must be a name, not ${KIND_WORDS[val.kind]}`, val.pos, 1, modesHint);
         continue;
       }
-      out.set(attr.name, mode);
+      const text = val.value as string;
+      if (!DISCRIMINATOR_MODES.includes(text)) {
+        ctx.error('SF0334', `invalid discriminator '${text}'${didYouMean(text, DISCRIMINATOR_MODES)}`,
+          val.pos, cpLength(text), modesHint);
+        continue;
+      }
+      out.set(attr.name, text);
     } else if (vtype === 'magic') {
       const lo = EXACT_LIMITS.magicByte.min;
       const hi = EXACT_LIMITS.magicByte.max;
@@ -320,12 +329,6 @@ function attrs(ctx: Ctx, list: ast.Attribute[], kind: string, declName: string):
 }
 
 /** str(val.value) for the values a message quotes. */
-function valueText(val: Value): string {
-  if (val.kind === 'array') return pyStr((val.value as Value[]).map(v => v.value));
-  if (val.kind === 'struct') return '{...}';
-  return pyStr(val.value);
-}
-
 /** Check a struct literal for duplicate names (recursively), as _raw_value does. */
 function rawValue(ctx: Ctx, val: Value): void {
   if (val.kind === 'array') {

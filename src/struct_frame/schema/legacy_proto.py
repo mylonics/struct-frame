@@ -353,7 +353,6 @@ class _Converter:
         return v.value
 
     def field(self, el, node_for_warn=None):
-        psp = self.psp
         pos = Position(_line(el), 1)
         options = {}
         for opt in getattr(el, "options", None) or []:
