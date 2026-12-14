@@ -90,18 +90,19 @@ constexpr bool wire_package_before(const WirePackage& a, const WirePackage& b) {
  *  this value over every package generated with it. List each package once. */
 constexpr uint32_t combine_wire_hashes(const WirePackage* packages, size_t count) {
   if (count == 1) return packages[0].wire_hash;
+  // Indices, not pointers: GCC cannot constant-evaluate comparing a pointer into an
+  // initializer_list's array with null. `count` stands for "none".
   uint32_t h = 0x811C9DC5u;
-  const WirePackage* prev = nullptr;
+  size_t prev = count;
   for (size_t taken = 0; taken < count; taken++) {
-    const WirePackage* next = nullptr;  // the first package after prev
+    size_t next = count;  // the first package after prev
     for (size_t i = 0; i < count; i++) {
-      const WirePackage* p = &packages[i];
-      if (prev && !wire_package_before(*prev, *p)) continue;
-      if (!next || wire_package_before(*p, *next)) next = p;
+      if (prev != count && !wire_package_before(packages[prev], packages[i])) continue;
+      if (next == count || wire_package_before(packages[i], packages[next])) next = i;
     }
-    if (!next) break;
+    if (next == count) break;
     for (unsigned b = 0; b < 4; b++) {
-      h ^= static_cast<uint8_t>(next->wire_hash >> (8u * b));
+      h ^= static_cast<uint8_t>(packages[next].wire_hash >> (8u * b));
       h *= 0x01000193u;
     }
     prev = next;
