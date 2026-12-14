@@ -8,8 +8,8 @@ Pack/Unpack methods and optional namespace support.
 """
 
 from struct_frame import version, NamingStyleCpp, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values
-from struct_frame.base import (format_file_docs, length_clamp_needed, message_type_dependencies,
-                               type_header_include)
+from struct_frame.base import (c_copy_test_text, format_file_docs, length_clamp_needed,
+                               message_type_dependencies, type_header_include)
 from struct_frame import literals as _lit
 
 _style_cpp = NamingStyleCpp()
@@ -1310,8 +1310,8 @@ class FileCppGen():
                 # When using package ID, message ID is 16-bit (package_id << 8 | msg_id)
                 yield 'inline bool get_message_length(uint16_t msg_id, size_t* size) {\n'
                 yield '    // Extract package ID and message ID from 16-bit message ID\n'
-                yield '    uint8_t pkg_id = (msg_id >> 8) & 0xFF;\n'
-                yield '    uint8_t local_msg_id = msg_id & 0xFF;\n'
+                yield '    uint8_t pkg_id = static_cast<uint8_t>(msg_id >> 8);\n'
+                yield '    uint8_t local_msg_id = static_cast<uint8_t>(msg_id & 0xFF);\n'
                 yield '    \n'
                 yield f'    // Check if this is our package\n'
                 yield f'    if (pkg_id != {namespace_name}::PACKAGE_ID) {{\n'
@@ -1344,8 +1344,8 @@ class FileCppGen():
                 # When using package ID, message ID is 16-bit
                 yield 'inline MessageInfo get_message_info(uint16_t msg_id) {\n'
                 yield '    // Extract package ID and message ID from 16-bit message ID\n'
-                yield '    uint8_t pkg_id = (msg_id >> 8) & 0xFF;\n'
-                yield '    uint8_t local_msg_id = msg_id & 0xFF;\n'
+                yield '    uint8_t pkg_id = static_cast<uint8_t>(msg_id >> 8);\n'
+                yield '    uint8_t local_msg_id = static_cast<uint8_t>(msg_id & 0xFF);\n'
                 yield '    \n'
                 yield f'    // Check if this is our package\n'
                 yield f'    if (pkg_id != {namespace_name}::PACKAGE_ID) {{\n'
@@ -1445,7 +1445,7 @@ class TestCppGen():
                 # Fixed array
                 for i in range(min(field.size_option, 3)):  # Initialize first 3 elements
                     if type_name in ("string", "bytes"):
-                        result += f'    std::strncpy({prefix}.{var_name}[{i}], "test_{i}", sizeof({prefix}.{var_name}[{i}]) - 1);\n'
+                        result += c_copy_test_text(f'{prefix}.{var_name}[{i}]', f'test_{i}', field.element_size, 'std::')
                     else:
                         result += f"    {prefix}.{var_name}[{i}] = {TestCppGen._get_dummy_value(field, use_namespace, i)};\n"
             elif field.max_size is not None:
@@ -1454,14 +1454,14 @@ class TestCppGen():
                 result += f"    {prefix}.{var_name}.count = {num_elements};\n"
                 for i in range(num_elements):
                     if type_name in ("string", "bytes"):
-                        result += f'    std::strncpy({prefix}.{var_name}.data[{i}], "test_{i}", sizeof({prefix}.{var_name}.data[{i}]) - 1);\n'
+                        result += c_copy_test_text(f'{prefix}.{var_name}.data[{i}]', f'test_{i}', field.element_size, 'std::')
                     else:
                         result += f"    {prefix}.{var_name}.data[{i}] = {TestCppGen._get_dummy_value(field, use_namespace, i)};\n"
         # Handle regular strings
         elif type_name in ("string", "bytes"):
             if field.size_option is not None:
                 # Fixed string
-                result += f'    std::strncpy({prefix}.{var_name}, "test_string", sizeof({prefix}.{var_name}) - 1);\n'
+                result += c_copy_test_text(f'{prefix}.{var_name}', 'test_string', field.size_option, 'std::')
             elif field.max_size is not None:
                 # Variable string. Clamp the test string to the field's max_size
                 # so length stays within capacity (length > max_size is rejected
@@ -1597,33 +1597,37 @@ class TestCppGen():
         yield 'inline size_t run_all_tests(bool* tested, size_t& out_skipped, bool verbose = false) {\n'
         yield '    size_t passed = 0;\n'
         yield '    out_skipped = 0;\n'
-        yield '    TestResult results[] = {\n'
-        for key, msg in testable_messages:
-            func_name = f'test_{camel_to_snake_case(msg.name)}'
-            yield f'        {func_name}<Config>(),\n'
-        yield '    };\n'
-        yield '    \n'
-        yield '    for (size_t i = 0; i < TEST_MESSAGE_COUNT; i++) {\n'
-        yield '        if (results[i].skipped) {\n'
-        yield '            out_skipped++;\n'
-        yield '            if (verbose) {\n'
-        yield '                std::printf("[SKIP] %s: %s\\n", results[i].message_name,\n'
-        yield '                           results[i].error_msg ? results[i].error_msg : "");\n'
-        yield '            }\n'
-        yield '        } else if (results[i].passed) {\n'
-        yield '            passed++;\n'
-        yield '            tested[i] = true;\n'
-        yield '            if (verbose) {\n'
-        yield '                std::printf("[PASS] %s\\n", results[i].message_name);\n'
-        yield '            }\n'
-        yield '        } else {\n'
-        yield '            if (verbose) {\n'
-        yield '                std::printf("[FAIL] %s: %s\\n", results[i].message_name, \n'
-        yield '                           results[i].error_msg ? results[i].error_msg : "Unknown error");\n'
-        yield '            }\n'
-        yield '        }\n'
-        yield '    }\n'
-        yield '    \n'
+        if not testable_messages:
+            # No message to round-trip: no results array (it would have size zero).
+            yield '    (void)tested;\n'
+        else:
+            yield '    TestResult results[] = {\n'
+            for key, msg in testable_messages:
+                func_name = f'test_{camel_to_snake_case(msg.name)}'
+                yield f'        {func_name}<Config>(),\n'
+            yield '    };\n'
+            yield '    \n'
+            yield '    for (size_t i = 0; i < TEST_MESSAGE_COUNT; i++) {\n'
+            yield '        if (results[i].skipped) {\n'
+            yield '            out_skipped++;\n'
+            yield '            if (verbose) {\n'
+            yield '                std::printf("[SKIP] %s: %s\\n", results[i].message_name,\n'
+            yield '                           results[i].error_msg ? results[i].error_msg : "");\n'
+            yield '            }\n'
+            yield '        } else if (results[i].passed) {\n'
+            yield '            passed++;\n'
+            yield '            tested[i] = true;\n'
+            yield '            if (verbose) {\n'
+            yield '                std::printf("[PASS] %s\\n", results[i].message_name);\n'
+            yield '            }\n'
+            yield '        } else {\n'
+            yield '            if (verbose) {\n'
+            yield '                std::printf("[FAIL] %s: %s\\n", results[i].message_name, \n'
+            yield '                           results[i].error_msg ? results[i].error_msg : "Unknown error");\n'
+            yield '            }\n'
+            yield '        }\n'
+            yield '    }\n'
+            yield '    \n'
         yield '    if (verbose) {\n'
         yield '        std::printf("\\nTest Results: %zu/%zu passed (%zu skipped)\\n", passed, TEST_MESSAGE_COUNT - out_skipped, out_skipped);\n'
         yield '    }\n'
@@ -1635,7 +1639,8 @@ class TestCppGen():
         yield '/* Run profiling tests for all messages with a specific profile */\n'
         yield 'template <typename Config>\n'
         yield 'inline void run_profiling_tests(bool verbose = false) {\n'
-        yield '    uint8_t buffer[4096];\n'
+        if testable_messages:
+            yield '    uint8_t buffer[4096];\n'
         yield '    \n'
         yield '    if (verbose) {\n'
         yield '        std::printf("Running profiling tests (%zu iterations each)...\\n", \n'
@@ -1696,15 +1701,14 @@ class TestCppGen():
         yield '            std::printf("[OK] %s: %zu/%zu passed (%zu skipped)\\n", p.name, passed, expected, skipped);\n'
         yield '        }\n'
         yield '    }\n'
-        yield '    /* Messages skipped under every profile are not exercised by this\n'
-        yield '     * generated suite (e.g. cross-package messages the per-package\n'
-        yield '     * registry cannot resolve). Reported loudly but non-fatally -- a\n'
-        yield '     * profile that *attempts* a message and fails is caught above. */\n'
-        yield '    size_t never = 0;\n'
-        yield '    for (size_t i = 0; i < TEST_MESSAGE_COUNT; i++) {\n'
-        yield '        if (!tested[i]) { never++; std::printf("[WARN] message index %zu skipped under every profile, not exercised\\n", i); }\n'
-        yield '    }\n'
-        yield '    (void)never;\n'
+        if testable_messages:
+            yield '    /* Messages skipped under every profile are not exercised by this\n'
+            yield '     * generated suite (e.g. cross-package messages the per-package\n'
+            yield '     * registry cannot resolve). Reported loudly but non-fatally -- a\n'
+            yield '     * profile that *attempts* a message and fails is caught above. */\n'
+            yield '    for (size_t i = 0; i < TEST_MESSAGE_COUNT; i++) {\n'
+            yield '        if (!tested[i]) std::printf("[WARN] message index %zu skipped under every profile, not exercised\\n", i);\n'
+            yield '    }\n'
         yield '    return all_passed;\n'
         yield '}\n\n'
 

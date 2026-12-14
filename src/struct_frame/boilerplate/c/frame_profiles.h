@@ -297,7 +297,7 @@ static inline size_t profile_encode_minimal(
     if (config->header.num_start_bytes >= 1) {
         /* First/only start byte may encode payload type for tiny headers */
         if (config->header.header_type == HEADER_TINY && config->header.encodes_payload_type) {
-            buffer[idx++] = get_tiny_start_byte(config->payload.payload_type);
+            buffer[idx++] = get_tiny_start_byte((uint8_t)config->payload.payload_type);
         } else {
             buffer[idx++] = config->header.start_byte1;
         }
@@ -307,7 +307,7 @@ static inline size_t profile_encode_minimal(
     }
     
     /* Write message ID */
-    buffer[idx++] = msg_id;
+    buffer[idx++] = (uint8_t)msg_id;
     
     /* Write payload (already in place when it was serialized into
      * buffer_writer_payload_slot) */
@@ -371,7 +371,7 @@ static inline frame_msg_info_t profile_parse_with_crc(
     uint16_t msg_id = 0;
     if (config->payload.has_pkg_id) {
         result.package_id = buffer[idx];
-        msg_id = (uint16_t)buffer[idx++] << 8;  /* pkg_id (high byte) */
+        msg_id = (uint16_t)(buffer[idx++] << 8);  /* pkg_id (high byte) */
     }
     msg_id |= buffer[idx++];  /* msg_id (low byte) */
 
@@ -457,7 +457,7 @@ static inline frame_msg_info_t profile_parse_with_crc(
     result.valid = true;
     result.msg_id = msg_id;
     result.msg_len = msg_len;
-    result.msg_data = (uint8_t*)(buffer + data_start);
+    result.msg_data = _sf_mutable_view(buffer + data_start);
     result.frame_size = total_size;
 
     return result;
@@ -483,7 +483,7 @@ static inline frame_msg_info_t profile_parse_minimal(
     if (config->header.num_start_bytes >= 1) {
         uint8_t expected_start1 = config->header.start_byte1;
         if (config->header.header_type == HEADER_TINY && config->header.encodes_payload_type) {
-            expected_start1 = get_tiny_start_byte(config->payload.payload_type);
+            expected_start1 = get_tiny_start_byte((uint8_t)config->payload.payload_type);
         }
         if (buffer[idx++] != expected_start1) {
             result.status = FRAME_MSG_STATUS_WAITING_FOR_START;
@@ -538,7 +538,7 @@ static inline frame_msg_info_t profile_parse_minimal(
     result.valid = true;
     result.msg_id = msg_id;
     result.msg_len = msg_len;
-    result.msg_data = (uint8_t*)(buffer + data_start);
+    result.msg_data = _sf_mutable_view(buffer + data_start);
     result.frame_size = total_size;
 
     return result;
@@ -944,10 +944,10 @@ static inline void accumulating_reader_init(
     reader->cached_start_byte1 = config->header.start_byte1;
     reader->cached_start_byte2 = config->header.start_byte2;
     if (config->header.header_type == HEADER_TINY && config->header.encodes_payload_type) {
-        reader->cached_start_byte1 = get_tiny_start_byte(config->payload.payload_type);
+        reader->cached_start_byte1 = get_tiny_start_byte((uint8_t)config->payload.payload_type);
     }
     if (config->header.header_type == HEADER_BASIC && config->header.encodes_payload_type) {
-        reader->cached_start_byte2 = get_basic_second_start_byte(config->payload.payload_type);
+        reader->cached_start_byte2 = get_basic_second_start_byte((uint8_t)config->payload.payload_type);
     }
     reader->cached_header_size = profile_header_size(config);
     reader->current_buffer = NULL;
@@ -1034,7 +1034,7 @@ static inline void _acc_record_frame_diagnostics(
         uint8_t header_size = profile_header_size(config);
         uint16_t full_msg_id = 0;
         if (config->payload.has_pkg_id) {
-            full_msg_id = (uint16_t)frame_start[header_size - 2] << 8;
+            full_msg_id = (uint16_t)(frame_start[header_size - 2] << 8);
         }
         full_msg_id |= frame_start[header_size - 1];
         message_info_t info;
@@ -1443,7 +1443,7 @@ static inline frame_msg_info_t _acc_push_byte(accumulating_reader_t* reader, uin
                     !_sf_is_system_candidate(cfg, reader->internal_buffer)) {
                     uint16_t full_msg_id = 0;
                     if (cfg->payload.has_pkg_id) {
-                        full_msg_id = (uint16_t)reader->internal_buffer[header_size - 2] << 8;
+                        full_msg_id = (uint16_t)(reader->internal_buffer[header_size - 2] << 8);
                     }
                     full_msg_id |= reader->internal_buffer[header_size - 1];
                     message_info_t len_info;
@@ -1485,6 +1485,8 @@ static inline frame_msg_info_t _acc_push_byte(accumulating_reader_t* reader, uin
             }
             break;
 
+        case ACC_STATE_IDLE:         /* reset to LOOKING_FOR_START1 above */
+        case ACC_STATE_BUFFER_MODE:
         default:
             reader->state = ACC_STATE_LOOKING_FOR_START1;
             break;

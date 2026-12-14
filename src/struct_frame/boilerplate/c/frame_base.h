@@ -132,6 +132,13 @@ typedef struct frame_msg_info {
   bool is_system;
 } frame_msg_info_t;
 
+/* msg_data is `uint8_t*` for compatibility, but a parser points it into the caller's
+ * input buffer, which it takes as const: treat it as read-only. This drops the const
+ * (through uintptr_t, so -Wcast-qual stays quiet about the one intended place). */
+static inline uint8_t* _sf_mutable_view(const uint8_t* p) {
+  return (uint8_t*)(uintptr_t)p;
+}
+
 /* An invalid result with every field zeroed (status FRAME_MSG_STATUS_NONE). */
 static inline frame_msg_info_t frame_msg_info_empty(void) {
   frame_msg_info_t result;

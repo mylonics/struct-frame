@@ -92,15 +92,15 @@ class TestHarness {
   static bool write_file(const std::string& path, const uint8_t* data, size_t size) {
     std::ofstream file(path, std::ios::binary);
     if (!file) return false;
-    file.write(reinterpret_cast<const char*>(data), size);
+    file.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(size));
     return true;
   }
 
   static size_t read_file(const std::string& path, uint8_t* buffer, size_t buffer_size) {
     std::ifstream file(path, std::ios::binary);
     if (!file) return 0;
-    file.read(reinterpret_cast<char*>(buffer), buffer_size);
-    return file.gcount();
+    file.read(reinterpret_cast<char*>(buffer), static_cast<std::streamsize>(buffer_size));
+    return static_cast<size_t>(file.gcount());
   }
 
   static int run_encode(const ProfileOps& ops, const std::string& output_file) {

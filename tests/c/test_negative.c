@@ -62,7 +62,7 @@ static void create_test_message(SerializationTestBasicTypesMessage* msg) {
 /**
  * Test: Parser rejects frame with corrupted CRC
  */
-bool test_corrupted_crc(void) {
+static bool test_corrupted_crc(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -96,7 +96,7 @@ bool test_corrupted_crc(void) {
 /**
  * Test: Parser rejects truncated frame
  */
-bool test_truncated_frame(void) {
+static bool test_truncated_frame(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -129,7 +129,7 @@ bool test_truncated_frame(void) {
 /**
  * Test: Parser rejects frame with invalid start bytes
  */
-bool test_invalid_start_bytes(void) {
+static bool test_invalid_start_bytes(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -163,7 +163,7 @@ bool test_invalid_start_bytes(void) {
 /**
  * Test: Parser handles zero-length buffer
  */
-bool test_zero_length_buffer(void) {
+static bool test_zero_length_buffer(void) {
   uint8_t buffer[1024];
   
   buffer_reader_t reader;
@@ -176,7 +176,7 @@ bool test_zero_length_buffer(void) {
 /**
  * Test: Parser handles corrupted length field
  */
-bool test_corrupted_length(void) {
+static bool test_corrupted_length(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -209,7 +209,7 @@ bool test_corrupted_length(void) {
 /**
  * Test: Streaming parser rejects corrupted CRC
  */
-bool test_streaming_corrupted_crc(void) {
+static bool test_streaming_corrupted_crc(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -250,7 +250,7 @@ bool test_streaming_corrupted_crc(void) {
 /**
  * Test: Streaming parser handles garbage data
  */
-bool test_streaming_garbage(void) {
+static bool test_streaming_garbage(void) {
   // Allocate internal buffer for accumulating reader
   uint8_t internal_buffer[1024];
   
@@ -272,7 +272,7 @@ bool test_streaming_garbage(void) {
 /**
  * Test: Multiple frames with corrupted middle frame
  */
-bool test_multiple_corrupted_frames(void) {
+static bool test_multiple_corrupted_frames(void) {
   uint8_t buffer[4096];
   SerializationTestBasicTypesMessage msg;
   
@@ -321,9 +321,9 @@ bool test_multiple_corrupted_frames(void) {
   buffer_reader_t reader;
   buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, total_size, get_message_info);
   
-  // First should be valid
+  // First should be valid, and end where the second frame starts
   frame_msg_info_t result1 = buffer_reader_next(&reader);
-  if (!result1.valid) return false;
+  if (!result1.valid || result1.frame_size != first_frame_end) return false;
   
   // Second should be invalid
   frame_msg_info_t result2 = buffer_reader_next(&reader);
@@ -333,7 +333,7 @@ bool test_multiple_corrupted_frames(void) {
 /**
  * Test: Bulk profile with corrupted CRC
  */
-bool test_bulk_profile_corrupted_crc(void) {
+static bool test_bulk_profile_corrupted_crc(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -368,7 +368,7 @@ bool test_bulk_profile_corrupted_crc(void) {
  * Test: Parser rejects frame with unknown message ID (CRC fails with wrong magic values)
  * ProfileStandard layout: [0x90][0x71][LEN][MSG_ID][PAYLOAD...][CRC1][CRC2]
  */
-bool test_invalid_msg_id(void) {
+static bool test_invalid_msg_id(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -400,7 +400,7 @@ bool test_invalid_msg_id(void) {
  * ProfileSensor layout: [0x70][MSG_ID][PAYLOAD...]  (no CRC, no length field)
  * Parser uses get_message_info to determine expected payload size.
  */
-bool test_minimal_profile_truncated_frame(void) {
+static bool test_minimal_profile_truncated_frame(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -430,7 +430,7 @@ bool test_minimal_profile_truncated_frame(void) {
  * ProfileNetwork layout: [0x90][0x78][SEQ][SYS_ID][COMP_ID][LEN_LO][LEN_HI][PKG_ID][MSG_ID][PAYLOAD...][CRC1][CRC2]
  * Since sys_id (byte 3) is within the CRC region, corrupting it causes CRC failure.
  */
-bool test_network_sysid_compid(void) {
+static bool test_network_sysid_compid(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -461,7 +461,7 @@ bool test_network_sysid_compid(void) {
 /**
  * Test: AccumulatingReader handles a frame fed in two separate chunks
  */
-bool test_partial_frame_boundary(void) {
+static bool test_partial_frame_boundary(void) {
   uint8_t buffer[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -517,7 +517,7 @@ bool test_partial_frame_boundary(void) {
  * ProfileBulk layout: [0x90][0x71][LEN][PKG_ID][MSG_ID][PAYLOAD...][CRC1][CRC2]
  * Corrupting pkg_id (byte 3) causes CRC failure.
  */
-bool test_bulk_corrupted_pkg_id(void) {
+static bool test_bulk_corrupted_pkg_id(void) {
   uint8_t buffer[1024];
   /* Raw payload for PackageTestMessage (45 bytes):
    * created_at: seconds (uint32), nanoseconds (uint32) = 8 bytes
@@ -568,7 +568,7 @@ bool test_bulk_corrupted_pkg_id(void) {
  * ProfileNetwork layout: [0x90][0x78][SEQ][SYS_ID][COMP_ID][LEN_LO][LEN_HI][PKG_ID][MSG_ID][PAYLOAD...][CRC1][CRC2]
  * Corrupting pkg_id (byte 7) causes CRC failure.
  */
-bool test_network_corrupted_pkg_id(void) {
+static bool test_network_corrupted_pkg_id(void) {
   uint8_t buffer[1024];
   uint8_t payload[45];
   memset(payload, 0, sizeof(payload));
@@ -607,7 +607,7 @@ bool test_network_corrupted_pkg_id(void) {
  * Encode a pkg_test_a message (pkgid=2) and try to parse it as pkg_test_messages (pkgid=1).
  * The parser should reject it because pkg_id won't match.
  */
-bool test_cross_package_rejection(void) {
+static bool test_cross_package_rejection(void) {
   uint8_t buffer[1024];
   /* Raw payload for pkg_test_a::ActionMessage (70 bytes):
    * action: uint8 = 1 byte
@@ -653,7 +653,7 @@ bool test_cross_package_rejection(void) {
  * ProfileBulk layout: [0x90][0x71][LEN][PKG_ID][MSG_ID][PAYLOAD...][CRC1][CRC2]
  * Corrupting msg_id low byte (byte 4) changes the message type → wrong magic → CRC fails.
  */
-bool test_bulk_corrupted_msg_id_low_byte(void) {
+static bool test_bulk_corrupted_msg_id_low_byte(void) {
   uint8_t buffer[1024];
   uint8_t payload[45];
   memset(payload, 0, sizeof(payload));
@@ -691,7 +691,7 @@ bool test_bulk_corrupted_msg_id_low_byte(void) {
  * Test: BufferReader advances past a CRC-failed frame and decodes the next valid frame.
  * Catches the A2 stall: buffer_reader was not advancing past CRC failures.
  */
-bool test_buffer_reader_skips_crc_failure(void) {
+static bool test_buffer_reader_skips_crc_failure(void) {
   uint8_t buffer[2048];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -731,7 +731,7 @@ bool test_buffer_reader_skips_crc_failure(void) {
  * Test: AccumulatingReader buffer mode recovers after a CRC failure in add_data path.
  * Catches the A3 stall: CRC-bad frames caused a permanent loop in buffer mode.
  */
-bool test_buffer_mode_recovers_after_crc_failure(void) {
+static bool test_buffer_mode_recovers_after_crc_failure(void) {
   uint8_t bad_frame[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -777,7 +777,7 @@ bool test_buffer_mode_recovers_after_crc_failure(void) {
 /**
  * Test: Stream mode recovers after garbage prefix and decodes a valid frame.
  */
-bool test_stream_recovers_after_garbage(void) {
+static bool test_stream_recovers_after_garbage(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
@@ -811,7 +811,7 @@ bool test_stream_recovers_after_garbage(void) {
  * Test: After a CRC failure the reader continues and decodes the next valid frame,
  * and the buffer-exhausted signal is only raised after ALL frames are consumed.
  */
-bool test_crc_error_then_valid_frame(void) {
+static bool test_crc_error_then_valid_frame(void) {
   uint8_t buffer[4096];
   SerializationTestBasicTypesMessage msg;
 
@@ -878,7 +878,7 @@ bool test_crc_error_then_valid_frame(void) {
  * Test: AccumulatingReader preserves CRC error status when the failed frame spans
  * two add_data() calls (the internal-buffer reassembly path).
  */
-bool test_split_buffer_crc_error_status(void) {
+static bool test_split_buffer_crc_error_status(void) {
   uint8_t buf[4096];
   SerializationTestBasicTypesMessage msg;
   buffer_writer_t writer;
@@ -960,7 +960,7 @@ static bool test_try_next_progress(accumulating_reader_t* reader, frame_msg_info
  * Test: TryNext drain loop surfaces CRC/resync progress and still delivers
  * the following valid frame.
  */
-bool test_try_next_drain_contract(void) {
+static bool test_try_next_drain_contract(void) {
   uint8_t buf[2048];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -1017,7 +1017,7 @@ bool test_try_next_drain_contract(void) {
  * After a short chunk, no progress is reported and partial bytes are exposed;
  * after the tail arrives, one valid frame drains and partial clears.
  */
-bool test_try_next_partial_pending_contract(void) {
+static bool test_try_next_partial_pending_contract(void) {
   uint8_t frame_buf[1024];
   SerializationTestBasicTypesMessage msg;
   create_test_message(&msg);
@@ -1085,7 +1085,7 @@ static size_t encode_network_frame(buffer_writer_t* writer, uint8_t seq) {
 /**
  * Diagnostics: cnt_crc_failures increments on a stream-mode CRC failure.
  */
-bool test_diagnostic_crc_failure(void) {
+static bool test_diagnostic_crc_failure(void) {
   uint8_t buffer[1024];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1109,7 +1109,7 @@ bool test_diagnostic_crc_failure(void) {
 /**
  * Diagnostics: cnt_sync_recoveries increments when garbage bytes are fed.
  */
-bool test_diagnostic_sync_recovery(void) {
+static bool test_diagnostic_sync_recovery(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
@@ -1125,7 +1125,7 @@ bool test_diagnostic_sync_recovery(void) {
  * Diagnostics: cnt_len_errors increments when the header length field does not
  * match the expected message size range.
  */
-bool test_diagnostic_len_error(void) {
+static bool test_diagnostic_len_error(void) {
   uint8_t buffer[1024];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1149,7 +1149,7 @@ bool test_diagnostic_len_error(void) {
 /**
  * Diagnostics: cnt_seq_gaps increments when a sequence number is skipped.
  */
-bool test_diagnostic_seq_gap(void) {
+static bool test_diagnostic_seq_gap(void) {
   uint8_t buffer[2048];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_NETWORK_CONFIG, buffer, sizeof(buffer));
@@ -1171,7 +1171,7 @@ bool test_diagnostic_seq_gap(void) {
 /**
  * Diagnostics: accumulating_reader_reset_diagnostics clears all counters.
  */
-bool test_diagnostic_reset(void) {
+static bool test_diagnostic_reset(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
@@ -1190,7 +1190,7 @@ bool test_diagnostic_reset(void) {
  * Buffer mode: a CRC-failed frame increments cnt_crc_failures, cnt_failed_bytes
  * and cnt_sync_recoveries — same counter semantics as stream mode.
  */
-bool test_buffer_mode_crc_counters(void) {
+static bool test_buffer_mode_crc_counters(void) {
   uint8_t buffer[2048];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1219,7 +1219,7 @@ bool test_buffer_mode_crc_counters(void) {
 /**
  * Buffer mode: sequence gaps are detected on frames consumed via add_data.
  */
-bool test_buffer_mode_seq_gap(void) {
+static bool test_buffer_mode_seq_gap(void) {
   uint8_t buffer[2048];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_NETWORK_CONFIG, buffer, sizeof(buffer));
@@ -1246,7 +1246,7 @@ bool test_buffer_mode_seq_gap(void) {
  * Sensor (minimal) profile buffer: an unknown msg_id after a valid start byte
  * triggers a resync scan to the next start byte instead of discarding the buffer.
  */
-bool test_sensor_buffer_unknown_msg_id_resync(void) {
+static bool test_sensor_buffer_unknown_msg_id_resync(void) {
   message_info_t info;
   if (!get_message_info(SERIALIZATION_TEST_BASIC_TYPES_MESSAGE_MSG_ID, &info)) return false;
 
@@ -1277,7 +1277,7 @@ bool test_sensor_buffer_unknown_msg_id_resync(void) {
  * IPC (no start bytes) buffer: an unknown msg_id advances one byte and the
  * following valid frame is still delivered.
  */
-bool test_ipc_buffer_unknown_msg_id(void) {
+static bool test_ipc_buffer_unknown_msg_id(void) {
   message_info_t info;
   if (!get_message_info(SERIALIZATION_TEST_BASIC_TYPES_MESSAGE_MSG_ID, &info)) return false;
 
@@ -1305,7 +1305,7 @@ bool test_ipc_buffer_unknown_msg_id(void) {
  * Split sweep: two back-to-back frames delivered intact when the byte stream is
  * split into two add_data chunks at every possible offset.
  */
-bool test_split_sweep_all_boundaries(void) {
+static bool test_split_sweep_all_boundaries(void) {
   uint8_t buffer[2048];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1339,7 +1339,7 @@ bool test_split_sweep_all_boundaries(void) {
 /**
  * Streaming: two back-to-back frames are both decoded byte-by-byte.
  */
-bool test_streaming_two_frames(void) {
+static bool test_streaming_two_frames(void) {
   uint8_t buffer[2048];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1364,7 +1364,7 @@ bool test_streaming_two_frames(void) {
  * as a partial; the reader must resync inside the internal buffer and keep
  * delivering the frames that follow (livelock regression test).
  */
-bool test_buffer_mode_garbage_prefix_recovers(void) {
+static bool test_buffer_mode_garbage_prefix_recovers(void) {
   uint8_t buffer[2048];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1407,7 +1407,7 @@ bool test_buffer_mode_garbage_prefix_recovers(void) {
  * internal buffer can hold must not wedge the reader permanently
  * (livelock regression test).
  */
-bool test_buffer_mode_oversized_length_recovers(void) {
+static bool test_buffer_mode_oversized_length_recovers(void) {
   uint8_t buffer[2048];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1453,7 +1453,7 @@ bool test_buffer_mode_oversized_length_recovers(void) {
  * still carries a diagnostics pointer, and it aliases the reader's own
  * counters (not a stale/zeroed snapshot).
  */
-bool test_buffer_mode_invalid_result_has_diagnostics(void) {
+static bool test_buffer_mode_invalid_result_has_diagnostics(void) {
   uint8_t buffer[1024];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1474,7 +1474,7 @@ bool test_buffer_mode_invalid_result_has_diagnostics(void) {
  * FrameMsgStatus: push_byte() returns WAITING_FOR_START before any start
  * byte has been seen.
  */
-bool test_status_waiting_for_start(void) {
+static bool test_status_waiting_for_start(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
@@ -1488,7 +1488,7 @@ bool test_status_waiting_for_start(void) {
  * FrameMsgStatus: push_byte() returns COLLECTING once a valid start byte is
  * in progress.
  */
-bool test_status_collecting(void) {
+static bool test_status_collecting(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
@@ -1502,7 +1502,7 @@ bool test_status_collecting(void) {
  * FrameMsgStatus: push_byte() returns CRC_FAILURE when a complete frame has
  * a bad CRC.
  */
-bool test_status_crc_failure(void) {
+static bool test_status_crc_failure(void) {
   uint8_t buffer[1024];
   buffer_writer_t writer;
   buffer_writer_init(&writer, &PROFILE_STANDARD_CONFIG, buffer, sizeof(buffer));
@@ -1525,7 +1525,7 @@ bool test_status_crc_failure(void) {
  * FrameMsgStatus: push_byte() returns SYNC_RECOVERY when the parser is
  * forced to resync.
  */
-bool test_status_sync_recovery(void) {
+static bool test_status_sync_recovery(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);

@@ -179,7 +179,8 @@ class LinkTestCounter {
  private:
   // Bit (seq mod WINDOW) is set for the numbers received in (highest - WINDOW, highest].
   uint64_t seen_[link_test::WINDOW / 64]{};
-  static size_t idx(int64_t s) { return static_cast<size_t>(static_cast<uint64_t>(s) % link_test::WINDOW); }
+  static_assert((link_test::WINDOW & (link_test::WINDOW - 1)) == 0, "WINDOW must be a power of two");
+  static size_t idx(int64_t s) { return static_cast<size_t>(s & (link_test::WINDOW - 1)); }  // s mod WINDOW
   void set_bit(int64_t s) { seen_[idx(s) / 64] |= uint64_t{1} << (idx(s) % 64); }
   void clear_bit(int64_t s) { seen_[idx(s) / 64] &= ~(uint64_t{1} << (idx(s) % 64)); }
   bool test_bit(int64_t s) const { return (seen_[idx(s) / 64] >> (idx(s) % 64)) & 1u; }
