@@ -196,7 +196,7 @@ Files: `tests/{c,cpp,py,ts,js,csharp,rust}/test_variable_flag.*`
 
 Files: `tests/cpp/test_profiling.cpp`, `tests/cpp/test_profiling_generated.cpp`
 
-> **Gap (Low):** Direct in-suite profiling assertions only exist for C++. A separate multi-language benchmark harness exists under `tests/benchmarks/`, but its committed baselines are placeholders and the CI workflow is advisory, so it is not counted here as enforced regression coverage.
+> Direct in-suite profiling assertions only exist for C++. The multi-language benchmarks under `tests/benchmarks/` are enforced separately: `benchmark-regression.yml` compares base and head on one runner and fails on a confirmed regression.
 
 ### 3.5 Per-Message Round-trip Tests (`test_roundtrip_<pkg>.*`)
 
@@ -546,16 +546,17 @@ Tier B/C of the test-suite-vs-protobuf gap analysis added the following CI surfa
 
 | Workflow | Purpose |
 |----------|---------|
-| `test.yml` (extended) | Primary suite + OS matrix (Linux, macOS), Windows lane, a big-endian (s390x under QEMU) lane for the Python runtime, Python 3.9 / 3.11 / 3.13 matrix, Node 18 / 20 / 22 matrix, GCC vs Clang matrix |
+| `test.yml` (extended) | Primary suite (Linux), macOS and Windows lanes (all seven languages each), a big-endian (s390x under QEMU) lane for the Python runtime, Python 3.9 / 3.11 / 3.13 / 3.14 matrix, Node 22 / 24 / 26 matrix, GCC vs Clang matrix |
+| `lint.yml` | ruff and mypy (generator, Python runtime, tests), ESLint (TypeScript runtime), and `tests/lint_generated.py`: every repository schema generated and checked with ruff, ESLint + `tsc`, `-Werror -pedantic` C/C++, clippy and `dotnet build -warnaserror` |
 | `sanitizers.yml` | ASan+UBSan and TSan jobs for the C/C++ suite, a Valgrind memcheck job for C binaries, and Miri plus AddressSanitizer jobs that run the Rust stream parser |
-| `fuzz.yml` | Short per-push runs of the C and C++ libFuzzer harnesses, atheris on the Python parser, cargo-fuzz on the Rust parser, and the cross-language stream differential test |
-| `coverage.yml` | `coverage.py` instrumentation of the Python generator + Codecov upload |
+| `fuzz.yml` | 60 s per push and 30 min nightly (corpus kept in the Actions cache) for every harness: libFuzzer (C, C++), atheris (Python), cargo-fuzz (Rust), Jazzer.js (JavaScript/TypeScript), SharpFuzz (C#); plus the cross-language stream differential test |
+| `coverage.yml` | `coverage.py` over the whole suite (`test_all.py`, every toolchain), subprocesses included, for the generator and the Python runtime; Codecov upload |
 | `wireshark-dissector.yml` | Runs `wireshark/test_dissector.py` against the Lua dissector via `tshark` on golden pcaps |
-| `benchmark-regression.yml` | Advisory quick benchmark smoke; runs available language benchmarks and uploads results, but the job is `continue-on-error` and committed baselines are placeholders until they are recorded on the CI runner. All seven benchmarks run the generated code and runtime |
+| `benchmark-regression.yml` | Gating: `tests/benchmarks/ab_compare.py` benchmarks the base revision and the head on the same runner (alternating, best of three, re-measured before failing) and fails on a confirmed throughput drop over 30% or a p99 rise over 75%. All seven benchmarks run the generated code and runtime |
 | `api-stability.yml` | Public API checks for Python, npm, NuGet and crates; baselines are checked in for all four and the checks are gating |
 | `doc-samples.yml` | Doctest-style extraction plus full sample compilation (C, C++, TypeScript, Rust and C# included); snippets marked `no-compile` and fragment-like snippets are skipped, and `tests/test_doc_api_names.py` checks the names used in every snippet against the runtimes |
 
-Sanitizer flags are injected by exporting `CC` / `CXX` / `CFLAGS` / `CXXFLAGS` / `LDFLAGS`, which `tests/run_tests.py` honours at every C/C++ compile site. No runner changes are needed to introduce additional sanitizer or coverage jobs. The benchmark job is signal-only today (placeholder baselines, `continue-on-error`) and does not block merges until real baselines are recorded; the API-stability job is gating.
+Sanitizer flags are injected by exporting `CC` / `CXX` / `CFLAGS` / `CXXFLAGS` / `LDFLAGS`, which `tests/run_tests.py` honours at every C/C++ compile site. No runner changes are needed to introduce additional sanitizer or coverage jobs. The benchmark and API-stability jobs are gating.
 
 ### Fuzzing harnesses
 
@@ -565,8 +566,10 @@ Sanitizer flags are injected by exporting `CC` / `CXX` / `CFLAGS` / `CXXFLAGS` /
 | C++ `AccumulatingReader` | `tests/cpp/fuzz_parser.cpp` | libFuzzer + ASan/UBSan |
 | Python `AccumulatingReader` | `tests/py/fuzz_parser.py` | atheris |
 | Rust `AccumulatingReader` | `tests/rust/fuzz/fuzz_targets/parser.rs` (+ `Cargo.toml`) | cargo-fuzz |
+| JavaScript/TypeScript `AccumulatingReader` | `tests/fuzz/js/fuzz_parser.js` | Jazzer.js |
+| C# `AccumulatingReader` | `tests/fuzz/csharp/Harness/Program.cs` | SharpFuzz + libfuzzer-dotnet |
 
-All of them use the real message table in `tests/fuzz/corpus.py` (not a stub) and are seeded by `tests/fuzz/make_seed_corpus.py`, so mutated inputs get past the checksum. TypeScript, JavaScript and C# have no libFuzzer-style engine here; instead `tests/test_stream_cross_lang.py` feeds identical clean, corrupted and heavily mutated streams (three seeds, three chunk sizes, all five profiles) to the Python, C, C++, JavaScript (= TypeScript), Rust and C# readers and requires that they agree with each other, recover every intact frame after garbage, never report a frame that was not sent, and give the same output for any chunking.
+All of them use the real message table in `tests/fuzz/corpus.py` (not a stub) and are seeded by `tests/fuzz/make_seed_corpus.py`, so mutated inputs get past the checksum. In addition, `tests/test_stream_cross_lang.py` feeds identical clean, corrupted and heavily mutated streams (three seeds, three chunk sizes, all five profiles) to the Python, C, C++, JavaScript (= TypeScript), Rust and C# readers and requires that they agree with each other, recover every intact frame after garbage, never report a frame that was not sent, and give the same output for any chunking.
 
 ### Property-based tests
 
@@ -588,10 +591,10 @@ A source/test sweep for `TODO`, `FIXME`, `NotImplemented`, placeholder, stub, du
 | C# `TcpTransport` / `UdpTransport` comments still describe the classes as stubs | The classes now contain `System.Net.Sockets` implementations; the stale comments are documentation debt, not a dummy implementation | Update comments and add socket-level transport tests |
 | C++ `serial_transport.hpp` includes an `EXAMPLE_IMPLEMENTATION` UART stub | This is behind a compile-time example macro; the real transport depends on a user-provided `ISerialPort` | Keep as an example, but cover concrete serial behavior with a fake `ISerialPort` |
 | Wireshark dissector cannot auto-detect no-header/no-start-byte frames | This is a genuine protocol-context limitation documented in `wireshark/struct_frame.lua` | Add manual profile configuration if no-header dissection is required |
-| Generated round-trip suites count profile/message incompatibility skips as passes | This is intentional to avoid false negatives for unsupported combinations, but pass totals can hide broad profile incompatibility when skip counts are high | Report pass/fail/skip separately per profile and fail when a profile is entirely skipped |
+| Round-trip skips (a message a profile cannot carry) | Fixed: skips are counted separately from passes; the runner prints passed/attempted and skipped per profile and language, and fails a message no profile exercises or a profile no package exercises | - |
 | C++ SDK unit/subscribe tests use many bare `return false` checks with limited per-assert diagnostics | Behavioral coverage is good, but failures can be slower to triage than message-rich assertions | Add assertion helpers that include failed condition context without changing test semantics |
-| Multi-language benchmark baselines are placeholders | The runner validates result schema, but regression checks are advisory and non-gating | Refresh baselines from reviewed full benchmark runs and remove `continue-on-error` |
-| Documentation sample CI runs `tests/docs/run_samples.py` with `--quick` | Quick mode skips compiled C/C++/TS/Rust/C# samples and fragment-like snippets, so it is syntax-smoke coverage rather than full sample execution | Add a scheduled or release-blocking full sample job |
+| Multi-language benchmark baselines | Fixed: CI compares base and head on one runner (`ab_compare.py`) and is gating; `baselines/` holds a `main` run for local reference | - |
+| Documentation sample CI | Fixed: `doc-samples.yml` runs `tests/docs/run_samples.py` in full mode (compiled C/C++/TS/Rust/C# samples included); fragment-like snippets are skipped | - |
 
 ---
 

@@ -372,7 +372,8 @@ Decisions taken while implementing; they supersede the text above where it diffe
   and passes (it was hand-traced and transliterated to Python, which matched); the tshark tests
   (the dissector was run under a mock of the wslua API); real libFuzzer runs (the harnesses ran
   under ASan/UBSan over seeds and random inputs). Run these on Windows/WSL before calling C2
-  closed.
+  closed. *Update 2026-12-13:* all three now run in CI on every push (C# in the main test job,
+  tshark in `wireshark-dissector.yml`, libFuzzer in `fuzz.yml`), and pass on `main`.
 
 ---
 
@@ -662,14 +663,15 @@ spec is conformance § 9.5; the driver formats are `tests/node/README.md`.
   `get_message_info`.
 - **Heartbeats stay off by default** (12.1 unchanged).
 - **Follow-ups:**
-  - C# `SdkInterfaceGen` emits `Send{Msg}(msg, byte seq = 0, ...)`, which always passes header
-    fields and so bypasses the node's sequence. Switch to `byte?` parameters (node when all null)
-    and regenerate the IR goldens.
+  - ~~C# `SdkInterfaceGen` emits `Send{Msg}(msg, byte seq = 0, ...)`, which always passes header
+    fields and so bypasses the node's sequence.~~ Done (2026-12-13): `byte?` parameters, node when
+    all are null; `tests/test_csharp_sdk_client.py`.
   - C# `RequestAsync` uses the node's sequence while Python's `request` passes seq 0 explicitly;
     align when RPC (D) lands.
-  - The C# node, harness, SDK and drivers were never compiled here (no .NET on the Mac); they
-    were checked by Python transliteration. Run `tests/test_node_cross_lang.py`,
-    `test_relay_harness.py`, `test_csharp_sdk_node.py` with dotnet before relying on them.
+  - ~~The C# node, harness, SDK and drivers were never compiled here.~~ They are: the main CI
+    job sets `SF_REQUIRE_LANGS` with csharp, so `test_node_cross_lang.py`, `test_relay_harness.py`
+    and `test_csharp_sdk_node.py` compile and run them on every push, and they passed locally with
+    .NET 10 on macOS (2026-12-13).
   - Windows paths of the C, C++ and Rust harnesses are uncompiled.
 
 ---
@@ -1010,10 +1012,10 @@ F1 and F2 were built together (D was skipped; nothing in F needs RPC). Specified
   version (1). The serial PTY test runs on Linux only (macOS hangs on a closed PTY master).
 - **Relay tests:** every host-language initiator against the Python and C responders, all three
   modes, plus a faulty-link accounting test.
-- **Follow-ups:** the C# F1/F2 code (and its `LatencyAsync`) was never compiled — run
-  `tests/test_node_cross_lang.py`, `test_relay_harness.py` and `test_csharp_sdk_node.py` with
-  dotnet, and add a `LatencyAsync` test there; no relay test pairs an initiator with the JS,
-  C++, Rust or C# *responders* (only Python and C), though those pass the node scripts.
+- **Follow-ups (closed 2026-12-13):** the C# F1/F2 code is compiled and run by CI (see 6.10);
+  `tests/test_csharp_sdk_client.py` covers `LatencyAsync`; `test_relay_harness.py` now pairs
+  every responder (C++, JS, Rust, C# as well as Python and C) with the Python initiator and with
+  its own language's initiator.
 
 ---
 
@@ -1054,9 +1056,9 @@ new syntax.
 - "Migrate legacy file" quick fix runs `<structFrameLs.compilerCommand> migrate -`; renaming an
   embedded struct/message warns when it changes magic bytes.
 - `language_facts.py` exports `attribute_order`.
-- **Front-end nits found (unchanged):** SF0334 prints a Python repr for non-string
-  discriminators; `_attrs` can report SF0401 twice; SF0331 only fires when the first
-  occurrence was valid. The TS port copies the last two.
+- **Front-end nits found:** SF0334 printed a Python repr for non-string discriminators;
+  `_attrs` could report SF0401 twice; SF0331 only fired when the first occurrence was valid.
+  All three fixed in Python and the TS port (2026-12-13), with corpus cases.
 
 ---
 
@@ -1066,13 +1068,10 @@ new syntax.
   barrel, Python `__init__` and the C#/Rust equivalents. Also a runtime helper that combines
   per-package values in a documented order (sorted by package id, then name; FNV-1a-32 over the
   little-endian u32 values). A heartbeat should carry the combined value.
-- **`__pycache__` in output:** the generator copies boilerplate `__pycache__` folders into its
-  output. Exclude them in `copy_all_files`.
-- **Rust doc comments:** generated Rust may emit `////` doc comments for some `///` inputs.
-  Verify; if it's real, fix it in `rust_gen.py` and update the IR goldens.
-- **Comment cleanup (A5):** make sure Python `#//` and the invalid multi-line comment rendering
-  are gone. Grep the generated output.
-- **Stale instructions:** `.github/copilot-instructions.md` still describes the old syntax.
+- ~~**`__pycache__` in output.**~~ Done: `copy_all_files` / `copy_sdk_files` skip it.
+- ~~**Rust doc comments.**~~ Real (`////` for every `///` comment); fixed with
+  `base.render_line_comments`, which also fixed the Python `#//` (A5).
+- ~~**Stale instructions.**~~ `.github/copilot-instructions.md` rewritten for the `.sf` language.
 
 ---
 
