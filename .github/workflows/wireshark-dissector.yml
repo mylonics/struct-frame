@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - name: Install Python dependencies
-        run: pip install proto-schema-parser
+        run: pip install -e ".[test]"
       - name: Install tshark
         run: |
           sudo apt-get update

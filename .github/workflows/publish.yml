@@ -50,27 +50,28 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Version: $VERSION"
 
-      - name: Check if tag already exists
+      # Order matters: build and upload first, tag and release last. A version counts as
+      # released once both its tag and its GitHub release exist; until then every step
+      # below is safe to rerun (PyPI skips files it already has, the tag and the release
+      # are only created when missing), so a failure anywhere can be fixed by rerunning.
+      - name: Check whether this version is already released
         id: check_tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="${{ steps.get_version.outputs.version }}"
-          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
-            echo "Tag v$VERSION already exists"
-            echo "exists=true" >> $GITHUB_OUTPUT
+          TAG=false; RELEASE=false
+          git rev-parse "v$VERSION" >/dev/null 2>&1 && TAG=true
+          gh release view "v$VERSION" >/dev/null 2>&1 && RELEASE=true
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          if [ "$TAG" = true ] && [ "$RELEASE" = true ]; then
+            echo "v$VERSION is already released"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Tag v$VERSION does not exist"
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "v$VERSION: tag=$TAG release=$RELEASE; releasing"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Create Git Tag
-        if: steps.check_tag.outputs.exists == 'false'
-        run: |
-          VERSION="${{ steps.get_version.outputs.version }}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag "v$VERSION"
-          git push origin "v$VERSION"
-          echo "Created and pushed tag v$VERSION"
 
       - name: Build package
         if: steps.check_tag.outputs.exists == 'false'
@@ -83,9 +84,22 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           print-hash: true
+          # A rerun after a failure further down (tag push, GitHub release) finds the
+          # files already on PyPI; skip them instead of failing.
+          skip-existing: true
+
+      - name: Create Git Tag
+        if: steps.check_tag.outputs.exists == 'false' && steps.check_tag.outputs.tag == 'false'
+        run: |
+          VERSION="${{ steps.get_version.outputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+          echo "Created and pushed tag v$VERSION"
 
       - name: Create GitHub Release
-        if: steps.check_tag.outputs.exists == 'false'
+        if: steps.check_tag.outputs.exists == 'false' && steps.check_tag.outputs.release == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

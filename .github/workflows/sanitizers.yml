@@ -40,12 +40,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
       - name: Install toolchain
         run: |
           sudo apt-get update
           sudo apt-get install -y clang llvm
-          pip install proto-schema-parser pytest hypothesis
+          pip install -e ".[test]"
           (cd tests/ts && npm ci)
       - name: Run C / C++ suite under ASan + UBSan
         run: python test_all.py --skip-lang csharp --skip-lang rust
@@ -68,12 +68,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
       - name: Install toolchain
         run: |
           sudo apt-get update
           sudo apt-get install -y clang llvm
-          pip install proto-schema-parser pytest hypothesis
+          pip install -e ".[test]"
           (cd tests/ts && npm ci)
       - name: Run C / C++ suite under TSan
         # TSan is mutually exclusive with ASan; the SDK subscribe / streaming
@@ -99,7 +99,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y valgrind gcc build-essential
-          pip install proto-schema-parser
+          pip install -e ".[test]"
       - name: Build C binaries (compile only, no run)
         # Only the C binaries are executed under Valgrind, so build only C and let any
         # failure fail the job (the previous "|| echo" swallowed every build error).

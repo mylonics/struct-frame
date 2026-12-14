@@ -10,20 +10,27 @@ concurrency:
   group: benchmark-regression-${{ github.sha }}
   cancel-in-progress: true
 
+# Gating performance check. Numbers from one shared runner are no baseline for another (they
+# differ by tens of percent between jobs), so the job benchmarks the base revision and this
+# one on the same runner, alternating, best of three, and re-measures any language that looks
+# slower before failing. Thresholds: tests/benchmarks/thresholds.json ("ab").
 jobs:
   benchmark-regression:
-    name: Benchmark regression smoke
+    name: Benchmark regression (base vs head, same runner)
     runs-on: ubuntu-latest
-    continue-on-error: true
     permissions:
       contents: read
+    env:
+      BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
     steps:
       - uses: actions/checkout@v4
-        with: { submodules: true }
+        with:
+          submodules: true
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
@@ -32,17 +39,37 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc g++ build-essential
       - name: Install Python dependencies
-        run: pip install proto-schema-parser
+        run: pip install -e ".[test]"
       - name: Install TypeScript dependencies
         run: npm ci
         working-directory: tests/ts
-      - name: Run benchmark smoke
+      - name: Check out the base revision
+        id: base
+        run: |
+          # A new branch has no previous commit (github.event.before is all zeros).
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "No base revision to compare with; only the smoke run below is done."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+          echo "available=true" >> "$GITHUB_OUTPUT"
+      - name: Compare base and head
+        if: steps.base.outputs.available == 'true'
+        run: |
+          python tests/benchmarks/ab_compare.py --base-src "$RUNNER_TEMP/base/src" \
+            --repeats 3 --iterations 20000 --summary benchmark-ab.md
+          cat benchmark-ab.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Benchmark smoke (no base revision)
+        if: steps.base.outputs.available != 'true'
         run: python tests/benchmarks/run_all.py --quick
-      - name: Check regressions
-        run: python tests/benchmarks/check_regression.py --allow-missing-baseline
       - name: Upload benchmark results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
-          path: tests/benchmarks/results/
+          path: |
+            tests/benchmarks/results/
+            benchmark-ab.md
+          if-no-files-found: ignore

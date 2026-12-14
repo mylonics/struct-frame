@@ -15,13 +15,16 @@ export default tseslint.config(
         __dirname: 'readonly',
         require: 'readonly',
         module: 'readonly',
+        exports: 'writable',
       }
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
       '@typescript-eslint/no-require-imports': 'off',
-      'no-unused-vars': 'off'
+      'no-unused-vars': 'off',
+      // `let timer; ... timer = setTimeout(...)` read by a callback set up first is fine.
+      'prefer-const': ['error', { ignoreReadBeforeAssign: true }]
     }
   },
   {

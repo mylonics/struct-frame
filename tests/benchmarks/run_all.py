@@ -6,6 +6,9 @@ language's real runtime (encoder, parser and generated serialize/deserialize). T
 generates the code into ``generated/<lang>``, builds the benchmark (optimised: -O2 for C/C++,
 Release for C#, --release for Rust), runs it, and validates the JSON it writes against
 ``schema.json``. Results go to ``results/<lang>.json`` plus ``results/summary.{json,md}``.
+
+``--src DIR`` generates with another checkout's generator (and so its runtimes) while keeping
+these benchmark programs; ``ab_compare.py`` uses it to compare two revisions on one machine.
 """
 import argparse
 import json
@@ -54,10 +57,10 @@ def available(lang):
     }[lang]
 
 
-def generate(lang):
+def generate(lang, src=ROOT / 'src'):
     flag, path_flag, sub = GENERATE[lang]
     env = os.environ.copy()
-    env['PYTHONPATH'] = str(ROOT / 'src') + os.pathsep + env.get('PYTHONPATH', '')
+    env['PYTHONPATH'] = str(src) + os.pathsep + env.get('PYTHONPATH', '')
     out = GEN / sub
     shutil.rmtree(out, ignore_errors=True)
     return run([sys.executable, '-m', 'struct_frame', SCHEMA, flag, path_flag, out, '--force'], env=env).returncode == 0
@@ -125,22 +128,29 @@ def main():
     ap.add_argument('--lang', action='append', choices=LANGS)
     ap.add_argument('--skip-lang', action='append', default=[], choices=LANGS)
     ap.add_argument('--quick', action='store_true', help='100 iterations per scenario (smoke test)')
+    ap.add_argument('--iterations', type=int, help='iterations per scenario (default: '
+                    '$BENCH_ITERATIONS or 50000; 100 with --quick)')
+    ap.add_argument('--src', type=Path, default=ROOT / 'src',
+                    help='generate with the struct_frame package under this directory '
+                         '(default: this checkout); the benchmark programs stay the same')
+    ap.add_argument('--results', type=Path, default=RESULTS, help='output directory (default: results/)')
     args = ap.parse_args()
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    iterations = 100 if args.quick else int(os.getenv('BENCH_ITERATIONS', '50000'))
+    results = args.results.resolve()
+    results.mkdir(parents=True, exist_ok=True)
+    iterations = args.iterations or (100 if args.quick else int(os.getenv('BENCH_ITERATIONS', '50000')))
     selected = [lang for lang in (args.lang or LANGS) if lang not in args.skip_lang]
     all_data, failures = [], []
     for lang in selected:
         if not available(lang):
             print(f'::warning::{lang} toolchain unavailable; skipping')
             continue
-        if not generate(lang):
+        if not generate(lang, args.src.resolve()):
             failures.append((lang, 'code generation failed'))
             continue
         if not build(lang):
             failures.append((lang, 'build failed'))
             continue
-        out = RESULTS / f'{lang}.json'
+        out = results / f'{lang}.json'
         rc = run(command(lang, iterations, out)).returncode
         if rc:
             failures.append((lang, f'exit {rc}'))
@@ -151,13 +161,13 @@ def main():
             failures.append((lang, str(e)))
     summary = {'schema_version': '1', 'host': {'os': platform.system(), 'arch': platform.machine()},
                'languages': all_data}
-    (RESULTS / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    (results / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     lines = ['| language | scenario | msg/sec | MB/sec | p99 ns |', '|---|---:|---:|---:|---:|']
     for data in all_data:
         for s in data['scenarios']:
             lines.append(f"| {data['language']} | {s['name']} | {s['msg_per_sec']:.1f} | "
                          f"{s['mb_per_sec']:.2f} | {s['latency_ns']['p99']} |")
-    (RESULTS / 'summary.md').write_text('\n'.join(lines) + '\n')
+    (results / 'summary.md').write_text('\n'.join(lines) + '\n')
     if failures:
         for lang, msg in failures:
             print(f'FAILED {lang}: {msg}', file=sys.stderr)

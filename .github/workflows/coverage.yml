@@ -10,55 +10,46 @@ concurrency:
   group: coverage-${{ github.sha }}
   cancel-in-progress: true
 
-# Tier C item 1: coverage instrumentation.  This workflow lands the Codecov
-# plumbing using Python (`coverage.py`) as the first language; gcov+lcov,
-# c8/nyc, coverlet, and cargo-llvm-cov plug into the same `codecov-action`
-# step in follow-up PRs.
+# Python coverage of the generator (src/struct_frame) and of the Python runtime
+# (src/struct_frame/boilerplate/py), measured over the whole test suite: test_all.py with
+# every toolchain, so each language's emitter runs. Most tests run the generator and the
+# generated Python programs as child processes; [tool.coverage.run] patch = ["subprocess"]
+# in pyproject.toml measures those, and [tool.coverage.paths] maps the runtime copies in
+# generated outputs back to their source. Coverage of the C, C++, TypeScript, C# and Rust
+# runtimes themselves is not measured here.
 
 jobs:
   python-coverage:
-    name: Python (coverage.py)
+    name: Python (coverage.py, full suite)
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      SF_DOTNET_TFM: net10.0
     steps:
       - uses: actions/checkout@v4
         with: { submodules: true }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - name: Install Python dependencies
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install proto-schema-parser coverage hypothesis pytest
-      - name: Generate code (required by property tests)
-        run: python test_all.py --only-generate --skip-lang csharp --skip-lang rust
-      - name: Run Python suite under coverage
-        # IMPORTANT — what this number does and does NOT measure.
-        # Only *in-process* execution of the generator (src/struct_frame) is
-        # instrumented. Two large sources of real exercise are NOT captured here,
-        # so the reported percentage UNDERSTATES actual coverage:
-        #   1. Tests that invoke the generator as a subprocess (`python main.py`)
-        #      — e.g. test_generator_validation.py — are not instrumented by the
-        #      parent `coverage` process.
-        #   2. The per-language code emitters (c_gen, cpp_gen, ts_gen, js_gen,
-        #      csharp_gen, rust_gen, gql_gen) are only imported when generating
-        #      those languages, which the full cross-language suite in
-        #      tests/run_tests.py does — but that suite is not run under coverage.
-        # test_magic_bytes.py is included because its `_load_model` parses and
-        # validates in-process, exercising the parser/option/validation front end.
-        # Follow-up to make this honest: enable coverage subprocess capture
-        # (COVERAGE_PROCESS_START + parallel mode + `coverage combine`) so the
-        # subprocess generator runs and per-language emitters are measured too.
+          pip install -e ".[test]" "coverage[toml]>=7.10"
+          (cd tests/ts && npm ci)
+      - name: Run the full suite under coverage
+        run: coverage run test_all.py --require-langs c,cpp,py,ts,js,csharp,rust
+      - name: Combine and report
+        if: always()
         run: |
-          coverage run --source=src/struct_frame --branch \
-              -m pytest tests/test_property_roundtrip.py -v
-          # These files have no ``__main__`` block, so they must run under
-          # pytest; invoking them as scripts would execute zero tests.
-          coverage run --source=src/struct_frame --branch --append \
-              -m pytest tests/test_generator_validation.py tests/test_magic_bytes.py -v
+          coverage combine
           coverage xml -o coverage.xml
-          coverage report --skip-covered --skip-empty
+          coverage report --skip-covered
       - name: Upload to Codecov
+        if: always()
         uses: codecov/codecov-action@v4
         with:
           files: coverage.xml
