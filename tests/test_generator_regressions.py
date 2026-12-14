@@ -926,7 +926,8 @@ def test_workflows_do_not_run_main_less_test_files_as_scripts():
     offenders = []
     for wf in wf_dir.glob("*.yml"):
         for line in wf.read_text(encoding="utf-8").splitlines():
-            m = re.search(r"(tests/test_\w+\.py)", line)
+            # A path given to pytest's --ignore=/--deselect= is excluded, not executed.
+            m = re.search(r"(tests/test_\w+\.py)", re.sub(r"--(?:ignore|deselect)=\S+", "", line))
             if not m or "pytest" in line:
                 continue
             # find the logical command (line may continue from previous with '\')
