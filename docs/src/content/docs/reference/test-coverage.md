@@ -552,7 +552,7 @@ Tier B/C of the test-suite-vs-protobuf gap analysis added the following CI surfa
 | Workflow | Purpose |
 |----------|---------|
 | `test.yml` (extended) | Primary suite (Linux), macOS and Windows lanes (all seven languages each), a big-endian (s390x under QEMU) lane for the Python runtime, Python 3.9 / 3.11 / 3.13 / 3.14 matrix, Node 22 / 24 / 26 matrix, GCC vs Clang matrix |
-| `lint.yml` | ruff and mypy (generator, Python runtime, tests), ESLint (TypeScript runtime), and `tests/lint_generated.py`: every repository schema generated and checked with ruff, ESLint + `tsc`, `-Werror -pedantic` C/C++, clippy and `dotnet build -warnaserror` |
+| `lint.yml` | ruff and mypy (generator, Python runtime, tests), ESLint (TypeScript runtime), and `tests/lint_generated.py`: every repository schema generated and checked with ruff, ESLint + `tsc`, C/C++ with `-Werror -pedantic -Wconversion -Wsign-conversion -Wshadow` (the headers, each runtime header and the generated round-trip tests at `-O2`), clippy and `dotnet build -warnaserror`; a report-only MSVC `/W4` job |
 | `sanitizers.yml` | ASan+UBSan and TSan jobs for the C/C++ suite, a Valgrind memcheck job for C binaries, and Miri plus AddressSanitizer jobs that run the Rust stream parser |
 | `fuzz.yml` | 60 s per push and 30 min nightly (corpus kept in the Actions cache) for every harness: libFuzzer (C, C++), atheris (Python), cargo-fuzz (Rust), Jazzer.js (JavaScript/TypeScript), SharpFuzz (C#); plus the cross-language stream differential test |
 | `coverage.yml` | `coverage.py` over the whole suite (`test_all.py`, every toolchain), subprocesses included, for the generator and the Python runtime; Codecov upload |
