@@ -63,7 +63,9 @@ The generation hash file is rewritten on every regeneration, which makes it the 
 Every enum, struct and message has its own header, `<package>/<Type>.h` (`.hpp` for C++), which includes only the headers of the types it uses. `<package>.structframe.h` and `structframe_all.h` include all of them, which is convenient but makes every source file that includes them depend on the whole schema. Include just the types a file uses to keep rebuilds small:
 
 ```c
-#include "robot/Status.h"   /* not robot.structframe.h */
+#include "example/Status.h"   /* not example.structframe.h */
+
+ExampleStatus status = {.id = 1, .value = 2.5f};
 ```
 
 Package-wide declarations (the package ID, constants, `WIRE_HASH` and `<package>_get_message_info`) are only in the package header.
