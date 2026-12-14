@@ -122,15 +122,15 @@ namespace StructFrame.SfSystem
         /// Uses <see cref="FrameMsgInfo.GetPayloadSpan"/> to avoid the
         /// heap allocation that <see cref="FrameMsgInfo.ExtractPayload"/> incurs.
         /// </summary>
-        /// <param name="frameInfo">Frame information from frame parser</param>
+        /// <param name="frame">Frame information from frame parser</param>
         /// <returns>Deserialized message</returns>
-        public static Heartbeat Deserialize(FrameMsgInfo frameInfo)
+        public static Heartbeat Deserialize(FrameMsgInfo frame)
         {
-            if (frameInfo.MsgData == null)
+            if (frame.MsgData == null)
             {
                 return new Heartbeat();
             }
-            return Deserialize(frameInfo.GetPayloadSpan());
+            return Deserialize(frame.GetPayloadSpan());
         }
 
         /// <summary>
