@@ -59,7 +59,8 @@ python -m struct_frame.builtin --check
 
 ```
 src/struct_frame/
-  generate.py, *_gen.py      CLI, model and the per-language generators
+  compiler/                  CLI, parsing, model, validation, outputs, cache (generate.py re-exports it)
+  *_gen.py                   the per-language generators
   schema/                    lexer, parser, lowering and printer for the .sf language
   language_facts.py          primitive types, attributes, limits (shared with the VS Code extension)
   builtin/sf_system.sf       built-in system messages (heartbeat, ping, link test)

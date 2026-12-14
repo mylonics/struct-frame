@@ -3,7 +3,7 @@ title: Rust SDK
 description: Using the generated Rust code and frame SDK for encoding and decoding struct-frame messages.
 ---
 
-struct-frame can generate Rust message structs and a complete frame parsing SDK. The generated crate is self-contained with no external runtime dependencies beyond the Rust standard library.
+struct-frame can generate Rust message structs and a complete frame parsing SDK. The generated crate is self-contained with no external runtime dependencies beyond the Rust standard library, and it also builds without it (`no_std`, see [below](#without-std-no_std)).
 
 ## Requirements
 
@@ -47,6 +47,26 @@ use struct_frame_sdk::{
     PROFILE_STANDARD_CONFIG,
 };
 ```
+
+### Without std (`no_std`)
+
+For firmware, turn off the crate's default `std` feature:
+
+```toml
+[dependencies]
+struct_frame_sdk = { path = "generated/rust", default-features = false }
+```
+
+The crate is then `#![no_std]` and uses only `core` and `alloc`, so the target needs a global
+allocator (for example `embedded-alloc`). Everything below works without `std`: the message
+structs, encoding and decoding on every profile (`BufferWriter`, `BufferReader`,
+`AccumulatingReader`), system messages and the `SystemNode` with its heartbeat service. The
+`std` feature adds what needs threads or a hash map: `StructFrameSdk` (`struct_frame_sdk`), the
+latency probe (`latency`) and link tests (`link_test`).
+
+`tests/test_rust_no_std.py` checks the crate without `std`, builds it for bare-metal targets
+(CI builds `thumbv7em-none-eabihf`), and runs a program against the `no_std` build that
+round-trips frames on every profile and exchanges heartbeats between two nodes.
 
 ## Message Structs
 
@@ -268,7 +288,7 @@ The node is sans-IO: you call `poll` with a millisecond clock, and it writes thr
 
 ```rust no-compile
 use struct_frame_sdk::system_node::{HeartbeatConfig, NodeConfig, NodeIo, Peer};
-use struct_frame_sdk::{new_network_reader, StructFrameSdk};
+use struct_frame_sdk::{new_network_reader, StructFrameSdk, WIRE_HASH}; // WIRE_HASH: every package
 
 struct Link { port: SerialPort }
 

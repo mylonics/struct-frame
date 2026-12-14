@@ -40,7 +40,17 @@ struct-frame/
   src/
     main.py                 # CLI entry point
     struct_frame/
-      generate.py           # Proto parsing and validation
+      generate.py           # Re-exports the compiler (historical import path)
+      compiler/             # The compiler, one module per concern:
+        cli.py              #   options, structframe.toml, main()
+        parse.py            #   reading .sf files and their imports
+        model.py            #   Package/Message/Field/Enum/OneOf: validation, defaults, magic numbers
+        validate.py         #   cross-package checks, wire hash
+        outputs.py          #   per-language files, umbrella headers, barrels, runtime copying
+        catalog.py          #   sf_compile.json for the editor
+        cache.py            #   generation hash and manifest
+        state.py, languages.py  # parse state; output languages and paths
+      schema/               # The .sf language front end: lexer, parser, lowering, printer
       language_facts.py     # Primitive types, option names, limits (shared with the VS Code extension)
       c_gen.py              # C code generator
       cpp_gen.py            # C++ code generator
@@ -76,7 +86,8 @@ struct-frame/
 The compiler and the VS Code extension read the language's primitive types, option names, accepted
 values and numeric limits from one place, `src/struct_frame/language_facts.py`:
 
-1. Change the table in `language_facts.py` and the compiler code that uses it in `generate.py`.
+1. Change the table in `language_facts.py` and the compiler code that uses it (`compiler/model.py`,
+   `schema/lower.py`).
 2. Regenerate the extension's copy: `python src/struct_frame/language_facts.py --write`. CI runs
    `--check` and fails if it is stale.
 3. Add hover text for any new name in `editors/vscode/server/src/docs.ts`, plus any new validation

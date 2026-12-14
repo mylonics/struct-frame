@@ -115,7 +115,7 @@ def test_rust_runtime_encodes_spec_frames(tmp_path):
     for name in modules:
         shutil.copy(BOILERPLATE / "rust" / f"{name}.rs", crate / "src" / f"{name}.rs")
     (crate / "src" / "lib.rs").write_text(
-        "#![allow(dead_code, unused_imports, non_camel_case_types)]\n"
+        "#![allow(dead_code, unused_imports, non_camel_case_types)]\nextern crate alloc;\n"
         + "".join(f"pub mod {name};\n" for name in modules), encoding="utf-8")
     (crate / "src" / "main.rs").write_text(_rust_main(), encoding="utf-8")
     run = subprocess.run([cargo, "run", "--quiet", "--manifest-path", str(crate / "Cargo.toml")],

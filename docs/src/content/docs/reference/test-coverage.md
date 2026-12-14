@@ -237,6 +237,7 @@ The sans-IO link endpoint and its heartbeat service; see conformance § 9.5 and 
 | Heartbeat cadence (no drift, no burst), LinkStats every N | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Node scripts `cadence`, `link_stats` in `tests/test_node_cross_lang.py`; `tests/test_system_node.py` |
 | Peer table: up/down at the exact k x interval boundary, restart by counter and by uptime, lost heartbeats, state change, schema mismatch, full table | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Scripts `timeout_boundary`, `restarts`, `state_and_schema`, `full_table` |
 | Wrap-safe time and counters (2^32) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Script `wraps`; Hypothesis properties in `tests/test_system_node.py` |
+| Combined wire hash: the generated root value and each runtime's combine helper (conformance § 9.4) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `tests/test_combined_wire_hash.py` |
 | Shared transmit/receive sequence, write failure, profiles without ids, IPC, corrupted and split frames | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Scripts `shared_sequence`, `write_failure`, `no_ids`, `ipc`, `corrupted`, `chunked` |
 | Real processes through a faulty relay (drop, duplicate, reorder, delay, corrupt, blackhole, restart) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `tests/test_relay_harness.py` with `tests/harness/relay.py`; each language's harness against Python's and its own |
 
@@ -378,6 +379,8 @@ All 42 scenarios below (the 33 uniform scenarios, 4 package-corruption scenarios
 | TCP transport | N/A | ✅ | ✅ | ✅ | ✅ | ✅ | N/A |
 | UDP transport | N/A | ✅ | ❌ | ✅ | ✅ | ✅ | N/A |
 | WebSocket transport | N/A | N/A | ❌ | ✅ | ✅ | ❌ | N/A |
+| Runs without Node.js (browsers, workers): no global `Buffer`, no `@types/node` (`tests/test_tsjs_browser.py`) | N/A | N/A | N/A | ✅ | ✅ | N/A | N/A |
+| Runs without the standard library: Rust `no_std` build (framing, system messages, `SystemNode`; `tests/test_rust_no_std.py`) | N/A | N/A | N/A | N/A | N/A | N/A | ✅ |
 | Async transport (Python) | N/A | N/A | ❌ | N/A | N/A | N/A | N/A |
 
 > **Closed.** `StructFrameSdk` subscribe/dispatch is now tested with mock transports in six languages:

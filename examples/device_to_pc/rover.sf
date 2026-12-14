@@ -1,0 +1,20 @@
+/// Telemetry and one command between a device (device.c) and a PC (pc.py).
+
+package rover;
+
+enum Mode {
+  IDLE = 0;
+  DRIVE = 1;
+}
+
+/// Sent by the device every 100 ms.
+message Status @1 {
+  uint32 uptime_ms;
+  float battery_v;
+  Mode mode;
+}
+
+/// Sent by the PC to change the device's mode.
+message SetMode @2 {
+  Mode mode;
+}

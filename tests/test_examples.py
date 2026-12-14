@@ -94,6 +94,86 @@ def test_typescript_hello(tmp_path):
     assert "heartbeat: id=23 type=2" in run.stdout
 
 
+def test_cpp_hello(tmp_path):
+    gxx = shutil.which(os.environ.get("CXX", "g++"))
+    if gxx is None:
+        pytest.skip("no C++ compiler")
+    out = tmp_path / "cpp"
+    _generate(HELLO_SF, "--build_cpp", "--cpp_path", str(out))
+    exe = tmp_path / ("hello.exe" if os.name == "nt" else "hello")
+    build = subprocess.run([gxx, "-std=c++20", "-Wall", "-Werror", f"-I{out}",
+                            str(EXAMPLES / "basic" / "hello.cpp"), "-o", str(exe)],
+                           capture_output=True, text=True, timeout=300)
+    assert build.returncode == 0, build.stdout + build.stderr
+    run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stdout + run.stderr
+    _assert_hello_output(run.stdout)
+
+
+def test_javascript_hello(tmp_path):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node not installed")
+    out = tmp_path / "js"
+    _generate(HELLO_SF, "--build_js", "--js_path", str(out))
+    shutil.copy(EXAMPLES / "basic" / "hello.js", out / "hello.js")
+    run = subprocess.run([node, str(out / "hello.js")], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stdout + run.stderr
+    _assert_hello_output(run.stdout)
+
+
+def _required(lang: str) -> bool:
+    return lang in {x.strip() for x in os.environ.get("SF_REQUIRE_LANGS", "").split(",")}
+
+
+def test_csharp_hello(tmp_path):
+    dotnet = shutil.which("dotnet")
+    if dotnet is None:
+        if _required("csharp"):
+            pytest.fail("csharp required (SF_REQUIRE_LANGS) but dotnet is not installed")
+        pytest.skip("dotnet not installed")
+    out = tmp_path / "csharp"
+    _generate(HELLO_SF, "--build_csharp", "--csharp_path", str(out))
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "hello.csproj").write_text(f"""<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="{(out / 'StructFrame.csproj').as_posix()}" /></ItemGroup>
+</Project>
+""", encoding="utf-8")
+    shutil.copy(EXAMPLES / "basic" / "hello.cs", app / "hello.cs")
+    run = subprocess.run([dotnet, "run", "--project", str(app / "hello.csproj")],
+                         capture_output=True, text=True, timeout=1500)
+    subprocess.run([dotnet, "build-server", "shutdown"], capture_output=True, timeout=120)
+    assert run.returncode == 0, run.stdout + run.stderr
+    _assert_hello_output(run.stdout)
+
+
+def test_rust_hello(tmp_path):
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        if _required("rust"):
+            pytest.fail("rust required (SF_REQUIRE_LANGS) but cargo is not installed")
+        pytest.skip("cargo not installed")
+    out = tmp_path / "rust"
+    _generate(HELLO_SF, "--build_rust", "--rust_path", str(out))
+    app = tmp_path / "app"
+    (app / "src").mkdir(parents=True)
+    (app / "Cargo.toml").write_text(
+        '[package]\nname = "hello"\nversion = "0.1.0"\nedition = "2021"\n\n'
+        f'[dependencies]\nstruct_frame_sdk = {{ path = "{out.as_posix()}" }}\n', encoding="utf-8")
+    shutil.copy(EXAMPLES / "basic" / "hello.rs", app / "src" / "main.rs")
+    run = subprocess.run([cargo, "run", "-q", "--manifest-path", str(app / "Cargo.toml")],
+                         capture_output=True, text=True, timeout=900,
+                         env=dict(os.environ, CARGO_TARGET_DIR=str(tmp_path / "target")))
+    assert run.returncode == 0, run.stdout + run.stderr
+    _assert_hello_output(run.stdout)
+
+
 ALL_BUILDS = [
     ("--build_c", "--c_path"), ("--build_cpp", "--cpp_path"), ("--build_ts", "--ts_path"),
     ("--build_js", "--js_path"), ("--build_py", "--py_path"), ("--build_gql", "--gql_path"),
@@ -441,3 +521,51 @@ print("ok")
     result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True,
                             env=_env(str(out)), timeout=120)
     assert result.returncode == 0 and "ok" in result.stdout, result.stdout + result.stderr
+
+
+def _free_udp_ports(n: int) -> list:
+    import socket
+    socks = [socket.socket(socket.AF_INET, socket.SOCK_DGRAM) for _ in range(n)]
+    try:
+        for s in socks:
+            s.bind(("127.0.0.1", 0))
+        return [s.getsockname()[1] for s in socks]
+    finally:
+        for s in socks:
+            s.close()
+
+
+def test_device_to_pc_over_udp(tmp_path):
+    """examples/device_to_pc: a C device (sf_node_t, no SDK) and the Python SDK with a
+    heartbeat node over UDP. The PC sees the device's heartbeat, commands DRIVE and waits
+    for telemetry confirming it; the device exits after reporting DRIVE."""
+    gcc = shutil.which(os.environ.get("CC", "gcc"))
+    if gcc is None:
+        pytest.skip("no C compiler")
+    example = EXAMPLES / "device_to_pc"
+    c_out, py_out = tmp_path / "c", tmp_path / "py"
+    _generate(example / "rover.sf", "--build_c", "--c_path", str(c_out))
+    _generate(example / "rover.sf", "--build_py", "--py_path", str(py_out), "--sdk")
+    exe = tmp_path / ("device.exe" if os.name == "nt" else "device")
+    cmd = [gcc, "-std=c11", "-Wall", "-Wextra", "-Werror", f"-I{c_out}", str(example / "device.c"),
+           "-o", str(exe)]
+    if os.name == "nt":
+        cmd.append("-lws2_32")
+    build = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    assert build.returncode == 0, build.stdout + build.stderr
+    pc_port, device_port = _free_udp_ports(2)
+    device = subprocess.Popen([str(exe), str(device_port), str(pc_port)], stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True)
+    try:
+        pc = subprocess.run([sys.executable, str(example / "pc.py"), str(pc_port), str(device_port)],
+                            capture_output=True, text=True, env=_env(str(py_out)), timeout=60)
+        device_out, _ = device.communicate(timeout=30)
+    finally:
+        if device.poll() is None:
+            device.kill()
+    assert pc.returncode == 0, pc.stdout + pc.stderr
+    for needle in ("pc: device is up (sys 2 comp 1)", "pc: sending SetMode(DRIVE)", "mode=DRIVE",
+                   "pc: device is driving"):
+        assert needle in pc.stdout, pc.stdout
+    assert device.returncode == 0, device_out
+    assert "device: mode set to DRIVE" in device_out, device_out

@@ -6,6 +6,8 @@
  * and type safety.
  */
 
+import { Buffer } from './bytes';
+
 /**
  * Interface for message class constructors.
  * Used for nested message types and StructArray fields.

@@ -3,6 +3,7 @@
 // Provides abstraction for various communication channels
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BaseTransport = void 0;
+const bytes_1 = require("../bytes");
 class BaseTransport {
     constructor(config) {
         this.connected = false;
@@ -38,9 +39,9 @@ class BaseTransport {
      * completes). Avoids the per-send copy that `Buffer.from(uint8array)` would incur.
      */
     toBuffer(data) {
-        return Buffer.isBuffer(data)
+        return bytes_1.Buffer.isBuffer(data)
             ? data
-            : Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+            : bytes_1.Buffer.from(data.buffer, data.byteOffset, data.byteLength);
     }
     handleError(error) {
         if (this.errorCallback) {

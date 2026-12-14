@@ -1,0 +1,73 @@
+# Weekly dependency updates, grouped so each ecosystem opens one PR at a time.
+# The commit-message prefixes give PR titles a conventional-commit type ("deps: ...",
+# "ci: ..."), which pr-title.yml requires.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }
+    commit-message: { prefix: ci }
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The generator's optional and test dependencies (pyproject.toml).
+  - package-ecosystem: pip
+    directory: "/"
+    schedule: { interval: weekly }
+    commit-message: { prefix: deps }
+    groups:
+      python:
+        patterns: ["*"]
+
+  # npm roots: linters, the TypeScript test project, the docs site, the VS Code
+  # extension and the Jazzer.js fuzz harness.
+  - package-ecosystem: npm
+    directories:
+      - "/"
+      - "/tests/ts"
+      - "/tests/fuzz/js"
+    schedule: { interval: weekly }
+    commit-message: { prefix: deps }
+    groups:
+      npm-dev:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: "/docs"
+    schedule: { interval: weekly }
+    commit-message: { prefix: deps }
+    groups:
+      docs:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: "/editors/vscode"
+    schedule: { interval: weekly }
+    commit-message: { prefix: deps }
+    groups:
+      vscode:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: "/tests/rust/fuzz"
+    schedule: { interval: weekly }
+    commit-message: { prefix: deps }
+
+  - package-ecosystem: nuget
+    directories:
+      - "/tests/fuzz/csharp/Harness"
+      - "/tests/sdk_transports/csharp"
+      - "/tests/sdk_transports/csharp_serial"
+    schedule: { interval: weekly }
+    commit-message: { prefix: deps }
+    groups:
+      nuget:
+        patterns: ["*"]
+
+  # The vendored ASIO headers (C++ SDK) track the asio-1-30-2 branch.
+  - package-ecosystem: gitsubmodule
+    directory: "/"
+    schedule: { interval: monthly }
+    commit-message: { prefix: deps }

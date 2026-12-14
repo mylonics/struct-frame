@@ -41,8 +41,28 @@ Each heartbeat carries:
 | `interval_ms` | the node's heartbeat period, so peers know when to give up on it |
 | `state` | the node's `NodeState`: `BOOT`, `ACTIVE`, `DEGRADED`, `ERROR`, `SHUTDOWN` (your application sets it) |
 | `node_type` | an application-defined number |
-| `wire_hash` | the `WIRE_HASH` of your schema (0 when you don't set it) |
+| `wire_hash` | the wire hash of your schema (0 when you don't set it; see below) |
 | `flags` | `Capability` bits of the services the node runs |
+
+### Which wire hash
+
+Give the node the combined `WIRE_HASH` that the generator writes at the root of your output.
+It covers every package generated together, so peers notice a change to any of them:
+
+| Language | Value |
+|---|---|
+| C | `STRUCTFRAME_ALL_WIRE_HASH` (`structframe_all.h`) |
+| C++ | `structframe::WIRE_HASH` (`structframe_all.hpp`) |
+| Python | `structframe.WIRE_HASH` |
+| TypeScript / JavaScript | `WIRE_HASH` from the runtime `index` |
+| C# | `StructFrame.AllPackages.WIRE_HASH` |
+| Rust | `WIRE_HASH` at the crate root |
+
+For a one-package schema this is the package's own `WIRE_HASH`, so nodes that pass
+`robot.WIRE_HASH` still match. When the two ends are generated from different sets of
+packages, combine the packages they share with the runtime's helper (`combine_wire_hashes`,
+`combineWireHashes`, `sf_combine_wire_hashes` or `WireHash.Combine`); the rule is in
+[Conformance § 9.4](/struct-frame/reference/conformance/#94-wire-hash).
 
 With `stats_every = N`, a `LinkStats` message follows every Nth heartbeat with the node's
 received and sent bytes and frames and its reader's error counters.
@@ -69,14 +89,14 @@ skipped (not counting restarts).
 ## Python
 
 ```python
-from structframe import frame_profiles, sf_system
+from structframe import WIRE_HASH, frame_profiles, sf_system
 from structframe.system_node import HeartbeatConfig, SystemNode
 
 def write(frame: bytes) -> bool:
     return port.write(frame) == len(frame)
 
 node = SystemNode(frame_profiles.PROFILE_NETWORK_CONFIG, get_message_info, write,
-                  sys_id=1, comp_id=1, wire_hash=robot.WIRE_HASH,
+                  sys_id=1, comp_id=1, wire_hash=WIRE_HASH,
                   heartbeat=HeartbeatConfig(enabled=True, interval_ms=500))
 node.events.on_peer_up = lambda peer: print("up", peer.sys_id, peer.comp_id)
 node.events.on_peer_down = lambda peer: print("down", peer.sys_id, peer.comp_id)

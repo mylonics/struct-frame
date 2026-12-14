@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SF_DOTNET_TFM: net10.0
+      # The Rust no_std tests build the generated crate without std for these targets.
+      SF_RUST_NO_STD_TARGETS: thumbv7em-none-eabihf
 
     permissions:
       contents: read
@@ -56,6 +58,9 @@ jobs:
       - name: Install Node.js dependencies
         run: npm ci
         working-directory: tests/ts
+
+      - name: Add a bare-metal Rust target (no_std build)
+        run: rustup target add thumbv7em-none-eabihf
 
       - name: Run test suite
         # --require-langs makes a missing toolchain a hard failure on this full

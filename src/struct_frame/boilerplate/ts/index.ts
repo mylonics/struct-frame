@@ -1,5 +1,9 @@
 // Struct-frame boilerplate: frame parser package
 
+// Byte buffers: Node's Buffer under Node.js, a Uint8Array-based ByteBuffer elsewhere (browsers)
+export { Buffer, ByteBuffer, ByteBufferStatics } from './bytes';
+export type { ByteBufferConstructor } from './bytes';
+
 // Struct base class for message types
 export { MessageBase } from './struct-base';
 export type { MessageConstructor } from './struct-base';
@@ -102,8 +106,8 @@ export {
 export * as sfSystem from './sf-system.structframe';
 
 // SystemNode - a link endpoint with the heartbeat service (conformance section 9.5)
-export type { NodeEvents, NodeDiagnostics, SystemHandler, SystemNodeOptions } from './system-node';
-export { SystemNode, Peer, HeartbeatConfig, u32Diff } from './system-node';
+export type { NodeEvents, NodeDiagnostics, SystemHandler, SystemNodeOptions, WirePackage } from './system-node';
+export { SystemNode, Peer, HeartbeatConfig, u32Diff, combineWireHashes } from './system-node';
 
 // Latency probe - round-trip times with Ping/Pong (conformance section 9.6)
 export type { ClockUs, LatencyReport, LatencyProbeOptions } from './latency';

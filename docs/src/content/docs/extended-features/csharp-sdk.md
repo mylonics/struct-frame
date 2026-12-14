@@ -367,6 +367,7 @@ subscriptions see anything; a `System.Threading.Timer` runs its timers while con
 heartbeats. Without `Node` the SDK behaves as before.
 
 ```csharp no-compile
+using StructFrame;
 using StructFrame.Node;
 using StructFrame.Sdk;
 
@@ -376,7 +377,7 @@ var sdk = new StructFrameSdk(new StructFrameSdkConfig(transport, MessageDefiniti
     {
         SysId = 1,
         CompId = 1,
-        WireHash = Constants.WIRE_HASH,
+        WireHash = AllPackages.WIRE_HASH,               // every package together
         Heartbeat = new HeartbeatConfig { Enabled = true, IntervalMs = 500 },
     },
 });

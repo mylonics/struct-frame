@@ -355,6 +355,7 @@ def test_rust_runtime(tmp_path):
     (crate / "Cargo.toml").write_text(
         '[package]\nname = "customrs"\nversion = "0.0.0"\nedition = "2021"\n\n'
         f'[lib]\nname = "struct_frame_sdk"\npath = "{(BOILERPLATE / "rust" / "lib.rs").as_posix()}"\n\n'
+        '[features]\ndefault = ["std"]\nstd = []\n\n'
         '[[bin]]\nname = "customrs"\npath = "src/main.rs"\n\n[workspace]\n', encoding="utf-8")
     (crate / "src" / "main.rs").write_text(f"""use struct_frame_sdk::frame_profiles::*;
 use struct_frame_sdk::frame_headers::*;

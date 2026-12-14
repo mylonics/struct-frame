@@ -514,6 +514,9 @@ SECTIONS = [
                           "Scripts `timeout_boundary`, `restarts`, `state_and_schema`, `full_table`"),
                     _full("Wrap-safe time and counters (2^32)", "✅",
                           "Script `wraps`; Hypothesis properties in `tests/test_system_node.py`"),
+                    _full("Combined wire hash: the generated root value and each runtime's "
+                          "combine helper (conformance § 9.4)", "✅",
+                          "`tests/test_combined_wire_hash.py`"),
                     _full("Shared transmit/receive sequence, write failure, profiles without "
                           "ids, IPC, corrupted and split frames", "✅",
                           "Scripts `shared_sequence`, `write_failure`, `no_ids`, `ipc`, "
@@ -780,6 +783,14 @@ SECTIONS = [
                     _row("WebSocket transport",
                          {"C": "N/A", "C++": "N/A", "Python": "❌", "TS": "✅",
                           "JS": "✅", "C#": "❌", "Rust": "N/A"}),
+                    _row("Runs without Node.js (browsers, workers): no global `Buffer`, no "
+                         "`@types/node` (`tests/test_tsjs_browser.py`)",
+                         {"C": "N/A", "C++": "N/A", "Python": "N/A", "TS": "✅",
+                          "JS": "✅", "C#": "N/A", "Rust": "N/A"}),
+                    _row("Runs without the standard library: Rust `no_std` build (framing, "
+                         "system messages, `SystemNode`; `tests/test_rust_no_std.py`)",
+                         {"C": "N/A", "C++": "N/A", "Python": "N/A", "TS": "N/A",
+                          "JS": "N/A", "C#": "N/A", "Rust": "✅"}),
                     _row("Async transport (Python)",
                          {"C": "N/A", "C++": "N/A", "Python": "❌", "TS": "N/A",
                           "JS": "N/A", "C#": "N/A", "Rust": "N/A"}),

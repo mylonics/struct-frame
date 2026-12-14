@@ -118,6 +118,44 @@ static inline int32_t sf_u32_diff(uint32_t a, uint32_t b) {
     return (d & 0x80000000u) ? (int32_t)((int64_t)d - 0x100000000LL) : (int32_t)d;
 }
 
+/* A package for sf_combine_wire_hashes: its id (0 when it has none), name and WIRE_HASH. */
+typedef struct {
+    uint8_t package_id;
+    const char* name;
+    uint32_t wire_hash;
+} sf_wire_package_t;
+
+static inline bool sf_wire_package_before(const sf_wire_package_t* a, const sf_wire_package_t* b) {
+    if (a->package_id != b->package_id) return a->package_id < b->package_id;
+    return strcmp(a->name, b->name) < 0;
+}
+
+/* The wire hash of several packages together, for a node whose schema spans them: FNV-1a-32
+ * over each package's WIRE_HASH as a little-endian u32, in order of package id and then name;
+ * one package's combined hash is its own. The umbrella header's STRUCTFRAME_ALL_WIRE_HASH is
+ * this value over every package generated with it. The array is left as it is; list each
+ * package once. */
+static inline uint32_t sf_combine_wire_hashes(const sf_wire_package_t* packages, size_t count) {
+    if (count == 1) return packages[0].wire_hash;
+    uint32_t h = 0x811C9DC5u;
+    const sf_wire_package_t* prev = NULL;
+    for (size_t taken = 0; taken < count; taken++) {
+        const sf_wire_package_t* next = NULL; /* the first package after prev */
+        for (size_t i = 0; i < count; i++) {
+            const sf_wire_package_t* p = &packages[i];
+            if (prev && !sf_wire_package_before(prev, p)) continue;
+            if (!next || sf_wire_package_before(p, next)) next = p;
+        }
+        if (!next) break;
+        for (unsigned b = 0; b < 4; b++) {
+            h ^= (uint8_t)(next->wire_hash >> (8u * b));
+            h *= 0x01000193u;
+        }
+        prev = next;
+    }
+    return h;
+}
+
 /* What the node knows about a node it hears heartbeats from. */
 typedef struct sf_peer {
     uint8_t sys_id;

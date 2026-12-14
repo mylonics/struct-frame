@@ -1,0 +1,4 @@
+# Default reviewers for every change. GitHub requests a review from these owners on each
+# pull request; with branch protection's "Require review from Code Owners" it is also a
+# merge gate.
+* @rijesha

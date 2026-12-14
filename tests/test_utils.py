@@ -20,6 +20,17 @@ def _check(condition: bool, msg: str) -> None:
         sys.exit(1)
 
 
+def find_typescript() -> tuple[Path, Path] | None:
+    """``tsc`` and the ``@types`` directory holding Node's types, from the repository's
+    ``node_modules`` (``npm ci`` at the root) or ``tests/ts/node_modules`` (what CI installs)."""
+    exe = "tsc.cmd" if os.name == "nt" else "tsc"
+    for modules in (REPO_ROOT / "node_modules", REPO_ROOT / "tests" / "ts" / "node_modules"):
+        tsc = modules / ".bin" / exe
+        if tsc.exists() and (modules / "@types" / "node").is_dir():
+            return tsc, modules / "@types"
+    return None
+
+
 def run_generator(proto: Path, *flags: str) -> subprocess.CompletedProcess:
     """Run the struct-frame generator with PYTHONPATH injected."""
     env = os.environ.copy()

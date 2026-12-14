@@ -123,12 +123,13 @@ def _normalize(text):
 def generate_files():
     """{boilerplate-relative path: content} of every built-in generated file."""
     from struct_frame import generate as gen
+    from struct_frame.compiler import state
     files = {}
     with tempfile.TemporaryDirectory(prefix="sf_builtin_") as tmp:
         out, err = io.StringIO(), io.StringIO()
-        previous = gen.ALLOW_RESERVED_PACKAGES
-        previous_root = gen._BOILERPLATE_ROOT
-        gen.ALLOW_RESERVED_PACKAGES = True
+        previous = state.ALLOW_RESERVED_PACKAGES
+        previous_root = state.BOILERPLATE_ROOT
+        state.ALLOW_RESERVED_PACKAGES = True
         # The generator copies the runtime next to its output, and the committed built-in
         # files live in the runtime: copied over the fresh output they would replace it with
         # the previous generation. Generate against a runtime copy without them.
@@ -136,14 +137,14 @@ def generate_files():
         builtin_names = {os.path.basename(dst) for mapping in _FILES.values() for dst in mapping.values()}
         builtin_names |= {"sf-system.structframe.js", _CSHARP_DIR, "__pycache__", "bin", "obj"}
         shutil.copytree(BOILERPLATE, runtime, ignore=shutil.ignore_patterns(*builtin_names))
-        gen._BOILERPLATE_ROOT = runtime
+        state.BOILERPLATE_ROOT = runtime
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 status = gen.main([SCHEMA, "--lang", "c,cpp,py,ts,csharp,rust", "--out", tmp,
                                    "--catalog_path", tmp, "--force", "-q"])
         finally:
-            gen.ALLOW_RESERVED_PACKAGES = previous
-            gen._BOILERPLATE_ROOT = previous_root
+            state.ALLOW_RESERVED_PACKAGES = previous
+            state.BOILERPLATE_ROOT = previous_root
         if status:
             raise RuntimeError("generating the built-in schema failed:\n" + out.getvalue() + err.getvalue())
         for lang, mapping in _FILES.items():
@@ -153,14 +154,14 @@ def generate_files():
         gen.reset_parse_state()
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                gen.ALLOW_RESERVED_PACKAGES = True
+                state.ALLOW_RESERVED_PACKAGES = True
                 ok = gen.parseFile(SCHEMA) and gen.validate_packages()
             if not ok:
                 raise RuntimeError("parsing the built-in schema failed:\n" + out.getvalue() + err.getvalue())
             rows = _system_table(gen.packages)
             max_tail = _max_tail(gen.packages)
         finally:
-            gen.ALLOW_RESERVED_PACKAGES = previous
+            state.ALLOW_RESERVED_PACKAGES = previous
             gen.reset_parse_state()
         files["c/sf_system_info.h"] = _c_table(rows, max_tail)
         files["cpp/sf_system_info.hpp"] = _cpp_table(rows, max_tail)

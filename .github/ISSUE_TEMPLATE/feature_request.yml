@@ -1,0 +1,27 @@
+name: Feature request
+description: A new schema feature, language, runtime capability or tool.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The use case, not only the feature. What does your link or application look like?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help
+      description: Schema syntax, generated API or CLI you have in mind, if any.
+  - type: dropdown
+    id: languages
+    attributes:
+      label: Languages affected
+      multiple: true
+      options: [All, C, C++, Python, TypeScript, JavaScript, C#, Rust, Generator / CLI, VS Code extension]
+  - type: textarea
+    id: wire
+    attributes:
+      label: Wire-format impact
+      description: Does this change bytes on the wire or need peers to agree on something new? See docs/dev/ROADMAP.md for planned work.

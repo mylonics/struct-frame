@@ -1401,6 +1401,14 @@ class FileRustGen():
                     result.append(f'/// {line}'.rstrip() + '\n')
                 result.append(f'pub const {_lit.const_name(const)}: {_lit.rust_type(const.const_type)} = '
                               f'{_lit.rust_scalar(const.const_type, const.value)};\n')
+            if 'WIRE_HASH' in package.consts:
+                # This package's entry in the crate's combined WIRE_HASH (lib.rs).
+                result.append('/// This package in `crate::WIRE_HASH` (see `combine_wire_hashes`).\n')
+                result.append('pub const WIRE_PACKAGE: crate::frame_base::WirePackage = crate::frame_base::WirePackage {\n')
+                result.append(f'    package_id: {package.package_id or 0},\n')
+                result.append(f'    name: "{package.name}",\n')
+                result.append('    wire_hash: WIRE_HASH,\n')
+                result.append('};\n')
             result.append('\n')
 
         # Generate enums
@@ -1462,6 +1470,12 @@ edition = "2021"
 [lib]
 name = "{crate_name.replace("-", "_")}"
 path = "lib.rs"
+
+# `std` (default) adds the SDK, latency probe and link tests. Without it the crate is
+# no_std and needs only `alloc`: depend on it with `default-features = false`.
+[features]
+default = ["std"]
+std = []
 '''
         if output_path and os.path.isdir(output_path):
             for fname in sorted(os.listdir(output_path)):
@@ -1476,12 +1490,18 @@ path = "lib.rs"
         result = '// Auto-generated lib.rs for struct-frame SDK\n'
         result += '// DO NOT EDIT - regenerate using struct-frame\n\n'
         # approx_constant: schema constants and defaults such as 3.14159 are the user's values.
-        result += '#![allow(unused_imports, dead_code, non_camel_case_types, clippy::approx_constant)]\n\n'
+        result += '#![allow(unused_imports, dead_code, non_camel_case_types, clippy::approx_constant)]\n'
+        result += '// no_std: with `default-features = false` the crate needs only `core` and `alloc` (a\n'
+        result += '// global allocator). The `std` feature (on by default) adds the SDK, the latency probe\n'
+        result += '// and link tests, which use Mutex and HashMap.\n'
+        result += '#![cfg_attr(not(feature = "std"), no_std)]\n\n'
+        result += 'extern crate alloc;\n\n'
         result += '// Boilerplate SDK modules\n'
         result += 'pub mod frame_base;\n'
         result += 'pub mod frame_headers;\n'
         result += 'pub mod payload_types;\n'
         result += 'pub mod frame_profiles;\n'
+        result += '#[cfg(feature = "std")]\n'
         result += 'pub mod struct_frame_sdk;\n'
         result += '// System messages (id-0 frames) and the built-in sf_system messages\n'
         result += 'pub mod system_frames;\n'
@@ -1489,13 +1509,16 @@ path = "lib.rs"
         result += '// SystemNode: link endpoint with the heartbeat service\n'
         result += 'pub mod system_node;\n'
         result += '// Ping/pong latency probe and link tests (sans-IO services on a SystemNode)\n'
+        result += '#[cfg(feature = "std")]\n'
         result += 'pub mod latency;\n'
+        result += '#[cfg(feature = "std")]\n'
         result += 'pub mod link_test;\n\n'
         result += '// Re-export main SDK items at the crate root for backward compatibility.\n'
         result += '// Prefer `use your_crate::prelude::*;` in new code.\n'
         result += 'pub use frame_base::{\n'
-        result += '    fletcher_checksum, fletcher_checksum_ext, FrameChecksum, FrameMsgInfo,\n'
-        result += '    FrameMsgStatus, MessageInfo, ParserDiagnostics, StructFrameMessage,\n'
+        result += '    combine_wire_hashes, fletcher_checksum, fletcher_checksum_ext, FrameChecksum,\n'
+        result += '    FrameMsgInfo, FrameMsgStatus, MessageInfo, ParserDiagnostics, StructFrameMessage,\n'
+        result += '    WirePackage,\n'
         result += '};\n'
         result += 'pub use frame_profiles::{\n'
         result += '    AccumulatingReader, BufferReader, BufferWriter, Frames, MessageInfoFn, ProfileConfig,\n'
@@ -1508,6 +1531,7 @@ path = "lib.rs"
         result += '    new_network_reader, new_network_writer, new_sensor_reader, new_sensor_writer,\n'
         result += '    new_standard_reader, new_standard_writer,\n'
         result += '};\n'
+        result += '#[cfg(feature = "std")]\n'
         result += 'pub use struct_frame_sdk::{MessageHandler, SdkNode, SdkNodeIo, SendOptions, SendResult, Subscription, StructFrameSdk};\n\n'
         result += '/// Convenience prelude — preferred import for new code.\n'
         result += '/// ```rust\n'
@@ -1529,6 +1553,7 @@ path = "lib.rs"
         result += '        new_network_reader, new_network_writer, new_sensor_reader, new_sensor_writer,\n'
         result += '        new_standard_reader, new_standard_writer,\n'
         result += '    };\n'
+        result += '    #[cfg(feature = "std")]\n'
         result += '    pub use crate::struct_frame_sdk::{MessageHandler, SdkNode, SdkNodeIo, SendOptions, SendResult, Subscription, StructFrameSdk};\n'
         result += '}\n\n'
         result += '// Generated message modules\n'
@@ -1547,6 +1572,15 @@ path = "lib.rs"
             result += f'    }}\n'
         result += '    None\n'
         result += '}\n'
+        if package_names:
+            result += '\n/// Wire hash of all the packages in this crate together (`combine_wire_hashes` over\n'
+            result += '/// their `WIRE_HASH` values). Give it to the node: heartbeats carry it, so a peer\n'
+            result += '/// built from another schema is reported as a schema mismatch.\n'
+            result += 'pub const WIRE_HASH: u32 = frame_base::combine_wire_hashes(&[\n'
+            for pkg_name in package_names:
+                mod_name = pkg_name.replace('-', '_').replace(' ', '_')
+                result += f'    {mod_name}::WIRE_PACKAGE,\n'
+            result += ']);\n'
         return result
 
 

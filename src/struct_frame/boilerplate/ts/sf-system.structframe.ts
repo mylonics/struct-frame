@@ -17,6 +17,7 @@
 //
 // Fields are ordered 8/4/2/1-byte so the generated C/C++ structs have no padding.
 
+import { Buffer } from './bytes';
 import { MessageBase } from './struct-base';
 
 /* Constants */

@@ -408,6 +408,7 @@ def test_rust_runtime_system_frames(tmp_path):
     (crate / "Cargo.toml").write_text(
         '[package]\nname = "sysrs"\nversion = "0.0.0"\nedition = "2021"\n\n'
         f'[lib]\nname = "struct_frame_sdk"\npath = "{(BOILERPLATE / "rust" / "lib.rs").as_posix()}"\n\n'
+        '[features]\ndefault = ["std"]\nstd = []\n\n'
         '[[bin]]\nname = "sysrs"\npath = "src/main.rs"\n\n[workspace]\n', encoding="utf-8")
     (crate / "src" / "main.rs").write_text(f"""#![allow(clippy::all)]
 use struct_frame_sdk::frame_profiles::*;
@@ -555,6 +556,7 @@ def test_rust_runtime_encode_refusals(tmp_path):
     (crate / "Cargo.toml").write_text(
         '[package]\nname = "refusers"\nversion = "0.0.0"\nedition = "2021"\n\n'
         f'[lib]\nname = "struct_frame_sdk"\npath = "{(BOILERPLATE / "rust" / "lib.rs").as_posix()}"\n\n'
+        '[features]\ndefault = ["std"]\nstd = []\n\n'
         '[[bin]]\nname = "refusers"\npath = "src/main.rs"\n\n[workspace]\n', encoding="utf-8")
     (crate / "src" / "main.rs").write_text("""#![allow(clippy::all)]
 use struct_frame_sdk::frame_profiles::*;
