@@ -7,7 +7,8 @@
     "message": [
       "variable",
       "envelope",
-      "magic"
+      "magic",
+      "legacy_name"
     ],
     "oneof": [
       "discriminator",
@@ -19,7 +20,8 @@
       "idempotent"
     ],
     "struct": [
-      "variable"
+      "variable",
+      "legacy_name"
     ]
   },
   "attributes": {
@@ -28,6 +30,7 @@
     },
     "message": {
       "envelope": "bool",
+      "legacy_name": "name",
       "magic": "magic",
       "variable": "bool"
     },
@@ -41,6 +44,7 @@
       "idempotent": "bool"
     },
     "struct": {
+      "legacy_name": "name",
       "variable": "bool"
     }
   },

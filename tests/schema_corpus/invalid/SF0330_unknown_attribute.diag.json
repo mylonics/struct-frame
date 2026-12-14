@@ -2,7 +2,7 @@
  {
   "code": "SF0330",
   "col": 15,
-  "hint": "message attributes: variable, envelope, magic",
+  "hint": "message attributes: variable, envelope, magic, legacy_name",
   "length": 8,
   "line": 3,
   "message": "unknown attribute 'variabel' on message M (did you mean 'variable'?)",

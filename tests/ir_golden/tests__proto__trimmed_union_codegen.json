@@ -55,6 +55,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        187,
        112
@@ -216,6 +217,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        2,
        2
@@ -245,6 +247,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        90,
        253
@@ -380,6 +383,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        30,
        57
@@ -541,6 +545,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        24,
        42
@@ -697,6 +702,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        6,
        6
@@ -723,12 +729,24 @@
  "outputs": {
   "c/structframe_all.h": "8e2ec30713bb55ab959582fcac9039a6261d6b5bad3e62fc8435670861acc5e3",
   "c/test_roundtrip_trimmed_union_codegen.c": "442ee732189c32e921e345f2970d3bd2571c4022c1e39cbb7b1ca4146486e29f",
-  "c/trimmed_union_codegen.structframe.h": "19689bb0938233bbba918e0519d8d7232ab71e93eba649acf4235c31a033d92c",
+  "c/trimmed_union_codegen.structframe.h": "1b3601ae2863f9f8dad129458dfaf63681d3d73bcb82b516eeb5eda64080510a",
   "c/trimmed_union_codegen.tests.h": "385b543f90c2a6c6c90db0e0c891dcd5e2fbfc6f65e96b48d40815555003ec6a",
+  "c/trimmed_union_codegen/Holder.h": "ed4daf10b4c44ead9fa5924fccaf3179c29b5056246a3abc0566c7608424c920",
+  "c/trimmed_union_codegen/Inner.h": "c2f3ff32e0adfdcfe381a81db40069c67ff545f1d5cf830e3fd16171aa1aefd4",
+  "c/trimmed_union_codegen/Mid.h": "897f9f9d3a93905744fb61b8d2a46c2d8ba4a308ff130d1ac746d39aab1d49fa",
+  "c/trimmed_union_codegen/Outer.h": "cbc31a2c131860a6b9d1568bfda74c876bc88f675c729da7d99cdd17d1c73c3f",
+  "c/trimmed_union_codegen/Tagged.h": "cef45ca0351d777d291d3f3b1e97a0071cfa044b1e64b8f6ad24343e5f5ec9d8",
+  "c/trimmed_union_codegen/ZeroDef.h": "91588fabfeb4552b86e353f6ce3f98e7ad71435dcca5cd24dcc8c72bab53d6c4",
   "cpp/structframe_all.hpp": "f40b37dba9f6c976e78ff916094f60e811a95d77bbf0fa5b3f108d5031224bdd",
   "cpp/test_roundtrip_trimmed_union_codegen.cpp": "ed6eac0aabd91dc13fca42784ef7a5f33be6de2eacb8dc93814cb76e1ed4bee8",
-  "cpp/trimmed_union_codegen.structframe.hpp": "9096a4d2ea0adfbd938f4d89fa656b36fae12a29252d1850d2c3d9ce6ffa998e",
+  "cpp/trimmed_union_codegen.structframe.hpp": "72604226ac0543f734a3da452ab5449fb2bcee3d4322c94e8ac54320daad8a5b",
   "cpp/trimmed_union_codegen.tests.hpp": "a0c640a75ad11d49e0073d9ce56eb0c34d24c41a3bda8244418ac10fd99cf7d7",
+  "cpp/trimmed_union_codegen/Holder.hpp": "978508b967d4232fea9c45ab4d31b1f43f41063b65532638c7b28fb25fba2c49",
+  "cpp/trimmed_union_codegen/Inner.hpp": "1a12a8537c0104b20cdf8077e7b453c8457afa04d05eaffc6f7b336003eab7c7",
+  "cpp/trimmed_union_codegen/Mid.hpp": "408de8bc5fde6bc688487961a8a29d31ac926e847565e2201849d9bcac31f498",
+  "cpp/trimmed_union_codegen/Outer.hpp": "9075ed6317748356dba6e3605eb50e8db9f4a073bd0a853dd8669e78ecc5b216",
+  "cpp/trimmed_union_codegen/Tagged.hpp": "44ca72a131f6de919ddedf27c4ac5421b1fea33fe5af9c2ffe3dc09a4a261076",
+  "cpp/trimmed_union_codegen/ZeroDef.hpp": "25797ab7f34f92cd216ae331a2feb1866f9aba1ab1f7acd1ea5fd5141e500485",
   "csharp/AllPackages.cs": "1ffee2228ec4dd5b6e6c19c2c799f7c24962bf9fbeb984e65f8109c661019ae5",
   "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
   "csharp/TrimmedUnionCodegen/Constants.cs": "a083fb93fae78fc01281ad19b02a8ea6df88ece0826ec82ee0832df4242f08eb",
@@ -755,7 +773,7 @@
   "rust/Cargo.toml": "97eb1380cd225cb3771fbd79f76e9b7768c64b57d2eb60be8cbe848fbc43d12c",
   "rust/test_roundtrip_trimmed_union_codegen.rs": "580e9c6febc179cec655343187086dd2096a3d33463c5fa85da7b1841c597c4b",
   "rust/trimmed_union_codegen.structframe.rs": "e093d0cafbf880a6a33d4f17226baff6de8f468e22a743c1c945c4fc648220cd",
-  "sf_compile.json": "2ab12c4387c4ad028e6f1fa175bb7bb1a89fcc6a62c229fe4053e90d49da80bb",
+  "sf_compile.json": "6c378cb1166b3c5fdda480dddffa6062d53a2604208ff67530354090fbd7bf03",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_trimmed_union_codegen.ts": "b7c6043fff791296c7fd9a86063bd139aa8152c10e7e2123a2fd18e9d5a3eb1e",
   "ts/trimmed-union-codegen.structframe.ts": "bd064153613519fc31b458bfbd61afa3c60b36d3c98b006a31a4fdd8347a1b28"
@@ -763,12 +781,24 @@
  "outputs_no_packed": {
   "c/structframe_all.h": "5e04a0437d674d913a078772eb32a2871e4d26ed7244f7ebd3790c1fc6f49f70",
   "c/test_roundtrip_trimmed_union_codegen.c": "442ee732189c32e921e345f2970d3bd2571c4022c1e39cbb7b1ca4146486e29f",
-  "c/trimmed_union_codegen.structframe.h": "9f0d187f32d15828f87dc8a1ddc6c82f66dfe136b8d2ccf7d19c8b87b521f20e",
+  "c/trimmed_union_codegen.structframe.h": "56f139af99a98e48f40ab0169363b431a51000414f35ae15b0baf4335523363b",
   "c/trimmed_union_codegen.tests.h": "385b543f90c2a6c6c90db0e0c891dcd5e2fbfc6f65e96b48d40815555003ec6a",
+  "c/trimmed_union_codegen/Holder.h": "c247185e80936f0118d26b92233772f893f90af2e2b31c49110ad691fb424739",
+  "c/trimmed_union_codegen/Inner.h": "0e6a5556bd53eebbbeda99a93f46a93c3347bdb3e1ba3005f8c23b4af1d6b3da",
+  "c/trimmed_union_codegen/Mid.h": "d256c1e37711a57918870c192def0f44752aa5c4c8d60e9c199f7ee0acc894eb",
+  "c/trimmed_union_codegen/Outer.h": "07cc224c7df78880951435161d9ca0837e5e25cf5433fce5b5716310d988998f",
+  "c/trimmed_union_codegen/Tagged.h": "813d52443d4a9d3dd361064f21524fd8517f0ab1ab8dfcd718dd1add5f33d83d",
+  "c/trimmed_union_codegen/ZeroDef.h": "494b981bbbfd0afaf7d85fd4844f55aec2558a196952eb33278ccade073e64ab",
   "cpp/structframe_all.hpp": "aa8de8aebcd16946e9ec8eba96214e66b9d3554ca9802452f544b3ddd1206858",
   "cpp/test_roundtrip_trimmed_union_codegen.cpp": "ed6eac0aabd91dc13fca42784ef7a5f33be6de2eacb8dc93814cb76e1ed4bee8",
-  "cpp/trimmed_union_codegen.structframe.hpp": "f1170408ef4e1ad4d482da1d674c89ac64029b78fca9873a58af04aa86404ffb",
+  "cpp/trimmed_union_codegen.structframe.hpp": "2ef2f13f37850347cffa5db1f7644ca93d8e690d79fe8dd3211890e9f8ab2799",
   "cpp/trimmed_union_codegen.tests.hpp": "a0c640a75ad11d49e0073d9ce56eb0c34d24c41a3bda8244418ac10fd99cf7d7",
+  "cpp/trimmed_union_codegen/Holder.hpp": "4b9b5e10888c4590f4c2dc7edd8c2aab32f2f515151b059568ebf5c0536ad002",
+  "cpp/trimmed_union_codegen/Inner.hpp": "666b146389bb9c8a8a2579d2b32715339eade083d5bfdd8c44ecf8873b890b66",
+  "cpp/trimmed_union_codegen/Mid.hpp": "cdb4f36e6ffde664b80804be90c2d0c95a9dd7a6d0913032eaa30dcf5e0ea64c",
+  "cpp/trimmed_union_codegen/Outer.hpp": "3e469a492c10ad8426c7d3832b0c48912c875f99f2aadad0cc4cf43ee1ee9869",
+  "cpp/trimmed_union_codegen/Tagged.hpp": "6bf2344b1e1c1d4051f4d0b13b1a0c931d17410bfabf9afa89a9ff89bb1ac5f3",
+  "cpp/trimmed_union_codegen/ZeroDef.hpp": "d05bac4c021ee6ad14ad6de113cdfca8f906935c851dba6e92b483f4ce48f1ec",
   "csharp/AllPackages.cs": "72c9cd585e8819186244a8283122372e4e9ef5c3039ea1f3ddf868d02d5406a5",
   "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
   "csharp/TrimmedUnionCodegen/Constants.cs": "a05fc911d14116a47f933be7cbb87470f0624cb5c33d1aede41b6af2d2c41705",
@@ -795,7 +825,7 @@
   "rust/Cargo.toml": "97eb1380cd225cb3771fbd79f76e9b7768c64b57d2eb60be8cbe848fbc43d12c",
   "rust/test_roundtrip_trimmed_union_codegen.rs": "580e9c6febc179cec655343187086dd2096a3d33463c5fa85da7b1841c597c4b",
   "rust/trimmed_union_codegen.structframe.rs": "092095869746a1e48988ac03b46a43eaf7ecedbc356358d2049cf99b67cd098e",
-  "sf_compile.json": "662235ea2d602f6d8a4da38e4a1867946736566bc6eed3c9c31bfbcbde0e1b4b",
+  "sf_compile.json": "cb7af84b690dc904f76a7927dd7b2160a064bf0d6aacf1156ce2fcc05141a4db",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_trimmed_union_codegen.ts": "b7c6043fff791296c7fd9a86063bd139aa8152c10e7e2123a2fd18e9d5a3eb1e",
   "ts/trimmed-union-codegen.structframe.ts": "d4386ccf5e5141a5178eb347a24413663c44bb02b7ca551369c63c6e7b6c9e09"

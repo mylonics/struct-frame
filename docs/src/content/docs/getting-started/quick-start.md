@@ -26,7 +26,7 @@ Generate C++ code from the schema:
 struct-frame status.sf --build-cpp --cpp-path generated/
 ```
 
-This creates `generated/example.structframe.hpp`. In C++ the types live in the `structframe::example` namespace (in C the package name is prefixed to the type name instead, e.g. `ExampleStatus`).
+This creates `generated/example.structframe.hpp`, which includes one header per type (`generated/example/Status.hpp`; include just that one to rebuild less when the schema changes). In C++ the types live in the `structframe::example` namespace (in C the package name is prefixed to the type name instead, e.g. `ExampleStatus`).
 
 ## 3. Use the Generated Code
 

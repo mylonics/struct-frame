@@ -101,6 +101,7 @@
        "// Shared sub-message types used inside oneofs",
        "// ============================================================================"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        11,
        17
@@ -181,6 +182,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        14,
        19
@@ -302,6 +304,7 @@
        "// Scenario 1 \u2014 standard message with top-level extension field (fixed base)",
        "// ============================================================================"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        11
@@ -386,6 +389,7 @@
       "leading_comments": [
        "// Extension oneof variants \u2014 older (v1) receivers treat these as unknown."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        12,
        21
@@ -441,6 +445,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        10,
        10
@@ -504,6 +509,7 @@
        "// Scenario 4 \u2014 two oneofs, only the second has an extension variant",
        "// ============================================================================"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        125,
        252
@@ -788,6 +794,7 @@
        "// Scenario 3 \u2014 single oneof with base + extension variants",
        "// ============================================================================"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        254,
        127
@@ -1127,6 +1134,7 @@
        "// extension fields, including one whose length prefix is entirely absent.",
        "// ============================================================================"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        9
@@ -1153,12 +1161,28 @@
  "outputs": {
   "c/structframe_all.h": "cc5f7667d5c36b598052460b41687f75a3408a74cb22117bf446e00a1760cee3",
   "c/test_roundtrip_wire_evolution_v2.c": "52d77c58abff75162f7016105a09a66981b26a3a211a2c9b3fe3e70baac13d51",
-  "c/wire_evolution_v2.structframe.h": "b008a15927833634410a56936be82a2b25402e908664dbd5a18ade19c52a2958",
+  "c/wire_evolution_v2.structframe.h": "aef1781873004ceb37526ad119954fae7519fc01b930c7d5ebccf8e483aef8df",
   "c/wire_evolution_v2.tests.h": "d55f58c6c651715e50b35842f08a9eb70d489e95e81808f5be50378ab4493a30",
+  "c/wire_evolution_v2/BaseCommandA.h": "2f350f35b9fa7ce73af07ff7df19d0721c58969e99a631166f343f12c9936a25",
+  "c/wire_evolution_v2/BaseCommandB.h": "6d349a553e195453a4418d028ca4a8402533aa933da3336477c10adc3f6ba615",
+  "c/wire_evolution_v2/BaseExtensionMessage.h": "09ab0413122670ba078353981ab5dce1c1422507768776b74f3e9eeae734e32a",
+  "c/wire_evolution_v2/ExtCommandC.h": "e1ecdd870a24a42cb45862c2e69b8eb36e84610ef335818e158eb98c074aeea0",
+  "c/wire_evolution_v2/ExtCommandD.h": "5a1a9d4d25c6a4c315ba6eb00d685b3529913a265180159710a90e364398f4dd",
+  "c/wire_evolution_v2/MultiOneOfExtensionMessage.h": "41b167c1ece1bee3c46fd7279e460d95dd4e1772f9d4a473ec0b04034cc84606",
+  "c/wire_evolution_v2/OneOfExtensionMessage.h": "917accc01f7030a26f7c0e355121221232ee240c9e578e1e24718726b1aa14b9",
+  "c/wire_evolution_v2/VariableExtensionMessage.h": "b9827069c1fc0e947e30d3b59cdfddcddc0b4df7f629efbc476c5a4f5f7258d8",
   "cpp/structframe_all.hpp": "97572787ad5f90565a5f5c0b12511d038d07d2b497bca35cd1c9e57af01113b2",
   "cpp/test_roundtrip_wire_evolution_v2.cpp": "d79fb0529d221d8de1b57e5ad3d9ce99e36f80e213a5f3ccdf1c4be6213bea12",
-  "cpp/wire_evolution_v2.structframe.hpp": "3ffc6b5b3aed5559d6fe545da915c0748799633f389f4edfc11c20e972977cc2",
+  "cpp/wire_evolution_v2.structframe.hpp": "db0aaa670b801fd518e04a67b52bcaf490c7bdb2085204b7f10dda828bbf6e6a",
   "cpp/wire_evolution_v2.tests.hpp": "d5a26deaabb4ab601a6052a942fbd20d7d0564028da37fbb5fec6663e3adb539",
+  "cpp/wire_evolution_v2/BaseCommandA.hpp": "c463ae5439ef7ffcfedcc902512810fecb2c99dca87d5941da417d1029d2e281",
+  "cpp/wire_evolution_v2/BaseCommandB.hpp": "b91ba958ace218aa3653ed16cc859263a6d97fc2a3bce6bb11b65d5bb290d239",
+  "cpp/wire_evolution_v2/BaseExtensionMessage.hpp": "19ca91073e7a280cae4823bcf627ec6ff74133b11adaef41af126050a3be9834",
+  "cpp/wire_evolution_v2/ExtCommandC.hpp": "e85c66aaefaccdbf8bfba768e6adde5c7f68187955c07e2e21517dd35af26f12",
+  "cpp/wire_evolution_v2/ExtCommandD.hpp": "d3a0df33b433f5404dbbf3167cbece71da17d451d97678ef2b43ef2e99e388c3",
+  "cpp/wire_evolution_v2/MultiOneOfExtensionMessage.hpp": "8d65ee9b45624449649b6f7a6cd32196eb7967b659b5c8ffa3f8a4693c3f7366",
+  "cpp/wire_evolution_v2/OneOfExtensionMessage.hpp": "7303c66201cf29713a2c42f3bea7272c9d6b99e386972e5e5d66e1a7be50eded",
+  "cpp/wire_evolution_v2/VariableExtensionMessage.hpp": "e86fceb0c2ae3dc339455845e0a2ff940be73916cbcae23882de084f50cd57a8",
   "csharp/AllPackages.cs": "8d9f00e2bd022e9f30ca4530354b016a1217a039998a5e8f1eba7d9545b9bd88",
   "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
   "csharp/WireEvolutionV2/Constants.cs": "f35eb277193cda1081c439acbe5b4b375a1e8235bdafdbe32941f1755f55cba9",
@@ -1186,7 +1210,7 @@
   "rust/Cargo.toml": "b58e4539bfd19598562de286b862ceee08b613284f15ffc7bc53dcec1a73cd12",
   "rust/test_roundtrip_wire_evolution_v2.rs": "eac2a4e0c2df5388df75b208c9146b4b05681df88e570e7b026bc6e34f0cdbcb",
   "rust/wire_evolution_v2.structframe.rs": "13c4974723f47ffa28e1b91253d69447d0014436632802db1b5d666668b37214",
-  "sf_compile.json": "97f7511dbe4963d7fda1c356f66c9026d87ecf3bc7ef81a1d91202532bbc3a8f",
+  "sf_compile.json": "6e7852b0fa9e1ebbd3eb5aa4b5af663ae0ca6c9792f270eed77f9b77e56eeb7f",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_wire_evolution_v2.ts": "00568341ebb122ed05dc41100e5488ed36cec250431a3e429bc380f88982f7e2",
   "ts/wire-evolution-v2.structframe.ts": "2b67cfaa51270081ce072e2b6c45e843f3de8ef72f599eda284f98145836e61c"
@@ -1194,12 +1218,28 @@
  "outputs_no_packed": {
   "c/structframe_all.h": "d9cc0286239e2d7931e5c5113e34816d8f1bc0db60f5333f9e596c4b838ed838",
   "c/test_roundtrip_wire_evolution_v2.c": "52d77c58abff75162f7016105a09a66981b26a3a211a2c9b3fe3e70baac13d51",
-  "c/wire_evolution_v2.structframe.h": "f41614b8e2ac913b419c6c28509090c253cf52246c007e54856783cdb71e6715",
+  "c/wire_evolution_v2.structframe.h": "83b244be56b77a8bb343d99f8614198937f21b0af04d36ae7dab0efb14539b07",
   "c/wire_evolution_v2.tests.h": "d55f58c6c651715e50b35842f08a9eb70d489e95e81808f5be50378ab4493a30",
+  "c/wire_evolution_v2/BaseCommandA.h": "5feebbde88a8fa2aeac0df40a147b4f49300706bc734850864d14a051fb8a720",
+  "c/wire_evolution_v2/BaseCommandB.h": "b8e3b461a8c14d5cf4f441f44cee83f833611b5f5c0022bec5e88080b5c10e04",
+  "c/wire_evolution_v2/BaseExtensionMessage.h": "a6d3a17f9f1161b82ee03905884cc9a92f082bbeb9e624ccf84ab8ed623ea2d8",
+  "c/wire_evolution_v2/ExtCommandC.h": "eda536b5a80a3ba021bf76a340acb72d61be1e0a36e76a48738afd126bc6b7cb",
+  "c/wire_evolution_v2/ExtCommandD.h": "bc665ef1d7a8fc0ec857c59c8679bb438542f62b1df952ec6446c7f041224c49",
+  "c/wire_evolution_v2/MultiOneOfExtensionMessage.h": "51b72af36daae2980bc28d7c8fb348c50a8fcf071c4bfa336f545d4623b29903",
+  "c/wire_evolution_v2/OneOfExtensionMessage.h": "9e3df90715523cfea220cf91e45213a438fb92deee659ddc16f4c847016ec921",
+  "c/wire_evolution_v2/VariableExtensionMessage.h": "19e66ca653805892e25ecc4e200e67460666ca6f8a4fff965095cd899d21655d",
   "cpp/structframe_all.hpp": "397cad2c4874d67b638d3f88a63c9ff9a8d53e13588a4c7a8c2c3982e5d4e379",
   "cpp/test_roundtrip_wire_evolution_v2.cpp": "d79fb0529d221d8de1b57e5ad3d9ce99e36f80e213a5f3ccdf1c4be6213bea12",
-  "cpp/wire_evolution_v2.structframe.hpp": "44a5a658ec10f5744ed3fe59b24d9600580f4fab9ec2a783939ff06051476794",
+  "cpp/wire_evolution_v2.structframe.hpp": "5b76222f60586b52a08ad2bf61513135b5dffa465c4b47bb36cbac34c7e4c9ae",
   "cpp/wire_evolution_v2.tests.hpp": "d5a26deaabb4ab601a6052a942fbd20d7d0564028da37fbb5fec6663e3adb539",
+  "cpp/wire_evolution_v2/BaseCommandA.hpp": "e96afb0d12be48dba947e44b4bdf35657a09fb6fa122ad263dffedffbad80a36",
+  "cpp/wire_evolution_v2/BaseCommandB.hpp": "b94abd2fc6e060178efb576b67f3fa6d7099bccb40981224c24aabe2186cbc9d",
+  "cpp/wire_evolution_v2/BaseExtensionMessage.hpp": "641984c8929f910b37f12235e3d8819d27f8e82a9dd355901166dd91c4b22164",
+  "cpp/wire_evolution_v2/ExtCommandC.hpp": "9dc86b4aa26c92d78295d39471fddfca8aaef502274e95d1b11b66b5b3ad0c8f",
+  "cpp/wire_evolution_v2/ExtCommandD.hpp": "7fda8a096f62a786ecfdfd44d4996c119525dee0f74e434ddd9cbbbb123f7e68",
+  "cpp/wire_evolution_v2/MultiOneOfExtensionMessage.hpp": "931076b7d3a02c50b5cac9a68b1fbefd4d62d1f4cbe7b5c674c0199713293474",
+  "cpp/wire_evolution_v2/OneOfExtensionMessage.hpp": "409cfd4a7db3b56812ca1b1afa294601fa3a816dce51fb79a078f89446c9499a",
+  "cpp/wire_evolution_v2/VariableExtensionMessage.hpp": "3783e6b959a6e71a18555537b23a6033c72121c488092cabda00e2542908e7d5",
   "csharp/AllPackages.cs": "aa4b6870eff682efb841f81a92163a86f0c30c264aaf31e34e21aaa8db06e99b",
   "csharp/StructFrame.csproj": "93c1c42a804a20430cb49a25d401f476b462dd814e373a545382f08716602403",
   "csharp/WireEvolutionV2/Constants.cs": "bf4ce033ac190da0d2acd3bca6b4576d293af1abe1c9d1fc716df772356df6ac",
@@ -1227,7 +1267,7 @@
   "rust/Cargo.toml": "b58e4539bfd19598562de286b862ceee08b613284f15ffc7bc53dcec1a73cd12",
   "rust/test_roundtrip_wire_evolution_v2.rs": "eac2a4e0c2df5388df75b208c9146b4b05681df88e570e7b026bc6e34f0cdbcb",
   "rust/wire_evolution_v2.structframe.rs": "b183660a958c48625642d0c3babc2ff7fe4e21162e11e446951268182788648e",
-  "sf_compile.json": "13937bda15346070ff262e61a596bde2346de2df32d2c5ebfe8357b2d5ade301",
+  "sf_compile.json": "12a4c38c227e88eaa649eada91125dad30610612911b19b1adbeb1fb9263f8a0",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_wire_evolution_v2.ts": "00568341ebb122ed05dc41100e5488ed36cec250431a3e429bc380f88982f7e2",
   "ts/wire-evolution-v2.structframe.ts": "86c8a9a900e7415791910b98b15d1de25ff54bfd81dc57ae2a7390e30911cbc5"

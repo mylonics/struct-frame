@@ -1,0 +1,13 @@
+package p;
+
+struct A [legacy_name = 5] {
+  uint8 a;
+}
+
+message B @1 [legacy_name = "not a name"] {
+  uint8 a;
+}
+
+struct C [legacy_name = [Old]] {
+  uint8 a;
+}

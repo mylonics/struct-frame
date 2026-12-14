@@ -22,8 +22,8 @@ struct-frame messages.sf --build-c --build-cpp --build-py --build-ts
 
 | Flag | Language | Output |
 |------|----------|--------|
-| `--build-c` | C | `<name>.structframe.h` |
-| `--build-cpp` | C++ | `<name>.structframe.hpp` |
+| `--build-c` | C | `<name>.structframe.h`, which includes one header per type, `<name>/<Type>.h` |
+| `--build-cpp` | C++ | `<name>.structframe.hpp`, which includes one header per type, `<name>/<Type>.hpp` |
 | `--build-ts` | TypeScript | `<name>.structframe.ts` (kebab-case file names, e.g. `pkg-test-a.structframe.ts`) |
 | `--build-py` | Python | `<name>.py` (in the `structframe/` package) |
 | `--build-js` | JavaScript | `<name>.structframe.js` (kebab-case file names) |

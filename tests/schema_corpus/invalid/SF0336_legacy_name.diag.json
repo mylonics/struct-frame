@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0336",
+  "col": 25,
+  "hint": null,
+  "length": 1,
+  "line": 3,
+  "message": "attribute 'legacy_name' takes a name, e.g. [legacy_name = OldName]",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0336",
+  "col": 29,
+  "hint": null,
+  "length": 1,
+  "line": 7,
+  "message": "attribute 'legacy_name' takes a name, e.g. [legacy_name = OldName]",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0336",
+  "col": 25,
+  "hint": null,
+  "length": 1,
+  "line": 11,
+  "message": "attribute 'legacy_name' takes a name, e.g. [legacy_name = OldName]",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

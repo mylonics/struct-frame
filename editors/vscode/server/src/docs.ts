@@ -50,6 +50,8 @@ export const CONTAINER_DOCS: Readonly<Record<string, string>> = {
   fixed_bytes: `\`fixed_bytes<N>\` — exactly N raw bytes, zero-padded. N is ${SIZE}.`
 };
 
+const LEGACY_NAME_TEXT = 'The name this type had before it was renamed: `[legacy_name = OldName]`. Messages that embed the type compute their magic bytes (and the package `WIRE_HASH`) from this name, so the rename does not change the wire, and `struct-frame diff` reports it as a rename. Field renames never change the magic bytes and need nothing.';
+
 const DISCRIMINATOR_TEXT = 'How the active variant is identified on the wire: `auto` (default), `msgid`, `field_order` or `none`.';
 
 /** Attribute documentation (markdown), by declaration kind and attribute name. */
@@ -57,10 +59,12 @@ export const ATTRIBUTE_DOCS: Readonly<Record<string, Readonly<Record<string, str
   message: {
     variable: 'Variable-length encoding: vectors, strings and bytes only send the bytes in use, and discriminated oneofs are trimmed to the active variant.',
     envelope: 'Envelope message: it holds exactly one `oneof` whose variants are all messages, and gets `wrap`/`unwrap` helpers.',
-    magic: `Fixed magic bytes (the CRC seed) instead of the computed ones: \`[magic = [0xA3, 0x7F]]\`, exactly ${LIMITS.magicBytesCount} bytes, each ${range(LIMITS.magicByte)}. Use it when a change would alter the computed magic bytes but the wire layout is genuinely unchanged.`
+    magic: `Fixed magic bytes (the CRC seed) instead of the computed ones: \`[magic = [0xA3, 0x7F]]\`, exactly ${LIMITS.magicBytesCount} bytes, each ${range(LIMITS.magicByte)}. Use it when a change would alter the computed magic bytes but the wire layout is genuinely unchanged.`,
+    legacy_name: LEGACY_NAME_TEXT
   },
   struct: {
-    variable: 'Variable-length encoding for this struct: vectors, strings and bytes only send the bytes in use.'
+    variable: 'Variable-length encoding for this struct: vectors, strings and bytes only send the bytes in use.',
+    legacy_name: LEGACY_NAME_TEXT
   },
   field: {
     flatten: 'Only on struct-typed fields: the struct\'s fields appear directly in the parent in `to_dict()` and GraphQL. Names must not collide.'

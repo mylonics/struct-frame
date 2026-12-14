@@ -1,0 +1,17 @@
+package renames;
+
+// Renamed from Position: messages that embed it keep their magic bytes.
+struct Pose [legacy_name = Position] {
+  double lat;
+  double lon;
+}
+
+// A string is accepted too.
+struct Heading [variable, legacy_name = "Bearing"] {
+  float degrees;
+}
+
+message Status @1 [legacy_name = StatusV1] {
+  Pose    pos;
+  Heading heading;
+}

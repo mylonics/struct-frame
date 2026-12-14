@@ -196,11 +196,11 @@
           }
         },
         {
-          "match": "\\b(variable|envelope|magic|flatten|discriminator|max_size|min_size|idempotent)\\b",
+          "match": "\\b(variable|envelope|magic|legacy_name|flatten|discriminator|max_size|min_size|idempotent)\\b",
           "name": "entity.other.attribute-name.sf"
         },
         {
-          "match": "(?<=\\[|,)\\s*(?:\\b(variable|envelope|magic|flatten|discriminator|max_size|min_size|idempotent)\\b|([A-Za-z_][A-Za-z0-9_]*))",
+          "match": "(?<=\\[|,)\\s*(?:\\b(variable|envelope|magic|legacy_name|flatten|discriminator|max_size|min_size|idempotent)\\b|([A-Za-z_][A-Za-z0-9_]*))",
           "captures": {
             "1": {
               "name": "entity.other.attribute-name.sf"

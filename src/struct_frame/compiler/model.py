@@ -68,13 +68,28 @@ wire_struct_format = {
 # ranges for integer field types, used to validate [default = N] literals.
 
 
+def checksum_name(message):
+    """The name a struct or message contributes to the magic bytes of messages that embed it:
+    its ``[legacy_name = ...]`` when given, otherwise its name."""
+    return getattr(message, 'legacy_name', None) or message.name
+
+
+def _message_type_code(field):
+    """Magic-byte type code of a struct- or message-typed field."""
+    ref = getattr(field, 'type_ref', None)
+    name = checksum_name(ref) if ref is not None and hasattr(ref, 'fields') else field.field_type
+    return sum(ord(c) for c in name) % 256
+
+
 def calculate_magic_numbers(message):
     """
     Calculate two magic number bytes for a message based on field types and positions.
     This ensures the checksum starts with non-zero values unique to each message structure.
 
     The magic numbers are calculated using a Fletcher-like algorithm over:
-    - Field type codes (not field names)
+    - Field type codes (not field names). A struct or message type contributes a code
+      derived from its name, or from its ``[legacy_name = ...]`` when it has one, so a
+      renamed type can keep the magic bytes of the messages that embed it.
     - Field positions
     - Field sizes
 
@@ -103,7 +118,7 @@ def calculate_magic_numbers(message):
         else:
             # For nested message types, use a hash of the type name so that
             # different message types still get different codes.
-            type_code = sum(ord(c) for c in field.field_type) % 256
+            type_code = _message_type_code(field)
 
         # Incorporate type code, position, and size into magic numbers
         # Use Fletcher-like algorithm but ensure non-zero result
@@ -124,7 +139,7 @@ def calculate_magic_numbers(message):
             elif getattr(field, 'is_enum', False):
                 type_code = type_codes["enum"]
             else:
-                type_code = sum(ord(c) for c in field.field_type) % 256
+                type_code = _message_type_code(field)
 
             magic1 = (magic1 + type_code + position + 1) & 0xFF
             magic2 = (magic2 + magic1) & 0xFF
@@ -1057,6 +1072,9 @@ class Message(_Documented):
         self.is_enum = False
         self.magic_bytes = None  # Magic numbers for checksum (byte1, byte2)
         self.magic_bytes_override = None  # User-specified magic bytes (option magic_bytes)
+        # [legacy_name = Old]: the name this type had before a rename. Messages that embed it
+        # compute their magic bytes from this name instead (see checksum_name).
+        self.legacy_name = None
         self.variable = False  # Variable length message encoding
         self.discriminator_mode = None  # Optional message-level discriminator override
         # True if this message is an envelope/container for other messages

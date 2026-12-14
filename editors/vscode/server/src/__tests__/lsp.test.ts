@@ -141,7 +141,7 @@ test('completion offers types, attributes, values and declarations by context', 
 
     const msgLine = at(text, 'message SensorReading').line;
     await edit(msgLine, 'message SensorReading @1 [');
-    assert.deepEqual(await completionLabels(client, uri, { line: msgLine, character: 'message SensorReading @1 ['.length }), ['variable', 'envelope', 'magic']);
+    assert.deepEqual(await completionLabels(client, uri, { line: msgLine, character: 'message SensorReading @1 ['.length }), ['variable', 'envelope', 'magic', 'legacy_name']);
 
     const oneofLine = at(text, 'oneof payload').line;
     await edit(oneofLine, '  oneof payload [variable, discriminator = ');

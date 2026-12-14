@@ -518,6 +518,7 @@
        "// ============================================================================",
        "// Test all basic data types"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        181,
        194
@@ -682,6 +683,7 @@
        "// Tests that an enum named identically to one of the fields (Status status)",
        "// is correctly renamed to StatusEnum to avoid CS0102 in C#."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        29,
        60
@@ -1031,6 +1033,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        137,
        147
@@ -1090,6 +1093,7 @@
       "leading_comments": [
        "// Envelope whose first union member is the default-carrying variant."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        80,
        250
@@ -1301,6 +1305,7 @@
        "// ============================================================================",
        "// Variant A: carries defaults, so generated code constructs it up front."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        9
@@ -1360,6 +1365,7 @@
       "leading_comments": [
        "// Variant B: no defaults - stays unset until the application assigns it."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        6,
        6
@@ -1450,6 +1456,7 @@
        "// ============================================================================",
        "// Sub-message for flatten option test (no msgid - used as nested struct)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        9
@@ -1539,6 +1546,7 @@
       "leading_comments": [
        "// Tests flatten=true option: inner fields appear inlined in to_dict() output"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        210,
        216
@@ -1600,6 +1608,7 @@
        "// Max-size oneof test message: oneof with max_size override",
        "// oneof.size is extended to 32 bytes so future larger variants fit."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        97,
        99
@@ -1789,6 +1798,7 @@
        "// ============================================================================",
        "// Variable message with two variable string fields"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        43,
        85
@@ -1852,6 +1862,7 @@
        "// VarEnvPayloadA is 3 bytes; min_size = 8 pads it to 8 on the wire.",
        "// VarEnvPayloadB is 8 bytes; no padding needed (already at min_size)."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        194,
        37
@@ -2028,6 +2039,7 @@
        "// ============================================================================",
        "// Tests a message with two separate oneof fields."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        219,
        52
@@ -2415,6 +2427,7 @@
        "// ============================================================================",
        "// Tests a message-scoped enum definition and a field that references it"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        27,
        58
@@ -2544,6 +2557,7 @@
        "// ============================================================================",
        "// Nested struct with variable-length fields (no msgid \u2014 used only as a sub-message)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        22,
        40
@@ -2664,6 +2678,7 @@
        "// Parent message with option variable = true containing a nested struct that has",
        "// variable-length fields, plus a top-level variable string."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        68,
        127
@@ -2731,6 +2746,7 @@
        "// Tests oneof with discriminator=none: no auto-discriminator field is generated.",
        "// Application must track which variant is active."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        134,
        72
@@ -2985,6 +3001,7 @@
        "// Comprehensive Arrays Test (msgid: 203)",
        "// ============================================================================"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        44,
        86
@@ -3150,6 +3167,7 @@
        "// ============================================================================",
        "// A simple message for cross-language serialization testing"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        53,
        152
@@ -3240,6 +3258,7 @@
        "// ============================================================================",
        "// A message without a msgid (used in field_order discriminator oneof)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        9
@@ -3361,6 +3380,7 @@
        "// ============================================================================",
        "// Non-variable message with large array (msgid: 209)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        15,
        30
@@ -3474,6 +3494,7 @@
       "leading_comments": [
        "// Variable message with large array (msgid: 210)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        15,
        30
@@ -3517,6 +3538,7 @@
        "// Since ComprehensiveArrayMessage and SerializationTestMessage both have",
        "// message IDs, the generator will automatically add a discriminator field"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        226,
        255
@@ -3667,6 +3689,7 @@
        "// A message using field_order discriminator (SimplePayload has no msgid,",
        "// so the auto-discriminator falls back to field_order, generating an enum)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        243,
        176
@@ -3876,6 +3899,7 @@
        "// ============================================================================",
        "// Small fixed-size payload A (no msgid - used as oneof variant)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        7,
        9
@@ -3960,6 +3984,7 @@
       "leading_comments": [
        "// Small fixed-size payload B (no msgid - used as oneof variant)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        16,
        22
@@ -4027,6 +4052,7 @@
        "// Combines variable = true + is_envelope = true + oneof (field_order)",
        "// This is the key regression test: discriminator + union must appear on the wire."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        194,
        37
@@ -4203,6 +4229,7 @@
        "// Variable envelope with msgid discriminator (msgid: 222)",
        "// Uses msgs that have IDs so the generator picks msgid discriminator type."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        134,
        72
@@ -4497,6 +4524,7 @@
       "leading_comments": [
        "// Variable message with mixed fixed and variable fields (msgid: 208)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        55,
        146
@@ -4643,6 +4671,7 @@
       "leading_comments": [
        "// Variable message with multiple bounded arrays (msgid: 207)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        37,
        70
@@ -4714,6 +4743,7 @@
        "// Variable oneof test message: oneof with variable = true",
        "// Each variant writes only its own bytes (not padded to union size)."
       ],
+      "legacy_name": null,
       "magic_bytes": [
        194,
        37
@@ -4946,6 +4976,7 @@
        "// ============================================================================",
        "// Variable message with single bounded array (msgid: 206)"
       ],
+      "legacy_name": null,
       "magic_bytes": [
        15,
        30
@@ -4970,12 +5001,80 @@
   "schema_hash": "e9d3c2ee49ec4f2f69a0e6c29ec72e8b675b0fb51be8c6c8a8cea85c21db09b0"
  },
  "outputs": {
-  "c/serialization_test.structframe.h": "56be87521177035526fbc5e04380ec1251521e7cb5bea82beb634b2d02ea581a",
+  "c/serialization_test.structframe.h": "8f023b0f28531735cc8cf37fcaf4ed312a658903c173b5f378f8f31036b70bee",
   "c/serialization_test.tests.h": "3aa40b3390d8a4a214da4f7d54b46fb759c29439558c92424a32d295838c7eb4",
+  "c/serialization_test/BasicTypesMessage.h": "38bd2e9dafb600d0e71130dab4ad8e4c030cc48adb111cf12148e38896b6f006",
+  "c/serialization_test/CollisionEnumMessage.h": "71193b76832e67a7534254de5ac2be16c563e4f9105fb4f7409436ae7b33ce90",
+  "c/serialization_test/ComprehensiveArrayMessage.h": "a0a9530c593174e17eee7fff2f53e8bd59c592427db195316a927e8aec1abc26",
+  "c/serialization_test/DefaultedOneofEnvelope.h": "73a6c6f056546553d6031927237bd615d8237e081d4263f3c15b4f2b2eb22ee0",
+  "c/serialization_test/DefaultedVariantA.h": "d4321248ec4ab854d1e628fd05d234813b5a283a74e0f03f02e80211d3746a06",
+  "c/serialization_test/DefaultedVariantB.h": "19630fc9611223ffb2e71d051ee4dd82cab62b3daa128b14f2a65acafa83af51",
+  "c/serialization_test/FlattenInner.h": "9317299ba3fb8abff556fde3e62614ac06e14b775b8deda06189f0e3bc732231",
+  "c/serialization_test/FlattenMessage.h": "76a2ae07498d10fb7256fa74f70a210e3deea251fee8bd616a39004a04a0305b",
+  "c/serialization_test/MaxSizeOneofMessage.h": "4eb521279514b4fd2694c21212d8d3861966985ab9f0dd94a7627431828893b2",
+  "c/serialization_test/Message.h": "16ed5d509407334c41c19db7f665c127335f333048a1e4c7cca89ca4d63dc60d",
+  "c/serialization_test/MinSizeOneofMessage.h": "f4ae1b2d85b177da4158f8cfa91288c17b161f82e7d53c8b9637e1b2e9f2a6ec",
+  "c/serialization_test/MsgSeverity.h": "e630d20df7787c54d6a202ec8d86a4dc2a344a5e7d78e21ea0829581982f9156",
+  "c/serialization_test/MultiOneofMessage.h": "2ccb96eb380a571c37b2f690d677e7e4ff25d57d2d8b7a28bf738fc88380b0f3",
+  "c/serialization_test/NestedEnumMessage.h": "280e6b61de1452a873fa5f773535aece9a5bfab7f4f3b4ccd63e272cc8002ef9",
+  "c/serialization_test/NestedPayload.h": "48170363291fb36de37612cf384d75bab7244caa9bf891f076faabaace15be84",
+  "c/serialization_test/NestedVariableMessage.h": "d75532b55201f17fd5b31ca743328dd52722d7c05d792858555e0d9632066f41",
+  "c/serialization_test/NoneDiscriminatorMessage.h": "fe3f04022918e932660f28fb1d9660dcf7829b8962aa2d723536748d3c9264d5",
+  "c/serialization_test/Priority.h": "4d513020df69242519f2f899e7ba96e2dda2d1557f3029f66e7648489bebc043",
+  "c/serialization_test/Sensor.h": "57da296e7650d5b252ed440279ed15be3554d2165d8b8dcc0a35de8f5bbb4344",
+  "c/serialization_test/SerializationTestMessage.h": "b237b48250fb92a7f5a7a0d95a25016fb6ac83ceeb91bd29c2b42ee5efa56b6d",
+  "c/serialization_test/SimplePayload.h": "9f6166ac6170a51336bb157b5ed7781c0745abca202914451c2097da46635997",
+  "c/serialization_test/Status.h": "c6612d86dfd690b18af25ecfe717d168217513af4cab24115327572464cba326",
+  "c/serialization_test/TruncationTestNonVariable.h": "63f58ed0453030cc362c879dec8b3c91345e0dd7edd3275eeecb2e9916e65276",
+  "c/serialization_test/TruncationTestVariable.h": "8917ea44b21c74c7967a3057670bec87537045d165cb555dd3281c66e4d7b924",
+  "c/serialization_test/UnionTestMessage.h": "f38725df398c72fb4a5d503942b81adb55de4c09dd3ad6f4e2c492d158722721",
+  "c/serialization_test/UnionTestMessageFieldOrder.h": "23ac2f0ea6763e92ea80a02d644b6da77fbfe1098ec924e099add0a0e6aca212",
+  "c/serialization_test/VarEnvPayloadA.h": "52a11b24fb01fe2228691761df4a2d3a8d8ac65648c36873953718cf1094cd80",
+  "c/serialization_test/VarEnvPayloadB.h": "229fba6e33febbb3dc9a64af28b917bfe9fbf914bdbec4f02ac8c40fc506303d",
+  "c/serialization_test/VariableEnvelopeMessage.h": "a7632e70aa008a3fe9d97a7e01a3f25d4d084c71c9de4b60a74f82ea762ace82",
+  "c/serialization_test/VariableEnvelopeMsgIdMessage.h": "939f5b74b11de8650ec8c100f1546ec5526aae98817970ddbabd3424e03e60bd",
+  "c/serialization_test/VariableMixedFields.h": "60043c6465a9abeff9e1a4292136cbcb9f32312b5c4abccc80341c1ae87891f2",
+  "c/serialization_test/VariableMultipleArrays.h": "50416cd78b84554f404455850eca4177194c8b8e3b3319923677aa5af0bf6f83",
+  "c/serialization_test/VariableOneofMessage.h": "c4d9794bcfc90fdc10b217214100808cff1a578825cea158569cae4626b7dc77",
+  "c/serialization_test/VariableSingleArray.h": "72cadb17d63ece18da304d5c6263f7be321bb7792135747dabac925e7435d452",
   "c/structframe_all.h": "0f60502517ddca68fd006c5af0699cdcd87eb7363f8d02d6310ed44cddec9c35",
   "c/test_roundtrip_serialization_test.c": "fcea4a05b8655243bf8427b4212e876b188b951c6c85536d230e2ece372da2ed",
-  "cpp/serialization_test.structframe.hpp": "f3f597210913c4a3259c07e8e87c59c4b8d554440a0846594f93f203fa1fa5f8",
+  "cpp/serialization_test.structframe.hpp": "7f9ac9af907a761e1e7bccc2f9d1d54bbfa60a9f2f2f2d9a6bf489a9f78ce3a3",
   "cpp/serialization_test.tests.hpp": "2490c7bb5bbdcc97941175fe16473c964c66d29447de245dbed29b26723c1e4e",
+  "cpp/serialization_test/BasicTypesMessage.hpp": "31b4aa2e421c4ecfa77bc5934a77fdf1420aed88f4f2481369df1876f2351314",
+  "cpp/serialization_test/CollisionEnumMessage.hpp": "ea8e378361ba45bf0ff7ded5bbd268b6a26db395c0abbebb5227547dbffff03e",
+  "cpp/serialization_test/ComprehensiveArrayMessage.hpp": "b8e2006111d7c473e9092834174122d00e516bbc257d8c94f720b0e5567562aa",
+  "cpp/serialization_test/DefaultedOneofEnvelope.hpp": "0f4d3ef87a1ac2b6189df4b73c34622fdf93f48798b51a4604a6e14587e88393",
+  "cpp/serialization_test/DefaultedVariantA.hpp": "af04b66fcd8b41ed2822b2a01ad812757f5a7aaaa09f889daaaeaf0644ecbc73",
+  "cpp/serialization_test/DefaultedVariantB.hpp": "0e3b48692c3f97e8ce7f57dacccbd18622f1eceef74fa2bdb8b7ea6f44619c5e",
+  "cpp/serialization_test/FlattenInner.hpp": "6040bad4dfd18abd6587cb1155d7286b9a99a7a1db11c4d993c1c3b5bd615e16",
+  "cpp/serialization_test/FlattenMessage.hpp": "2f411ce491e6049c3b29d798fc08f7383f85c55cbe28f7fbaf44de28a2cf3ce6",
+  "cpp/serialization_test/MaxSizeOneofMessage.hpp": "c3e135168eb62b6dfdfdf1ed8b98634410a185583e14b948e2567734e82983f4",
+  "cpp/serialization_test/Message.hpp": "42a43949f130a7eea3745592ff926d5ef16e8c8e5839e7b0594ef3671868584c",
+  "cpp/serialization_test/MinSizeOneofMessage.hpp": "021f3dcbaa465ade6b4b636b2678443d05fd2ded5c5d7a93fd0616448eaa9943",
+  "cpp/serialization_test/MsgSeverity.hpp": "72a4e79f8b6117ba1d8170aaef200c9d8c4f02efc1ab8a9304417c2675039b39",
+  "cpp/serialization_test/MultiOneofMessage.hpp": "9725d43a8ee188ae6116de176ef51c0a48d9ff9362be1ada8000d68b4965b484",
+  "cpp/serialization_test/NestedEnumMessage.hpp": "649ce993624b9057724c42efe9969748c7e6a8ded8aebb1c699f8bbc4f145223",
+  "cpp/serialization_test/NestedPayload.hpp": "9036510920ed1f99ca956ff7f217417c4fce4e6ceccf26c44de6ba5477505557",
+  "cpp/serialization_test/NestedVariableMessage.hpp": "0e0b7c2375c6985f0b8ae64f5ed31ef40f5495d6693f2ec15d3b14cd397d3740",
+  "cpp/serialization_test/NoneDiscriminatorMessage.hpp": "540477d94273252459deb03e19354b7830fb102606c84963888a0551947c869a",
+  "cpp/serialization_test/Priority.hpp": "3b693739cfae263fb01f6b5d48ad0f7028db3c6ca3423c917fbe1fe2eae20522",
+  "cpp/serialization_test/Sensor.hpp": "5738740ea1a71afc52b34ad76ce4a40c1a8838bce4fda1ea0a5da862b89a435a",
+  "cpp/serialization_test/SerializationTestMessage.hpp": "a857288325a0f1afc805af2861874f6780d4751f38487d62db82628390230089",
+  "cpp/serialization_test/SimplePayload.hpp": "4e21c8d9980871ac208797413ea00b39e6620e8ff630aee1b7b0dd90af701184",
+  "cpp/serialization_test/Status.hpp": "7951faba2b45802bbdd82c0b9fc8ff47744778d5fcbe4412ba0a4cd9eafaa3fe",
+  "cpp/serialization_test/TruncationTestNonVariable.hpp": "7ead99d32f79006ff6df5b593b9dfc8a0bece53ec6d3e9da3d6109abe9320034",
+  "cpp/serialization_test/TruncationTestVariable.hpp": "c727504261d1f4485593e8b57f51f04b03a44e9ec251d9ea47ce3a5600d3f67e",
+  "cpp/serialization_test/UnionTestMessage.hpp": "bf1e251305ca71fea24f2b9c83a55ce1fa340f9b210e34c7a03171a3f3ae5b04",
+  "cpp/serialization_test/UnionTestMessageFieldOrder.hpp": "24d6efcbc6187f61b542321ead502d64c2e5ff71b50f0bfb3a7e433a9755e695",
+  "cpp/serialization_test/VarEnvPayloadA.hpp": "7726392cdb51c10d262465a929a51cf117e15affda974b146bcf4db18cfe28ed",
+  "cpp/serialization_test/VarEnvPayloadB.hpp": "6b52a4de1a7a84e5d90445c7bb45298b3839d9f4de5c73bd8b8967ee7bea223c",
+  "cpp/serialization_test/VariableEnvelopeMessage.hpp": "732317930146adcb87284b39828fc5ef4641315df9c2dc54a36ebb6d97667b41",
+  "cpp/serialization_test/VariableEnvelopeMsgIdMessage.hpp": "9abf2d5386b133177b02716bbfb3ef5d9c4251625e3a52a0aedb23a39abc318c",
+  "cpp/serialization_test/VariableMixedFields.hpp": "edb6960ec6790ea71372d9c4f6bbf7c7ece8cfd3c388dcaad4b27833ecd8fa4b",
+  "cpp/serialization_test/VariableMultipleArrays.hpp": "55585388c8bcf79c698bf25be160575893675220e4eb25002556bb3f65ba0229",
+  "cpp/serialization_test/VariableOneofMessage.hpp": "af42408e3ecb7e9d156a6deb1f80551d977e70073f34c28cab10263a7d1a4011",
+  "cpp/serialization_test/VariableSingleArray.hpp": "f9e62921fbb22a4269681f0b9fefc53158237438a2a2a2f71c88fd68c4e58749",
   "cpp/structframe_all.hpp": "7b7cc092987bb2d5e26c3b841234cd76a50d35f41db254e93a7b9767106b0997",
   "cpp/test_roundtrip_serialization_test.cpp": "98a2c610cbbc2ba9dca7a725e32371f5dfb95d9a462a284eed1b1f18a19a3759",
   "csharp/AllPackages.cs": "7fbcb7f937414e83e27f9334a468d23f208214ad4fc1fa913ec8d6de8dc94bf4",
@@ -5034,18 +5133,86 @@
   "rust/Cargo.toml": "be3c44e2099c5f64e749366ff94373438ccd93ec09592b09feb6da4cff6e85cc",
   "rust/serialization_test.structframe.rs": "1ea215c9c4f5e819626a058b777e6ed5168ba7c99a1b1b11773009d0c3ae6227",
   "rust/test_roundtrip_serialization_test.rs": "cd9b4a72c03a597d58645504313f359d92100fd2e0af01739b3c712ad9169f74",
-  "sf_compile.json": "d1990594f5e2f59725ffc13ac97405aaf04bb6e4cce86b28e10e5d957bcca101",
+  "sf_compile.json": "1c2da25fdca33284e2659035b377d5024d6a85072d421ec8a0f6097b73b4b597",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/serialization-test.structframe.ts": "a4e17ab9f35d12360f114013b557754013c45dff2b0bda4aa964d644e00ecfa2",
   "ts/test_roundtrip_serialization_test.ts": "6a02328a00ca6ae3570b18cc3ccdef1faee13ded14f0931ef077239a35c39a47"
  },
  "outputs_no_packed": {
-  "c/serialization_test.structframe.h": "9224103008f82a5e353384223a666ef9541b705cc2c3577ecf3a6305b49df7ca",
+  "c/serialization_test.structframe.h": "92ee6bc1786bc8f3e97ea2986f0b6e18e8c427e835e6dd93c4339adb606ea5bc",
   "c/serialization_test.tests.h": "3aa40b3390d8a4a214da4f7d54b46fb759c29439558c92424a32d295838c7eb4",
+  "c/serialization_test/BasicTypesMessage.h": "2da91161e124ba80d3196df2f30d3feed16e1e0f2ec50a5f23bb9f1af3f8a081",
+  "c/serialization_test/CollisionEnumMessage.h": "700bbc0bcabe9ad87b594bb5658027fa614a32b20614c6952c0ce3fe8fb9d4eb",
+  "c/serialization_test/ComprehensiveArrayMessage.h": "ce7a86c795be105bb522d76cdff52c84226da2122deaf40eb3ed3a65e335e303",
+  "c/serialization_test/DefaultedOneofEnvelope.h": "cb2ad44d55981deba0358b163e1483e862dde6ee4dac3777b15b90ceb80af7c2",
+  "c/serialization_test/DefaultedVariantA.h": "4470b589bfd987b519ec96e172acc17a21c289f71c83a6aa0cb14572870ae354",
+  "c/serialization_test/DefaultedVariantB.h": "66f54ab55eb5333226a349a3d65f7ccc546a7535b4bdcf4651c1b6d5bca47059",
+  "c/serialization_test/FlattenInner.h": "f3d08f53f76b6963fea3a202aaca0b123d92288580002d3c169483960734343e",
+  "c/serialization_test/FlattenMessage.h": "cf9699c5fa34210ed8110af7e3655729c3974f07ad23b554b8752da1c1110ad9",
+  "c/serialization_test/MaxSizeOneofMessage.h": "713859668c40493b8d6fbad3e6dff57797d82a4decb6a096d9f301e1c028c6e8",
+  "c/serialization_test/Message.h": "bce7bf9eb1c328fd4614c2012e1e275f96e44bd4692e396e423957c274280b47",
+  "c/serialization_test/MinSizeOneofMessage.h": "f064b6d92282e912ce9ecfc27017894e029db93c0cba598fb10f782972e0c2f9",
+  "c/serialization_test/MsgSeverity.h": "e630d20df7787c54d6a202ec8d86a4dc2a344a5e7d78e21ea0829581982f9156",
+  "c/serialization_test/MultiOneofMessage.h": "1195da7a49519de7b062a8f8542c2b3c23c8a8c27637a0aefc7e80719825533e",
+  "c/serialization_test/NestedEnumMessage.h": "76b3e333078731ab40f570705bbfa7098e739855cc247f3e093f547a67e23c15",
+  "c/serialization_test/NestedPayload.h": "9aa622216f8f56f97e88e9a90a817508f5e32c90abdbd600df7861ee0f514cf5",
+  "c/serialization_test/NestedVariableMessage.h": "8757a7bc023a100879bee40ee0a3631875edd157228da6d7ae70ec28cf04ef89",
+  "c/serialization_test/NoneDiscriminatorMessage.h": "e7ea8a372a75b8019d5dbb27e0c1171b0e792476d1115f64a92ededc5f93bb8b",
+  "c/serialization_test/Priority.h": "4d513020df69242519f2f899e7ba96e2dda2d1557f3029f66e7648489bebc043",
+  "c/serialization_test/Sensor.h": "76f274812a849108459b8a7ae8bcca246be86b09c09055f44429af5fde410bb4",
+  "c/serialization_test/SerializationTestMessage.h": "5322280aa7ad2fded5a7f8235693c9536e7cdfad0195e348bcfb114b15f8f272",
+  "c/serialization_test/SimplePayload.h": "91e127ade9ce4e515afd9c94f389a25a8ca617bc8a084371e43798ce0fdd881c",
+  "c/serialization_test/Status.h": "c6612d86dfd690b18af25ecfe717d168217513af4cab24115327572464cba326",
+  "c/serialization_test/TruncationTestNonVariable.h": "3e5daa535ab7600356eed8bb1e70e6bf0c7f61845b51d660f048162ba79088ed",
+  "c/serialization_test/TruncationTestVariable.h": "23256fb94de72f546b6d3d6a68c9ccb99b33071587ce44795864d80a54d83ea7",
+  "c/serialization_test/UnionTestMessage.h": "54eb2e9595fd20d6f70c4d22c736c88ea9795e012f21c72f731aea3dec89fffd",
+  "c/serialization_test/UnionTestMessageFieldOrder.h": "e131b3dc0e06bc8a68be123985c45ccdbc67f650c17ea3817e07797b3088bcb9",
+  "c/serialization_test/VarEnvPayloadA.h": "d7a3b13f245b198f63e7fc7a4a3edc5d16a8ccd85cb444a1ef4d9949bf3878a3",
+  "c/serialization_test/VarEnvPayloadB.h": "d6298f43d957591c59d9303b80f035ee203ab513127fab12d16f0c3364a366d5",
+  "c/serialization_test/VariableEnvelopeMessage.h": "e60836c393ebd36b03a36f98687d7bd08bee4adad71b3ebc6c91c96251419487",
+  "c/serialization_test/VariableEnvelopeMsgIdMessage.h": "9fa47fdd87f03a450d9091cc6d9e2e25e91dc7b39b17eeb2c0c97108006d9a47",
+  "c/serialization_test/VariableMixedFields.h": "0c11303f1f7de802edf84ac22eb22b95885ad4112f1c2d5e134ab5f319932593",
+  "c/serialization_test/VariableMultipleArrays.h": "36fb8d2b733cc7e632d9a8002c79e5c29f8cc88962f0419c4874d3f8267c9df1",
+  "c/serialization_test/VariableOneofMessage.h": "f38bf149678727a43df2175243d0c12ae2e6d2fff78a30c4a07754c151aba6b5",
+  "c/serialization_test/VariableSingleArray.h": "a31565698065ebb007c1bd27d9f54b2661f3b8b3366956689bb123bf58166f35",
   "c/structframe_all.h": "aaef692ef173fa4cad69a9b4683a031fa96e9ec21c985b8e720896dc4d0a87e8",
   "c/test_roundtrip_serialization_test.c": "fcea4a05b8655243bf8427b4212e876b188b951c6c85536d230e2ece372da2ed",
-  "cpp/serialization_test.structframe.hpp": "19794c60d17cf76a61976c68d2cc9cf9a8ef0bf5f38c824837f688a8015e9151",
+  "cpp/serialization_test.structframe.hpp": "0fe5c16dc6dbf78ae2543efcec38daad3aefe867928c70b10844d9c9d2de8064",
   "cpp/serialization_test.tests.hpp": "2490c7bb5bbdcc97941175fe16473c964c66d29447de245dbed29b26723c1e4e",
+  "cpp/serialization_test/BasicTypesMessage.hpp": "129631498b9c5391f234035c4d6f7f5df044de975dd9d73f178447d94ea1c710",
+  "cpp/serialization_test/CollisionEnumMessage.hpp": "5478b558b2fa766a48a1ac8aad0e5e2180338267b35dca3524e6741d9d3f7cee",
+  "cpp/serialization_test/ComprehensiveArrayMessage.hpp": "fe9136c6aec4fee33b28cf473a43c0c58f8745fbc1e3e504f3ff0c4f76a6883f",
+  "cpp/serialization_test/DefaultedOneofEnvelope.hpp": "91919dfe70b6abbbb9fb9d176bb344c13732d4d52955f99a7e2ec66ba6b972ac",
+  "cpp/serialization_test/DefaultedVariantA.hpp": "c7d46f1f74485db097b84fb5717394acf10d2d29d95a6d5227725870b5e503c9",
+  "cpp/serialization_test/DefaultedVariantB.hpp": "00e4f27e99ed111b93918b192abdf933be6412df9030930f939798c8a4e4f4af",
+  "cpp/serialization_test/FlattenInner.hpp": "b40c7741e148643cc5df5d7f152da96d10a7de5d811992e0a986cb8eb50c8e38",
+  "cpp/serialization_test/FlattenMessage.hpp": "59cba2d291a8d19103f25dfb973554633f5194cf7d5026ee9fe518fbd229f43c",
+  "cpp/serialization_test/MaxSizeOneofMessage.hpp": "edd4609a4d63a407ef0b26a7df2bf7cad75fbb681c083b96d8e2b0d7dc2710d6",
+  "cpp/serialization_test/Message.hpp": "1e3b1b357f738a554c0fe16ec94cc09b9fa6ee4741a40a5b725abf74e482e119",
+  "cpp/serialization_test/MinSizeOneofMessage.hpp": "0357ab21e9c8fe6db0f1c3ca068217b2d8bb2a9dab8d43864166409764e0af54",
+  "cpp/serialization_test/MsgSeverity.hpp": "72a4e79f8b6117ba1d8170aaef200c9d8c4f02efc1ab8a9304417c2675039b39",
+  "cpp/serialization_test/MultiOneofMessage.hpp": "ca4a6582df66dc629ff5d77e6aa12ae3983a449c0d05b150b257a5a2ebaf4485",
+  "cpp/serialization_test/NestedEnumMessage.hpp": "7ea39d6fb0aaf1aeee70fba9f686d632c448dfbe9d0ce3d15aae446815951fe8",
+  "cpp/serialization_test/NestedPayload.hpp": "b7baafead8b49a3298ed0324294415e1001bb03a1b0fd0b15d2b3f1409579c70",
+  "cpp/serialization_test/NestedVariableMessage.hpp": "fd5757992b0657fd87e4d1f8c7545389ad0d15f869ed085588514a8aa38f3a02",
+  "cpp/serialization_test/NoneDiscriminatorMessage.hpp": "9158a45ca2e790c0a486dc1d8d52bfa35a0bda383465673c4feab142905dd98e",
+  "cpp/serialization_test/Priority.hpp": "3b693739cfae263fb01f6b5d48ad0f7028db3c6ca3423c917fbe1fe2eae20522",
+  "cpp/serialization_test/Sensor.hpp": "7d7e51b1596a3bc451780028c40e0e89852ae7da723d1b28c340d2a36eb6a5ab",
+  "cpp/serialization_test/SerializationTestMessage.hpp": "ceabb382ddb3db598e6b64e97d18515ff2dabbe68d4d244a782b91930f7f23c2",
+  "cpp/serialization_test/SimplePayload.hpp": "c84a80e646402a7ba91aeb43af5fc566a94652f08679321977caaa863ae61fc0",
+  "cpp/serialization_test/Status.hpp": "7951faba2b45802bbdd82c0b9fc8ff47744778d5fcbe4412ba0a4cd9eafaa3fe",
+  "cpp/serialization_test/TruncationTestNonVariable.hpp": "0b958e7c70a626dc9fbf8419bac82b70db38b79c8f638a446e7b87d9989bb947",
+  "cpp/serialization_test/TruncationTestVariable.hpp": "0274dc6749c114b5758e66d4b5ad2f883aca7503f8bf521b5e3f52f2610d17f6",
+  "cpp/serialization_test/UnionTestMessage.hpp": "4f99d65e8eb1eb27cfd3275fb54dafede5c7a455bc06b3df322c3f829ad952d1",
+  "cpp/serialization_test/UnionTestMessageFieldOrder.hpp": "6c8bd5ab4637c45f9a9779f5c199ec11891c7c44b79ac72260073dad01a32ffc",
+  "cpp/serialization_test/VarEnvPayloadA.hpp": "3a926ef274598adc4883f84d1cc4577564b9b7acbc14247fc88c23e2f8b39aba",
+  "cpp/serialization_test/VarEnvPayloadB.hpp": "47b0b10f69d6b6b6d83362393833c6027a40a251d999eae3ecc0556e5961777b",
+  "cpp/serialization_test/VariableEnvelopeMessage.hpp": "1014bcce44df092d5bafaced8762c7efb524e3ab00d1d3bb4da2f4eb83dc030e",
+  "cpp/serialization_test/VariableEnvelopeMsgIdMessage.hpp": "642ec9000e4b892b3fcf27049bd9b83911c23bf4711c0bcc14301bff11a1d27d",
+  "cpp/serialization_test/VariableMixedFields.hpp": "c404c4f08a4af29630c21337993689465f5bb65a905091a2b04575dadfcda045",
+  "cpp/serialization_test/VariableMultipleArrays.hpp": "182811f8676160b611b054144957ab7251e25437383e138434ddc8834cf0bd81",
+  "cpp/serialization_test/VariableOneofMessage.hpp": "d913575e27e48518ee0a344fc85011e80c72e194d2f95cb56b9de9a0acdfa149",
+  "cpp/serialization_test/VariableSingleArray.hpp": "5bcba91c83e477220daa8299106d91588901a0da3b68d35cd3c874eefdb4b34a",
   "cpp/structframe_all.hpp": "4b44b1c4b7c842c9ad6b6c4bf778a8b9ce705c15118463b63499073aa2b20047",
   "cpp/test_roundtrip_serialization_test.cpp": "98a2c610cbbc2ba9dca7a725e32371f5dfb95d9a462a284eed1b1f18a19a3759",
   "csharp/AllPackages.cs": "431d5405612a299126196545f4b2afdf705ed6c8fdb5ebe87d7a8c26c38bf806",
@@ -5104,7 +5271,7 @@
   "rust/Cargo.toml": "be3c44e2099c5f64e749366ff94373438ccd93ec09592b09feb6da4cff6e85cc",
   "rust/serialization_test.structframe.rs": "6e1ac9fbb5d2f0fe065d250f1257c8ebb8745e8351ecd818e63832c67415d1ed",
   "rust/test_roundtrip_serialization_test.rs": "cd9b4a72c03a597d58645504313f359d92100fd2e0af01739b3c712ad9169f74",
-  "sf_compile.json": "0c72f097884db5d78df40b48188c14aeb2d11efd1a85a8f7cd6b901bd671dbfb",
+  "sf_compile.json": "783208ff6be1f23f0aa828bcb22b285985f9230cb78861c6bf3c97e12812fb63",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/serialization-test.structframe.ts": "4187cd4875e5840d525c0f20b21533f83148c1752e032ba81e2abd623618d1c2",
   "ts/test_roundtrip_serialization_test.ts": "6a02328a00ca6ae3570b18cc3ccdef1faee13ded14f0931ef077239a35c39a47"

@@ -337,6 +337,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        106,
        70
@@ -417,6 +418,7 @@
       "is_enum": false,
       "is_envelope": false,
       "leading_comments": [],
+      "legacy_name": null,
       "magic_bytes": [
        21,
        28
@@ -441,12 +443,18 @@
   "schema_hash": "a74857c2dda50995f923aad6a5baa3d23e1d84e0fb14c095498335bad0730b21"
  },
  "outputs": {
-  "c/array_test.structframe.h": "e2efa916163afcb3e4035e0531cacce27512efd067802fed7d93f0aaa9dc985e",
+  "c/array_test.structframe.h": "a17e246a7b39c7eacf554441bfcb3fd82ac80ccc2908c266b160ea4eb9ab1a90",
   "c/array_test.tests.h": "79f08c15f432b865ebe4e4f73421665d4da33d1c9699788f7b4a5542e48fc969",
+  "c/array_test/ArrayTestMessage.h": "45bd755193795f8059e95a5cb27c5813f6718f8106045ed7a03dde0ad04db698",
+  "c/array_test/SubMessage.h": "79863629552fa94575c592e5714c71146ef8ab356fbdbea3b5a4a9b3a57c046b",
+  "c/array_test/TestEnum.h": "c39b119bae47ad94b75835da83ed48086a094f0ed62c5a4fe667e90f7340b31e",
   "c/structframe_all.h": "746b64771f2273946067c81cf81072bd71b7a9f6e665c80095e7ea4507ff89f7",
   "c/test_roundtrip_array_test.c": "1a6f8def294988b9d70ee646256c006d6da1c1568be7cdd866a673981e8d1066",
-  "cpp/array_test.structframe.hpp": "2523400263581087534374e7138bdcc7bd5f458bd910aed3eb2475358cddac72",
+  "cpp/array_test.structframe.hpp": "d54319cc2a73495eb93c60b13efbc10bbb797d1fd6bfbc07d25fc6845de52733",
   "cpp/array_test.tests.hpp": "85df32dfefba86fab6b2ad39a28aff9b4a81996acf37eb622238d8761f75227f",
+  "cpp/array_test/ArrayTestMessage.hpp": "e8ef243096d07a6dd2b411d3d359a246982e56cb06437a540579fa826edaa8d1",
+  "cpp/array_test/SubMessage.hpp": "3ced2c41540ac48cd64e660939bf43700f08256ece9af2fa46c52a8dcffdcb4a",
+  "cpp/array_test/TestEnum.hpp": "33a5803af3f9c5cee165e72f2d8defaced9976e44afbb787c3f0aa89ffac20eb",
   "cpp/structframe_all.hpp": "3ee62bace6c4a24ed570da6ef7bf3dfdd438cd51006c18a42df63d3d79e1ee9d",
   "cpp/test_roundtrip_array_test.cpp": "a1baa0fb9c603a3b3a10129233161d120abf3a5115c4facd93934c85814a2792",
   "csharp/AllPackages.cs": "28e228c2d9a14d7ea73de358e41699cc1b8fd429effdef8edd403a5a30130064",
@@ -468,18 +476,24 @@
   "rust/Cargo.toml": "a6dd660b6d461ea7cacbdec25011aae0a430aa83352a1cd09e9f7490613900e2",
   "rust/array_test.structframe.rs": "07419a030ee3537e0c2c7122def5a02b47fb33443dd903f37ac71c7e6e51acba",
   "rust/test_roundtrip_array_test.rs": "e3fd3c5bf4b31c53a2e5ef54c7c8c18edcc7277d8c15b26f712d61ac7fcf201b",
-  "sf_compile.json": "d9619b47b8f54e86fb8f376a8f587a2e6e9dcc975dd8afa61898f02283e8c13b",
+  "sf_compile.json": "d5a9ec6dc2c9e6c32df2316d1f449a541baa71e2ef01b2182eaace69befd4c2d",
   "ts/array-test.structframe.ts": "4b845e939889d60675f2fa7806bb92508a0fb719b433233cc42e0b13773254cf",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_array_test.ts": "abca9c52460558625cb63135a2f2790b9a49b28ca2ed291424fb22ca5e31059a"
  },
  "outputs_no_packed": {
-  "c/array_test.structframe.h": "b70b5b66ef9d62f077d145ac8461b3b6352a05db55164e8ded28710c9b4bdcb0",
+  "c/array_test.structframe.h": "123ddaa2ab460eb2c3771d5d81bed886620161d4a31e68fb262fbdae804f8ebb",
   "c/array_test.tests.h": "79f08c15f432b865ebe4e4f73421665d4da33d1c9699788f7b4a5542e48fc969",
+  "c/array_test/ArrayTestMessage.h": "0c97dbdafeb1057da00971e0473b3346261b6258e7e8c6fc5ef4fb187af58334",
+  "c/array_test/SubMessage.h": "7912fd307317198b7114155b17b71cac95db7d3e15d77d981181003651c70033",
+  "c/array_test/TestEnum.h": "c39b119bae47ad94b75835da83ed48086a094f0ed62c5a4fe667e90f7340b31e",
   "c/structframe_all.h": "4e119a3f5fe065afd60222d6c4d9dcbd62b9b387c69b6135423c718f55239aea",
   "c/test_roundtrip_array_test.c": "1a6f8def294988b9d70ee646256c006d6da1c1568be7cdd866a673981e8d1066",
-  "cpp/array_test.structframe.hpp": "5800e59c5f63710176c2ac5a111f8fe5901bd767fd58927736aaf637bc0f31d3",
+  "cpp/array_test.structframe.hpp": "8d5c90973e303b621b83168af8762c2bbd60fc307c14ca78546fd5db93e67d8c",
   "cpp/array_test.tests.hpp": "85df32dfefba86fab6b2ad39a28aff9b4a81996acf37eb622238d8761f75227f",
+  "cpp/array_test/ArrayTestMessage.hpp": "430c239c80d98a2db333a8db29976db2c338421b1111c4e6a75af0468b9f7b22",
+  "cpp/array_test/SubMessage.hpp": "8cf43f4f97af8aff697039ccb3af6adbe05b2b2deaba6bd96713c6d424f4d3c8",
+  "cpp/array_test/TestEnum.hpp": "33a5803af3f9c5cee165e72f2d8defaced9976e44afbb787c3f0aa89ffac20eb",
   "cpp/structframe_all.hpp": "e708d5bd301350cc403c4114779deb7b98f9dff206811378f85fc9b5a7034e81",
   "cpp/test_roundtrip_array_test.cpp": "a1baa0fb9c603a3b3a10129233161d120abf3a5115c4facd93934c85814a2792",
   "csharp/AllPackages.cs": "b6bd96e29ad95691045c8c275fdf4bb3947d24aae533bc9f375571c19c80ca94",
@@ -501,7 +515,7 @@
   "rust/Cargo.toml": "a6dd660b6d461ea7cacbdec25011aae0a430aa83352a1cd09e9f7490613900e2",
   "rust/array_test.structframe.rs": "6e6ff159f2ab32fc985f17ee7f3b31285c2e38070383f2852e8bdad146a5ce7a",
   "rust/test_roundtrip_array_test.rs": "e3fd3c5bf4b31c53a2e5ef54c7c8c18edcc7277d8c15b26f712d61ac7fcf201b",
-  "sf_compile.json": "b6a17162ee1dcbeebe74d4df4284e93a210d27767a063125b648413e2e1149ce",
+  "sf_compile.json": "78d3f3444171edc5d9dfc10dab6b81d4ff0f02d193479523001d978af0e425ef",
   "ts/array-test.structframe.ts": "431d3994fb9b1681fb0c741f628e2492e4a5101fcaa86a3747412b1eaddc9802",
   "ts/package.json": "5c4ca650e20687d7325fadb9b345cd5fed784b7d195d60ef218005415ea16967",
   "ts/test_roundtrip_array_test.ts": "abca9c52460558625cb63135a2f2790b9a49b28ca2ed291424fb22ca5e31059a"

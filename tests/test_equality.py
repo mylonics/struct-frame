@@ -29,7 +29,7 @@ from pathlib import Path
 
 import pytest
 
-from test_utils import _check, run_generator, PROTO_FILE
+from test_utils import _check, read_package_header, run_generator, PROTO_FILE
 
 
 def _run_generator(out_dir: Path) -> None:
@@ -543,10 +543,10 @@ def gen_dir(tmp_path_factory) -> Path:
 
 def test_equality_functions_are_emitted(gen_dir: Path) -> None:
     """--equality flag: every language emits comparison functions."""
-    c_header = (gen_dir / "c" / "serialization_test.structframe.h").read_text(encoding="utf-8")
+    c_header = read_package_header(gen_dir / "c" / "serialization_test.structframe.h")
     _check("_equals(" in c_header, "C header should contain *_equals() functions")
 
-    cpp_header = (gen_dir / "cpp" / "serialization_test.structframe.hpp").read_text(encoding="utf-8")
+    cpp_header = read_package_header(gen_dir / "cpp" / "serialization_test.structframe.hpp")
     _check("operator==" in cpp_header, "C++ header should contain operator== methods")
 
     py_files = list((gen_dir / "py").rglob("*.py"))

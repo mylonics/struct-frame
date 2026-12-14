@@ -307,12 +307,13 @@ def value_nonfinite(value):
     return False
 
 
+def message_needs_math(msg):
+    """True when the message's field defaults need INFINITY/NAN (<math.h>)."""
+    return any(field.default is not None and value_nonfinite(field.default)
+               for field in msg.fields.values())
+
+
 def package_needs_math(package):
     """True when the package's constants or defaults need INFINITY/NAN (<math.h>)."""
-    if consts_need_math(package):
-        return True
-    for msg in package.messages.values():
-        for field in msg.fields.values():
-            if field.default is not None and value_nonfinite(field.default):
-                return True
-    return False
+    return consts_need_math(package) or any(
+        message_needs_math(msg) for msg in package.messages.values())

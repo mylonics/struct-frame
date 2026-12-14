@@ -55,7 +55,7 @@ test('facts carry the compiler values exactly', () => {
   assert.equal(canonicalPrimitive('f64'), 'double');
   assert.equal(CONTAINER_TYPES.vec.canonical, 'vector');
   assert.equal(CONTAINER_TYPES.fstring.canonical, 'fixed_string');
-  assert.deepEqual(attributeNames('message'), ['variable', 'envelope', 'magic']);
+  assert.deepEqual(attributeNames('message'), ['variable', 'envelope', 'magic', 'legacy_name']);
   assert.ok(DISCRIMINATOR_MODES.includes('field_order'));
 });
 

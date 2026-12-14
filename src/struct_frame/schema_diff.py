@@ -175,6 +175,7 @@ def _message_snapshot(pkg, msg, root):
         "discriminator_mode": msg.discriminator_mode,
         "extensions_start": msg.extensions_start,
         "magic_bytes": list(msg.magic_bytes) if msg.magic_bytes else None,
+        "legacy_name": getattr(msg, "legacy_name", None),
         "size": msg.size,
         "base_size": msg.base_size,
         "fields": fields,
@@ -375,6 +376,8 @@ def _validate_snapshot(snapshot, path):
                 value_type(msg[key], int, f"{where}.{key}", nullable=True)
             value_type(msg["variable"], bool, f"{where}.variable")
             value_type(msg["discriminator_mode"], str, f"{where}.discriminator_mode", nullable=True)
+            # Added after snapshot version 1 was published: optional.
+            value_type(msg.get("legacy_name"), str, f"{where}.legacy_name", nullable=True)
             for key in ("size", "base_size"):
                 value_type(msg[key], int, f"{where}.{key}")
             if msg["magic_bytes"] is not None:
@@ -646,11 +649,27 @@ class _Differ:
         for key in left_new:
             if new[key]["msgid"] is not None:
                 by_id[new[key]["msgid"]] = key
-        removed = []
+        unmatched = []
         for key in left_old:
             target = by_id.pop(old[key]["msgid"], None) if old[key]["msgid"] is not None else None
             if target is not None:
                 pairs.append((key, target))
+            else:
+                unmatched.append(key)
+
+        # A type renamed with [legacy_name = Old] (structs have no ID to match on) pairs with
+        # the old type of that name, or with one that had the same legacy name.
+        targets = {t for _, t in pairs}
+        by_legacy = {}
+        for key in left_new:
+            legacy = new[key].get("legacy_name")
+            if legacy and key not in targets:
+                by_legacy.setdefault((key[0], legacy), []).append(key)
+        removed = []
+        for key in unmatched:
+            candidates = by_legacy.get((key[0], old[key].get("legacy_name") or key[1]), [])
+            if len(candidates) == 1:
+                pairs.append((key, candidates.pop()))
             else:
                 removed.append(key)
         added = [key for key in left_new if key not in {t for _, t in pairs}]
@@ -721,9 +740,12 @@ class _Differ:
         before = len(self.changes)
 
         if old_key != new_key:
+            if new["msgid"] is None and new.get("legacy_name"):
+                detail = f"legacy_name {new['legacy_name']} keeps its checksum name"
+            else:
+                detail = f"{_id_text(new['msgid'])} unchanged"
             self.add(RENAME, "message_renamed", ".".join(old_key),
-                     f"message renamed to {path} ({_id_text(new['msgid'])} unchanged)",
-                     ".".join(old_key), path)
+                     f"message renamed to {path} ({detail})", ".".join(old_key), path)
         if old["source"] != new["source"]:
             self.add(MOVE, "file_moved", path,
                      f"message moved from {old['source']} to {new['source']}",

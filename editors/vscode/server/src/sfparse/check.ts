@@ -3,7 +3,7 @@
 // model. Codes, messages and positions match Python (see tests/schema_corpus).
 //
 // Ported (all of lower.py except the parts that need the compiler's model):
-//   SF0305 SF0321 SF0322 SF0330-SF0335 SF0340-SF0349 SF0350-SF0352 SF0360 SF0390
+//   SF0305 SF0321 SF0322 SF0330-SF0336 SF0340-SF0349 SF0350-SF0352 SF0360 SF0390
 //   SF0401-SF0404 SF0407
 // Not ported: the package-id consistency check across files (validate_package_id prints
 // without a code).
@@ -267,6 +267,17 @@ function attrs(ctx: Ctx, list: ast.Attribute[], kind: string, declName: string):
         continue;
       }
       out.set(attr.name, true);
+      continue;
+    }
+    if (vtype === 'name') {
+      // An identifier, taken as written (never resolved as a constant); a string works too.
+      const lit = attr.value;
+      const text = lit.node === 'NameRef' ? lit.name : lit.node === 'StrLit' ? lit.value : null;
+      if (text === null || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(text)) {
+        ctx.error('SF0336', `attribute '${attr.name}' takes a name, e.g. [${attr.name} = OldName]`, lit.pos);
+        continue;
+      }
+      out.set(attr.name, text);
       continue;
     }
     const val = ctx.evaluate(attr.value);

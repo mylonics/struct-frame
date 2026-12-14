@@ -56,7 +56,7 @@ from struct_frame.compiler.outputs import (  # noqa: E501
     _umbrella_cpp_header, generateTsFileStrings, generateJsFileStrings, _barrel, generatePyFileStrings,
     _py_package_init, check_python_package_names, generateCppFileStrings, generateRustFileStrings, rust_crate_files,
     generateCSharpFileStrings, _generateCSharpProjectFile, _GENERATION_ORDER, _SDK_DIRS, _BOILERPLATE_EXCLUDES,
-    _SDK_LANGS, _generate_language, _write_file, _NEVER_COPY, _never_copy,
+    _SDK_LANGS, _generate_language, _write_file, write_if_changed, same_generated_content, _NEVER_COPY, _never_copy,
     copy_all_files, copy_sdk_files,
 )
 from struct_frame.compiler.catalog import (  # noqa: E501

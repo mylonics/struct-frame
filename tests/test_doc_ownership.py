@@ -21,7 +21,7 @@ import os
 import re
 import tempfile
 from pathlib import Path
-from test_utils import _check, run_generator
+from test_utils import _check, read_package_header, run_generator
 
 SCHEMA = """\
 /// File header: describes this whole file
@@ -66,8 +66,10 @@ def _generate(langs=("cpp", "csharp", "rust", "ts", "py", "gql")) -> dict[str, s
         out = {}
         for lang in langs:
             for path in sorted((tmp_path / lang).rglob("*")):
-                if path.is_file() and path.suffix in {".hpp", ".cs", ".rs", ".ts", ".py", ".graphql"}:
-                    out[f"{lang}/{path.relative_to(tmp_path / lang).as_posix()}"] = path.read_text(encoding="utf-8")
+                if path.is_file() and path.suffix in {".h", ".hpp", ".cs", ".rs", ".ts", ".py", ".graphql"}:
+                    text = (read_package_header(path) if path.name.endswith((".structframe.h", ".structframe.hpp"))
+                            else path.read_text(encoding="utf-8"))
+                    out[f"{lang}/{path.relative_to(tmp_path / lang).as_posix()}"] = text
         return out
 
 
@@ -189,7 +191,9 @@ def _generate_with_ext(langs, extensions):
         for lang in langs:
             for path in sorted((tmp_path / lang).rglob("*")):
                 if path.is_file() and path.suffix in extensions:
-                    out[f"{lang}/{path.relative_to(tmp_path / lang).as_posix()}"] = path.read_text(encoding="utf-8")
+                    text = (read_package_header(path) if path.name.endswith((".structframe.h", ".structframe.hpp"))
+                            else path.read_text(encoding="utf-8"))
+                    out[f"{lang}/{path.relative_to(tmp_path / lang).as_posix()}"] = text
         return out
 
 
