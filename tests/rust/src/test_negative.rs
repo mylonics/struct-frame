@@ -6,6 +6,10 @@
 // - Invalid start bytes
 // - Malformed data
 
+// The test vectors (3.14159, 2.718281828, ...) are shared with every other language's
+// tests and must match them exactly, so clippy's approx_constant does not apply.
+#![allow(clippy::approx_constant)]
+
 use struct_frame_sdk::serialization_test::*;
 use struct_frame_sdk::pkg_test_messages::{
     PackageTestMessage, get_message_info as pkg_get_message_info,
@@ -25,18 +29,20 @@ use struct_frame_sdk::{
 // ============================================================================
 
 fn create_test_message() -> BasicTypesMessage {
-    let mut msg = BasicTypesMessage::default();
-    msg.small_int = 42;
-    msg.medium_int = 1000;
-    msg.regular_int = 100000;
-    msg.large_int = 1000000000;
-    msg.small_uint = 200;
-    msg.medium_uint = 50000;
-    msg.regular_uint = 3000000000;
-    msg.large_uint = 9000000000000000000;
-    msg.single_precision = 3.14159;
-    msg.double_precision = 2.71828;
-    msg.flag = true;
+    let mut msg = BasicTypesMessage {
+        small_int: 42,
+        medium_int: 1000,
+        regular_int: 100000,
+        large_int: 1000000000,
+        small_uint: 200,
+        medium_uint: 50000,
+        regular_uint: 3000000000,
+        large_uint: 9000000000000000000,
+        single_precision: 3.14159,
+        double_precision: 2.71828,
+        flag: true,
+        ..Default::default()
+    };
     let dev = b"DEVICE123";
     msg.device_id[..dev.len()].copy_from_slice(dev);
     let desc = b"Test device";
@@ -1198,6 +1204,8 @@ fn test_status_sync_recovery() -> bool {
     saw_sync
 }
 
+/// A test's name in the results matrix and the test itself (true: passed).
+type NamedTest = (&'static str, fn() -> bool);
 
 fn main() {
     println!("\n========================================");
@@ -1208,7 +1216,7 @@ fn main() {
     println!("{:<50} {:>6}", "Test Name", "Result");
     println!("{:<50} {:>6}", "==================================================", "======");
 
-    let tests: &[(&str, fn() -> bool)] = &[
+    let tests: &[NamedTest] = &[
         ("Buffer mode: CRC failure counters",        test_buffer_mode_crc_counters),
         ("Buffer mode: Sequence gap counted",        test_buffer_mode_seq_gap),
         ("Buffer mode: garbage prefix partial recovers", test_buffer_mode_garbage_prefix_recovers),

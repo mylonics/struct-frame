@@ -217,15 +217,11 @@ impl StructFrameSdk {
             return any;
         }
         match self.reader.push_byte(byte, self.get_message_info.as_ref()) {
-            None => false,
-            Some(f) => {
-                if f.valid {
-                    self.dispatch(f);
-                    true
-                } else {
-                    false
-                }
+            Some(f) if f.valid => {
+                self.dispatch(f);
+                true
             }
+            _ => false,
         }
     }
 

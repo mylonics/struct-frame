@@ -39,6 +39,7 @@ pub const WIRE_PACKAGE: crate::frame_base::WirePackage = crate::frame_base::Wire
 // ============================================================================
 
 /// Capability bits of Heartbeat.flags.
+#[allow(non_camel_case_types)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum Capability {
@@ -86,6 +87,7 @@ impl LinkTestMode {
 }
 
 /// Result codes of LinkTestAck.
+#[allow(non_camel_case_types)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum LinkTestStatus {
@@ -134,6 +136,7 @@ impl NodeState {
 }
 
 /// Result codes of RpcResponse.
+#[allow(non_camel_case_types)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum RpcStatus {
@@ -295,57 +298,49 @@ impl Heartbeat {
 
     /// True when field `uptime_ms` holds its schema default.
     pub fn uptime_ms_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.uptime_ms = self.uptime_ms.clone();
+        let probe = Self { uptime_ms: self.uptime_ms, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `counter` holds its schema default.
     pub fn counter_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.counter = self.counter.clone();
+        let probe = Self { counter: self.counter, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `wire_hash` holds its schema default.
     pub fn wire_hash_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.wire_hash = self.wire_hash.clone();
+        let probe = Self { wire_hash: self.wire_hash, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `interval_ms` holds its schema default.
     pub fn interval_ms_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.interval_ms = self.interval_ms.clone();
+        let probe = Self { interval_ms: self.interval_ms, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `protocol_version` holds its schema default.
     pub fn protocol_version_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.protocol_version = self.protocol_version.clone();
+        let probe = Self { protocol_version: self.protocol_version, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `node_type` holds its schema default.
     pub fn node_type_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.node_type = self.node_type.clone();
+        let probe = Self { node_type: self.node_type, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `state` holds its schema default.
     pub fn state_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.state = self.state.clone();
+        let probe = Self { state: self.state, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `flags` holds its schema default.
     pub fn flags_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.flags = self.flags.clone();
+        let probe = Self { flags: self.flags, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -492,57 +487,49 @@ impl LinkStats {
 
     /// True when field `rx_bytes` holds its schema default.
     pub fn rx_bytes_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.rx_bytes = self.rx_bytes.clone();
+        let probe = Self { rx_bytes: self.rx_bytes, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `tx_bytes` holds its schema default.
     pub fn tx_bytes_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.tx_bytes = self.tx_bytes.clone();
+        let probe = Self { tx_bytes: self.tx_bytes, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `rx_frames` holds its schema default.
     pub fn rx_frames_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.rx_frames = self.rx_frames.clone();
+        let probe = Self { rx_frames: self.rx_frames, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `tx_frames` holds its schema default.
     pub fn tx_frames_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.tx_frames = self.tx_frames.clone();
+        let probe = Self { tx_frames: self.tx_frames, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `crc_failures` holds its schema default.
     pub fn crc_failures_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.crc_failures = self.crc_failures.clone();
+        let probe = Self { crc_failures: self.crc_failures, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `sync_recoveries` holds its schema default.
     pub fn sync_recoveries_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.sync_recoveries = self.sync_recoveries.clone();
+        let probe = Self { sync_recoveries: self.sync_recoveries, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `seq_gaps` holds its schema default.
     pub fn seq_gaps_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.seq_gaps = self.seq_gaps.clone();
+        let probe = Self { seq_gaps: self.seq_gaps, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `len_errors` holds its schema default.
     pub fn len_errors_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.len_errors = self.len_errors.clone();
+        let probe = Self { len_errors: self.len_errors, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -650,22 +637,19 @@ impl LinkTestAck {
 
     /// True when field `max_tail` holds its schema default.
     pub fn max_tail_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.max_tail = self.max_tail.clone();
+        let probe = Self { max_tail: self.max_tail, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `test_id` holds its schema default.
     pub fn test_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.test_id = self.test_id.clone();
+        let probe = Self { test_id: self.test_id, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `status` holds its schema default.
     pub fn status_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.status = self.status.clone();
+        let probe = Self { status: self.status, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -764,15 +748,13 @@ impl LinkTestData {
 
     /// True when field `seq` holds its schema default.
     pub fn seq_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.seq = self.seq.clone();
+        let probe = Self { seq: self.seq, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `test_id` holds its schema default.
     pub fn test_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.test_id = self.test_id.clone();
+        let probe = Self { test_id: self.test_id, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -937,71 +919,61 @@ impl LinkTestReport {
 
     /// True when field `bytes_received` holds its schema default.
     pub fn bytes_received_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.bytes_received = self.bytes_received.clone();
+        let probe = Self { bytes_received: self.bytes_received, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `frames_received` holds its schema default.
     pub fn frames_received_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.frames_received = self.frames_received.clone();
+        let probe = Self { frames_received: self.frames_received, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `frames_corrupted` holds its schema default.
     pub fn frames_corrupted_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.frames_corrupted = self.frames_corrupted.clone();
+        let probe = Self { frames_corrupted: self.frames_corrupted, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `frames_lost` holds its schema default.
     pub fn frames_lost_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.frames_lost = self.frames_lost.clone();
+        let probe = Self { frames_lost: self.frames_lost, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `frames_duplicate` holds its schema default.
     pub fn frames_duplicate_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.frames_duplicate = self.frames_duplicate.clone();
+        let probe = Self { frames_duplicate: self.frames_duplicate, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `frames_reordered` holds its schema default.
     pub fn frames_reordered_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.frames_reordered = self.frames_reordered.clone();
+        let probe = Self { frames_reordered: self.frames_reordered, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `first_to_last_us` holds its schema default.
     pub fn first_to_last_us_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.first_to_last_us = self.first_to_last_us.clone();
+        let probe = Self { first_to_last_us: self.first_to_last_us, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `crc_failures` holds its schema default.
     pub fn crc_failures_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.crc_failures = self.crc_failures.clone();
+        let probe = Self { crc_failures: self.crc_failures, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `sync_recoveries` holds its schema default.
     pub fn sync_recoveries_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.sync_recoveries = self.sync_recoveries.clone();
+        let probe = Self { sync_recoveries: self.sync_recoveries, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `test_id` holds its schema default.
     pub fn test_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.test_id = self.test_id.clone();
+        let probe = Self { test_id: self.test_id, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -1162,64 +1134,55 @@ impl LinkTestStart {
 
     /// True when field `frame_count` holds its schema default.
     pub fn frame_count_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.frame_count = self.frame_count.clone();
+        let probe = Self { frame_count: self.frame_count, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `duration_ms` holds its schema default.
     pub fn duration_ms_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.duration_ms = self.duration_ms.clone();
+        let probe = Self { duration_ms: self.duration_ms, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `seed` holds its schema default.
     pub fn seed_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.seed = self.seed.clone();
+        let probe = Self { seed: self.seed, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `payload_size` holds its schema default.
     pub fn payload_size_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.payload_size = self.payload_size.clone();
+        let probe = Self { payload_size: self.payload_size, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `rate_hz` holds its schema default.
     pub fn rate_hz_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.rate_hz = self.rate_hz.clone();
+        let probe = Self { rate_hz: self.rate_hz, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `test_id` holds its schema default.
     pub fn test_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.test_id = self.test_id.clone();
+        let probe = Self { test_id: self.test_id, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `mode` holds its schema default.
     pub fn mode_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.mode = self.mode.clone();
+        let probe = Self { mode: self.mode, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `target_sys` holds its schema default.
     pub fn target_sys_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.target_sys = self.target_sys.clone();
+        let probe = Self { target_sys: self.target_sys, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `target_comp` holds its schema default.
     pub fn target_comp_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.target_comp = self.target_comp.clone();
+        let probe = Self { target_comp: self.target_comp, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -1310,8 +1273,7 @@ impl LinkTestStop {
 
     /// True when field `test_id` holds its schema default.
     pub fn test_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.test_id = self.test_id.clone();
+        let probe = Self { test_id: self.test_id };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -1428,29 +1390,25 @@ impl Ping {
 
     /// True when field `t_send_us` holds its schema default.
     pub fn t_send_us_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.t_send_us = self.t_send_us.clone();
+        let probe = Self { t_send_us: self.t_send_us, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `seq` holds its schema default.
     pub fn seq_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.seq = self.seq.clone();
+        let probe = Self { seq: self.seq, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `target_sys` holds its schema default.
     pub fn target_sys_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.target_sys = self.target_sys.clone();
+        let probe = Self { target_sys: self.target_sys, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `target_comp` holds its schema default.
     pub fn target_comp_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.target_comp = self.target_comp.clone();
+        let probe = Self { target_comp: self.target_comp, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -1560,22 +1518,19 @@ impl Pong {
 
     /// True when field `t_send_us` holds its schema default.
     pub fn t_send_us_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.t_send_us = self.t_send_us.clone();
+        let probe = Self { t_send_us: self.t_send_us, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `seq` holds its schema default.
     pub fn seq_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.seq = self.seq.clone();
+        let probe = Self { seq: self.seq, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `max_tail` holds its schema default.
     pub fn max_tail_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.max_tail = self.max_tail.clone();
+        let probe = Self { max_tail: self.max_tail, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -1710,43 +1665,37 @@ impl RpcRequest {
 
     /// True when field `call_id` holds its schema default.
     pub fn call_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.call_id = self.call_id.clone();
+        let probe = Self { call_id: self.call_id, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `payload_id` holds its schema default.
     pub fn payload_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.payload_id = self.payload_id.clone();
+        let probe = Self { payload_id: self.payload_id, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `payload_magic1` holds its schema default.
     pub fn payload_magic1_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.payload_magic1 = self.payload_magic1.clone();
+        let probe = Self { payload_magic1: self.payload_magic1, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `payload_magic2` holds its schema default.
     pub fn payload_magic2_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.payload_magic2 = self.payload_magic2.clone();
+        let probe = Self { payload_magic2: self.payload_magic2, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `target_sys` holds its schema default.
     pub fn target_sys_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.target_sys = self.target_sys.clone();
+        let probe = Self { target_sys: self.target_sys, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `target_comp` holds its schema default.
     pub fn target_comp_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.target_comp = self.target_comp.clone();
+        let probe = Self { target_comp: self.target_comp, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
@@ -1873,36 +1822,31 @@ impl RpcResponse {
 
     /// True when field `call_id` holds its schema default.
     pub fn call_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.call_id = self.call_id.clone();
+        let probe = Self { call_id: self.call_id, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `payload_id` holds its schema default.
     pub fn payload_id_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.payload_id = self.payload_id.clone();
+        let probe = Self { payload_id: self.payload_id, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `payload_magic1` holds its schema default.
     pub fn payload_magic1_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.payload_magic1 = self.payload_magic1.clone();
+        let probe = Self { payload_magic1: self.payload_magic1, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `payload_magic2` holds its schema default.
     pub fn payload_magic2_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.payload_magic2 = self.payload_magic2.clone();
+        let probe = Self { payload_magic2: self.payload_magic2, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 
     /// True when field `status` holds its schema default.
     pub fn status_is_default(&self) -> bool {
-        let mut probe = Self::default();
-        probe.status = self.status.clone();
+        let probe = Self { status: self.status, ..Self::default() };
         Self::same_encoding_(&probe, &Self::default())
     }
 

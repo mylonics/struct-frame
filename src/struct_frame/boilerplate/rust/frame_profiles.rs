@@ -3,11 +3,10 @@
 
 use alloc::{vec, vec::Vec};
 
-use crate::frame_base::{fletcher_checksum, fletcher_checksum_ext, FrameChecksum, FrameMsgInfo, FrameMsgStatus, MessageInfo, ParserDiagnostics, StructFrameMessage};
+use crate::frame_base::{fletcher_checksum, fletcher_checksum_ext, FrameMsgInfo, FrameMsgStatus, MessageInfo, ParserDiagnostics, StructFrameMessage};
 use crate::frame_headers::{
     get_basic_second_start_byte, get_tiny_start_byte, HeaderConfig, HeaderType,
     BASIC_START_BYTE, HEADER_BASIC_CONFIG, HEADER_NONE_CONFIG, HEADER_TINY_CONFIG,
-    PAYLOAD_TYPE_BASE,
 };
 use crate::payload_types::{
     PayloadConfig, PAYLOAD_DEFAULT_CONFIG, PAYLOAD_EXTENDED_CONFIG,
@@ -115,6 +114,7 @@ pub(crate) fn max_payload_for_length_bytes(length_bytes: u8) -> usize {
 /// payload exceeds length-field capacity, or msg_id > 255 on a profile
 /// without a pkg_id field).
 #[inline]
+#[allow(clippy::too_many_arguments)] // one argument per frame field, as in the C runtime
 pub fn encode_with_crc(
     config: &ProfileConfig,
     buffer: &mut [u8],
@@ -427,7 +427,7 @@ pub fn parse_with_crc(
     let sys_info = if msg_id == system_frames::SYSTEM_MSG_ID {
         let info = if msg_len >= 1 {
             system_frames::message_info(buffer[header_size] as u16)
-                .filter(|info| msg_len - 1 >= info.min_size && msg_len - 1 <= info.size)
+                .filter(|info| msg_len > info.min_size && msg_len - 1 <= info.size)
         } else {
             None
         };
