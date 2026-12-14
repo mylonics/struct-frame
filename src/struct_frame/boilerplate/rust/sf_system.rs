@@ -32,7 +32,7 @@ pub const WIRE_HASH: u32 = 2865079104;
 // Enums
 // ============================================================================
 
-//// Capability bits of Heartbeat.flags.
+/// Capability bits of Heartbeat.flags.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum Capability {
@@ -55,16 +55,16 @@ impl Capability {
     }
 }
 
-//// Direction of a link test.
+/// Direction of a link test.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum LinkTestMode {
-    //// The initiator sends data frames; the responder counts them.
+    /// The initiator sends data frames; the responder counts them.
     #[default]
     UPLINK = 0,
-    //// The responder sends data frames; the initiator counts them.
+    /// The responder sends data frames; the initiator counts them.
     DOWNLINK = 1,
-    //// The initiator sends data frames; the responder sends each one back.
+    /// The initiator sends data frames; the responder sends each one back.
     ECHO = 2,
 }
 
@@ -79,7 +79,7 @@ impl LinkTestMode {
     }
 }
 
-//// Result codes of LinkTestAck.
+/// Result codes of LinkTestAck.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum LinkTestStatus {
@@ -102,7 +102,7 @@ impl LinkTestStatus {
     }
 }
 
-//// Operating state a node reports in its heartbeat.
+/// Operating state a node reports in its heartbeat.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum NodeState {
@@ -127,7 +127,7 @@ impl NodeState {
     }
 }
 
-//// Result codes of RpcResponse.
+/// Result codes of RpcResponse.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum RpcStatus {
@@ -158,24 +158,24 @@ impl RpcStatus {
 // Message Structs
 // ============================================================================
 
-//// Liveness and identity of a node, sent every interval_ms.
+/// Liveness and identity of a node, sent every interval_ms.
 #[derive(Debug, Clone, Default)]
 pub struct Heartbeat {
-    //// Milliseconds since the node started (wraps).
+    /// Milliseconds since the node started (wraps).
     pub uptime_ms: u32,
-    //// Heartbeats sent since the node started (wraps). A drop marks a restart.
+    /// Heartbeats sent since the node started (wraps). A drop marks a restart.
     pub counter: u32,
-    //// Fingerprint of the sender's application message set (0 when unknown).
+    /// Fingerprint of the sender's application message set (0 when unknown).
     pub wire_hash: u32,
-    //// The sender's heartbeat period.
+    /// The sender's heartbeat period.
     pub interval_ms: u16,
-    //// PROTOCOL_VERSION of the sender.
+    /// PROTOCOL_VERSION of the sender.
     pub protocol_version: u8,
-    //// Application-defined node type.
+    /// Application-defined node type.
     pub node_type: u8,
-    //// A NodeState value.
+    /// A NodeState value.
     pub state: u8,
-    //// Capability bits.
+    /// Capability bits.
     pub flags: u8,
 }
 
@@ -363,7 +363,7 @@ impl crate::frame_base::StructFrameMessage for Heartbeat {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// Link counters of the sender's receive path, sent with every Nth heartbeat.
+/// Link counters of the sender's receive path, sent with every Nth heartbeat.
 #[derive(Debug, Clone, Default)]
 pub struct LinkStats {
     pub rx_bytes: u64,
@@ -560,12 +560,12 @@ impl crate::frame_base::StructFrameMessage for LinkStats {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// The responder's answer to LinkTestStart.
+/// The responder's answer to LinkTestStart.
 #[derive(Debug, Clone, Default)]
 pub struct LinkTestAck {
     pub max_tail: u16,
     pub test_id: u8,
-    //// A LinkTestStatus value.
+    /// A LinkTestStatus value.
     pub status: u8,
 }
 
@@ -683,7 +683,7 @@ impl crate::frame_base::StructFrameMessage for LinkTestAck {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// One test frame. Tail: payload_size bytes of the pseudo-random pattern for seq.
+/// One test frame. Tail: payload_size bytes of the pseudo-random pattern for seq.
 #[derive(Debug, Clone, Default)]
 pub struct LinkTestData {
     pub seq: u32,
@@ -790,17 +790,17 @@ impl crate::frame_base::StructFrameMessage for LinkTestData {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// Counters of the receiving side of a link test session.
+/// Counters of the receiving side of a link test session.
 #[derive(Debug, Clone, Default)]
 pub struct LinkTestReport {
     pub bytes_received: u64,
     pub frames_received: u32,
-    //// Frames that passed the CRC but whose payload did not match the pattern.
+    /// Frames that passed the CRC but whose payload did not match the pattern.
     pub frames_corrupted: u32,
     pub frames_lost: u32,
     pub frames_duplicate: u32,
     pub frames_reordered: u32,
-    //// Microseconds between the first and the last data frame received.
+    /// Microseconds between the first and the last data frame received.
     pub first_to_last_us: u32,
     pub crc_failures: u32,
     pub sync_recoveries: u32,
@@ -1019,21 +1019,21 @@ impl crate::frame_base::StructFrameMessage for LinkTestReport {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// Starts a link test session.
+/// Starts a link test session.
 #[derive(Debug, Clone, Default)]
 pub struct LinkTestStart {
-    //// Data frames to send (0 = until stopped or duration_ms elapses).
+    /// Data frames to send (0 = until stopped or duration_ms elapses).
     pub frame_count: u32,
-    //// Test length (0 = until stopped or frame_count frames were sent).
+    /// Test length (0 = until stopped or frame_count frames were sent).
     pub duration_ms: u32,
-    //// Seed of the pseudo-random payload.
+    /// Seed of the pseudo-random payload.
     pub seed: u32,
-    //// Bytes of pseudo-random payload per data frame.
+    /// Bytes of pseudo-random payload per data frame.
     pub payload_size: u16,
-    //// Downlink frames per second (0 = as fast as possible).
+    /// Downlink frames per second (0 = as fast as possible).
     pub rate_hz: u16,
     pub test_id: u8,
-    //// A LinkTestMode value.
+    /// A LinkTestMode value.
     pub mode: u8,
     pub target_sys: u8,
     pub target_comp: u8,
@@ -1237,7 +1237,7 @@ impl crate::frame_base::StructFrameMessage for LinkTestStart {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// Ends a link test session; the receiving side answers with a LinkTestReport.
+/// Ends a link test session; the receiving side answers with a LinkTestReport.
 #[derive(Debug, Clone, Default)]
 pub struct LinkTestStop {
     pub test_id: u8,
@@ -1329,13 +1329,13 @@ impl crate::frame_base::StructFrameMessage for LinkTestStop {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// Round-trip probe. Tail: padding, echoed back in the Pong.
+/// Round-trip probe. Tail: padding, echoed back in the Pong.
 #[derive(Debug, Clone, Default)]
 pub struct Ping {
-    //// The initiator's clock in microseconds, echoed unchanged.
+    /// The initiator's clock in microseconds, echoed unchanged.
     pub t_send_us: u64,
     pub seq: u32,
-    //// Node that should answer (0 = any).
+    /// Node that should answer (0 = any).
     pub target_sys: u8,
     pub target_comp: u8,
 }
@@ -1468,14 +1468,14 @@ impl crate::frame_base::StructFrameMessage for Ping {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// Answer to a Ping. Tail: the Ping's padding.
+/// Answer to a Ping. Tail: the Ping's padding.
 #[derive(Debug, Clone, Default)]
 pub struct Pong {
-    //// Copied from the Ping.
+    /// Copied from the Ping.
     pub t_send_us: u64,
-    //// Copied from the Ping.
+    /// Copied from the Ping.
     pub seq: u32,
-    //// Largest system-message tail the responder accepts.
+    /// Largest system-message tail the responder accepts.
     pub max_tail: u16,
 }
 
@@ -1593,17 +1593,17 @@ impl crate::frame_base::StructFrameMessage for Pong {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// A remote call. Tail: the request message's payload.
+/// A remote call. Tail: the request message's payload.
 #[derive(Debug, Clone, Default)]
 pub struct RpcRequest {
-    //// Chosen by the caller; the response repeats it.
+    /// Chosen by the caller; the response repeats it.
     pub call_id: u16,
-    //// Id of the request message in the tail (the method).
+    /// Id of the request message in the tail (the method).
     pub payload_id: u16,
-    //// Magic bytes of the request message, so a server built from another schema rejects it.
+    /// Magic bytes of the request message, so a server built from another schema rejects it.
     pub payload_magic1: u8,
     pub payload_magic2: u8,
-    //// Node that should execute the call (0 = any).
+    /// Node that should execute the call (0 = any).
     pub target_sys: u8,
     pub target_comp: u8,
 }
@@ -1764,17 +1764,17 @@ impl crate::frame_base::StructFrameMessage for RpcRequest {
     fn unpack(buf: &[u8]) -> Option<Self> { Self::unpack(buf) }
 }
 
-//// The answer to an RpcRequest. Tail: the response message's payload (empty for an
-//// acknowledgement-only rpc or a failure).
+/// The answer to an RpcRequest. Tail: the response message's payload (empty for an
+/// acknowledgement-only rpc or a failure).
 #[derive(Debug, Clone, Default)]
 pub struct RpcResponse {
     pub call_id: u16,
-    //// Id of the response message in the tail (0 for an acknowledgement-only rpc).
+    /// Id of the response message in the tail (0 for an acknowledgement-only rpc).
     pub payload_id: u16,
-    //// Magic bytes of the response message (0 for an acknowledgement-only rpc).
+    /// Magic bytes of the response message (0 for an acknowledgement-only rpc).
     pub payload_magic1: u8,
     pub payload_magic2: u8,
-    //// An RpcStatus value.
+    /// An RpcStatus value.
     pub status: u8,
 }
 

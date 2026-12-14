@@ -1,108 +1,172 @@
 {
   "schema_version": "1",
   "language": "csharp",
-  "runner_version": "placeholder-baseline",
-  "timestamp": "1970-01-01T00:00:00Z",
+  "runner_version": "tier-d-2-generated",
+  "timestamp": "2026-12-14T03:11:47Z",
   "host": {
-    "os": "baseline",
-    "arch": "baseline",
-    "cpu": "baseline"
+    "os": "Ubuntu 26.04.1 LTS",
+    "arch": "X64",
+    "cpu": "unknown"
   },
   "scenarios": [
     {
       "name": "standard_encode",
       "profile": "standard",
       "operation": "encode",
-      "msg_count": 100,
-      "bytes_total": 3800,
-      "duration_s": 1.0,
-      "msg_per_sec": 1.0,
-      "mb_per_sec": 0.001,
+      "msg_count": 64,
+      "bytes_total": 2432,
+      "duration_s": 2.32e-05,
+      "msg_per_sec": 2758620.69,
+      "mb_per_sec": 104.828,
       "latency_ns": {
-        "p50": 1,
-        "p95": 1,
-        "p99": 1000000000000,
-        "max": 1000000000000
+        "p50": 325,
+        "p95": 325,
+        "p99": 325,
+        "max": 325
       }
     },
     {
       "name": "standard_decode",
       "profile": "standard",
       "operation": "decode",
-      "msg_count": 100,
-      "bytes_total": 3800,
-      "duration_s": 1.0,
-      "msg_per_sec": 1.0,
-      "mb_per_sec": 0.001,
+      "msg_count": 64,
+      "bytes_total": 2432,
+      "duration_s": 3.29e-05,
+      "msg_per_sec": 1945288.754,
+      "mb_per_sec": 73.921,
       "latency_ns": {
-        "p50": 1,
-        "p95": 1,
-        "p99": 1000000000000,
-        "max": 1000000000000
+        "p50": 494,
+        "p95": 494,
+        "p99": 494,
+        "max": 494
       }
     },
     {
       "name": "bulk_encode",
       "profile": "bulk",
       "operation": "encode",
-      "msg_count": 100,
-      "bytes_total": 52000,
-      "duration_s": 1.0,
-      "msg_per_sec": 1.0,
-      "mb_per_sec": 0.001,
+      "msg_count": 64,
+      "bytes_total": 33280,
+      "duration_s": 0.0001119,
+      "msg_per_sec": 571939.231,
+      "mb_per_sec": 297.408,
       "latency_ns": {
-        "p50": 1,
-        "p95": 1,
-        "p99": 1000000000000,
-        "max": 1000000000000
+        "p50": 1746,
+        "p95": 1746,
+        "p99": 1746,
+        "max": 1746
       }
     },
     {
       "name": "bulk_decode",
       "profile": "bulk",
       "operation": "decode",
-      "msg_count": 100,
-      "bytes_total": 52000,
-      "duration_s": 1.0,
-      "msg_per_sec": 1.0,
-      "mb_per_sec": 0.001,
+      "msg_count": 64,
+      "bytes_total": 33280,
+      "duration_s": 0.0001345,
+      "msg_per_sec": 475836.431,
+      "mb_per_sec": 247.435,
       "latency_ns": {
-        "p50": 1,
-        "p95": 1,
-        "p99": 1000000000000,
-        "max": 1000000000000
+        "p50": 2099,
+        "p95": 2099,
+        "p99": 2099,
+        "max": 2099
       }
     },
     {
       "name": "network_encode",
       "profile": "network",
       "operation": "encode",
-      "msg_count": 100,
-      "bytes_total": 10700,
-      "duration_s": 1.0,
-      "msg_per_sec": 1.0,
-      "mb_per_sec": 0.001,
+      "msg_count": 64,
+      "bytes_total": 6848,
+      "duration_s": 2.96e-05,
+      "msg_per_sec": 2162162.162,
+      "mb_per_sec": 231.351,
       "latency_ns": {
-        "p50": 1,
-        "p95": 1,
-        "p99": 1000000000000,
-        "max": 1000000000000
+        "p50": 461,
+        "p95": 461,
+        "p99": 461,
+        "max": 461
       }
     },
     {
       "name": "network_decode",
       "profile": "network",
       "operation": "decode",
-      "msg_count": 100,
-      "bytes_total": 10700,
-      "duration_s": 1.0,
-      "msg_per_sec": 1.0,
-      "mb_per_sec": 0.001,
+      "msg_count": 64,
+      "bytes_total": 6848,
+      "duration_s": 4.54e-05,
+      "msg_per_sec": 1409691.63,
+      "mb_per_sec": 150.837,
       "latency_ns": {
-        "p50": 1,
-        "p95": 1,
-        "p99": 1000000000000,
-        "max": 1000000000000
+        "p50": 707,
+        "p95": 707,
+        "p99": 707,
+        "max": 707
+      }
+    },
+    {
+      "name": "sensor_encode",
+      "profile": "sensor",
+      "operation": "encode",
+      "msg_count": 64,
+      "bytes_total": 2176,
+      "duration_s": 1.09e-05,
+      "msg_per_sec": 5871559.633,
+      "mb_per_sec": 199.633,
+      "latency_ns": {
+        "p50": 169,
+        "p95": 169,
+        "p99": 169,
+        "max": 169
+      }
+    },
+    {
+      "name": "sensor_decode",
+      "profile": "sensor",
+      "operation": "decode",
+      "msg_count": 64,
+      "bytes_total": 2176,
+      "duration_s": 1.75e-05,
+      "msg_per_sec": 3657142.857,
+      "mb_per_sec": 124.343,
+      "latency_ns": {
+        "p50": 271,
+        "p95": 271,
+        "p99": 271,
+        "max": 271
+      }
+    },
+    {
+      "name": "ipc_encode",
+      "profile": "ipc",
+      "operation": "encode",
+      "msg_count": 64,
+      "bytes_total": 2112,
+      "duration_s": 9.5e-06,
+      "msg_per_sec": 6736842.105,
+      "mb_per_sec": 222.316,
+      "latency_ns": {
+        "p50": 147,
+        "p95": 147,
+        "p99": 147,
+        "max": 147
+      }
+    },
+    {
+      "name": "ipc_decode",
+      "profile": "ipc",
+      "operation": "decode",
+      "msg_count": 64,
+      "bytes_total": 2112,
+      "duration_s": 1.56e-05,
+      "msg_per_sec": 4102564.103,
+      "mb_per_sec": 135.385,
+      "latency_ns": {
+        "p50": 243,
+        "p95": 243,
+        "p99": 243,
+        "max": 243
       }
     }
   ]

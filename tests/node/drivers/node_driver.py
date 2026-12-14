@@ -133,7 +133,7 @@ def main():
                 runner = lt.LinkTestRunner(node, lambda: clock[0], target=(a.get("target_sys", 0), a.get("target_comp", 0)))
                 runner.on_ack = lambda status, max_tail: out.append(f"event linktest_ack {status} {max_tail}")
 
-                def done(res):
+                def done(res, runner=runner):  # bind this runner, not a later one
                     r = res.report
                     if r is None:
                         out.append(f"event linktest_done {runner.state} {res.status}")

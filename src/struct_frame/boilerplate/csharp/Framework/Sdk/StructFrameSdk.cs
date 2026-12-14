@@ -187,7 +187,7 @@ namespace StructFrame.Sdk
         private readonly SystemNode? _node;
         private readonly int _pollIntervalMs;
         private readonly object _nodeLock = new object();
-        private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+        private readonly global::System.Diagnostics.Stopwatch _clock = global::System.Diagnostics.Stopwatch.StartNew();
         private Timer? _pollTimer;
         private (int Attempted, int Written) _lastWrite;
 
@@ -421,7 +421,7 @@ namespace StructFrame.Sdk
         // Polls the node itself while the poll timer is not running. Returns whether `until` held.
         private async Task<bool> RunNodeForAsync(int ms, Func<bool>? until, CancellationToken ct)
         {
-            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            var elapsed = global::System.Diagnostics.Stopwatch.StartNew();
             while (true)
             {
                 lock (_nodeLock)

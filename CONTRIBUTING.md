@@ -20,6 +20,7 @@ For security problems (crashes or out-of-bounds access on crafted input), see [S
 git clone --recurse-submodules https://github.com/mylonics/struct-frame.git
 cd struct-frame
 pip install -e ".[test]"   # the generator in editable mode, plus the test dependencies
+                           # (".[test,lint]" for the linters as well)
 npm ci                     # TypeScript compiler and linters
 ```
 
@@ -33,12 +34,31 @@ If an older struct-frame is installed from PyPI, make sure you are running your 
 ## Running the tests
 
 ```bash
-python test_all.py                                    # generate, compile and test every available language
+python test_all.py                                    # everything (= pytest tests --cross-language)
 python test_all.py --require-langs c,cpp,py,ts,js     # fail instead of skipping a missing toolchain
-python -m pytest tests                                # generator-level suites only (fast)
+python -m pytest tests                                # generator and runtime suites only (fast)
+python -m pytest tests -m "not csharp and not rust"   # deselect languages by marker
 python tests/gen_test_coverage.py --check             # coverage doc is up to date
 python src/struct_frame/language_facts.py --check     # editor language facts are up to date
 ```
+
+`test_all.py` runs one pytest session: the multi-language runner (`tests/run_tests.py`) runs
+first and each of its results is reported as a test, then the pytest suites run. See
+[tests/README.md](tests/README.md).
+
+## Linting
+
+```bash
+pip install -e ".[lint]"
+ruff check .                                          # generator, runtimes, tests (bug-finding rules)
+mypy                                                  # generator and Python runtime
+npx eslint src/struct_frame/boilerplate/ts            # TypeScript runtime
+python tests/lint_generated.py                        # the generated code, in every language
+```
+
+`tests/lint_generated.py` generates every schema in the repository and checks the output with
+each language's tools (ruff, ESLint and `tsc`, `-Werror -pedantic` C/C++ builds, clippy,
+`dotnet build -warnaserror`); CI runs it with all of them required.
 
 ## Making changes
 

@@ -9,13 +9,13 @@ Generate serialization code from proto files using the struct-frame command-line
 
 ```bash
 # Generate Python code
-struct-frame messages.proto --build-py
+struct-frame messages.sf --build-py
 
 # Generate C code
-struct-frame messages.proto --build-c
+struct-frame messages.sf --build-c
 
 # Generate multiple languages
-struct-frame messages.proto --build-c --build-cpp --build-py --build-ts
+struct-frame messages.sf --build-c --build-cpp --build-py --build-ts
 ```
 
 ## Language Flags
@@ -41,10 +41,10 @@ Default output is `generated/<language>/`. Customize with path options:
 
 ```bash
 # Custom C output
-struct-frame messages.proto --build-c --c-path src/generated/
+struct-frame messages.sf --build-c --c-path src/generated/
 
 # Multiple languages, different paths
-struct-frame messages.proto \
+struct-frame messages.sf \
   --build-c --c-path firmware/generated/ \
   --build-py --py-path server/generated/
 ```
@@ -54,13 +54,13 @@ struct-frame messages.proto \
 ### Single Language
 
 ```bash
-struct-frame robot.proto --build-cpp --cpp-path include/
+struct-frame robot.sf --build-cpp --cpp-path include/
 ```
 
 ### Embedded + Server
 
 ```bash
-struct-frame messages.proto \
+struct-frame messages.sf \
   --build-c --c-path embedded/messages/ \
   --build-py --py-path server/messages/
 ```
@@ -68,7 +68,7 @@ struct-frame messages.proto \
 ### Frontend + Backend
 
 ```bash
-struct-frame api.proto \
+struct-frame api.sf \
   --build-ts --ts-path frontend/src/generated/ \
   --build-py --py-path backend/generated/
 ```
@@ -76,7 +76,7 @@ struct-frame api.proto \
 ### All Languages
 
 ```bash
-struct-frame messages.proto \
+struct-frame messages.sf \
   --build-c --build-cpp --build-ts --build-py --build-js --build-csharp --build-gql
 ```
 

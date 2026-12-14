@@ -22,6 +22,12 @@ system that can credibly compete with **Protocol Buffers** and **MAVLink**.
 > cross-package `get_message_info`) are now generated, and the TS/JS `index` barrels
 > really export the generated packages (they were overwritten by the runtime's own
 > barrel before). The CLI has kebab-case options, `--lang`, `--out` and `structframe.toml`.
+>
+> **December 2026.** The checkboxes in §7 and §8 were brought up to date: umbrella headers,
+> extension fields with default-extension on decode, the Conformance spec, `struct-frame diff`
+> and the language server (which reads `sf_compile.json`) are ticked. Still open: published
+> runtime packages (F3), a descriptor/reflection format (F8), the generator plugin model (F9),
+> moving ASIO to a package manager (the wheel now ships only its headers), and `inspect`/`doc`.
 
 ---
 
@@ -153,7 +159,7 @@ below is downstream of it.
 | # | Finding | Severity |
 |---|---------|----------|
 | F1 | ✅ **PARTIALLY FIXED** ~~**Two independent disambiguation strategies** coexist and the choice depends on whether `option pkgid` is set.~~ C++ now always uses `structframe::<pkg>` regardless of `pkgid` (§2.2, §4.2). Remaining: C has no namespace primitive and must use identifier-level prefixes by necessity — this is expected behaviour, not a bug. | Medium |
-| F2 | ✅ **FIXED** ~~**No umbrella include / barrel module** is generated for any language.~~ `index.ts`, `index.js`, Rust `prelude` module, and Python `__all__` are now generated. Umbrella C/C++ headers still outstanding. | High |
+| F2 | ✅ **FIXED** ~~**No umbrella include / barrel module** is generated for any language.~~ `index.ts`, `index.js`, Rust `prelude` module, Python `__all__` and the C/C++ umbrella headers (`structframe_all.h` / `structframe_all.hpp`) are now generated. | High |
 | F3 | **Boilerplate is copied, not packaged.** No language has a real first-class runtime library distributed via its native package manager (apart from C#’s `.csproj` and Rust’s synthesized `Cargo.toml`). There is no published crate, no `npm` package, no `pip install struct-frame-runtime`. | Critical |
 | F4 | ✅ **FIXED (Python)** ~~**Imports use wildcards** in Python (`from .x import *`) and re-exports in Rust/TS.~~ Python now uses explicit named imports. Rust/TS re-exports unchanged. | High |
 | F5 | ✅ **FIXED (Python, TS/JS, C#, Rust, C++)** ~~**Identifier conventions diverge from each language's style guide** in Python (`Pkg_Message`), TypeScript (`Pkg_Message`), C# (`snake_case` properties), Rust (`PkgPosition` rather than `pkg::Position`).~~ All fixed: PascalCase without package prefix in Python/TS/JS/Rust/C++; PascalCase properties in C#. C identifiers unchanged (no namespace primitive). | High |
@@ -368,7 +374,7 @@ Goal: consistent, idiomatic per-language namespacing, real runtime packages.
 
 - [x] Always emit C++ generated code in `structframe::<pkg>` regardless of `pkgid`. Fold `FrameParsers` into `structframe::`.
 - [x] Add barrel modules: `index.ts` (TypeScript), `index.js` (JavaScript), Rust `prelude` module.
-- [ ] Add umbrella headers (`<output>/all.structframe.{h,hpp}`) and `__init__.py` with `__all__`.
+- [x] Add umbrella headers (shipped as `structframe_all.h` / `structframe_all.hpp`) and `__init__.py` with `__all__`.
 - [ ] Publish runtimes:
   - `pip install struct-frame-runtime`
   - `npm install @struct-frame/runtime`
@@ -376,17 +382,17 @@ Goal: consistent, idiomatic per-language namespacing, real runtime packages.
   - `dotnet add package StructFrame.Runtime`
   - C/C++: `FetchContent_Declare`, vcpkg port, Conan recipe.
 - [ ] Generator stops copying boilerplate by default; new `--standalone` flag preserves the old behaviour for embedded users.
-- [ ] Drop bundled asio from the wheel; install via vcpkg/Conan.
+- [ ] Drop bundled asio from the wheel; install via vcpkg/Conan. (Partly: since 0.12.x the wheel ships only `asio/include/asio` and the licence, not the whole submodule.)
 
 ### Phase P3 – Wire spec & reflection (8–12 weeks)
 
 Goal: schema evolution and reflection on par with protobuf/MAVLink.
 
-- [ ] Add `extension` field option; redefine `magic1/magic2` to cover only non-extension fields.
-- [ ] Implement trailing-zero truncation on encode and zero-extension on decode.
-- [ ] Define and publish the wire format as a normative spec document under `docs/spec/`.
+- [x] Add `extension` field option; redefine `magic1/magic2` to cover only non-extension fields (shipped as the `extensions { ... }` block).
+- [x] Default-extension on decode of shorter payloads (senders always send the full message; there is no trailing-zero truncation on encode).
+- [x] Define and publish the wire format as a normative spec (shipped as the Conformance page, `reference/conformance.md`).
 - [ ] Add `*.sfdesc.json` descriptor output and runtime `describe(msg_id)` API in every language.
-- [ ] Add `struct_frame diff` for compatibility checking; wire it into CI.
+- [x] Add `struct_frame diff` for compatibility checking (users wire it into their own CI; see the CLI reference).
 - [ ] Promote `wireshark/struct_frame.lua` to load the descriptor at runtime.
 
 ### Phase P4 – Generator architecture (parallel, 4 weeks)
@@ -398,9 +404,9 @@ Goal: schema evolution and reflection on par with protobuf/MAVLink.
 
 ### Phase P5 – Tooling (ongoing)
 
-- [ ] `struct_frame inspect|diff|doc` subcommands.
-- [ ] LSP integration consuming `sf_compile.json` / `*.sfdesc.json`.
-- [ ] Public conformance test suite & cross-language round-trip vectors checked into the repo.
+- [ ] `struct_frame inspect|doc` subcommands (`diff` shipped).
+- [x] LSP integration consuming `sf_compile.json` (the VS Code extension's language server; a `*.sfdesc.json` descriptor is still open).
+- [x] Cross-language known-answer vectors checked into the repo (`tests/test_known_answer.py`); a language-neutral conformance kit is still open.
 
 ---
 
@@ -414,9 +420,8 @@ above:
    `time.asctime()` stamps. (P0, ≈40 LOC, one test)
 3. ✅ **Replace Python `from .x import *`** with explicit re-exports +
    `__all__` in `py_gen.py`. (P0, ≈80 LOC, regenerate test goldens)
-4. **Add an umbrella header** generation flag (`--cpp_umbrella`) producing
-   `<output>/structframe.hpp` that `#include`s every package header. (P2 lite,
-   ≈60 LOC)
+4. ✅ **Add an umbrella header** — shipped unconditionally as `structframe_all.h` /
+   `structframe_all.hpp`, with a cross-package `get_message_info`. (P2 lite)
 5. ✅ **Always namespace C++ generated code** — done unconditionally (no flag needed);
    `FrameParsers` folded into `structframe::`, all generated code in
    `structframe::<pkg>`. (P1, ≈150 LOC)

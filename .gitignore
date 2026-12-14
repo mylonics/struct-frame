@@ -76,6 +76,10 @@ docs/theme_overrides/
 .claude/
 # Local artifacts
 .coverage
+.coverage.*
+coverage.xml
+.hypothesis/
+.pytest_cache/
 _codeql_detected_source_root
 *.log
 *.exe
@@ -89,6 +93,9 @@ tests/rust/fuzz/target/
 tests/rust/fuzz/artifacts/
 tests/fuzz/drivers/rust/target/
 tests/fuzz/drivers/csharp/bin/
+tests/fuzz/js/corpus/
+tests/fuzz/js/crash-*
+fuzz-corpus/
 tests/fuzz/drivers/csharp/obj/
 tests/fuzz/drivers/rust/Cargo.lock
 tests/node/drivers/rust/target/

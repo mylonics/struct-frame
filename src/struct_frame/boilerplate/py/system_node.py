@@ -14,7 +14,7 @@ The behaviour is specified in conformance section 9.5; every runtime implements 
 identically and ``tests/test_node_cross_lang.py`` compares them.
 """
 
-from typing import Callable, List, Optional
+from typing import Callable, Dict, List, Optional
 
 try:
     from .frame_profiles import AccumulatingReader, MessageInfo, ProfileConfig, encode_message
@@ -133,8 +133,8 @@ class SystemNode:
         self._hb_next = 0
         # Handlers of other system messages, by SYS_MSG_ID: fn(frame, message, tail, now_ms),
         # their capability bits, and the services' timer callbacks: fn(now_ms).
-        self._handlers = {}
-        self._capabilities = {}
+        self._handlers: Dict[int, Callable] = {}
+        self._capabilities: Dict[int, int] = {}
         self._pollers: List[Callable[[int], None]] = []
         # The built-in Ping responder (conformance § 9.6); it reads no clock.
         self.respond_to_ping = True

@@ -23,12 +23,25 @@ This page is the user-facing entry point. Deeper documents:
 From the project root:
 
 ```bash
-# Run everything
+# Run everything (one pytest session: the multi-language runner, then the pytest suites)
 python test_all.py
 
-# Or invoke the runner directly with options
+# The same, with pytest options
+python -m pytest tests --cross-language --require-langs c,cpp,py,ts,js,csharp,rust
+
+# Only the generator and runtime suites (fast), or one language's tests
+python -m pytest tests
+python -m pytest tests -m rust
+
+# Or invoke the multi-language runner directly with its options
 python tests/run_tests.py
 ```
+
+With `--cross-language`, `tests/conftest.py` runs `tests/run_tests.py` once at the start of the
+session and reports every result it records (generation, compilation, each encode, validate
+and decode per profile, negative, SDK, wire-evolution and round-trip results) as a test of
+`tests/test_cross_language.py`, marked with its language. One session then gives one exit
+status and one report: `python test_all.py --junitxml report.xml`.
 
 ### Runner options
 
@@ -50,7 +63,13 @@ python tests/run_tests.py [options]
   --dotnet-framework TFM  Target framework for the C# tests (default: auto-detect)
   --require-langs L,L Fail (instead of skipping) if any listed language's toolchain is
                       missing, e.g. --require-langs c,cpp,py,ts,js,csharp,rust
+  --no-standalone     Do not run the pytest suites as a phase (pytest --cross-language
+                      drives the runner and runs them itself)
 ```
+
+`python test_all.py` accepts `--require-langs`, `--skip-lang`, `--no-clean`, `-n` (pytest-xdist)
+and `--junitxml`, and passes anything after `--` to pytest; with any of the runner-only
+options above it runs `tests/run_tests.py` instead.
 
 ### Wire-format and determinism checks
 

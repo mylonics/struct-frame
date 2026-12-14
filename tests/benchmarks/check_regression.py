@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, json, sys
+import argparse, json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 LANGS=['python','c','cpp','ts','js','csharp','rust']

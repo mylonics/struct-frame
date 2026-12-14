@@ -13,7 +13,7 @@ struct-frame can generate Rust message structs and a complete frame parsing SDK.
 ## Generating Rust Code
 
 ```bash
-struct-frame messages.proto --build-rust --rust-path generated/rust/
+struct-frame messages.sf --build-rust --rust-path generated/rust/
 ```
 
 ### Generated Output
@@ -323,14 +323,14 @@ shares the session's state. Its sending methods take the node: `probe.send(node)
 
 ## Build Integration
 
-Add a `build.rs` to regenerate Rust code whenever the proto file changes:
+Add a `build.rs` to regenerate Rust code whenever the schema changes:
 
 ```rust
 // build.rs
 fn main() {
-    println!("cargo:rerun-if-changed=proto/messages.proto");
+    println!("cargo:rerun-if-changed=schema/messages.sf");
     std::process::Command::new("python")
-        .args(["-m", "struct_frame", "proto/messages.proto",
+        .args(["-m", "struct_frame", "schema/messages.sf",
                "--build-rust", "--rust-path", "generated/rust/"])
         .status()
         .expect("struct-frame code generation failed");

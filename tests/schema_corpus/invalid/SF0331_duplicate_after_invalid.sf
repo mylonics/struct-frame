@@ -1,0 +1,8 @@
+package p;
+
+// The second max_size is a duplicate even though the first one was rejected.
+message M @1 {
+  oneof a [max_size = "big", max_size = 8] {
+    uint8 x;
+  }
+}

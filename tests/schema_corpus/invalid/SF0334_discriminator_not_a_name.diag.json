@@ -1,0 +1,32 @@
+[
+ {
+  "code": "SF0334",
+  "col": 28,
+  "hint": "one of: auto, msgid, field_order, none",
+  "length": 1,
+  "line": 5,
+  "message": "discriminator must be a name, not true or false",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0334",
+  "col": 28,
+  "hint": "one of: auto, msgid, field_order, none",
+  "length": 1,
+  "line": 8,
+  "message": "discriminator must be a name, not an array",
+  "severity": "error",
+  "stage": "lower"
+ },
+ {
+  "code": "SF0334",
+  "col": 28,
+  "hint": "one of: auto, msgid, field_order, none",
+  "length": 1,
+  "line": 11,
+  "message": "discriminator must be a name, not a number",
+  "severity": "error",
+  "stage": "lower"
+ }
+]

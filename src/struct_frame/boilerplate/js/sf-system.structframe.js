@@ -161,6 +161,7 @@ class Heartbeat extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -274,6 +275,7 @@ class LinkStats extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -358,6 +360,7 @@ class LinkTestAck extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -430,6 +433,7 @@ class LinkTestData extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -551,6 +555,7 @@ class LinkTestReport extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -678,6 +683,7 @@ class LinkTestStart extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -750,6 +756,7 @@ class LinkTestStop extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -834,6 +841,7 @@ class Ping extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -916,6 +924,7 @@ class Pong extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -1016,6 +1025,7 @@ class RpcRequest extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
@@ -1112,6 +1122,7 @@ class RpcResponse extends struct_base_1.MessageBase {
      * @returns New instance with deserialized data
      */
     static deserialize(buffer, mode = "auto") {
+        void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
             ? Buffer.from(buffer.msgData)
             : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);

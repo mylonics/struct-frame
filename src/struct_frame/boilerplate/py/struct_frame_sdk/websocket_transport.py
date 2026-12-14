@@ -6,7 +6,7 @@ from typing import Optional
 try:
     import websocket
 except ImportError:
-    websocket = None
+    websocket = None  # type: ignore[assignment]
 
 from .transport import BaseTransport, TransportConfig
 

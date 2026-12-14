@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, importlib, inspect, json, os, sys
+import argparse, importlib, inspect, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 SNAPSHOT = Path(__file__).with_name('snapshot.json')

@@ -73,9 +73,10 @@ def tail_limit(config: ProfileConfig, sys_msg_id: int) -> int:
     """Largest tail *config* can carry after system message *sys_msg_id* (0 when the message
     takes no tail or the profile has no length field)."""
     cls = _MESSAGES.get(sys_msg_id)
-    if cls is None or sys_msg_id not in TAIL_MESSAGES or not config.has_length:
+    max_payload = config.max_payload
+    if cls is None or sys_msg_id not in TAIL_MESSAGES or max_payload is None:
         return 0
-    return max(0, min(MAX_TAIL, config.max_payload - 1 - cls.MAX_SIZE))
+    return max(0, min(MAX_TAIL, max_payload - 1 - cls.MAX_SIZE))
 
 
 class _Envelope:

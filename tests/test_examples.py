@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from test_utils import REPO_ROOT, SRC_DIR, run_generator
+from test_utils import REPO_ROOT, run_generator
 
 EXAMPLES = REPO_ROOT / "examples"
 HELLO_SF = EXAMPLES / "basic" / "hello.sf"

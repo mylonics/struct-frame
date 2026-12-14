@@ -10,17 +10,30 @@ For negative / malformed-input tests, see [`NEGATIVE_TESTS.md`](NEGATIVE_TESTS.m
 
 ## Quick Start
 
-Run all tests from the project root:
+pytest is the one runner. From the project root:
 
 ```bash
-python tests/run_tests.py
+python test_all.py                         # everything: = pytest tests --cross-language
+python test_all.py --require-langs c,cpp,py,ts,js,csharp,rust   # CI: a missing toolchain fails
+python -m pytest tests                     # generator and runtime suites only (fast)
+python -m pytest tests -m "not csharp"     # deselect a language (markers: c cpp py ts js csharp rust)
+python -m pytest tests -n auto             # in parallel (pytest-xdist)
 ```
 
-Or use the wrapper script:
+With `--cross-language` (see `conftest.py`) the session first runs the multi-language runner,
+`run_tests.py`: clean, generate, compile, the encode/validate/decode matrices for every
+profile, and the variable, negative, envelope, SDK, wire-evolution and round-trip phases.
+Its output and matrices print as before, and every result it records is also reported as a
+test of `test_cross_language.py` (for example
+`test_cross_language[standard_decode[rust_ProfileBulk]]`), so one session gives one exit
+status and one report (`python test_all.py --junitxml report.xml`). The runner still runs on
+its own for its extra options: `python tests/run_tests.py --only-generate`, `--check-tools`,
+`--profile ProfileStandard`, ... (`test_all.py` forwards those options to it).
 
-```bash
-python test_all.py
-```
+Round-trip programs report, per profile, how many messages round-tripped and how many the
+profile skipped (an id above 255 without a package byte, a message over the profile's
+payload limit). Skips are never counted as passes; a message skipped by every profile, or a
+profile that no package exercises, is a failure.
 
 ## Test Output Format
 
@@ -303,9 +316,9 @@ clang -O1 -g -fsanitize=fuzzer,address,undefined \
 /tmp/fuzz_parser -max_total_time=60 -max_len=4096
 ```
 
-CI runs a 60-second smoke fuzz of the C and Python harnesses under
-`fuzz.yml`.  Long-running corpus growth is intended to happen upstream
-via OSS-Fuzz (follow-up).
+`fuzz.yml` runs every harness (C, C++, Python, Rust, JavaScript/TypeScript with Jazzer.js,
+C# with SharpFuzz) for 60 seconds on each push, and for 30 minutes nightly with the corpus kept
+between runs. See [`fuzz/README.md`](fuzz/README.md) for running each one locally.
 
 ### Property-based round-trip tests
 
@@ -322,13 +335,15 @@ python -m pytest tests/test_property_roundtrip.py -v
 
 ### Coverage
 
-`coverage.yml` runs the Python generator and Python tests under
-`coverage.py` and uploads `coverage.xml` to Codecov.  Locally:
+`coverage.yml` runs the whole suite (`test_all.py`, every toolchain) under `coverage.py` and
+uploads `coverage.xml` to Codecov. The configuration in `pyproject.toml` (`[tool.coverage]`)
+also measures Python subprocesses (most tests run the generator as one) and maps the runtime
+copies in generated outputs back to `src/struct_frame/boilerplate/py`. Locally:
 
 ```bash
-pip install coverage
-coverage run --source=src/struct_frame --branch test_all.py
-coverage report
+pip install "coverage[toml]>=7.10"
+coverage run test_all.py
+coverage combine && coverage report
 ```
 
 Coverage uploads for non-Python languages (`gcov`/`lcov`, `c8`/`nyc`,

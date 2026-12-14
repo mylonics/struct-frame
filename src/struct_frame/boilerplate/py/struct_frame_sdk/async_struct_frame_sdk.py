@@ -132,6 +132,7 @@ class AsyncStructFrameSdk:
         await self._flush()
 
     async def _poll_loop(self) -> None:
+        assert self._node_config is not None  # only started for an SDK with a node
         while True:
             await asyncio.sleep(self._node_config.poll_interval)
             try:

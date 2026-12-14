@@ -14,7 +14,7 @@ jobs:
   # Primary job: full suite on Ubuntu / pinned tool versions.  Acts as the
   # gating check and produces the canonical `test-results` artifact.
   test:
-    name: Run Test Suite (ubuntu / py3.11 / node20 / dotnet10)
+    name: Run Test Suite (ubuntu / py3.11 / node24 / dotnet10)
     runs-on: ubuntu-latest
     env:
       SF_DOTNET_TFM: net10.0
@@ -36,13 +36,12 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-          dotnet-quality: "preview"
 
       - name: Install system dependencies
         run: |
@@ -52,7 +51,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install proto-schema-parser pytest hypothesis graphql-core pyserial websocket-client websockets
+          pip install -e ".[test]"
 
       - name: Install Node.js dependencies
         run: npm ci
@@ -88,12 +87,14 @@ jobs:
             tests/py/build/
           retention-days: 5
 
-  # Windows lane: the primary development platform. Scoped to the languages that need
-  # no compiler setup (the generator itself, Python, TypeScript, JavaScript) so the lane
-  # stays reliable; --require-langs makes a missing tool a failure instead of a skip.
+  # Windows: the full seven-language suite (the primary development platform). gcc/g++
+  # come from MinGW-w64 (preinstalled on the image; installed with Chocolatey otherwise),
+  # .NET 10 from setup-dotnet; Rust and Node are preinstalled.
   windows:
-    name: windows (py3.11)
+    name: windows (py3.11, all languages)
     runs-on: windows-latest
+    env:
+      SF_DOTNET_TFM: net10.0
     permissions:
       contents: read
     steps:
@@ -102,24 +103,40 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Make sure gcc and g++ are on PATH
+        shell: pwsh
+        run: |
+          if (-not (Get-Command g++ -ErrorAction SilentlyContinue)) {
+            if (Test-Path C:\mingw64\bin\g++.exe) {
+              "C:\mingw64\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+              $env:PATH = "C:\mingw64\bin;$env:PATH"
+            } else {
+              choco install mingw -y --no-progress
+              "C:\ProgramData\mingw64\mingw64\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+              $env:PATH = "C:\ProgramData\mingw64\mingw64\bin;$env:PATH"
+            }
+          }
+          gcc --version
+          g++ --version
+          cargo --version
       - name: Install Python deps
-        run: pip install proto-schema-parser pytest hypothesis graphql-core pyserial websocket-client websockets
+        run: pip install -e ".[test]"
       - name: Install Node deps
         run: npm ci
         working-directory: tests/ts
-      - name: Run test suite (Python, TypeScript, JavaScript)
-        run: python test_all.py --skip-lang c --skip-lang cpp --skip-lang csharp --skip-lang rust --require-langs py,ts,js
+      - name: Run test suite
+        run: python test_all.py --require-langs c,cpp,py,ts,js,csharp,rust
 
-  # Cross-OS matrix: confirm the suite is portable to macOS.  Each runner
-  # only exercises languages whose toolchains are present out of the box,
-  # so we drop .NET on macOS to avoid spending the matrix on installer flakes.
-  # Windows is intentionally not in the matrix — `tests/run_tests.py` uses
-  # POSIX-style shell quoting and many compile invocations would need
-  # individual debugging.  Tracked as a follow-up.
+  # macOS: the full seven-language suite. .NET 10 comes from setup-dotnet (the runner
+  # image does not ship it); Rust, clang and Node are preinstalled.
   os-matrix:
     name: ${{ matrix.os }} (py3.11)
     runs-on: ${{ matrix.os }}
+    env:
+      SF_DOTNET_TFM: net10.0
     permissions:
       contents: read
     strategy:
@@ -132,14 +149,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
       - name: Install Python deps
-        run: pip install proto-schema-parser pytest hypothesis graphql-core pyserial websocket-client websockets
+        run: pip install -e ".[test]"
       - name: Install Node deps
         run: npm ci
         working-directory: tests/ts
-      - name: Run test suite (skip C# — no .NET 10 SDK on macOS runner)
-        run: python test_all.py --skip-lang csharp --require-langs c,cpp,py,ts,js,rust
+      - name: Run test suite
+        run: python test_all.py --require-langs c,cpp,py,ts,js,csharp,rust
 
   # Python version matrix: catch interpreter-specific regressions.  We skip
   # the heavier compiled-language phases via --skip-lang to keep wall time
@@ -154,7 +173,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.11", "3.13"]
+        python: ["3.9", "3.11", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
         with: { submodules: true }
@@ -162,9 +181,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
       - name: Install Python deps
-        run: pip install proto-schema-parser "tomli; python_version < '3.11'" pytest hypothesis graphql-core pyserial websocket-client websockets
+        run: pip install -e ".[test]"
       - name: Install Node deps
         run: npm ci
         working-directory: tests/ts
@@ -180,7 +199,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ["18", "20", "22"]
+        node: ["22", "24", "26"]
     steps:
       - uses: actions/checkout@v4
         with: { submodules: true }
@@ -190,7 +209,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Install Python deps
-        run: pip install proto-schema-parser pytest hypothesis graphql-core pyserial websocket-client websockets
+        run: pip install -e ".[test]"
       - name: Install Node deps
         run: npm ci
         working-directory: tests/ts
@@ -222,12 +241,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
       - name: Install compiler
         run: |
           sudo apt-get update
           sudo apt-get install -y ${{ matrix.pkg }} build-essential
-          pip install proto-schema-parser pytest hypothesis graphql-core pyserial websocket-client websockets
+          pip install -e ".[test]"
           (cd tests/ts && npm ci)
       - name: Run C / C++ suite under ${{ matrix.cc }}
         run: python test_all.py --skip-lang csharp --skip-lang rust --require-langs c,cpp,py,ts,js

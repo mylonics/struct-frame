@@ -11,10 +11,13 @@ import json
 import struct
 import time
 import contextlib
+import fnmatch
+from typing import Dict, List, Tuple
 import keyword
 from struct_frame import FileCGen
 from struct_frame import FileTsGen, TestTsGen
 from struct_frame import FileJsGen, TestJsGen
+from struct_frame.ts_js_base import prune_package_imports
 from struct_frame import FilePyGen
 from struct_frame import FileGqlGen
 from struct_frame import FileCppGen
@@ -1953,17 +1956,17 @@ class Package:
         return output
 
 
-packages = {}
-processed_file = []
-required_file = []
+packages: Dict[str, "Package"] = {}
+processed_file: List[str] = []
+required_file: List[str] = []
 # Track which package imports which other packages: {importing_pkg: [imported_pkg1, imported_pkg2, ...]}
-package_imports = {}
+package_imports: Dict[str, List[str]] = {}
 # Imports that could not be resolved when first seen because the target
 # package had not been parsed yet: [(importing_pkg, imported_abs_path), ...]
-pending_package_imports = []
+pending_package_imports: List[Tuple[str, str]] = []
 # Track the owning package for each parsed file so repeated imports can still
 # contribute package-level edges even when parseFile short-circuits.
-file_to_package = {}
+file_to_package: Dict[str, str] = {}
 
 def reset_parse_state():
     """Forget every schema parsed so far, so ``main()`` can run more than once per process.
@@ -2965,7 +2968,7 @@ def generate_lsp_file_strings(catalog_path, build_flags=None, paths=None, name_o
                         # if the enum name matches a field property name, add 'Enum' suffix
                         field_property_names = {
                             pascal_case(_ov('csharp', pkg_name_, source_msg_name_, f))
-                            for f in msg.fields}
+                            for f in msg.fields}  # noqa: B023 -- called within this iteration
                         effective_name = f'{enum_name_}Enum' if enum_name_ in field_property_names else enum_name_
                         return ns, effective_name, f'{ns}.{msg_name_}.{effective_name}'
 
@@ -3097,8 +3100,8 @@ def generateTsFileStrings(path, equality=False, generate_tests=False):
     for key, value in packages.items():
         kebab_name = value.name.replace('_', '-')
         name = os.path.join(path, kebab_name + ".structframe.ts")
-        data = ''.join(FileTsGen.generate(
-            value, use_class_based=True, packages=packages, equality=equality))
+        data = prune_package_imports(''.join(FileTsGen.generate(
+            value, use_class_based=True, packages=packages, equality=equality)))
         out[name] = data
         pkg_names.append(kebab_name)
 
@@ -3135,14 +3138,13 @@ def generateTsFileStrings(path, equality=False, generate_tests=False):
 
 
 def generateJsFileStrings(path, equality=False, generate_tests=False):
-    import json as _json
     out = {}
     pkg_names = []
     for key, value in packages.items():
         kebab_name = value.name.replace('_', '-')
         name = os.path.join(path, kebab_name + ".structframe.js")
-        data = ''.join(FileJsGen.generate(
-            value, use_class_based=True, packages=packages, equality=equality))
+        data = prune_package_imports(''.join(FileJsGen.generate(
+            value, use_class_based=True, packages=packages, equality=equality)))
         out[name] = data
         pkg_names.append(kebab_name)
 
@@ -3195,8 +3197,8 @@ def generatePyFileStrings(path, equality=False, generate_tests=False,
         imported_pkg_names = package_imports.get(value.name, [])
         imported_pkg_objects = {n: packages[n]
                                 for n in imported_pkg_names if n in packages}
-        data = ''.join(FilePyGen.generate(value, imported_packages=imported_pkg_names,
-                                          imported_package_objects=imported_pkg_objects, equality=equality))
+        data = FilePyGen.render(value, imported_packages=imported_pkg_names,
+                                imported_package_objects=imported_pkg_objects, equality=equality)
         out[name] = data
 
         # Generate test file if requested
@@ -3558,19 +3560,30 @@ def _write_file(filename, filedata):
             time.sleep(0.5)
 
 
+# Interpreter and OS droppings that can appear in the installed boilerplate (for example
+# __pycache__ after the runtime was imported from site-packages) and must never reach a
+# user's output directory.
+_NEVER_COPY = ('__pycache__', '*.pyc', '*.pyo', '.DS_Store')
+
+
+def _never_copy(name):
+    return any(fnmatch.fnmatch(name, pattern) for pattern in _NEVER_COPY)
+
+
 def copy_all_files(src_dir, dst_dir, exclude_dirs=None):
     """Copy every file and directory from src_dir to dst_dir.
 
     exclude_dirs: names skipped at any depth (e.g. ['struct_frame_sdk', 'Sdk']).
+    ``_NEVER_COPY`` names are always skipped.
     """
-    exclude_dirs = exclude_dirs or []
+    exclude_dirs = list(exclude_dirs or [])
     if not os.path.exists(dst_dir):
         os.makedirs(dst_dir)
     if not os.path.exists(src_dir):
         return
-    ignore_fn = shutil.ignore_patterns(*exclude_dirs) if exclude_dirs else None
+    ignore_fn = shutil.ignore_patterns(*exclude_dirs, *_NEVER_COPY)
     for item in os.listdir(src_dir):
-        if item in exclude_dirs:
+        if item in exclude_dirs or _never_copy(item):
             continue
         src_path = os.path.join(src_dir, item)
         dst_path = os.path.join(dst_dir, item)
@@ -3607,7 +3620,7 @@ def copy_sdk_files(lang, src_dir, dst_dir, embedded=False, include_asio=False):
         exclude_items = list(exclude_items) + ['asio', 'asio-repo']
 
     for item in os.listdir(sdk_src):
-        if item in exclude_items:
+        if item in exclude_items or _never_copy(item):
             continue
         src_path = os.path.join(sdk_src, item)
         dst_path = os.path.join(sdk_dst, item)
@@ -3616,7 +3629,8 @@ def copy_sdk_files(lang, src_dir, dst_dir, embedded=False, include_asio=False):
         if os.path.isfile(src_path):
             shutil.copy2(src_path, dst_path)
         elif os.path.isdir(src_path):
-            shutil.copytree(src_path, dst_path, dirs_exist_ok=True)
+            shutil.copytree(src_path, dst_path, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(*_NEVER_COPY))
 
     if copy_asio:
         shutil.copytree(asio_headers, os.path.join(sdk_dst, 'asio'), dirs_exist_ok=True)

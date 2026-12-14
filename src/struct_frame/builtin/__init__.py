@@ -197,7 +197,6 @@ def committed_files():
 
 def write():
     files = generate_files()
-    cs_dir = os.path.join(BOILERPLATE, *_CSHARP_TARGET.split("/"))
     for rel in committed_files():
         if rel not in files and rel.startswith(_CSHARP_TARGET + "/"):
             os.remove(os.path.join(BOILERPLATE, *rel.split("/")))

@@ -7,11 +7,12 @@ This module generates Python code for struct serialization using the struct
 module for binary packing/unpacking with dataclass-style message definitions.
 """
 
-from struct_frame import version, NamingStyleC, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values, get_discriminator_enum_name, build_discriminator_enum_values
+from struct_frame.base import render_line_comments
+from struct_frame import version, NamingStyleC, camel_to_snake_case, build_enum_values, get_discriminator_enum_name, build_discriminator_enum_values
 from struct_frame.base import format_file_docs
 from struct_frame import literals as _lit
+import re
 import struct
-import time
 
 _style_c = NamingStyleC()
 
@@ -29,6 +30,45 @@ py_struct_format = {
     "uint64": "Q",
     "int64": "q",
 }
+
+def _variant_encode_expr(field, value):
+    """Python expression for the wire bytes of one oneof variant held in *value*.
+
+    Variants can be messages/structs (``.serialize()``), primitives, enums, or fixed
+    strings/bytes (``fixed_string<N>``): the documented ``oneof value { float t; ... }``
+    form. Calling ``.serialize()`` on an int used to fail for every primitive variant.
+    """
+    if field.field_type in ("string", "bytes") and field.size_option is not None:
+        return f'struct.pack("<{field.size_option}s", _to_bytes({value})[:{field.size_option}])'
+    if field.is_enum:
+        return f'struct.pack("<B", int({value}))'
+    if field.is_default_type:
+        return f'struct.pack("<{py_struct_format[field.field_type]}", {value})'
+    return f'{value}.serialize()'
+
+
+def _variant_decode_expr(field, start, size=None):
+    """Python expression decoding one oneof variant from ``data`` at offset *start*."""
+    if field.field_type in ("string", "bytes") and field.size_option is not None:
+        return f'struct.unpack_from("<{field.size_option}s", data, {start})[0]'
+    if field.is_enum:
+        return f'struct.unpack_from("<B", data, {start})[0]'
+    if field.is_default_type:
+        return f'struct.unpack_from("<{py_struct_format[field.field_type]}", data, {start})[0]'
+    end = f'{field.field_type}.MAX_SIZE' if size is None else size
+    return f'{field.field_type}._deserialize_fixed(data[{start}:{start}+{end}])'
+
+
+def _variant_encode_block(oneof, target, indent):
+    """Lines setting *target* to the active variant's bytes (one branch per variant)."""
+    name = oneof.name
+    lines = []
+    for i, (field_name, field) in enumerate(oneof.fields.items()):
+        kw = 'if' if i == 0 else 'elif'
+        lines.append(f'{indent}{kw} self.{name}_which == "{field_name}":\n')
+        lines.append(f'{indent}    {target} = {_variant_encode_expr(field, f"self.{name}[{chr(34)}{field_name}{chr(34)}]")}\n')
+    return ''.join(lines)
+
 
 # Mapping from struct format characters to their sizes in bytes
 struct_format_sizes = {
@@ -61,13 +101,13 @@ py_type_hints = {
 class EnumPyGen():
     @staticmethod
     def generate(field):
-        result = build_enum_leading_comments(field.comments, comment_prefix='#')
+        result = ''.join(line + '\n' for line in render_line_comments(field.comments, '#'))
 
         enum_name = field.name
         result += 'class %s(IntEnum):\n' % (enum_name)
 
         def py_comment_formatter(comments):
-            return ['#' + c for c in comments]
+            return render_line_comments(comments, '#', indent='    ')
 
         enum_values = build_enum_values(
             field, _style_c,
@@ -104,13 +144,12 @@ class EnumPyGen():
     def generate_nested(field):
         """Generate a nested enum class indented inside the message class body."""
         result = ''
-        if field.comments:
-            for c in field.comments:
-                result += f'    #{c}\n'
+        for line in render_line_comments(field.comments, '#', indent='    '):
+            result += line + '\n'
         result += f'    class {field.name}(IntEnum):\n'
         for entry_name, (value, comments) in field.data.items():
-            for c in comments:
-                result += f'        #{c}\n'
+            for line in render_line_comments(comments, '#', indent='        '):
+                result += line + '\n'
             result += f'        {_style_c.enum_entry(entry_name)} = {value}\n'
         return result
 
@@ -136,7 +175,6 @@ class FieldPyGen():
             base_hint = "int"  # Enums are stored as uint8
         else:
             # Nested message
-            pkg_prefix = field.type_package if field.type_package else field.package
             base_hint = type_name
         
         # Handle arrays
@@ -174,13 +212,12 @@ class FieldPyGen():
                 result += f'  # Variable string: max {field.max_size} bytes'
         
         if field.is_enum:
-            pkg_prefix = field.type_package if field.type_package else field.package
             enum_class_name = field.field_type
             result += f'  # Enum: {enum_class_name}'
         
         leading_comment = field.comments
         if leading_comment:
-            result = "".join("#" + c + "\n" for c in leading_comment) + result
+            result = "".join(line + "\n" for line in render_line_comments(leading_comment, "#")) + result
         
         return result
 
@@ -478,7 +515,7 @@ class MessagePyGen():
                 result += f'        # Fixed layout: no length prefix, union padded to {oneof.size} bytes\n'
                 result += f'        union_data = b""\n'
                 result += f'        if self.{oneof_name}_which is not None:\n'
-                result += f'            union_data = self.{oneof_name}[self.{oneof_name}_which].serialize()\n'
+                result += _variant_encode_block(oneof, f'union_data', '            ')
                 result += f'        data += union_data.ljust({oneof.size}, b"\\x00")\n'
                 result += f'        # MAX_SIZE counts the wire-only length prefix: top up to MAX_SIZE\n'
                 result += f'        data = data.ljust(self.MAX_SIZE, b"\\x00")\n'
@@ -486,7 +523,7 @@ class MessagePyGen():
                 # We need to allocate the full size for the union
                 result += f'        union_data = b""\n'
                 result += f'        if self.{oneof_name}_which is not None:\n'
-                result += f'            union_data = self.{oneof_name}[self.{oneof_name}_which].serialize()\n'
+                result += _variant_encode_block(oneof, f'union_data', '            ')
                 result += f'        # Pad to union size\n'
                 result += f'        union_data = union_data.ljust({oneof.size}, b"\\x00")\n'
                 result += f'        data += union_data\n'
@@ -512,7 +549,8 @@ class MessagePyGen():
             result += '            data = data + cls._DEFAULT_BYTES[len(data):cls.MAX_SIZE]\n'
         else:
             result += '            data = data + b"\\x00" * (cls.MAX_SIZE - len(data))\n'
-        result += '        offset = 0\n'
+        if msg.fields or msg.oneofs:  # a message without fields reads nothing
+            result += '        offset = 0\n'
         result += '        fields = {}\n'
 
         # Coalesce runs of consecutive fixed scalar fields into a single
@@ -692,25 +730,16 @@ class MessagePyGen():
                     for field_name, field in oneof.fields.items():
                         type_name = field.field_type
                         result += f'        if discriminator == {type_name}.msg_id:\n'
-                        result += f'            fields["{oneof_name}"]["{field_name}"] = {type_name}._deserialize_fixed(data[offset:offset+{type_name}.MAX_SIZE])\n'
+                        result += f'            fields["{oneof_name}"]["{field_name}"] = {_variant_decode_expr(field, "offset")}\n'
                         result += f'            fields["{oneof_name}_which"] = "{field_name}"\n'
                 else:  # field_order
                     result += f'        # Determine which field is active based on field order (1-based index)\n'
                     for idx, field_name in enumerate(oneof.field_order):
                         field = oneof.fields[field_name]
                         field_idx = idx + 1  # 1-based index
-                        if field.is_default_type or field.is_enum:
-                            # Primitive or enum type
-                            pack_format = py_struct_format.get(field.field_type, 'B')
-                            result += f'        if discriminator == {field_idx}:\n'
-                            result += f'            fields["{oneof_name}"]["{field_name}"] = struct.unpack_from("<{pack_format}", data, offset)[0]\n'
-                            result += f'            fields["{oneof_name}_which"] = "{field_name}"\n'
-                        else:
-                            # Nested message
-                            type_name = field.field_type
-                            result += f'        if discriminator == {field_idx}:\n'
-                            result += f'            fields["{oneof_name}"]["{field_name}"] = {type_name}._deserialize_fixed(data[offset:offset+{type_name}.MAX_SIZE])\n'
-                            result += f'            fields["{oneof_name}_which"] = "{field_name}"\n'
+                        result += f'        if discriminator == {field_idx}:\n'
+                        result += f'            fields["{oneof_name}"]["{field_name}"] = {_variant_decode_expr(field, "offset")}\n'
+                        result += f'            fields["{oneof_name}_which"] = "{field_name}"\n'
             
             result += f'        offset += {oneof.size}\n'
         
@@ -730,9 +759,8 @@ class MessagePyGen():
         leading_comment = msg.comments
 
         result = ''
-        if leading_comment:
-            for c in msg.comments:
-                result += '#%s\n' % c
+        for line in render_line_comments(leading_comment, '#'):
+            result += line + '\n'
 
         structName = msg.name
         result += 'class %s:\n' % structName
@@ -994,6 +1022,13 @@ class MessagePyGen():
             result += '        # Fixed-size message - use standard deserialization\n'
             result += '        return cls._deserialize_fixed(data)\n'
         
+        if 'variable_encoding is' not in result:
+            # Only messages whose layout depends on it read the reader's hint; elsewhere the
+            # assignment would be an unused local in every generated deserialize().
+            result = result.replace('        variable_encoding = None\n', '')
+            result = result.replace(
+                '            # The reader records which layout the frame used (None when unknown).\n'
+                '            variable_encoding = getattr(data, "variable_encoding", None)\n', '')
         return result
     
     @staticmethod
@@ -1151,7 +1186,7 @@ class MessagePyGen():
                 result += f'        # Oneof {oneof_name} variable-length union payload\n'
                 result += f'        _variant_{oneof_name} = b""\n'
                 result += f'        if self.{oneof_name}_which is not None:\n'
-                result += f'            _variant_{oneof_name} = self.{oneof_name}[self.{oneof_name}_which].serialize()\n'
+                result += _variant_encode_block(oneof, f'_variant_{oneof_name}', '            ')
                 if oneof.min_size_override:
                     result += f'        if len(_variant_{oneof_name}) < {oneof.min_size_override}:\n'
                     result += f'            _variant_{oneof_name} = _variant_{oneof_name}.ljust({oneof.min_size_override}, b"\\x00")\n'
@@ -1162,7 +1197,7 @@ class MessagePyGen():
                 result += f'        # Oneof {oneof_name} {_trim_label}\n'
                 result += f'        union_data = b""\n'
                 result += f'        if self.{oneof_name}_which is not None:\n'
-                result += f'            union_data = self.{oneof_name}[self.{oneof_name}_which].serialize()\n'
+                result += _variant_encode_block(oneof, f'union_data', '            ')
                 if oneof.min_size_override:
                     result += f'        if len(union_data) < {oneof.min_size_override}:\n'
                     result += f'            union_data = union_data.ljust({oneof.min_size_override}, b"\\x00")\n'
@@ -1171,7 +1206,7 @@ class MessagePyGen():
                 result += f'        # Oneof {oneof_name} union payload (full size)\n'
                 result += f'        union_data = b""\n'
                 result += f'        if self.{oneof_name}_which is not None:\n'
-                result += f'            union_data = self.{oneof_name}[self.{oneof_name}_which].serialize()\n'
+                result += _variant_encode_block(oneof, f'union_data', '            ')
                 result += f'        union_data = union_data.ljust({oneof.size}, b"\\x00")\n'
                 result += f'        data += union_data\n'
 
@@ -1346,10 +1381,10 @@ class MessagePyGen():
                 result += f'        offset += 2\n'
                 result += f'        if offset + _{oneof_name}_len > len(data): return None\n'
                 for disc_val_const, field_name, field_size in oneof.variant_info:
-                    type_name = oneof.fields[field_name].field_type
+                    field = oneof.fields[field_name]
                     result += f'        if disc_val == {disc_val_const} and _{oneof_name}_len >= {field_size}:\n'
                     result += f'            fields["{oneof_name}_which"] = "{field_name}"\n'
-                    result += f'            fields["{oneof_name}"] = {{"{field_name}": {type_name}._deserialize_fixed(data[offset:offset+{field_size}])}}\n'
+                    result += f'            fields["{oneof_name}"] = {{"{field_name}": {_variant_decode_expr(field, "offset", field_size)}}}\n'
                 result += f'        offset += _{oneof_name}_len  # Always skip full payload\n'
             elif oneof.discriminator_type is not None:
                 _min_sz = oneof.min_size_override or 0
@@ -1358,12 +1393,12 @@ class MessagePyGen():
                 _trailing = oneof_name == list(msg.oneofs.keys())[-1]
                 result += f'        _{oneof_name}_avail = len(data) - offset\n'
                 for _i, (disc_val_const, field_name, field_size) in enumerate(oneof.variant_info):
-                    type_name = oneof.fields[field_name].field_type
+                    field = oneof.fields[field_name]
                     _kw = 'if' if _i == 0 else 'elif'
                     result += f'        {_kw} disc_val == {disc_val_const}:\n'
                     result += f'            if _{oneof_name}_avail < {oneof.variant_min_wire(_i)}: return None\n'
                     result += f'            fields["{oneof_name}_which"] = "{field_name}"\n'
-                    result += f'            fields["{oneof_name}"] = {{"{field_name}": {type_name}._deserialize_fixed(data[offset:offset+{field_size}])}}\n'
+                    result += f'            fields["{oneof_name}"] = {{"{field_name}": {_variant_decode_expr(field, "offset", field_size)}}}\n'
                     if _trailing:
                         result += f'            offset += _{oneof_name}_avail\n'
                     else:
@@ -1377,10 +1412,9 @@ class MessagePyGen():
                 field_order_map_inv = {idx + 1: field_name for idx, field_name in enumerate(oneof.field_order)}
                 for disc_idx, field_name in field_order_map_inv.items():
                     field = oneof.fields[field_name]
-                    type_name = field.field_type
                     result += f'        if disc_val == {disc_idx}:\n'
                     result += f'            fields["{oneof_name}_which"] = "{field_name}"\n'
-                    result += f'            fields["{oneof_name}"] = {{"{field_name}": {type_name}._deserialize_fixed(data[offset:offset+{type_name}.MAX_SIZE])}}\n'
+                    result += f'            fields["{oneof_name}"] = {{"{field_name}": {_variant_decode_expr(field, "offset")}}}\n'
                 result += f'        offset += {oneof.size}\n'
         
         result += '        return cls(**fields)\n'
@@ -1404,7 +1438,6 @@ class MessagePyGen():
         payload_types = []
         payload_field_map = []
         for idx, (field_name, field) in enumerate(oneof.fields.items()):
-            type_pkg = field.type_package if field.type_package else field.package
             payload_type = field.field_type
             payload_types.append(f'"{payload_type}"')
             payload_field_map.append((payload_type, field_name, idx + 1))  # 1-based index
@@ -1495,7 +1528,6 @@ class MessagePyGen():
             # Build union type hint for return type
             payload_types_for_hint = []
             for field_name, field in oneof.fields.items():
-                type_pkg = field.type_package if field.type_package else field.package
                 payload_type = field.field_type
                 payload_types_for_hint.append(f'"{payload_type}"')
             union_type = f'Union[{", ".join(payload_types_for_hint)}, None]'
@@ -1511,9 +1543,8 @@ class MessagePyGen():
             first = True
             enum_name = EnumPyGen.get_discriminator_enum_name(oneof, structName) if oneof.discriminator_type == "field_order" else None
             for idx, (field_name, field) in enumerate(oneof.fields.items()):
-                type_pkg = field.type_package if field.type_package else field.package
                 payload_type = field.field_type
-                field_order = idx + 1
+                idx + 1
                 
                 if oneof.discriminator_type == "msgid":
                     discriminator_check = f'{payload_type}.MSG_ID'
@@ -1552,7 +1583,33 @@ class MessagePyGen():
         return result
 
 
+_TYPING_IMPORT = 'from typing import List, Union\n'
+_ENUM_IMPORT = 'from enum import IntEnum\n'
+
+
+def _prune_import(text, line, module, names):
+    """Rewrite the import *line* to the *names* the rest of the module uses (or drop it)."""
+    head, sep, body = text.partition(line)
+    if not sep:
+        return text
+    used = [n for n in names if re.search(r'\b%s\b' % n, body)]
+    return head + ('from %s import %s\n' % (module, ', '.join(used)) if used else '') + body
+
+
+def _prune_typing_import(text):
+    """Import only the typing / enum names the module uses, so generated modules lint clean."""
+    text = _prune_import(text, _TYPING_IMPORT, 'typing', ('List', 'Union'))
+    return _prune_import(text, _ENUM_IMPORT, 'enum', ('IntEnum',))
+
+
 class FilePyGen():
+    @staticmethod
+    def render(package, imported_packages=None, imported_package_objects=None, equality=False):
+        """The whole module as one string, with unused imports left out."""
+        return _prune_typing_import(''.join(FilePyGen.generate(
+            package, imported_packages=imported_packages,
+            imported_package_objects=imported_package_objects, equality=equality)))
+
     @staticmethod
     def generate(package, imported_packages=None, imported_package_objects=None, equality=False):
         yield '# Automatically generated struct frame header \n'
@@ -1560,8 +1617,8 @@ class FilePyGen():
         yield format_file_docs(package, '# ')
 
         yield 'import struct\n'
-        yield 'from enum import IntEnum\n'
-        yield 'from typing import List, Union\n'
+        yield _ENUM_IMPORT
+        yield _TYPING_IMPORT
 
         # Import from generated files for each proto-imported package.
         # Use explicit names when the package object is available so that
@@ -1807,7 +1864,6 @@ class TestPyGen():
             return "0"
         else:
             # Nested struct
-            pkg_prefix = field.type_package if field.type_package else field.package
             nested_struct_name = type_name
             return f'{nested_struct_name}()'
     

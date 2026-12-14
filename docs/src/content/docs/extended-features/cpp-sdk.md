@@ -10,15 +10,21 @@ The C++ SDK provides transport layers and message routing with an observer/subsc
 ### Full SDK (with network transports)
 
 ```bash
-struct-frame messages.proto --build-cpp --cpp-path generated/ --sdk
+struct-frame messages.sf --build-cpp --cpp-path generated/ --sdk
 ```
 
 Includes ASIO for UDP, TCP and Serial transports. (There is no WebSocket transport in the C++ SDK; use the Python, TypeScript, JavaScript or C# SDK for WebSocket.)
 
+ASIO's headers are copied to `generated/struct_frame_sdk/asio/` and include each other as `"asio/..."`, so put both the output directory and `struct_frame_sdk/` on the include path:
+
+```bash
+g++ -std=c++20 -Igenerated -Igenerated/struct_frame_sdk app.cpp -pthread
+```
+
 ### Embedded SDK (no external dependencies)
 
 ```bash
-struct-frame messages.proto --build-cpp --cpp-path generated/ --sdk-embedded
+struct-frame messages.sf --build-cpp --cpp-path generated/ --sdk-embedded
 ```
 
 Minimal footprint for embedded systems. Serial transport only.

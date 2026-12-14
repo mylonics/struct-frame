@@ -1,0 +1,67 @@
+name: Lint
+
+# Static checks on the generator, the hand-written runtimes and the generated code.
+# Rule sets are bug-finding, not style: see [tool.ruff] / [tool.mypy] in pyproject.toml,
+# eslint.config.mjs and tests/lint_generated.py.
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python (ruff, mypy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: pip install -e ".[lint]"
+      - name: ruff (generator, runtime, tests)
+        run: ruff check .
+      - name: mypy (generator and Python runtime)
+        run: mypy
+
+  typescript:
+    name: TypeScript runtime (ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: npm ci
+      - name: ESLint
+        run: npx eslint src/struct_frame/boilerplate/ts
+
+  generated-code:
+    name: Generated code (all languages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - name: Install
+        run: |
+          pip install -e ".[lint]"
+          npm ci
+      - name: Lint generated code
+        # ruff (Python), ESLint + tsc (TypeScript/JavaScript), -Werror -pedantic (C/C++),
+        # clippy (Rust) and -warnaserror (C#) over every schema in the repository.
+        run: python tests/lint_generated.py --require py,ts,js,c,cpp,rust,csharp

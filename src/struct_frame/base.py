@@ -165,6 +165,34 @@ def comment_text_lines(text):
     return [re.sub(r'^/+\s?', '', text).rstrip()]
 
 
+def length_clamp_needed(max_size):
+    """Whether a count/length field can exceed *max_size*.
+
+    Counts and lengths are uint8 for max_size <= 255 and uint16 above. At exactly 255 or
+    65535 the type cannot hold a larger value, so a `count > max_size` check is always
+    false (and GCC's -Wtype-limits, part of -Wextra, rejects it under -Werror).
+    """
+    return max_size not in (255, 65535)
+
+
+def render_line_comments(comments, prefix, indent=''):
+    """Re-render schema comments as line comments in a target language.
+
+    Schema comments are stored with their delimiters (``// text``, ``/* ... */``), which
+    C-family generators can emit verbatim. Languages with a different comment syntax must
+    strip them first: prepending ``#`` or ``//`` to the stored text produced ``#// text``
+    (Python) and ``//// text`` (Rust, where four slashes are a plain comment, so the
+    documentation was lost to rustdoc).
+
+    Returns a list of lines (no newlines): ``indent + prefix + ' ' + text``.
+    """
+    lines = []
+    for comment in comments or []:
+        for text in comment_text_lines(comment):
+            lines.append(f'{indent}{prefix} {text}'.rstrip())
+    return lines
+
+
 def format_file_docs(package, prefix='// '):
     """Render a package's file-level docs as line comments.
 

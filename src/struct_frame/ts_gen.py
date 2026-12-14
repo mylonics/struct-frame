@@ -13,9 +13,7 @@ from struct_frame import literals as _lit
 from struct_frame.ts_js_base import (
     common_types,
     common_typed_array_methods,
-    ts_array_types,
     BaseFieldGen,
-    BaseEnumGen,
     to_camel_case,
     needs_default_bytes,
     field_props_literal,
@@ -25,16 +23,12 @@ from struct_frame.ts_js_base import (
     TS_TYPE_ANNOTATIONS,
     TS_ARRAY_TYPE_ANNOTATIONS,
     TS_TYPED_ARRAY_NAMES,
-    READ_METHODS,
-    WRITE_METHODS,
     READ_ARRAY_METHODS,
     WRITE_ARRAY_METHODS,
     BUFFER_READ_METHODS,
     BUFFER_WRITE_METHODS,
     calculate_field_layout,
-    FieldInfo,
 )
-import time
 
 _style_c = NamingStyleC()
 
@@ -153,13 +147,10 @@ class MessageTsGen():
 
         result += '\n'
 
-        size = 1
         if not msg.fields and not msg.oneofs:
             # Empty structs are not allowed in C standard.
             # Therefore add a dummy field if an empty message occurs.
             result += '    .UInt8(\'dummy_field\');'
-        else:
-            size = msg.size
 
         # Generate regular fields
         result += '\n'.join([FieldTsGen.generate(f, package_name)
@@ -354,6 +345,8 @@ class MessageTsClassGen():
         result += f'   * @returns New instance with deserialized data\n'
         result += f'   */\n'
         result += f'  static deserialize(buffer: Buffer | Uint8Array | {{ msgData: Uint8Array; msgLen: number }}, mode: "wire" | "fixed" | "auto" = "auto"): {package_msg_name} {{\n'
+        if not msg.variable:
+            result += '    void mode;  // a fixed-size message has a single layout\n'
         if msg.variable:
             result += f'    if (buffer && typeof buffer === "object" && "msgData" in buffer) {{\n'
             result += f'      const msgBuf = Buffer.from(buffer.msgData);\n'
@@ -863,7 +856,9 @@ class MessageTsClassGen():
                 result += f'    const _{oneof_name}TRDisc = msg._buffer.{disc_read_method}({disc_offset});\n'
                 _trailing = oneof_name == list(msg.oneofs.keys())[-1]
                 result += f'    const _{oneof_name}TRAvail = buffer.length - offset;\n'
-                result += f'    let _{oneof_name}TRAdv = {"_" + oneof_name + "TRAvail" if _trailing else _min_sz};\n'
+                # Only a non-trailing oneof reassigns the advance per variant.
+                _adv_decl = 'const' if _trailing else 'let'
+                result += f'    {_adv_decl} _{oneof_name}TRAdv = {"_" + oneof_name + "TRAvail" if _trailing else _min_sz};\n'
                 for _i, (disc_val, field_name, field_size) in enumerate(oneof.variant_info):
                     _kw = 'if' if _i == 0 else 'else if'
                     result += f'    {_kw} (_{oneof_name}TRDisc === {disc_val}) {{\n'
@@ -1028,8 +1023,6 @@ class MessageTsClassGen():
     @staticmethod
     def _generate_field_accessors(field_info, class_name, packages):
         """Generate getter and setter for a single field."""
-        name = field_info.name
-        offset = field_info.offset
         field_type = field_info.field_type
         result = ''
         

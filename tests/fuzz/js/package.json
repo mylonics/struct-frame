@@ -1,0 +1,8 @@
+{
+  "name": "struct-frame-fuzz-js",
+  "private": true,
+  "description": "Jazzer.js harness for the JavaScript runtime's AccumulatingReader (see fuzz_parser.js)",
+  "devDependencies": {
+    "@jazzer.js/core": "4.0.0"
+  }
+}

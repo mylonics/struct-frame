@@ -287,7 +287,7 @@ To add support for additional frame formats or improve the dissector:
 ## References
 
 - [Struct Frame Documentation](https://struct-frame.mylonics.com/)
-- [Framing Guide](https://struct-frame.mylonics.com/user-guide/framing/)
+- [Framing Guide](https://struct-frame.mylonics.com/basic-usage/framing/)
 - [Wireshark Lua API](https://www.wireshark.org/docs/wsdg_html_chunked/lua_module_Proto.html)
 
 ## License

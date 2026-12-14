@@ -27,12 +27,14 @@ The release process has been consolidated into a streamlined workflow that requi
 
 3. **`publish.yml`** (Publish to PyPI) — Automatic workflow for publishing the package
    - **Trigger**: Push to `main` branch (with `pyproject.toml` changes)
-   - **Actions**:
-     - Creates and pushes a git tag
+   - **Actions** (in this order, so a failed upload never leaves a tag behind):
      - Builds the Python package (wheel and sdist)
-     - Publishes to PyPI via OIDC trusted publishing
-     - Creates a GitHub Release with release notes
+     - Publishes to PyPI via OIDC trusted publishing (`skip-existing`, so reruns are safe)
+     - Creates and pushes the `vX.Y.Z` git tag, if it does not exist yet
+     - Creates a GitHub Release with release notes, if it does not exist yet
      - Then calls `publish-vscode.yml` for the extension
+   - A version counts as released once both its tag and its GitHub release exist; until then,
+     rerunning the workflow resumes from whichever step failed.
 
 4. **`publish-vscode.yml`** (Publish VS Code Extension) — Releases the `mylonics.struct-frame-ls` extension
    - **Trigger**: Called by `publish.yml` after a new PyPI release; or manual `workflow_dispatch` on `main`
@@ -79,9 +81,9 @@ The release process has been consolidated into a streamlined workflow that requi
                          ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │ 5. Push to main triggers publish.yml                            │
-│    - Creates git tag (vX.Y.Z)                                  │
 │    - Builds Python package                                     │
 │    - Publishes to PyPI                                         │
+│    - Creates git tag (vX.Y.Z)                                  │
 │    - Creates GitHub Release                                    │
 └────────────────────────┬────────────────────────────────────────┘
                          │
@@ -275,11 +277,10 @@ If the workflow fails during the PyPI publish step:
 
 ### Version Already Exists
 
-If you try to release a version that already exists on PyPI, the workflow will fail. You cannot overwrite existing versions on PyPI. You'll need to:
-
-1. Choose a different version number
-2. Manually update the tag if one was created
-3. Run the workflow again with the new version
+The upload uses `skip-existing`, so a rerun after a partial release (files on PyPI, but the tag
+or GitHub release missing) completes the missing steps instead of failing. PyPI never lets you
+replace a file that is already there, so if the *published* files are wrong you must release a new
+version number.
 
 ### VS Code Extension Publish Fails
 

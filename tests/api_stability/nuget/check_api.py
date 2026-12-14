@@ -35,7 +35,8 @@ PUB_RE = re.compile(
     # Anything else: a (possibly generic, possibly array/nullable) type
     # name used as a return/field type, e.g. `Task<T>`, `IEnumerable<X>`,
     # `MessageEntry`, `int[]`, `string?`.
-    r'[A-Za-z_][\w.]*(?:<[^>]*>)?(?:\[\])?\??'
+    # (optionally alias-qualified: `global::System.IO.Ports.Parity`).
+    r'(?:global::)?[A-Za-z_][\w.]*(?:<[^>]*>)?(?:\[\])?\??'
     r')'
     r'\s+(\w+)'
 )

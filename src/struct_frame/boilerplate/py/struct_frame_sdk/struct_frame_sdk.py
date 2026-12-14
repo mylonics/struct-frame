@@ -166,6 +166,7 @@ class StructFrameSdk:
                 self.node.poll(monotonic_ms() if now_ms is None else now_ms)
 
     def _poll_loop(self) -> None:
+        assert self._node_config is not None  # only started for an SDK with a node
         while not self._stop.wait(self._node_config.poll_interval):
             try:
                 self.poll()

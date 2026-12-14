@@ -26,6 +26,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: C",
     "Programming Language :: C++",
     "Programming Language :: C#",
@@ -49,6 +50,8 @@ migrate = ["proto-schema-parser>=2.0.0"]
 # Everything the test suite uses beyond the generator itself.
 test = ["pytest", "hypothesis", "graphql-core", "pyserial", "websocket-client", "websockets",
         "proto-schema-parser>=2.0.0"]
+# Linters run by .github/workflows/lint.yml (pinned so CI and local runs agree).
+lint = ["ruff==0.17.7", "mypy==2.4.1"]
 
 [project.scripts]
 struct-frame = "struct_frame:main"
@@ -59,15 +62,102 @@ Documentation = "https://struct-frame.mylonics.com"
 Changelog = "https://github.com/mylonics/struct-frame/blob/main/CHANGELOG.md"
 Issues = "https://github.com/mylonics/struct-frame/issues"
 
+# The ASIO submodule is a whole repository (sources, docs, tests, manifests: ~16 MB). The
+# generator only ever copies asio-repo/asio/include/asio (`--sdk` for C++), so both
+# distributions ship that directory plus ASIO's licence and nothing else from the submodule.
+# These are exclude patterns, not force-includes: a checkout without the submodule (no
+# --recurse-submodules) must still build and `pip install -e .`.
 [tool.hatch.build.targets.sdist]
-# The VS Code extension ships to the VS Marketplace / Open VSX, not PyPI.
-exclude = ["/editors"]
+exclude = [
+  # The VS Code extension ships to the VS Marketplace / Open VSX, not PyPI.
+  "/editors",
+  "__pycache__",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/*",
+  "!/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include",
+  "!/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/LICENSE_1_0.txt",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/Makefile.am",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/.*",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/.*",
+]
 
-[tool.hatch.build.targets.sdist.force-include]
-"src/struct_frame/boilerplate" = "src/struct_frame/boilerplate"
-"src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/asio" = "src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/asio"
+[tool.hatch.build.targets.wheel]
+packages = ["src/struct_frame"]
+exclude = [
+  "__pycache__",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/*",
+  "!/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include",
+  "!/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/LICENSE_1_0.txt",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/Makefile.am",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/.*",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/.*",
+]
 
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["generated", "py", "ts", "js", "c", "cpp", "csharp", "rust", "build", ".git", "api_stability", "benchmarks"]
+norecursedirs = ["generated", "py", "ts", "js", "c", "cpp", "csharp", "rust", "build", ".git", "api_stability", "benchmarks", "node_modules", ".hypothesis", "corpus", "_scratch", "_samples"]
+
+[tool.ruff]
+target-version = "py39"
+extend-exclude = [
+  "src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo",
+  "tests/generated",
+  "tests/benchmarks/generated",
+  "tests/docs/_samples",
+  "tests/docs/_scratch",
+  "docs",
+  "editors",
+]
+
+[tool.ruff.lint]
+# Bug-finding rules only: pyflakes, syntax errors, mutable argument defaults, closures over
+# a loop variable, pylint errors. Style is not enforced. CI also runs these rules over the
+# generated Python (see .github/workflows/lint.yml).
+select = ["F", "E9", "B006", "B023", "PLE"]
+# f-strings without placeholders are harmless and the generators use them for alignment.
+ignore = ["F541"]
+
+[tool.ruff.lint.per-file-ignores]
+# Public runtime modules: names imported here are part of what users import from them.
+"src/struct_frame/boilerplate/**" = ["F401"]
+# Shared helpers imported by the per-language test programs.
+"tests/py/include/**" = ["F401"]
+
+[tool.mypy]
+# mypy's oldest supported target; the code itself still runs on Python 3.9.
+python_version = "3.10"
+files = ["src/struct_frame"]
+exclude = ["src/struct_frame/boilerplate/cpp/"]
+ignore_missing_imports = true
+# Parameters written `x: int = None` are Optional.
+implicit_optional = true
+# The runtime imports relatively and falls back to absolute imports when copied flat.
+disable_error_code = ["no-redef"]
+
+[tool.coverage.run]
+branch = true
+parallel = true
+# Measure Python subprocesses too: most tests run the generator (and the generated Python
+# programs) as child processes, which a plain `coverage run` would not see.
+patch = ["subprocess"]
+relative_files = true
+# The generator, plus the Python runtime wherever it runs from: every generated output has
+# a copy of it (listed by name, so the generated message modules next to it are left out).
+include = [
+  "*/src/struct_frame/*",
+  "*/structframe/frame_*.py",
+  "*/structframe/payload_types.py",
+  "*/structframe/latency.py",
+  "*/structframe/link_*.py",
+  "*/structframe/sf_system.py",
+  "*/structframe/system_*.py",
+  "*/structframe/struct_frame_sdk/*",
+]
+
+[tool.coverage.paths]
+# Report the runtime copies against their source in boilerplate/py.
+runtime = ["src/struct_frame/boilerplate/py/", "*/structframe/"]
+generator = ["src/struct_frame/", "*/src/struct_frame/"]
+
+[tool.coverage.report]
+skip_empty = true

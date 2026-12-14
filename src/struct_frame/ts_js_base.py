@@ -7,7 +7,9 @@ This module provides common functionality used by both ts_gen.py and js_gen.py
 to reduce code duplication and ensure consistent behavior.
 """
 
-from struct_frame import NamingStyleC, pascal_case
+import re
+
+from struct_frame import NamingStyleC
 from struct_frame.naming import to_camel_case as _to_camel_case
 
 _style_c = NamingStyleC()
@@ -721,3 +723,24 @@ def _find_message_type(type_name, package, packages):
 def _get_nested_type_name(field, package):
     """Get the nested type name (short form, without package prefix)."""
     return field.field_type
+
+
+_SF_IMPORT_RE = re.compile(
+    r"^(?:import \{ (?P<ts>[^}]*) \} from|const \{ (?P<js>[^}]*) \} = require\()"
+    r"(?P<rest>\s*\(?'\./[a-z0-9-]+\.structframe'\)?;)\n", re.M)
+
+
+def prune_package_imports(text):
+    """Drop cross-package names (``import { A, B } from './pkg.structframe'`` /
+    ``const { A } = require(...)``) that the module never references; enum-typed fields
+    are stored as numbers, so their enum is often imported but unused."""
+    def keep(m):
+        names = [n.strip() for n in (m.group('ts') or m.group('js')).split(',') if n.strip()]
+        body = text[:m.start()] + text[m.end():]
+        used = [n for n in names if re.search(r'(?<![\w$.])%s(?![\w$])' % re.escape(n), body)]
+        if not used:
+            return ''
+        if m.group('ts') is not None:
+            return 'import { %s } from%s\n' % (', '.join(used), m.group('rest'))
+        return 'const { %s } = require(%s\n' % (', '.join(used), m.group('rest').lstrip('('))
+    return _SF_IMPORT_RE.sub(keep, text)

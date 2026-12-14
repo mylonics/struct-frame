@@ -20,9 +20,9 @@ namespace StructFrame.Sdk
         /// <summary>Number of data bits per character.</summary>
         public int DataBits { get; set; } = 8;
         /// <summary>Serial port parity mode.</summary>
-        public System.IO.Ports.Parity Parity { get; set; } = System.IO.Ports.Parity.None;
+        public global::System.IO.Ports.Parity Parity { get; set; } = global::System.IO.Ports.Parity.None;
         /// <summary>Serial port stop-bit mode.</summary>
-        public System.IO.Ports.StopBits StopBits { get; set; } = System.IO.Ports.StopBits.One;
+        public global::System.IO.Ports.StopBits StopBits { get; set; } = global::System.IO.Ports.StopBits.One;
     }
 
     /// <summary>
@@ -33,8 +33,8 @@ namespace StructFrame.Sdk
     public class SerialTransport : BaseTransport
     {
         private readonly SerialTransportConfig _serialConfig;
-        private System.IO.Ports.SerialPort? _serialPort;
-        private System.Threading.CancellationTokenSource? _readCts;
+        private global::System.IO.Ports.SerialPort? _serialPort;
+        private global::System.Threading.CancellationTokenSource? _readCts;
         private Task? _readTask;
 
         /// <summary>Creates a serial transport with the supplied configuration.</summary>
@@ -49,7 +49,7 @@ namespace StructFrame.Sdk
             _disconnectRequested = false;
             try
             {
-                _serialPort = new System.IO.Ports.SerialPort
+                _serialPort = new global::System.IO.Ports.SerialPort
                 {
                     PortName = _serialConfig.PortName,
                     BaudRate = _serialConfig.BaudRate,
@@ -66,7 +66,7 @@ namespace StructFrame.Sdk
                 _connected = true;
 
                 // Start the async read loop using BaseStream
-                _readCts = new System.Threading.CancellationTokenSource();
+                _readCts = new global::System.Threading.CancellationTokenSource();
                 _readTask = ReadLoopAsync(_readCts.Token);
 
                 await Task.CompletedTask;
@@ -140,7 +140,7 @@ namespace StructFrame.Sdk
             }
         }
 
-        private async Task ReadLoopAsync(System.Threading.CancellationToken cancellationToken)
+        private async Task ReadLoopAsync(global::System.Threading.CancellationToken cancellationToken)
         {
             byte[] buffer = new byte[4096];
 
@@ -175,7 +175,7 @@ namespace StructFrame.Sdk
                         // Expected during disconnect
                         break;
                     }
-                    catch (System.IO.IOException)
+                    catch (global::System.IO.IOException)
                     {
                         // Port closed or disconnected
                         break;

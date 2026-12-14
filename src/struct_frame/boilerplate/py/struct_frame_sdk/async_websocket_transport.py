@@ -6,7 +6,7 @@ from typing import Optional
 try:
     import websockets
 except ImportError:
-    websockets = None
+    websockets = None  # type: ignore[assignment]
 
 from .async_transport import BaseAsyncTransport, AsyncTransportConfig
 
@@ -33,7 +33,7 @@ class AsyncWebSocketTransport(BaseAsyncTransport):
         """Connect WebSocket"""
         try:
             self.websocket = await asyncio.wait_for(
-                websockets.connect(self.ws_config.url),
+                websockets.connect(self.ws_config.url),  # type: ignore[arg-type,func-returns-value]
                 timeout=self.ws_config.timeout
             )
             self.connected = True

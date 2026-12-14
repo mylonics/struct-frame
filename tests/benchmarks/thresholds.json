@@ -4,5 +4,11 @@
     "mb_per_sec_drop_pct": 10.0,
     "p99_increase_pct": 25.0
   },
-  "languages": {}
+  "languages": {},
+  "ab": {
+    "_comment": "ab_compare.py (same-runner base vs head, best of N, confirmed once). Sub-microsecond p99 values are timer-resolution noise, so p99 is only compared at or above p99_floor_ns.",
+    "throughput_drop_pct": 30.0,
+    "p99_increase_pct": 75.0,
+    "p99_floor_ns": 1000
+  }
 }

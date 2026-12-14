@@ -99,7 +99,7 @@ page has the same steps for every language.
 | Messages, enums, nested messages, arrays, strings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Variable-length messages and `oneof` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Frame writer and streaming reader | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SDK (transports, message routing) | | Serial, UDP, TCP | Serial, sockets, WebSocket | Serial, UDP, TCP, WebSocket | same as TS | Serial, UDP, TCP, WebSocket | |
+| SDK (transports, message routing) | | Serial, UDP, TCP | Serial, sockets, WebSocket | Serial, UDP, TCP, WebSocket | same as TS | Serial, UDP, TCP, WebSocket | Message routing; bring your own I/O |
 
 `--build-gql` also writes a GraphQL schema of the same types. See the
 [SDK overview](https://struct-frame.mylonics.com/extended-features/sdk-overview/) for transports.

@@ -170,10 +170,14 @@ def test_peers_stay_up_through_a_faulty_link(built, a, b):
 
 # ---- latency and link tests through the relay (plan F1/F2) -------------------------------------
 
-# Initiators exist in the host languages; every one runs against the Python and C responders.
+# Initiators exist in the host languages, responders in all of them. Every initiator runs
+# against the Python and C responders; every other responder runs against the Python
+# initiator and against its own language's initiator. (The full cross product would add
+# about 50 more relay sessions for no new code paths.)
 INITIATORS = ["py", "cpp", "js", "rust", "csharp"]
-RESPONDERS = ["py", "c"]
-INIT_PAIRS = [(i, r) for i in INITIATORS for r in RESPONDERS]
+RESPONDERS = ["py", "c", "cpp", "js", "rust", "csharp"]
+INIT_PAIRS = ([(i, r) for i in INITIATORS for r in ("py", "c")]
+              + [(i, r) for r in RESPONDERS if r not in ("py", "c") for i in ("py", r)])
 
 
 def _session(built, initiator: str, responder: str, args: List[str], seed: int = 1,
@@ -212,7 +216,7 @@ def test_link_test_through_the_relay(built, initiator, responder, mode):
     assert (received, corrupted, lost, duplicate) == (200, 0, 0, 0), line
 
 
-@pytest.mark.parametrize("initiator,responder", [("py", "py"), ("py", "c")])
+@pytest.mark.parametrize("initiator,responder", [("py", r) for r in RESPONDERS])
 def test_link_test_counts_a_faulty_link(built, initiator, responder):
     """Dropped, duplicated and reordered frames: every frame sent is accounted for exactly
     once as received or lost (UPLINK, so only the data direction matters; corruption on the

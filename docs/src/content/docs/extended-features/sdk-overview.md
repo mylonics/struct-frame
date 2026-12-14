@@ -34,27 +34,27 @@ The SDK provides high-level abstractions for message communication, including tr
 | TypeScript/JavaScript | ✓ | UDP, TCP, WebSocket, Serial |
 | Python | ✓ | Serial, sockets, WebSocket |
 | C# | ✓ | Serial, UDP, TCP, WebSocket |
-| Rust | ✓ (frame SDK) | N/A — frame encoding/parsing only; no transport layer |
+| Rust | ✓ (`StructFrameSdk`: message routing, node, send through your callback) | None built in; feed received bytes to `inject_data` and pass a send closure |
 | C | - | N/A |
 
 ## Generating with SDK
 
 ```bash
 # C++ with full SDK (includes ASIO)
-struct-frame messages.proto --build-cpp --sdk
+struct-frame messages.sf --build-cpp --sdk
 
 # C++ embedded SDK (no external dependencies)
-struct-frame messages.proto --build-cpp --sdk-embedded
+struct-frame messages.sf --build-cpp --sdk-embedded
 
 # TypeScript with SDK
-struct-frame messages.proto --build-ts --sdk
+struct-frame messages.sf --build-ts --sdk
 
 # Python with SDK
-struct-frame messages.proto --build-py --sdk
+struct-frame messages.sf --build-py --sdk
 
 # C# (SDK core is always generated; enable transports in the .csproj with
 # -p:IncludeSerialTransport=true / -p:IncludeNetCoreServer=true)
-struct-frame messages.proto --build-csharp
+struct-frame messages.sf --build-csharp
 ```
 
 `--sdk` applies to C++, Python, TypeScript and JavaScript. `--sdk-embedded` is only honoured for C++.

@@ -61,7 +61,7 @@ struct-frame/
         csharp/
         rust/
   tests/
-    run_tests.py            # Cross-language test runner (see `python test_all.py`)
+    run_tests.py            # Cross-language runner; `pytest --cross-language` drives it (see `python test_all.py`)
     proto/                  # Test schemas (.sf)
     c/, cpp/, py/, ts/, js/, csharp/, rust/   # Language-specific tests
     test_*.py               # pytest suites for the generator itself
@@ -158,9 +158,10 @@ python -c "import sys; sys.path.insert(0, 'generated/py'); from structframe.arra
 ## Running the Tests
 
 ```bash
-python test_all.py                       # every language available on this machine
+python test_all.py                       # every language available on this machine (one pytest session)
 python test_all.py --require-langs c,cpp,py,ts,js,csharp,rust   # fail instead of skipping a missing toolchain
 python -m pytest tests                   # generator-level pytest suites only
+python tests/lint_generated.py           # lint the generated code in every language
 ```
 
 New schema-validation behaviour should get a test in `tests/test_generator_regressions.py` (or `tests/test_generator_validation.py`); documentation samples that compile belong in `examples/` so `tests/test_examples.py` builds and runs them.
