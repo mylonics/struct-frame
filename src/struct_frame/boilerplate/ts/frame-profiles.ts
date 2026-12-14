@@ -328,7 +328,7 @@ export function encodeMessage(
         ck = fletcherChecksum(buffer, crcStart, crcStart + crcLen, magic1, magic2);
     }
     buffer[idx++] = ck[0];
-    buffer[idx++] = ck[1];
+    buffer[idx] = ck[1];
 
     return buffer;
 }
@@ -398,7 +398,7 @@ export function parseFrameWithCrc(
     if (packageId !== undefined) {
         msgId = packageId << 8;  // pkg_id (high byte)
     }
-    msgId |= buffer[idx++];  // msg_id (low byte)
+    msgId |= buffer[idx];  // msg_id (low byte)
 
     // Verify total size
     const totalSize = headerSize + msgLen + footerSize;

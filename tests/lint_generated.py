@@ -122,7 +122,14 @@ class Linter:
                 continue
             files = [p for d in outs for p in (d / lang).glob(f"*.structframe.{lang}")
                      if not p.name.startswith("sf-system.")]
-            r = run([eslint, "--no-warn-ignored", *files], cwd=REPO)
+            # The generated files live outside the repository, and ESLint skips files outside
+            # its base path (silently, with --no-warn-ignored). Run from the output directory
+            # and name the repository's config explicitly so they are really linted.
+            # Serializers advance `offset` after every field, the last one included; that
+            # trailing bump is what ESLint 10's no-useless-assignment flags, so it is off here
+            # (it stays on for the hand-written runtime).
+            r = run([eslint, "--config", REPO / "eslint.config.mjs", "--no-warn-ignored",
+                     "--rule", "no-useless-assignment: off", *files], cwd=self.out)
             if r.returncode != 0:
                 self.fail(lang, "eslint", r)
             self.checked[lang] = len(files)
@@ -213,7 +220,9 @@ def main(argv=None) -> int:
         out.mkdir(parents=True, exist_ok=True)
     else:
         tmp = tempfile.TemporaryDirectory(prefix="sf-lint-")
-        out = Path(tmp.name)
+        # Resolved: on macOS the temp dir sits behind the /var -> /private/var symlink, and
+        # ESLint would treat the unresolved paths as outside its (resolved) working directory.
+        out = Path(tmp.name).resolve()
     try:
         lint = Linter(out, required)
         outs = [d for d in (lint.generate(s) for s in schemas()) if d is not None]
