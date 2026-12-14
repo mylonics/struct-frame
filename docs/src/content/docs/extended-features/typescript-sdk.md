@@ -1,6 +1,6 @@
 ---
 title: TypeScript/JavaScript SDK
-description: Promise-based TypeScript and JavaScript SDK with transport layers for Node.js and browser environments.
+description: Promise-based TypeScript and JavaScript SDK with transport layers for Node.js and browsers.
 ---
 
 The TypeScript/JavaScript SDK provides promise-based transport layers for Node.js and browser environments.
@@ -57,7 +57,7 @@ await sdk.send(new Status({ value: 1 }));
 Pass `node` to let the SDK own a `SystemNode` (see [Heartbeat](/struct-frame/extended-features/heartbeat/)). Received system messages go to the node before any message-id dispatch, and application messages reach `subscribe` handlers as before. While connected, a `setInterval` timer drives the heartbeat. The timer stops on `disconnect()` or when the transport closes. Frames go out through the SDK's transport, and `send` uses the node's transmit sequence unless you pass `seq`.
 
 ```typescript no-compile
-import { WIRE_HASH } from './generated/ts/status.structframe';
+import { WIRE_HASH } from './generated/ts';  // every package together
 
 const sdk = new StructFrameSdk({
     transport, profile: ProfileNetworkConfig, getMessageInfo,
@@ -130,19 +130,36 @@ await transport.connect();
 
 ## Browser vs Node.js
 
-The SDK works in both environments:
+The generated messages, the framing runtime (`index`), `SystemNode`, the latency and link-test
+services, `StructFrameSdk` and `WebSocketTransport` run in browsers and workers as well as in
+Node.js, and type-check without `@types/node`. The TCP, UDP and serial transports need Node.js
+(`net`, `dgram`, `serialport`).
 
-- **Node.js**: Full support including Serial transport
-- **Browser**: WebSocket and (with polyfills) UDP/TCP
+Messages and frames live in the runtime's `Buffer` (`bytes.ts`): Node's own `Buffer` under
+Node.js, and where there is none a `ByteBuffer`, a `Uint8Array` with the Buffer methods the
+runtime uses (`readUInt16LE`, `writeFloatLE`, `toString('utf8')`, `copy`, `equals`, ...). Generated
+code imports it from there and never touches a global, so the same files work in both places,
+and Node.js keeps its native `Buffer`. Anything that takes bytes also takes a plain `Uint8Array`.
+
+In a browser bundle, import the SDK and the WebSocket transport from their own modules: the
+`struct-frame-sdk` index also loads the Node-only transports.
 
 ```typescript no-compile
-// Detect environment
-if (typeof window === 'undefined') {
-    // Node.js
-    const { SerialTransport } = await import('./struct-frame-sdk');
-} else {
-    // Browser
-    const { WebSocketTransport } = await import('./struct-frame-sdk');
-}
+import { StructFrameSdk } from './generated/ts/struct-frame-sdk/struct-frame-sdk';
+import { WebSocketTransport } from './generated/ts/struct-frame-sdk/websocket-transport';
+import { ProfileStandardConfig } from './generated/ts';
+import { Status, getMessageInfo } from './generated/ts/status.structframe';
+
+const sdk = new StructFrameSdk({
+    transport: new WebSocketTransport({ url: 'wss://robot.local:8080' }),
+    profile: ProfileStandardConfig,
+    getMessageInfo,
+});
+sdk.registerCodec({ getMsgId: () => Status.MSG_ID, deserialize: (data) => Status.deserialize(data) });
+sdk.subscribe<Status>(Status.MSG_ID, (msg) => console.log(msg.value));
+await sdk.connect();
 ```
 
+`tests/test_tsjs_browser.py` type-checks all of this without Node's types, runs the generated
+round-trip programs with the global `Buffer` deleted, and compares `ByteBuffer` with Node's
+`Buffer` operation by operation.

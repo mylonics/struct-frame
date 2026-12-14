@@ -146,6 +146,7 @@ def test_rust_sdk_node(tmp_path):
     (crate / "Cargo.toml").write_text(
         '[package]\nname = "sdknode"\nversion = "0.0.0"\nedition = "2021"\n\n'
         f'[lib]\nname = "struct_frame_sdk"\npath = "{(BOILERPLATE / "rust" / "lib.rs").as_posix()}"\n\n'
+        '[features]\ndefault = ["std"]\nstd = []\n\n'
         '[[bin]]\nname = "sdknode"\npath = "src/main.rs"\n\n[workspace]\n', encoding="utf-8")
     (crate / "src" / "main.rs").write_text(RUST_MAIN, encoding="utf-8")
     run = subprocess.run([cargo, "run", "--quiet", "--manifest-path", str(crate / "Cargo.toml")],

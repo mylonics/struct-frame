@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/mylonics/struct-frame/blob/main/SECURITY.md
+    about: Crashes, out-of-bounds access or hangs on crafted input; please follow the security policy.
+  - name: Documentation
+    url: https://struct-frame.mylonics.com
+    about: Usage, the schema language, framing and the wire format.

@@ -143,7 +143,7 @@ using Sdk = structframe::sdk::StructFrameSdkT<structframe::ProfileNetworkConfig,
 structframe::sdk::SdkNodeConfig node;
 node.sys_id = 1;
 node.comp_id = 1;
-node.wire_hash = mypkg::WIRE_HASH;
+node.wire_hash = structframe::WIRE_HASH;  // every package together (structframe_all.hpp)
 node.heartbeat.enabled = true;
 node.heartbeat.interval_ms = 500;
 Sdk sdk(&transport, &get_message_info, node);

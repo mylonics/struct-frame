@@ -8,6 +8,11 @@ publish = false
 name = "struct_frame_sdk"
 path = "../../../../src/struct_frame/boilerplate/rust/lib.rs"
 
+# The runtime's std feature (SDK, latency probe, link tests); see lib.rs.
+[features]
+default = ["std"]
+std = []
+
 [[bin]]
 name = "stream_driver"
 path = "src/main.rs"

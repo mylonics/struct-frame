@@ -407,3 +407,24 @@ def test_generate_tests_flag_invalidates_hash():
         _check(r2.returncode == 0, r2.stdout + r2.stderr)
         _check("no changes" not in (r2.stdout + r2.stderr).lower(),
                "--generate_tests toggle must not hit the cache")
+
+
+def test_generator_fingerprint_covers_every_generator_and_runtime(monkeypatch, tmp_path):
+    """The fingerprint must change with any generator or runtime file, not only with the
+    module that computes it (it moved into struct_frame/compiler/ and briefly hashed only
+    that directory)."""
+    import shutil
+    from struct_frame.compiler import cache
+    pkg = Path(cache.__file__).resolve().parents[1]
+    copy = tmp_path / "struct_frame"
+    shutil.copytree(pkg, copy, ignore=shutil.ignore_patterns("asio-repo", "__pycache__"))
+    monkeypatch.setattr(cache, "__file__", str(copy / "compiler" / "cache.py"))
+    monkeypatch.setattr(cache, "_GENERATOR_FINGERPRINT", None)
+    before = cache.generator_fingerprint()
+    (copy / "c_gen.py").write_text((copy / "c_gen.py").read_text() + "\n# changed\n")
+    monkeypatch.setattr(cache, "_GENERATOR_FINGERPRINT", None)
+    assert cache.generator_fingerprint() != before, "a generator change must change the fingerprint"
+    monkeypatch.setattr(cache, "_GENERATOR_FINGERPRINT", None)
+    (copy / "boilerplate" / "c" / "frame_base.h").write_text("/* changed */\n")
+    third = cache.generator_fingerprint()
+    assert third not in (before,)

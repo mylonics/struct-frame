@@ -8,6 +8,7 @@
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MessageBase = void 0;
+const bytes_1 = require("./bytes");
 /**
  * Base class for all generated message types.
  * Provides common buffer management and utility methods.
@@ -23,18 +24,18 @@ class MessageBase {
      */
     constructor(bufferOrInit) {
         const size = this.constructor._size;
-        if (Buffer.isBuffer(bufferOrInit)) {
+        if (bytes_1.Buffer.isBuffer(bufferOrInit)) {
             // Wrap the Buffer directly without copying
             this._buffer = bufferOrInit;
         }
         else if (bufferOrInit instanceof Uint8Array) {
             // Wrap the Uint8Array directly without copying — used for read-only parsing
             // on the hot receive path to avoid a redundant allocation + memcpy.
-            this._buffer = Buffer.from(bufferOrInit.buffer, bufferOrInit.byteOffset, bufferOrInit.byteLength);
+            this._buffer = bytes_1.Buffer.from(bufferOrInit.buffer, bufferOrInit.byteOffset, bufferOrInit.byteLength);
         }
         else {
             const defaultBytes = this.constructor._defaultBytes;
-            this._buffer = defaultBytes ? Buffer.from(defaultBytes) : Buffer.alloc(size);
+            this._buffer = defaultBytes ? bytes_1.Buffer.from(defaultBytes) : bytes_1.Buffer.alloc(size);
             // If init object provided, apply values after subclass constructor runs
             // This is handled by generated constructors calling _applyInit()
         }
@@ -63,7 +64,7 @@ class MessageBase {
     reset() {
         const defaults = this.constructor._defaultBytes;
         if (defaults) {
-            Buffer.from(defaults.buffer, defaults.byteOffset, defaults.byteLength).copy(this._buffer);
+            bytes_1.Buffer.from(defaults.buffer, defaults.byteOffset, defaults.byteLength).copy(this._buffer);
         }
         else {
             this._buffer.fill(0);
@@ -77,7 +78,7 @@ class MessageBase {
      */
     isDefault(field) {
         const ctor = this.constructor;
-        const encode = (m) => Buffer.from(m.serialize());
+        const encode = (m) => bytes_1.Buffer.from(m.serialize());
         const fresh = encode(new ctor());
         if (field === undefined) {
             return encode(this).equals(fresh);

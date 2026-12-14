@@ -292,7 +292,7 @@ message Report @7 {
 
 The type is a primitive or `string`, and the value must fit it. Constants of an imported package are referenced with the package name, e.g. `common.NAME_LEN`.
 
-Every package also gets a generated `WIRE_HASH` constant (`uint32`): a fingerprint of its wire contract (message ids, magic bytes and sizes) that heartbeats report, so two nodes can tell that they were built from different schemas. It stays the same when you rename things, add documentation or add extension fields, and changes when you make a change that breaks the wire. `WIRE_HASH` is therefore a reserved constant name; see [Conformance § 9.4](/struct-frame/reference/conformance/#94-wire-hash).
+Every package also gets a generated `WIRE_HASH` constant (`uint32`): a fingerprint of its wire contract (message ids, magic bytes and sizes) that heartbeats report, so two nodes can tell that they were built from different schemas. It stays the same when you rename things, add documentation or add extension fields, and changes when you make a change that breaks the wire. `WIRE_HASH` is therefore a reserved constant name; see [Conformance § 9.4](/struct-frame/reference/conformance/#94-wire-hash). A schema of several packages also gets one combined value at the root of each language's output (for example `STRUCTFRAME_ALL_WIRE_HASH` in C), which is the one a node should report; see [Heartbeat](/struct-frame/extended-features/heartbeat/#which-wire-hash).
 
 ## Enums
 

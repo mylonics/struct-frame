@@ -47,6 +47,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
+#include <string_view>
 
 #include "frame_profiles.hpp"
 #include "sf_system.structframe.hpp"
@@ -70,6 +72,46 @@ namespace structframe {
 
 /** Signed a - b of two u32 values (times or counters that may have wrapped). */
 constexpr int32_t u32_diff(uint32_t a, uint32_t b) { return static_cast<int32_t>(a - b); }
+
+/** A package for combine_wire_hashes: its id (0 when it has none), name and WIRE_HASH. */
+struct WirePackage {
+  uint8_t package_id;
+  std::string_view name;
+  uint32_t wire_hash;
+};
+
+constexpr bool wire_package_before(const WirePackage& a, const WirePackage& b) {
+  return a.package_id != b.package_id ? a.package_id < b.package_id : a.name < b.name;
+}
+
+/** The wire hash of several packages together, for a node whose schema spans them: FNV-1a-32
+ *  over each package's WIRE_HASH as a little-endian u32, in order of package id and then name;
+ *  one package's combined hash is its own. The umbrella header's structframe::WIRE_HASH is
+ *  this value over every package generated with it. List each package once. */
+constexpr uint32_t combine_wire_hashes(const WirePackage* packages, size_t count) {
+  if (count == 1) return packages[0].wire_hash;
+  uint32_t h = 0x811C9DC5u;
+  const WirePackage* prev = nullptr;
+  for (size_t taken = 0; taken < count; taken++) {
+    const WirePackage* next = nullptr;  // the first package after prev
+    for (size_t i = 0; i < count; i++) {
+      const WirePackage* p = &packages[i];
+      if (prev && !wire_package_before(*prev, *p)) continue;
+      if (!next || wire_package_before(*p, *next)) next = p;
+    }
+    if (!next) break;
+    for (unsigned b = 0; b < 4; b++) {
+      h ^= static_cast<uint8_t>(next->wire_hash >> (8u * b));
+      h *= 0x01000193u;
+    }
+    prev = next;
+  }
+  return h;
+}
+
+constexpr uint32_t combine_wire_hashes(std::initializer_list<WirePackage> packages) {
+  return combine_wire_hashes(packages.begin(), packages.size());
+}
 
 /** What the node knows about a node it hears heartbeats from. */
 struct Peer {

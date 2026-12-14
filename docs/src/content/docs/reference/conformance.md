@@ -397,6 +397,30 @@ change to ids, magic bytes, base or minimum sizes, or the variable flag changes 
 name `WIRE_HASH` is therefore reserved for constants. The built-in `sf_system` package's
 value is `2865079104` (`tests/test_wire_hash.py`).
 
+A node whose schema spans several packages reports one value, the **combined wire hash**:
+FNV-1a-32 (same basis and prime) over each package's `WIRE_HASH` as a little-endian `u32`,
+with the packages ordered by package id (0 when a package has none) and then by name in
+byte order. The combined hash of one package is that package's own `WIRE_HASH`, so a
+single-package node may report either. The built-in `sf_system` package is not part of it
+(heartbeats carry `protocol_version` for that).
+
+The generator emits the combined value over the packages it generated together:
+
+| Language | Name |
+|---|---|
+| C | `STRUCTFRAME_ALL_WIRE_HASH` in `structframe_all.h` |
+| C++ | `structframe::WIRE_HASH` in `structframe_all.hpp` |
+| Python | `WIRE_HASH` in the `structframe` package |
+| TypeScript / JavaScript | `WIRE_HASH` exported from the runtime `index` |
+| C# | `StructFrame.AllPackages.WIRE_HASH` |
+| Rust | `WIRE_HASH` at the crate root, computed at compile time over every package in the crate |
+
+Every runtime computes it from the per-package values too: `combine_wire_hashes`
+(Python `system_node`, C++ `sf_node.hpp`, Rust), `combineWireHashes` (TS/JS),
+`sf_combine_wire_hashes` (C `sf_node.h`) and `WireHash.Combine` (C#). Test vector: `fleet`
+(id 3, `1033088600`), `sensor_data` (id 1, `1757541289`) and `actuator_control` (id 2,
+`1336393183`) combine to `3639316964` (`tests/test_combined_wire_hash.py`).
+
 ### 9.5 Heartbeat and the node
 
 A *node* is one endpoint of a link: a frame reader with system messages delivered, the

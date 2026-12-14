@@ -1,11 +1,80 @@
 // Frame Base - Core utilities for struct-frame (Rust)
 // Mirrors frame_base.hpp from C++ boilerplate
 
+use alloc::vec::Vec;
+
 /// Checksum result - two bytes
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct FrameChecksum {
     pub byte1: u8,
     pub byte2: u8,
+}
+
+/// A package for [`combine_wire_hashes`]: its id (0 when it has none), name and `WIRE_HASH`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WirePackage {
+    pub package_id: u8,
+    pub name: &'static str,
+    pub wire_hash: u32,
+}
+
+const fn wire_package_before(a: &WirePackage, b: &WirePackage) -> bool {
+    if a.package_id != b.package_id {
+        return a.package_id < b.package_id;
+    }
+    let (x, y) = (a.name.as_bytes(), b.name.as_bytes());
+    let mut i = 0;
+    while i < x.len() && i < y.len() {
+        if x[i] != y[i] {
+            return x[i] < y[i];
+        }
+        i += 1;
+    }
+    x.len() < y.len()
+}
+
+/// The wire hash of several packages together, for a node whose schema spans them: FNV-1a-32
+/// over each package's `WIRE_HASH` as a little-endian u32, in order of package id and then
+/// name; one package's combined hash is its own. The generated crate's `WIRE_HASH` is this
+/// value over its packages. List each package once. A `const fn`, so it can define a constant.
+pub const fn combine_wire_hashes(packages: &[WirePackage]) -> u32 {
+    if packages.len() == 1 {
+        return packages[0].wire_hash;
+    }
+    let mut h: u32 = 0x811C_9DC5;
+    let mut prev: Option<usize> = None;
+    let mut taken = 0;
+    while taken < packages.len() {
+        let mut next: Option<usize> = None; // the first package after prev
+        let mut i = 0;
+        while i < packages.len() {
+            let after_prev = match prev {
+                Some(p) => wire_package_before(&packages[p], &packages[i]),
+                None => true,
+            };
+            if after_prev {
+                next = match next {
+                    Some(n) if !wire_package_before(&packages[i], &packages[n]) => Some(n),
+                    _ => Some(i),
+                };
+            }
+            i += 1;
+        }
+        let n = match next {
+            Some(n) => n,
+            None => break,
+        };
+        let bytes = packages[n].wire_hash.to_le_bytes();
+        let mut b = 0;
+        while b < 4 {
+            h ^= bytes[b] as u32;
+            h = h.wrapping_mul(0x0100_0193);
+            b += 1;
+        }
+        prev = Some(n);
+        taken += 1;
+    }
+    h
 }
 
 /// Calculate Fletcher-16 checksum over the given data slice.

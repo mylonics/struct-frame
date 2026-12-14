@@ -1,5 +1,9 @@
 # Native tools plan: system messages, heartbeat, latency, RPC, link tests
 
+> **Open work now lives in [ROADMAP.md](ROADMAP.md).** This document is kept as a design record:
+> its rationale and decisions still apply, but its status and checkboxes are no longer
+> maintained.
+
 This is the working plan for the struct-frame native tools. It is written so an agent or developer
 can pick up the next phase without the conversation that produced it. Read sections 1 to 4 before
 starting any phase.
@@ -1064,10 +1068,9 @@ new syntax.
 
 ## 11. Smaller open items
 
-- **Combined `WIRE_HASH`:** a value over all packages, in the C/C++ umbrella header, the TS/JS
-  barrel, Python `__init__` and the C#/Rust equivalents. Also a runtime helper that combines
-  per-package values in a documented order (sorted by package id, then name; FNV-1a-32 over the
-  little-endian u32 values). A heartbeat should carry the combined value.
+- ~~**Combined `WIRE_HASH`:**~~ Done: emitted in the C/C++ umbrella headers, the TS/JS barrel,
+  the Python package, `StructFrame.AllPackages` (C#) and the Rust crate root, with a combine
+  helper in every runtime; one package's combined hash is its own (conformance § 9.4).
 - ~~**`__pycache__` in output.**~~ Done: `copy_all_files` / `copy_sdk_files` skip it.
 - ~~**Rust doc comments.**~~ Real (`////` for every `///` comment); fixed with
   `base.render_line_comments`, which also fixed the Python `#//` (A5).

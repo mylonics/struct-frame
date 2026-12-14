@@ -1,5 +1,9 @@
 # struct-frame – In-Depth Architecture Review
 
+> **Open work now lives in [ROADMAP.md](ROADMAP.md).** This document is kept as a design record:
+> its rationale and decisions still apply, but its status and checkboxes are no longer
+> maintained.
+
 Author: Copilot Coding Agent
 Scope: namespaces, include/import strategy, file linking, generated-code packaging,
 language-native style-guide alignment.

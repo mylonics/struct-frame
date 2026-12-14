@@ -1,6 +1,8 @@
 // Frame Profiles - Pre-defined Header + Payload combinations (Rust)
 // Mirrors frame_profiles.h from C boilerplate
 
+use alloc::{vec, vec::Vec};
+
 use crate::frame_base::{fletcher_checksum, fletcher_checksum_ext, FrameChecksum, FrameMsgInfo, FrameMsgStatus, MessageInfo, ParserDiagnostics, StructFrameMessage};
 use crate::frame_headers::{
     get_basic_second_start_byte, get_tiny_start_byte, HeaderConfig, HeaderType,

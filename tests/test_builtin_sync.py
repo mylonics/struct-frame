@@ -32,15 +32,16 @@ def _builtin():
 def schema():
     """The parsed sf_system package (IR)."""
     from struct_frame import generate as gen
+    from struct_frame.compiler import state
     gen.reset_parse_state()
-    previous = gen.ALLOW_RESERVED_PACKAGES
-    gen.ALLOW_RESERVED_PACKAGES = True
+    previous = state.ALLOW_RESERVED_PACKAGES
+    state.ALLOW_RESERVED_PACKAGES = True
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             assert gen.parseFile(_builtin().SCHEMA) and gen.validate_packages()
         yield gen.packages["sf_system"]
     finally:
-        gen.ALLOW_RESERVED_PACKAGES = previous
+        state.ALLOW_RESERVED_PACKAGES = previous
         gen.reset_parse_state()
 
 

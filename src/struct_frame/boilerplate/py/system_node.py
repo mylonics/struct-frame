@@ -34,6 +34,24 @@ def u32_diff(a: int, b: int) -> int:
     return d - (1 << 32) if d & 0x80000000 else d
 
 
+def combine_wire_hashes(packages) -> int:
+    """The wire hash of several packages together, for a node whose schema spans them.
+
+    FNV-1a-32 over each package's ``WIRE_HASH`` as a little-endian u32, in order of package
+    id and then name (a package without an id counts as 0); one package's combined hash is
+    its own. ``packages`` holds ``(package_id, name, wire_hash)`` tuples. The generated
+    package's ``WIRE_HASH`` is this value over every package generated with it.
+    """
+    packages = list(packages)
+    if len(packages) == 1:
+        return packages[0][2] & U32
+    h = 0x811C9DC5
+    for _pkg_id, _name, wire_hash in sorted(packages, key=lambda p: (p[0] or 0, p[1])):
+        for byte in (wire_hash & U32).to_bytes(4, "little"):
+            h = ((h ^ byte) * 0x01000193) & U32
+    return h
+
+
 class Peer:
     """What the node knows about a node it hears heartbeats from."""
 

@@ -27,6 +27,12 @@ pub const PROTOCOL_VERSION: u8 = 1;
 pub const MAX_TAIL: u16 = 1024;
 /// Fingerprint of this package's wire contract (message ids, magic bytes, sizes); heartbeats report it.
 pub const WIRE_HASH: u32 = 2865079104;
+/// This package in `crate::WIRE_HASH` (see `combine_wire_hashes`).
+pub const WIRE_PACKAGE: crate::frame_base::WirePackage = crate::frame_base::WirePackage {
+    package_id: 0,
+    name: "sf_system",
+    wire_hash: WIRE_HASH,
+};
 
 // ============================================================================
 // Enums

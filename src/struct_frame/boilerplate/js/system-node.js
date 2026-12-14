@@ -51,6 +51,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SystemNode = exports.HeartbeatConfig = exports.Peer = void 0;
 exports.u32Diff = u32Diff;
+exports.combineWireHashes = combineWireHashes;
 const frame_profiles_1 = require("./frame-profiles");
 const system_frames_1 = require("./system-frames");
 const sf = __importStar(require("./sf-system.structframe"));
@@ -58,6 +59,25 @@ const U64 = (1n << 64n) - 1n;
 /** Signed `a - b` of two u32 values (times or counters that may have wrapped). */
 function u32Diff(a, b) {
     return (a - b) | 0;
+}
+/**
+ * The wire hash of several packages together, for a node whose schema spans them: FNV-1a-32
+ * over each package's WIRE_HASH as a little-endian u32, in order of package id and then name;
+ * one package's combined hash is its own. The generated barrel's WIRE_HASH is this value over
+ * every package generated with it.
+ */
+function combineWireHashes(packages) {
+    if (packages.length === 1)
+        return packages[0].wireHash >>> 0;
+    const ordered = [...packages].sort((a, b) => ((a.packageId ?? 0) - (b.packageId ?? 0)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    let h = 0x811c9dc5;
+    for (const p of ordered) {
+        const value = p.wireHash >>> 0;
+        for (let i = 0; i < 4; i++) {
+            h = Math.imul(h ^ ((value >>> (8 * i)) & 0xff), 0x01000193) >>> 0;
+        }
+    }
+    return h;
 }
 /** What the node knows about a node it hears heartbeats from. */
 class Peer {

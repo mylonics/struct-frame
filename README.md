@@ -88,7 +88,8 @@ while (frame := reader.try_next()) is not None:
         print(Status.deserialize(frame).battery_v)
 ```
 
-Complete programs for C, Python and TypeScript are in [`examples/basic/`](examples/basic/); the
+Complete programs for every language are in [`examples/basic/`](examples/basic/), and
+[`examples/device_to_pc/`](examples/device_to_pc/) has a C device and a Python SDK host talking over UDP; the
 test suite builds and runs them. The [Language Examples](https://struct-frame.mylonics.com/basic-usage/language-examples/)
 page has the same steps for every language.
 

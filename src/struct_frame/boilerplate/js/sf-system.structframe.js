@@ -20,6 +20,7 @@ exports.decodeMessage = decodeMessage;
 // a tail needs a profile with a length field.
 //
 // Fields are ordered 8/4/2/1-byte so the generated C/C++ structs have no padding.
+const bytes_1 = require("./bytes");
 const struct_base_1 = require("./struct-base");
 /* Constants */
 /**
@@ -82,8 +83,8 @@ var RpcStatus;
 })(RpcStatus || (exports.RpcStatus = RpcStatus = {}));
 class Heartbeat extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -149,7 +150,7 @@ class Heartbeat extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -163,8 +164,8 @@ class Heartbeat extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new Heartbeat();
         buf.copy(msg._buffer);
@@ -204,8 +205,8 @@ Heartbeat._baseSize = 18; // Non-extension portion size (== _size when no extens
 Heartbeat._fieldProps = { uptimeMs: ['uptimeMs'], counter: ['counter'], wireHash: ['wireHash'], intervalMs: ['intervalMs'], protocolVersion: ['protocolVersion'], nodeType: ['nodeType'], state: ['state'], flags: ['flags'] };
 class LinkStats extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -263,7 +264,7 @@ class LinkStats extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -277,8 +278,8 @@ class LinkStats extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new LinkStats();
         buf.copy(msg._buffer);
@@ -318,8 +319,8 @@ LinkStats._baseSize = 40; // Non-extension portion size (== _size when no extens
 LinkStats._fieldProps = { rxBytes: ['rxBytes'], txBytes: ['txBytes'], rxFrames: ['rxFrames'], txFrames: ['txFrames'], crcFailures: ['crcFailures'], syncRecoveries: ['syncRecoveries'], seqGaps: ['seqGaps'], lenErrors: ['lenErrors'] };
 class LinkTestAck extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -348,7 +349,7 @@ class LinkTestAck extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -362,8 +363,8 @@ class LinkTestAck extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new LinkTestAck();
         buf.copy(msg._buffer);
@@ -398,8 +399,8 @@ LinkTestAck._baseSize = 4; // Non-extension portion size (== _size when no exten
 LinkTestAck._fieldProps = { maxTail: ['maxTail'], testId: ['testId'], status: ['status'] };
 class LinkTestData extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -421,7 +422,7 @@ class LinkTestData extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -435,8 +436,8 @@ class LinkTestData extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new LinkTestData();
         buf.copy(msg._buffer);
@@ -470,8 +471,8 @@ LinkTestData._baseSize = 5; // Non-extension portion size (== _size when no exte
 LinkTestData._fieldProps = { seq: ['seq'], testId: ['testId'] };
 class LinkTestReport extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -543,7 +544,7 @@ class LinkTestReport extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -557,8 +558,8 @@ class LinkTestReport extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new LinkTestReport();
         buf.copy(msg._buffer);
@@ -600,8 +601,8 @@ LinkTestReport._baseSize = 41; // Non-extension portion size (== _size when no e
 LinkTestReport._fieldProps = { bytesReceived: ['bytesReceived'], framesReceived: ['framesReceived'], framesCorrupted: ['framesCorrupted'], framesLost: ['framesLost'], framesDuplicate: ['framesDuplicate'], framesReordered: ['framesReordered'], firstToLastUs: ['firstToLastUs'], crcFailures: ['crcFailures'], syncRecoveries: ['syncRecoveries'], testId: ['testId'] };
 class LinkTestStart extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -671,7 +672,7 @@ class LinkTestStart extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -685,8 +686,8 @@ class LinkTestStart extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new LinkTestStart();
         buf.copy(msg._buffer);
@@ -727,8 +728,8 @@ LinkTestStart._baseSize = 20; // Non-extension portion size (== _size when no ex
 LinkTestStart._fieldProps = { frameCount: ['frameCount'], durationMs: ['durationMs'], seed: ['seed'], payloadSize: ['payloadSize'], rateHz: ['rateHz'], testId: ['testId'], mode: ['mode'], targetSys: ['targetSys'], targetComp: ['targetComp'] };
 class LinkTestStop extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -744,7 +745,7 @@ class LinkTestStop extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -758,8 +759,8 @@ class LinkTestStop extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new LinkTestStop();
         buf.copy(msg._buffer);
@@ -792,8 +793,8 @@ LinkTestStop._baseSize = 1; // Non-extension portion size (== _size when no exte
 LinkTestStop._fieldProps = { testId: ['testId'] };
 class Ping extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -829,7 +830,7 @@ class Ping extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -843,8 +844,8 @@ class Ping extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new Ping();
         buf.copy(msg._buffer);
@@ -880,8 +881,8 @@ Ping._baseSize = 14; // Non-extension portion size (== _size when no extensions)
 Ping._fieldProps = { tSendUs: ['tSendUs'], seq: ['seq'], targetSys: ['targetSys'], targetComp: ['targetComp'] };
 class Pong extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -912,7 +913,7 @@ class Pong extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -926,8 +927,8 @@ class Pong extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new Pong();
         buf.copy(msg._buffer);
@@ -962,8 +963,8 @@ Pong._baseSize = 14; // Non-extension portion size (== _size when no extensions)
 Pong._fieldProps = { tSendUs: ['tSendUs'], seq: ['seq'], maxTail: ['maxTail'] };
 class RpcRequest extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -1013,7 +1014,7 @@ class RpcRequest extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -1027,8 +1028,8 @@ class RpcRequest extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new RpcRequest();
         buf.copy(msg._buffer);
@@ -1066,8 +1067,8 @@ RpcRequest._baseSize = 8; // Non-extension portion size (== _size when no extens
 RpcRequest._fieldProps = { callId: ['callId'], payloadId: ['payloadId'], payloadMagic1: ['payloadMagic1'], payloadMagic2: ['payloadMagic2'], targetSys: ['targetSys'], targetComp: ['targetComp'] };
 class RpcResponse extends struct_base_1.MessageBase {
     constructor(bufferOrInit) {
-        super(bufferOrInit instanceof Uint8Array || Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
-        if (bufferOrInit && !Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
+        super(bufferOrInit instanceof Uint8Array || bytes_1.Buffer.isBuffer(bufferOrInit) ? bufferOrInit : undefined);
+        if (bufferOrInit && !bytes_1.Buffer.isBuffer(bufferOrInit) && !(bufferOrInit instanceof Uint8Array)) {
             this._applyInit(bufferOrInit);
         }
     }
@@ -1110,7 +1111,7 @@ class RpcResponse extends struct_base_1.MessageBase {
      * @returns Buffer with serialized message data
      */
     serialize() {
-        return Buffer.from(this._buffer);
+        return bytes_1.Buffer.from(this._buffer);
     }
     /**
      * Deserialize message from binary data.
@@ -1124,8 +1125,8 @@ class RpcResponse extends struct_base_1.MessageBase {
     static deserialize(buffer, mode = "auto") {
         void mode; // a fixed-size message has a single layout
         const buf = (buffer && typeof buffer === "object" && "msgData" in buffer)
-            ? Buffer.from(buffer.msgData)
-            : Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+            ? bytes_1.Buffer.from(buffer.msgData)
+            : bytes_1.Buffer.isBuffer(buffer) ? buffer : bytes_1.Buffer.from(buffer);
         // Fixed-size message - use direct copy
         const msg = new RpcResponse();
         buf.copy(msg._buffer);

@@ -3,16 +3,13 @@
 """
 Shared base module for TypeScript and JavaScript code generators.
 
-This module provides common functionality used by both ts_gen.py and js_gen.py
-to reduce code duplication and ensure consistent behavior.
+Type tables, field layout and literal helpers used by ts_js_gen.py, the generator
+behind both the TypeScript and the JavaScript output.
 """
 
 import re
 
-from struct_frame import NamingStyleC
 from struct_frame.naming import to_camel_case as _to_camel_case
-
-_style_c = NamingStyleC()
 
 
 def to_camel_case(name: str) -> str:
@@ -57,217 +54,8 @@ def ts_default_bytes_literal(data: bytes) -> str:
     return 'new Uint8Array([%s])' % ', '.join('0x%02x' % b for b in data)
 
 
-# Common type mappings shared by TypeScript and JavaScript generators
-# Maps proto types to struct method names
-common_types = {
-    "int8":     'Int8',
-    "uint8":    'UInt8',
-    "int16":    'Int16LE',
-    "uint16":   'UInt16LE',
-    "bool":     'Boolean8',
-    "double":   'Float64LE',
-    "float":    'Float32LE',
-    "int32":    'Int32LE',
-    "uint32":   'UInt32LE',
-    "int64":    'BigInt64LE',
-    "uint64":   'BigUInt64LE',
-    "string":   'String',
-    "bytes":    'String',     # bytes treated identically to string (same wire format)
-}
-
-# TypeScript type mappings for array declarations (TypeScript only)
-ts_array_types = {
-    "int8":     'number',
-    "uint8":    'number',
-    "int16":    'number',
-    "uint16":   'number',
-    "bool":     'boolean',
-    "double":   'number',
-    "float":    'number',
-    "int32":    'number',
-    "uint32":   'number',
-    "uint64":   'bigint',
-    "int64":    'bigint',
-    "string":   'string',
-    "bytes":    'string',     # bytes treated identically to string
-}
-
-# Common typed array methods for array fields
-# Maps proto types to typed array method names
-common_typed_array_methods = {
-    "int8":     'Int8Array',
-    "uint8":    'UInt8Array',
-    "int16":    'Int16Array',
-    "uint16":   'UInt16Array',
-    "bool":     'UInt8Array',  # Boolean arrays stored as UInt8Array
-    "double":   'Float64Array',
-    "float":    'Float32Array',
-    "int32":    'Int32Array',
-    "uint32":   'UInt32Array',
-    "int64":    'BigInt64Array',
-    "uint64":   'BigUInt64Array',
-    "string":   'StructArray',  # String arrays use StructArray
-    "bytes":    'StructArray',  # bytes arrays treated identically to string arrays
-}
-
-
-class BaseFieldGen:
-    """Base field generator with shared logic for TypeScript and JavaScript."""
-
-    @staticmethod
-    def _generate_string_array(field, var_name):
-        """Generate code for string array fields (fixed or variable size)."""
-        if field.size_option is not None:
-            # Fixed size string array
-            return (
-                "    // Fixed string array: %d strings, each exactly %d chars\n"
-                "    .StructArray('%s', %d, new Struct().String('value', %d).compile())"
-            ) % (field.size_option, field.element_size, var_name, field.size_option, field.element_size)
-        else:
-            # Variable size string array
-            count_method = "UInt16LE" if field.max_size > 255 else "UInt8"
-            return (
-                "    // Variable string array: up to %d strings, each max %d chars\n"
-                "    .%s('%sCount')\n"
-                "    .StructArray('%sData', %d, new Struct().String('value', %d).compile())"
-            ) % (field.max_size, field.element_size, count_method, var_name, var_name, field.max_size, field.element_size)
-
-    @staticmethod
-    def _generate_typed_array(field, var_name, base_type, array_method):
-        """Generate code for typed array fields (fixed or variable size)."""
-        if field.size_option is not None:
-            # Fixed size array
-            comment = '    // Fixed array: always %d elements\n' % field.size_option
-            if array_method == 'StructArray':
-                return comment + "    .%s('%s', %d, %s)" % (array_method, var_name, field.size_option, base_type)
-            return comment + "    .%s('%s', %d)" % (array_method, var_name, field.size_option)
-        else:
-            # Variable size array
-            count_method = "UInt16LE" if field.max_size > 255 else "UInt8"
-            comment = '    // Variable array: up to %d elements\n' % field.max_size
-            count_line = "    .%s('%sCount')\n" % (count_method, var_name)
-            if array_method == 'StructArray':
-                return comment + count_line + "    .%s('%sData', %d, %s)" % (array_method, var_name, field.max_size, base_type)
-            return comment + count_line + "    .%s('%sData', %d)" % (array_method, var_name, field.max_size)
-
-    @staticmethod
-    def _resolve_array_type(field, package_name, types_dict, typed_array_methods_dict, is_enum):
-        """Resolve base type and array method for an array field."""
-        type_name = field.field_type
-        if type_name in types_dict:
-            base_type = types_dict[type_name]
-            array_method = typed_array_methods_dict.get(type_name, 'StructArray')
-        elif is_enum:
-            base_type = 'UInt8'
-            array_method = 'UInt8Array'
-        else:
-            type_package = getattr(field, 'type_package', None) or package_name
-            base_type = '%s_%s' % (type_package, type_name)
-            array_method = 'StructArray'
-        return base_type, array_method
-
-    @staticmethod
-    def generate(field, package_name, types_dict, typed_array_methods_dict):
-        """
-        Generate field definition code.
-
-        Args:
-            field: Field object containing field metadata
-            package_name: Package name prefix
-            types_dict: Dictionary mapping proto types to struct method names
-            typed_array_methods_dict: Dictionary mapping proto types to typed array method names
-
-        Returns:
-            String containing the field definition code
-        """
-        result = ''
-        is_enum = field.is_enum if hasattr(field, 'is_enum') else False
-        var_name = to_camel_case(field.name)
-        type_name = field.field_type
-
-        # Handle arrays
-        if field.is_array:
-            if field.field_type in ("string", "bytes"):
-                result = BaseFieldGen._generate_string_array(field, var_name)
-            else:
-                base_type, array_method = BaseFieldGen._resolve_array_type(
-                    field, package_name, types_dict, typed_array_methods_dict, is_enum)
-                result = BaseFieldGen._generate_typed_array(field, var_name, base_type, array_method)
-        else:
-            # Non-array fields
-            if field.field_type in ("string", "bytes"):
-                if hasattr(field, 'size_option') and field.size_option is not None:
-                    result += '    // Fixed string: exactly %d chars\n' % field.size_option
-                    result += "    .String('%s', %d)" % (var_name, field.size_option)
-                elif hasattr(field, 'max_size') and field.max_size is not None:
-                    length_method = "UInt16LE" if field.max_size > 255 else "UInt8"
-                    result += '    // Variable string: up to %d chars\n' % field.max_size
-                    result += "    .%s('%sLength')\n" % (length_method, var_name)
-                    result += "    .String('%sData', %d)" % (var_name, field.max_size)
-                else:
-                    result += "    .String('%s')" % var_name
-            else:
-                # Regular types
-                if type_name in types_dict:
-                    # Built-in primitive type - use method directly
-                    type_name = types_dict[type_name]
-                    if is_enum:
-                        result += "    .UInt8('%s')" % var_name
-                    else:
-                        result += "    .%s('%s')" % (type_name, var_name)
-                else:
-                    # Custom message type - use StructArray with length 1
-                    type_package = getattr(field, 'type_package', None) or package_name
-                    # Use type name directly without case conversion to match how exports are generated
-                    struct_name = '%s_%s' % (type_package, type_name)
-                    if is_enum:
-                        result += "    .UInt8('%s')" % var_name
-                    else:
-                        # Single nested struct uses StructArray with count=1
-                        result += "    .StructArray('%s', 1, %s)" % (var_name, struct_name)
-
-        # Prepend leading comments
-        leading_comment = field.comments
-        if leading_comment:
-            result = "".join(c + "\n" for c in leading_comment) + result
-
-        return result
-
-
-class BaseEnumGen:
-    """Base enum generator with shared logic for TypeScript and JavaScript."""
-
-    @staticmethod
-    def get_enum_values(field):
-        """
-        Get enum values with proper formatting.
-
-        Args:
-            field: Enum field object
-
-        Returns:
-            Tuple of (enum_length, enum_values_data)
-            where enum_values_data is a list of (name, value, comments) tuples
-        """
-        enum_length = len(field.data)
-        enum_values_data = []
-        for index, d in enumerate(field.data):
-            leading_comment = field.data[d][1]
-            value = field.data[d][0]
-            is_last = (index == enum_length - 1)
-            enum_values_data.append({
-                'name': _style_c.enum_entry(d),
-                'value': value,
-                'comments': leading_comment,
-                'is_last': is_last
-            })
-        return enum_length, enum_values_data
-
-
 # ==============================================================================
-# New class-based generation utilities
-# These utilities help generate classes that extend MessageBase for better
-# performance by avoiding runtime type resolution.
+# Layout and accessor tables for the generated MessageBase subclasses
 # ==============================================================================
 
 # Type sizes for offset calculation
@@ -334,36 +122,6 @@ TS_TYPED_ARRAY_NAMES = {
     "float":  "Float32Array",
     "double": "Float64Array",
     "bool":   "Uint8Array",   # Boolean arrays stored as Uint8Array
-}
-
-# Read method names for MessageBase helper methods
-READ_METHODS = {
-    "int8": "_readInt8",
-    "uint8": "_readUInt8",
-    "int16": "_readInt16LE",
-    "uint16": "_readUInt16LE",
-    "int32": "_readInt32LE",
-    "uint32": "_readUInt32LE",
-    "int64": "_readBigInt64LE",
-    "uint64": "_readBigUInt64LE",
-    "float": "_readFloat32LE",
-    "double": "_readFloat64LE",
-    "bool": "_readBoolean8",
-}
-
-# Write method names for MessageBase helper methods
-WRITE_METHODS = {
-    "int8": "_writeInt8",
-    "uint8": "_writeUInt8",
-    "int16": "_writeInt16LE",
-    "uint16": "_writeUInt16LE",
-    "int32": "_writeInt32LE",
-    "uint32": "_writeUInt32LE",
-    "int64": "_writeBigInt64LE",
-    "uint64": "_writeBigUInt64LE",
-    "float": "_writeFloat32LE",
-    "double": "_writeFloat64LE",
-    "bool": "_writeBoolean8",
 }
 
 # Array read method names

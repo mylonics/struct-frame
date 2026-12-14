@@ -62,7 +62,7 @@ each language's tools (ruff, ESLint and `tsc`, `-Werror -pedantic` C/C++ builds,
 
 ## Making changes
 
-- **Generator** (`src/struct_frame/generate.py`, `*_gen.py`): add a test that fails without your
+- **Generator** (`src/struct_frame/compiler/`, `*_gen.py`): add a test that fails without your
   change, usually in `tests/test_generator_regressions.py` or a focused `tests/test_*.py`.
 - **Runtimes** (`src/struct_frame/boilerplate/<lang>/`): every runtime must put the same bytes on
   the wire. Wire changes need the known-answer vectors in `tests/test_known_answer.py` and the
@@ -81,7 +81,8 @@ each language's tools (ruff, ESLint and `tsc`, `-Werror -pedantic` C/C++ builds,
   The tests include a check that the language server reports no errors on any schema the compiler
   accepts. To debug, open the `editors/vscode` folder in VS Code and press F5.
 
-More detail on the layout, naming conventions and release process is in
+Planned and open work is listed in [docs/dev/ROADMAP.md](docs/dev/ROADMAP.md); pick an item there or
+open an issue first for anything large. More detail on the layout, naming conventions and release process is in
 [docs/src/content/docs/reference/development.md](docs/src/content/docs/reference/development.md)
 and [docs/dev/](docs/dev/).
 

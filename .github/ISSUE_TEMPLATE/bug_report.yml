@@ -1,0 +1,50 @@
+name: Bug report
+description: Something generated, encoded, decoded or parsed wrongly, or the generator failed.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For a crash, out-of-bounds access or hang on crafted input, please
+        report it privately instead (see SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: struct-frame version
+      description: Output of `struct-frame --version`.
+      placeholder: "0.12.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: languages
+    attributes:
+      label: Languages involved
+      description: The generated code or runtime that misbehaves (and the peer's, for wire problems).
+      multiple: true
+      options: [C, C++, Python, TypeScript, JavaScript, C#, Rust, GraphQL, Generator / CLI, VS Code extension]
+    validations:
+      required: true
+  - type: textarea
+    id: schema
+    attributes:
+      label: Smallest schema that shows the problem
+      render: sf
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command line
+      placeholder: struct-frame robot.sf --lang c,py --out gen
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+      description: For wire problems include the bytes as hex, the frame profile, and which side encoded them.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, compiler / runtime versions (gcc, .NET, Node, Rust, Python).

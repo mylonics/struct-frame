@@ -13,6 +13,8 @@
 // The behaviour is specified in conformance section 9.5; every runtime implements it
 // identically and `tests/test_node_cross_lang.py` compares them.
 
+use alloc::{boxed::Box, vec::Vec};
+
 use crate::frame_base::{FrameMsgInfo, MessageInfo, ParserDiagnostics, StructFrameMessage};
 use crate::frame_profiles::{
     encode_message_crc_ext, encode_message_minimal, AccumulatingReader, MessageInfoFn, ProfileConfig,

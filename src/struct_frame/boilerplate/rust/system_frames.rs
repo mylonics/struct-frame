@@ -17,6 +17,8 @@
 // system message is sent with an empty tail, and a reader sizes the frame from SYS_MSG_ID
 // (1 + fixed size).
 
+use alloc::{vec, vec::Vec};
+
 use crate::frame_base::{FrameMsgInfo, MessageInfo, StructFrameMessage};
 use crate::frame_profiles::{encode_with_crc, max_payload_for_length_bytes, ProfileConfig};
 use crate::sf_system;

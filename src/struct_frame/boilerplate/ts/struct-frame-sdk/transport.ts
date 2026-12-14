@@ -1,6 +1,8 @@
 // Transport interface for struct-frame SDK
 // Provides abstraction for various communication channels
 
+import { Buffer } from '../bytes';
+
 export interface SendResult {
   success: boolean;
   attemptedBytes: number;

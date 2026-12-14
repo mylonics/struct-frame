@@ -138,7 +138,7 @@ runs its timers; and `send` numbers your messages from the node's sequence count
 its heartbeats. Without `node` the SDK behaves as before.
 
 ```python
-from structframe import frame_profiles, robot
+from structframe import WIRE_HASH, frame_profiles, robot
 from structframe.system_node import HeartbeatConfig
 from structframe.struct_frame_sdk import SdkNodeConfig, StructFrameSdk, StructFrameSdkConfig
 
@@ -146,7 +146,7 @@ sdk = StructFrameSdk(StructFrameSdkConfig(
     transport=transport,
     profile=frame_profiles.PROFILE_NETWORK_CONFIG,
     get_message_info=robot.get_message_info,
-    node=SdkNodeConfig(sys_id=1, comp_id=1, wire_hash=robot.WIRE_HASH,
+    node=SdkNodeConfig(sys_id=1, comp_id=1, wire_hash=WIRE_HASH,  # every package together
                        heartbeat=HeartbeatConfig(enabled=True, interval_ms=500)),
 ))
 sdk.node.events.on_peer_down = lambda peer: print("lost", peer.sys_id)
