@@ -35,11 +35,11 @@ jobs:
       ASAN_OPTIONS: "detect_leaks=1:abort_on_error=1:halt_on_error=1:strict_string_checks=1:detect_stack_use_after_return=1"
       UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
       - name: Install toolchain
         run: |
@@ -63,11 +63,11 @@ jobs:
       LDFLAGS:  "-fsanitize=thread"
       TSAN_OPTIONS: "halt_on_error=1:second_deadlock_stack=1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
       - name: Install toolchain
         run: |
@@ -91,9 +91,9 @@ jobs:
       # the line numbers in error reports useful.
       CFLAGS: "-O0 -g"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - name: Install Valgrind
         run: |
@@ -174,9 +174,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - uses: dtolnay/rust-toolchain@nightly
         with: { components: miri }
@@ -205,9 +205,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - uses: dtolnay/rust-toolchain@nightly
       - name: Run the stream driver with AddressSanitizer and overflow checks
