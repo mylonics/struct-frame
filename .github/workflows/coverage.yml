@@ -41,7 +41,13 @@ jobs:
           pip install -e ".[test]" "coverage[toml]>=7.10"
           (cd tests/ts && npm ci)
       - name: Run the full suite under coverage
-        run: coverage run test_all.py --require-langs c,cpp,py,ts,js,csharp,rust
+        # test_relay_harness.py runs nodes in real processes on the wall clock (100 ms
+        # heartbeats, fixed timeouts); coverage tracing slows the Python harness enough
+        # for peers to time out. It runs, untraced, in test.yml; the runtime code it uses
+        # is covered by the node and link-test suites here.
+        run: >
+          coverage run test_all.py --require-langs c,cpp,py,ts,js,csharp,rust
+          -- --ignore=tests/test_relay_harness.py
       - name: Combine and report
         if: always()
         run: |

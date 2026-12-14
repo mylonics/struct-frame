@@ -1735,17 +1735,17 @@ message VarBytes @13 [variable] {
 }
 """
 
-# (message, oneof, variant, Python value, C initialiser of the union member)
+# (message, oneof, variant, Python value, C statements setting the message `m`)
 PRIMITIVE_ONEOF_CASES = [
-    ("Reading", "value", "temperature", 21.5, ".timestamp = 3, .value.temperature = 21.5f"),
-    ("Reading", "value", "pressure", -7, ".timestamp = 3, .value.pressure = -7"),
-    ("Reading", "value", "humidity", 60000, ".timestamp = 3, .value.humidity = 60000"),
-    ("Reading", "value", "mode", 1, ".timestamp = 3, .value.mode = PRIM_ONEOF_MODE_B"),
-    ("Trimmed", "payload", "code", 5, ".x = 1, .payload.code = 5"),
-    ("Trimmed", "payload", "name", b"hi", '.x = 1, .payload.name = "hi"'),
-    ("Prefixed", "value", "big", 1.25, ".timestamp = 4, .value.big = 1.25"),
-    ("Prefixed", "value", "small", 9, ".timestamp = 4, .value.small = 9"),
-    ("Prefixed", "value", "tag", b"abc", '.timestamp = 4, .value.tag = "abc"'),
+    ("Reading", "value", "temperature", 21.5, "m.timestamp = 3; m.value.temperature = 21.5f;"),
+    ("Reading", "value", "pressure", -7, "m.timestamp = 3; m.value.pressure = -7;"),
+    ("Reading", "value", "humidity", 60000, "m.timestamp = 3; m.value.humidity = 60000;"),
+    ("Reading", "value", "mode", 1, "m.timestamp = 3; m.value.mode = PRIM_ONEOF_MODE_B;"),
+    ("Trimmed", "payload", "code", 5, "m.x = 1; m.payload.code = 5;"),
+    ("Trimmed", "payload", "name", b"hi", 'm.x = 1; memcpy(m.payload.name, "hi", 2);'),
+    ("Prefixed", "value", "big", 1.25, "m.timestamp = 4; m.value.big = 1.25;"),
+    ("Prefixed", "value", "small", 9, "m.timestamp = 4; m.value.small = 9;"),
+    ("Prefixed", "value", "tag", b"abc", 'm.timestamp = 4; memcpy(m.value.tag, "abc", 3);'),
 ]
 
 
@@ -1788,9 +1788,13 @@ def test_python_oneof_primitive_variants_roundtrip_and_match_c(tmp_path):
     body = []
     for msg, oneof, variant, _, init in PRIMITIVE_ONEOF_CASES:
         disc = f"PRIM_ONEOF_{camel_upper(msg)}_{oneof.upper()}_FIELD_{variant.upper()}"
-        body.append(f"  {{ PrimOneof{msg} m = {{{init}, .{oneof}_discriminator = {disc}}};\n"
+        # Zero the whole message first: a designated initializer such as
+        # {.value.humidity = 60000} leaves the rest of the union unspecified, and the
+        # encoder copies the full union (MinGW left stack bytes there).
+        body.append(f"  {{ PrimOneof{msg} m; memset(&m, 0, sizeof m); {init}\n"
+                    f"    m.{oneof}_discriminator = {disc};\n"
                     f"    dump(buf, PrimOneof{msg}_serialize(&m, buf)); }}")
-    src = write(tmp_path, "main.c", '#include <stdio.h>\n#include "prim_oneof.structframe.h"\n'
+    src = write(tmp_path, "main.c", '#include <stdio.h>\n#include <string.h>\n#include "prim_oneof.structframe.h"\n'
                 "static void dump(const uint8_t* b, size_t n) {\n"
                 '  for (size_t i = 0; i < n; i++) printf("%02x", b[i]);\n  printf("\\n");\n}\n'
                 "int main(void) {\n  uint8_t buf[64];\n" + "\n".join(body) + "\n  return 0;\n}\n")
