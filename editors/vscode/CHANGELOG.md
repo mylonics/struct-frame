@@ -25,3 +25,4 @@ since the native-language release) instead of the old proto-style syntax.
   tests. The documentation site highlights ` ```sf ` blocks with the same grammar.
 - **Quick fixes:** apply "did you mean" suggestions, add a free message id, give `string` or
   `bytes` a capacity, insert a missing `;`.
+- **Requires VS Code 1.91 or newer** (was 1.75): the client moved to vscode-languageclient 12.

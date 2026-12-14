@@ -16,7 +16,7 @@
     "url": "https://github.com/mylonics/struct-frame/issues"
   },
   "engines": {
-    "vscode": "^1.75.0"
+    "vscode": "^1.91.0"
   },
   "categories": [
     "Programming Languages"
@@ -99,11 +99,11 @@
     "package": "vsce package --no-dependencies"
   },
   "devDependencies": {
-    "@types/vscode": "^1.75.0",
-    "@vscode/vsce": "4.1.0",
-    "esbuild": "^0.25.0",
-    "typescript": "^5.0.0",
+    "@types/vscode": "^1.91.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
     "vscode-oniguruma": "2.0.1",
-    "vscode-textmate": "9.2.0"
+    "vscode-textmate": "9.4.1"
   }
 }

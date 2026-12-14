@@ -159,7 +159,7 @@ export function encodeSystemMessage(
         // Never extension-split: the base size is the whole payload.
         const ck = fletcherChecksum(out, crcStart, idx, cls._magic1, cls._magic2);
         out[idx++] = ck[0];
-        out[idx++] = ck[1];
+        out[idx] = ck[1];
     }
     return out;
 }

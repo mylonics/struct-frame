@@ -221,7 +221,8 @@ export function activate(context: ExtensionContext): void {
       ],
       configurationSection: 'structFrameLs'
     },
-    outputChannel: window.createOutputChannel('Struct Frame LS'),
+    // vscode-languageclient 12 expects a LogOutputChannel.
+    outputChannel: window.createOutputChannel('Struct Frame LS', { log: true }),
     middleware
   };
 

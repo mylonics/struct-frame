@@ -37,7 +37,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
       - name: Install clang
         run: |
@@ -50,7 +50,7 @@ jobs:
                 -fno-sanitize-recover=all \
                 -I src/struct_frame/boilerplate/c \
                 tests/c/fuzz_parser.c -o tests/c/build/fuzz_parser
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: fuzz-corpus
           key: fuzz-corpus-c-${{ github.run_id }}
@@ -62,14 +62,14 @@ jobs:
         run: |
           python3 tests/fuzz/make_seed_corpus.py fuzz-corpus
           tests/c/build/fuzz_parser -max_total_time=$FUZZ_SECONDS -max_len=4096 fuzz-corpus
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always() && env.SAVE_CORPUS == 'true'
         with:
           path: fuzz-corpus
           key: fuzz-corpus-c-${{ github.run_id }}
       - name: Upload crashes
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-c-crashes
           path: |
@@ -85,9 +85,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - name: Install clang
         run: |
@@ -100,7 +100,7 @@ jobs:
                   -fno-sanitize-recover=all \
                   -I src/struct_frame/boilerplate/cpp \
                   tests/cpp/fuzz_parser.cpp -o tests/cpp/build/fuzz_parser_cpp
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: fuzz-corpus
           key: fuzz-corpus-cpp-${{ github.run_id }}
@@ -112,14 +112,14 @@ jobs:
         run: |
           python tests/fuzz/make_seed_corpus.py fuzz-corpus
           tests/cpp/build/fuzz_parser_cpp -max_total_time=$FUZZ_SECONDS -max_len=4096 fuzz-corpus
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always() && env.SAVE_CORPUS == 'true'
         with:
           path: fuzz-corpus
           key: fuzz-corpus-cpp-${{ github.run_id }}
       - name: Upload crashes
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-cpp-crashes
           path: |
@@ -135,14 +135,14 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - name: Install atheris
         # atheris ships a wheel for cpython 3.11 on linux/x86_64.
         run: pip install atheris
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: fuzz-corpus
           key: fuzz-corpus-py-${{ github.run_id }}
@@ -151,14 +151,14 @@ jobs:
         run: |
           python tests/fuzz/make_seed_corpus.py fuzz-corpus
           python tests/py/fuzz_parser.py -max_total_time=$FUZZ_SECONDS -max_len=4096 fuzz-corpus
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always() && env.SAVE_CORPUS == 'true'
         with:
           path: fuzz-corpus
           key: fuzz-corpus-py-${{ github.run_id }}
       - name: Upload crashes
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-py-crashes
           path: crash-*
@@ -171,14 +171,14 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - uses: dtolnay/rust-toolchain@nightly
       - name: Install cargo-fuzz
         run: cargo install cargo-fuzz --locked
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: tests/rust/fuzz/corpus/parser
           key: fuzz-corpus-rust-${{ github.run_id }}
@@ -190,14 +190,14 @@ jobs:
         run: |
           python ../../fuzz/make_seed_corpus.py corpus/parser
           cargo +nightly fuzz run parser -- -max_total_time=$FUZZ_SECONDS -max_len=4096
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always() && env.SAVE_CORPUS == 'true'
         with:
           path: tests/rust/fuzz/corpus/parser
           key: fuzz-corpus-rust-${{ github.run_id }}
       - name: Upload crashes
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-rust-crashes
           path: tests/rust/fuzz/artifacts
@@ -212,15 +212,15 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
       - name: Install Jazzer.js
         working-directory: tests/fuzz/js
         run: npm ci
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: tests/fuzz/js/corpus
           key: fuzz-corpus-js-${{ github.run_id }}
@@ -230,14 +230,14 @@ jobs:
         run: |
           python ../make_seed_corpus.py corpus
           npx jazzer fuzz_parser corpus --sync -- -max_total_time=$FUZZ_SECONDS -max_len=4096
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always() && env.SAVE_CORPUS == 'true'
         with:
           path: tests/fuzz/js/corpus
           key: fuzz-corpus-js-${{ github.run_id }}
       - name: Upload crashes
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-js-crashes
           path: tests/fuzz/js/crash-*
@@ -254,10 +254,10 @@ jobs:
       LIBFUZZER_DOTNET_URL: https://github.com/Metalnem/libfuzzer-dotnet/releases/download/v2025.05.02.0904/libfuzzer-dotnet-ubuntu
       LIBFUZZER_DOTNET_SHA256: c2c2a90d94c409a4af339a0d4f244e0442c5a5d249be0f1252ba07871f285958
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: "10.0.x" }
       - name: Build and instrument the harness
         run: |
@@ -267,7 +267,7 @@ jobs:
           curl -fsSL -o libfuzzer-dotnet "$LIBFUZZER_DOTNET_URL"
           echo "$LIBFUZZER_DOTNET_SHA256  libfuzzer-dotnet" | sha256sum -c -
           chmod +x libfuzzer-dotnet
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: fuzz-corpus
           key: fuzz-corpus-csharp-${{ github.run_id }}
@@ -276,14 +276,14 @@ jobs:
         run: |
           python tests/fuzz/make_seed_corpus.py fuzz-corpus
           ./libfuzzer-dotnet --target_path=fuzz-out/Harness -max_total_time=$FUZZ_SECONDS -max_len=4096 fuzz-corpus
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always() && env.SAVE_CORPUS == 'true'
         with:
           path: fuzz-corpus
           key: fuzz-corpus-csharp-${{ github.run_id }}
       - name: Upload crashes
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-csharp-crashes
           path: crash-*
@@ -299,13 +299,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: "10.0.x" }
       - uses: dtolnay/rust-toolchain@stable
       - name: Install dependencies

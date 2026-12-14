@@ -38,7 +38,8 @@ export class TcpTransport extends BaseTransport {
         });
 
         this.socket.on('data', (data) => {
-          this.handleData(new Uint8Array(data));
+          // No setEncoding() on this socket, so 'data' is always a Buffer, never a string.
+          this.handleData(new Uint8Array(data as Buffer));
         });
 
         this.socket.on('error', (err) => {

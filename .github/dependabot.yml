@@ -33,6 +33,10 @@ updates:
     groups:
       npm-dev:
         patterns: ["*"]
+    ignore:
+      # typescript-eslint 8 supports TypeScript < 6.1; take the next major once it does.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: "/docs"
@@ -49,6 +53,10 @@ updates:
     groups:
       vscode:
         patterns: ["*"]
+    ignore:
+      # The declared @types/vscode range must not exceed engines.vscode (vsce refuses to
+      # package otherwise), so it moves by hand together with engines.vscode.
+      - dependency-name: "@types/vscode"
 
   - package-ecosystem: cargo
     directory: "/tests/rust/fuzz"
