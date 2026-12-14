@@ -63,7 +63,7 @@ def pytest_sessionstart(session):
     config = session.config
     if not config.getoption("--cross-language") or hasattr(config, "workerinput"):
         return
-    from run_tests import TestRunner  # tests/ is on sys.path (this file's directory)
+    from run_tests import TestRunner, ensure_utf8_stdout  # tests/ is on sys.path
 
     skip = [lang for lang in config.getoption("--skip-lang") if lang != "cpp"]
     require = [x.strip() for x in (config.getoption("--require-langs") or "").split(",") if x.strip()]
@@ -72,6 +72,7 @@ def pytest_sessionstart(session):
         runner.skipped_languages = skip
     capture = config.pluginmanager.getplugin("capturemanager")
     with capture.global_and_fixture_disabled():
+        ensure_utf8_stdout()  # the real terminal now; the runner prints ✓/✗
         ok = runner.run(skip_clean=config.getoption("--no-clean"), require_langs=require or None,
                         standalone=False)
     results = []

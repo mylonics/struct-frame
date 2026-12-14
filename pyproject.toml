@@ -65,33 +65,37 @@ Issues = "https://github.com/mylonics/struct-frame/issues"
 # The ASIO submodule is a whole repository (sources, docs, tests, manifests: ~16 MB). The
 # generator only ever copies asio-repo/asio/include/asio (`--sdk` for C++), so both
 # distributions ship that directory plus ASIO's licence and nothing else from the submodule.
+# These are exclude patterns, not force-includes: a checkout without the submodule (no
+# --recurse-submodules) must still build and `pip install -e .`.
 [tool.hatch.build.targets.sdist]
-# The VS Code extension ships to the VS Marketplace / Open VSX, not PyPI.
 exclude = [
+  # The VS Code extension ships to the VS Marketplace / Open VSX, not PyPI.
   "/editors",
-  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo",
   "__pycache__",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/*",
+  "!/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include",
+  "!/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/LICENSE_1_0.txt",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/Makefile.am",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/.*",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/.*",
 ]
-
-[tool.hatch.build.targets.sdist.force-include]
-"src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/asio" = "src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/asio"
-"src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/LICENSE_1_0.txt" = "src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/LICENSE_1_0.txt"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/struct_frame"]
 exclude = [
-  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo",
   "__pycache__",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/*",
+  "!/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include",
+  "!/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/LICENSE_1_0.txt",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/Makefile.am",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/.*",
+  "/src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/.*",
 ]
-
-[tool.hatch.build.targets.wheel.force-include]
-"src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/asio" = "struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/include/asio"
-"src/struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/LICENSE_1_0.txt" = "struct_frame/boilerplate/cpp/struct_frame_sdk/asio-repo/asio/LICENSE_1_0.txt"
 
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["generated", "py", "ts", "js", "c", "cpp", "csharp", "rust", "build", ".git", "api_stability", "benchmarks", "node_modules", ".hypothesis", "corpus"]
+norecursedirs = ["generated", "py", "ts", "js", "c", "cpp", "csharp", "rust", "build", ".git", "api_stability", "benchmarks", "node_modules", ".hypothesis", "corpus", "_scratch", "_samples"]
 
 [tool.ruff]
 target-version = "py39"

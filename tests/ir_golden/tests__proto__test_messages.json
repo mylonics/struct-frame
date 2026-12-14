@@ -4970,11 +4970,11 @@
   "schema_hash": "e9d3c2ee49ec4f2f69a0e6c29ec72e8b675b0fb51be8c6c8a8cea85c21db09b0"
  },
  "outputs": {
-  "c/serialization_test.structframe.h": "ade8ee9a3991ae758f00b5eed5c371bde6e63981a05e4577717b09cc89666a34",
+  "c/serialization_test.structframe.h": "56be87521177035526fbc5e04380ec1251521e7cb5bea82beb634b2d02ea581a",
   "c/serialization_test.tests.h": "3aa40b3390d8a4a214da4f7d54b46fb759c29439558c92424a32d295838c7eb4",
   "c/structframe_all.h": "5c810b50da3f80bdbf47847b30df0b297cffe8b5cb5d6e176fac835f335c238a",
   "c/test_roundtrip_serialization_test.c": "fcea4a05b8655243bf8427b4212e876b188b951c6c85536d230e2ece372da2ed",
-  "cpp/serialization_test.structframe.hpp": "0cb250fab6e597879adfe506068fede2d5c91fdc1723f36b3b6472fa170ce8b2",
+  "cpp/serialization_test.structframe.hpp": "f3f597210913c4a3259c07e8e87c59c4b8d554440a0846594f93f203fa1fa5f8",
   "cpp/serialization_test.tests.hpp": "2490c7bb5bbdcc97941175fe16473c964c66d29447de245dbed29b26723c1e4e",
   "cpp/structframe_all.hpp": "c320ae27335cf2160c8d0602c75e3dc9254c6578b91fdb1479db2cfd94b3f3a7",
   "cpp/test_roundtrip_serialization_test.cpp": "98a2c610cbbc2ba9dca7a725e32371f5dfb95d9a462a284eed1b1f18a19a3759",
@@ -5039,11 +5039,11 @@
   "ts/test_roundtrip_serialization_test.ts": "fdb790d1869cfae2cd28fd5296800ef0fb0201a574eb4561b04b7ee53c08fcdb"
  },
  "outputs_no_packed": {
-  "c/serialization_test.structframe.h": "46ec8845aaa62540cb9a4683b16216865ced7aa7ee99e3d3b212f80c8bab7ff7",
+  "c/serialization_test.structframe.h": "9224103008f82a5e353384223a666ef9541b705cc2c3577ecf3a6305b49df7ca",
   "c/serialization_test.tests.h": "3aa40b3390d8a4a214da4f7d54b46fb759c29439558c92424a32d295838c7eb4",
   "c/structframe_all.h": "5c810b50da3f80bdbf47847b30df0b297cffe8b5cb5d6e176fac835f335c238a",
   "c/test_roundtrip_serialization_test.c": "fcea4a05b8655243bf8427b4212e876b188b951c6c85536d230e2ece372da2ed",
-  "cpp/serialization_test.structframe.hpp": "3aeeb73bd71556acc9a04cf647470c58768e48019c5a1b611489b484e262a2ef",
+  "cpp/serialization_test.structframe.hpp": "19794c60d17cf76a61976c68d2cc9cf9a8ef0bf5f38c824837f688a8015e9151",
   "cpp/serialization_test.tests.hpp": "2490c7bb5bbdcc97941175fe16473c964c66d29447de245dbed29b26723c1e4e",
   "cpp/structframe_all.hpp": "c320ae27335cf2160c8d0602c75e3dc9254c6578b91fdb1479db2cfd94b3f3a7",
   "cpp/test_roundtrip_serialization_test.cpp": "98a2c610cbbc2ba9dca7a725e32371f5dfb95d9a462a284eed1b1f18a19a3759",

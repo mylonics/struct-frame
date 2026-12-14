@@ -165,6 +165,16 @@ def comment_text_lines(text):
     return [re.sub(r'^/+\s?', '', text).rstrip()]
 
 
+def length_clamp_needed(max_size):
+    """Whether a count/length field can exceed *max_size*.
+
+    Counts and lengths are uint8 for max_size <= 255 and uint16 above. At exactly 255 or
+    65535 the type cannot hold a larger value, so a `count > max_size` check is always
+    false (and GCC's -Wtype-limits, part of -Wextra, rejects it under -Werror).
+    """
+    return max_size not in (255, 65535)
+
+
 def render_line_comments(comments, prefix, indent=''):
     """Re-render schema comments as line comments in a target language.
 

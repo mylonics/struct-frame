@@ -8,7 +8,7 @@ Pack/Unpack methods and optional namespace support.
 """
 
 from struct_frame import version, NamingStyleCpp, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values
-from struct_frame.base import format_file_docs
+from struct_frame.base import format_file_docs, length_clamp_needed
 from struct_frame import literals as _lit
 
 _style_cpp = NamingStyleCpp()
@@ -792,7 +792,8 @@ class MessageCppGen():
                 min_prefix = 1
                 field_lines.append(f'if (offset >= buffer_size) return 0;')
                 field_lines.append(f'{var_name}.count = buffer[offset++];')
-                field_lines.append(f'if ({var_name}.count > {field.max_size}) {var_name}.count = {field.max_size};')
+                if length_clamp_needed(field.max_size):
+                    field_lines.append(f'if ({var_name}.count > {field.max_size}) {var_name}.count = {field.max_size};')
                 field_lines.append(f'if (offset + {var_name}.count * {element_size} > buffer_size) return 0;')
                 field_lines.append(f'std::memcpy({var_name}.data, buffer + offset, {var_name}.count * {element_size});')
                 field_lines.append(f'offset += {var_name}.count * {element_size};')
@@ -800,7 +801,8 @@ class MessageCppGen():
                 min_prefix = 1
                 field_lines.append(f'if (offset >= buffer_size) return 0;')
                 field_lines.append(f'{var_name}.length = buffer[offset++];')
-                field_lines.append(f'if ({var_name}.length > {field.max_size}) {var_name}.length = {field.max_size};')
+                if length_clamp_needed(field.max_size):
+                    field_lines.append(f'if ({var_name}.length > {field.max_size}) {var_name}.length = {field.max_size};')
                 field_lines.append(f'if (offset + {var_name}.length > buffer_size) return 0;')
                 field_lines.append(f'std::memcpy({var_name}.data, buffer + offset, {var_name}.length);')
                 field_lines.append(f'offset += {var_name}.length;')

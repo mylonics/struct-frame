@@ -18,6 +18,7 @@ Options that only the runner has (``--only-generate``, ``--only-compile``, ``--c
 directly, as before.
 """
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -63,7 +64,9 @@ def main(argv=None) -> int:
         cmd += ["--junitxml", args.junitxml]
     cmd += extra
     print("+ " + " ".join(cmd), flush=True)
-    return subprocess.call(cmd, cwd=ROOT)
+    # UTF-8 I/O for the session and every Python it starts (Windows defaults to a code page).
+    env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    return subprocess.call(cmd, cwd=ROOT, env=env)
 
 
 if __name__ == "__main__":

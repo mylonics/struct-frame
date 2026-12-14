@@ -15,7 +15,6 @@ Usage:
 """
 
 import argparse
-import io
 import os
 import re
 import shutil
@@ -32,9 +31,22 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 # can pick a different interpreter -- without the test dependencies -- from the one in use.
 PYTHON = f'"{sys.executable}"'
 
-# Ensure stdout uses UTF-8 on Windows (avoids UnicodeEncodeError for ✓/✗)
-if hasattr(sys.stdout, 'buffer') and (sys.stdout.encoding or '').lower() not in ('utf-8', 'utf8'):
-    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+def ensure_utf8_stdout() -> None:
+    """Make stdout UTF-8 (Windows consoles default to a code page that lacks ✓/✗).
+
+    Reconfigures the existing stream in place. Replacing sys.stdout with a new
+    TextIOWrapper around the same buffer -- what this did before -- closes that buffer when
+    the wrapper is collected, which under pytest (tests/conftest.py imports this module)
+    closed the terminal and capture streams: "ValueError: I/O operation on closed file".
+    """
+    if (getattr(sys.stdout, "encoding", "") or "").lower() in ("utf-8", "utf8"):
+        return
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if reconfigure is not None:
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            pass
 
 
 # =============================================================================
@@ -3213,6 +3225,7 @@ class TestRunner:
 # =============================================================================
 
 def main():
+    ensure_utf8_stdout()
     parser = argparse.ArgumentParser(
         description="Run struct-frame tests",
         formatter_class=argparse.RawDescriptionHelpFormatter,
