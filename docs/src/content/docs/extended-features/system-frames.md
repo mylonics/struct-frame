@@ -88,7 +88,8 @@ while ((frame = reader.tryNext()) !== null) {
 ```c no-compile
 uint8_t internal[1100];
 accumulating_reader_t reader;
-accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal, sizeof internal, get_message_info);
+accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal, sizeof internal,
+                         structframe_all_get_message_info);
 accumulating_reader_set_deliver_system_frames(&reader, true);
 accumulating_reader_add_data(&reader, data, len);
 frame_msg_info_t frame;

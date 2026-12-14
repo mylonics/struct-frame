@@ -453,6 +453,6 @@ static const test_config_t var_flag_test_config = {
     .encode_message = var_flag_encode_message,
     .validate_message = var_flag_validate_message,
     .reset_state = var_flag_reset_state,
-    .get_message_info = get_message_info,
+    .get_message_info = serialization_test_get_message_info,
     .supports_format = var_flag_supports_format,
 };

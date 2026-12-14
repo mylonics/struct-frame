@@ -1267,19 +1267,6 @@ class FileCGen():
             yield '    return false;\n'
             yield '}\n'
 
-            # Provide an unprefixed alias `get_message_info` resolving to this
-            # package's function. When a package header is included after other
-            # package headers (which also define this macro), the alias is
-            # redefined so the most-recently-included package wins. This
-            # preserves backward compatibility with downstream code that uses
-            # the unprefixed name while avoiding the duplicate function-symbol
-            # error that occurs when multiple package headers are included in
-            # one translation unit.
-            yield '\n'
-            yield '#ifdef get_message_info\n'
-            yield '#  undef get_message_info\n'
-            yield '#endif\n'
-            yield f'#define get_message_info {pkg_fn_name}\n'
 
         yield '\n#ifdef __cplusplus\n'
         yield '}\n'

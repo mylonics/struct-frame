@@ -87,7 +87,7 @@ static bool test_corrupted_crc(void) {
   
   // Try to parse - should fail
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   
   return !result.valid;  // Expect failure
@@ -120,7 +120,7 @@ static bool test_truncated_frame(void) {
   
   // Try to parse - should fail
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, truncated, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, truncated, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   
   return !result.valid;  // Expect failure
@@ -154,7 +154,7 @@ static bool test_invalid_start_bytes(void) {
   
   // Try to parse - should fail
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   
   return !result.valid;  // Expect failure
@@ -167,7 +167,7 @@ static bool test_zero_length_buffer(void) {
   uint8_t buffer[1024];
   
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, 0, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, 0, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   
   return !result.valid;  // Expect failure
@@ -200,7 +200,7 @@ static bool test_corrupted_length(void) {
   
   // Try to parse - should fail
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   
   return !result.valid;  // Expect failure
@@ -236,7 +236,7 @@ static bool test_streaming_corrupted_crc(void) {
   
   // Try streaming parse
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   
   // Feed byte by byte
   for (size_t i = 0; i < frame_size; i++) {
@@ -256,7 +256,7 @@ static bool test_streaming_garbage(void) {
   
   // Create accumulating reader
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   
   // Feed garbage bytes
   uint8_t garbage[] = {0xAB, 0xCD, 0xEF, 0x12, 0x34, 0x56, 0x78, 0x9A};
@@ -319,7 +319,7 @@ static bool test_multiple_corrupted_frames(void) {
   
   // Parse all frames
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, total_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, total_size, serialization_test_get_message_info);
   
   // First should be valid, and end where the second frame starts
   frame_msg_info_t result1 = buffer_reader_next(&reader);
@@ -358,7 +358,7 @@ static bool test_bulk_profile_corrupted_crc(void) {
   
   // Try to parse - should fail
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_BULK_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_BULK_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   
   return !result.valid;  // Expect failure
@@ -386,11 +386,11 @@ static bool test_invalid_msg_id(void) {
   if (frame_size < 5) return false;
 
   /* Corrupt the msg_id byte (byte 3 for ProfileStandard: [start1][start2][len][msg_id]...) */
-  /* 0xFF is not a known message ID → get_message_info returns {0,0,0} magic → CRC fails */
+  /* 0xFF is not a known message ID → serialization_test_get_message_info returns {0,0,0} magic → CRC fails */
   buffer[3] = 0xFF;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   return !result.valid;  /* Expect failure: CRC mismatch due to wrong magic values */
 }
@@ -398,7 +398,7 @@ static bool test_invalid_msg_id(void) {
 /**
  * Test: Minimal profile (no CRC) rejects a truncated frame
  * ProfileSensor layout: [0x70][MSG_ID][PAYLOAD...]  (no CRC, no length field)
- * Parser uses get_message_info to determine expected payload size.
+ * Parser uses serialization_test_get_message_info to determine expected payload size.
  */
 static bool test_minimal_profile_truncated_frame(void) {
   uint8_t buffer[1024];
@@ -420,7 +420,7 @@ static bool test_minimal_profile_truncated_frame(void) {
   size_t truncated = frame_size - 5;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_SENSOR_CONFIG, buffer, truncated, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_SENSOR_CONFIG, buffer, truncated, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   return !result.valid;  /* Expect failure: buffer too small for expected payload */
 }
@@ -453,7 +453,7 @@ static bool test_network_sysid_compid(void) {
   buffer[3] ^= 0xFF;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_NETWORK_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_NETWORK_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   return !result.valid;  /* Expect failure: corrupted sys_id invalidates CRC */
 }
@@ -485,7 +485,7 @@ static bool test_partial_frame_boundary(void) {
   
   // Create accumulating reader (buffer mode)
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   
   // Feed first half via add_data, then call next() to save partial data
   accumulating_reader_add_data(&reader, buffer, mid);
@@ -558,7 +558,7 @@ static bool test_bulk_corrupted_pkg_id(void) {
   buffer[3] ^= 0xFF;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_BULK_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_BULK_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   return !result.valid;  /* Expect failure: corrupted pkg_id invalidates CRC */
 }
@@ -597,15 +597,15 @@ static bool test_network_corrupted_pkg_id(void) {
   buffer[7] ^= 0xFF;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_NETWORK_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_NETWORK_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   return !result.valid;  /* Expect failure: corrupted pkg_id invalidates CRC */
 }
 
 /**
  * Test: Cross-package message rejection
- * Encode a pkg_test_a message (pkgid=2) and try to parse it as pkg_test_messages (pkgid=1).
- * The parser should reject it because pkg_id won't match.
+ * Encode a pkg_test_a message (pkgid=2) and parse it with serialization_test's lookup, which
+ * does not know package 2. The parser should reject it rather than alias it onto a known id.
  */
 static bool test_cross_package_rejection(void) {
   uint8_t buffer[1024];
@@ -636,14 +636,14 @@ static bool test_cross_package_rejection(void) {
                                           PKG_TEST_A_ACTION_MESSAGE_MAGIC2);
   if (frame_size < 6) return false;
 
-  /* Try to parse with get_message_info - the pkg_id (2) won't match pkg_test_messages (1) */
+  /* Parse with serialization_test_get_message_info, which does not know package 2 */
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_BULK_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_BULK_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
 
-  /* get_message_info here is pkg_test_messages' own lookup, so the pkg_test_a message
+  /* serialization_test_get_message_info knows only serialization_test, so the pkg_test_a message
    * (full id 513) is unknown to this reader and must be rejected rather than aliased onto
-   * a pkg_test_messages id. Reject is the only acceptable outcome: a frame that parsed as
+   * a serialization_test id. Reject is the only acceptable outcome: a frame that parsed as
    * valid would mean the reader accepted a message from a package it does not know. */
   return !result.valid;
 }
@@ -682,7 +682,7 @@ static bool test_bulk_corrupted_msg_id_low_byte(void) {
   buffer[4] ^= 0xFF;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_BULK_CONFIG, buffer, frame_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_BULK_CONFIG, buffer, frame_size, serialization_test_get_message_info);
   frame_msg_info_t result = buffer_reader_next(&reader);
   return !result.valid;  /* Expect failure: wrong msg_id → wrong magic → CRC fails */
 }
@@ -718,7 +718,7 @@ static bool test_buffer_reader_skips_crc_failure(void) {
   buffer[first_frame_end - 2] ^= 0xFF;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, total_size, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, total_size, serialization_test_get_message_info);
 
   frame_msg_info_t result1 = buffer_reader_next(&reader);
   if (result1.valid) return false;  /* First frame must fail */
@@ -752,7 +752,7 @@ static bool test_buffer_mode_recovers_after_crc_failure(void) {
 
   uint8_t internal_buffer[2048];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   accumulating_reader_add_data(&reader, bad_frame, frame_size);
   frame_msg_info_t result1 = accumulating_reader_next(&reader);
@@ -780,7 +780,7 @@ static bool test_buffer_mode_recovers_after_crc_failure(void) {
 static bool test_stream_recovers_after_garbage(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   uint8_t garbage[] = {0xAB, 0xCD, 0xEF, 0x12, 0x34, 0x56};
   for (size_t i = 0; i < sizeof(garbage); i++) {
@@ -853,7 +853,7 @@ static bool test_crc_error_then_valid_frame(void) {
   buffer[frame2_end - 2] ^= 0xFF;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, total, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_STANDARD_CONFIG, buffer, total, serialization_test_get_message_info);
 
   /* Frame 1 must decode successfully */
   frame_msg_info_t result1 = buffer_reader_next(&reader);
@@ -923,7 +923,7 @@ static bool test_split_buffer_crc_error_status(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   accumulating_reader_add_data(&reader, chunk1, split_point);
 
@@ -990,7 +990,7 @@ static bool test_try_next_drain_contract(void) {
 
   uint8_t internal_buffer[2048];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   accumulating_reader_add_data(&reader, buf, total);
 
   int valid_count = 0;
@@ -1037,7 +1037,7 @@ static bool test_try_next_partial_pending_contract(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   accumulating_reader_add_data(&reader, frame_buf, mid);
   frame_msg_info_t first;
@@ -1097,7 +1097,7 @@ static bool test_diagnostic_crc_failure(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   for (size_t i = 0; i < frame_size; i++) {
     accumulating_reader_push_byte(&reader, buffer[i]);
   }
@@ -1112,7 +1112,7 @@ static bool test_diagnostic_crc_failure(void) {
 static bool test_diagnostic_sync_recovery(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   accumulating_reader_push_byte(&reader, 0x90);  /* valid start1 */
   accumulating_reader_push_byte(&reader, 0xAB);  /* invalid start2 -> sync recovery */
@@ -1137,7 +1137,7 @@ static bool test_diagnostic_len_error(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   for (size_t i = 0; i < frame_size; i++) {
     accumulating_reader_push_byte(&reader, buffer[i]);
   }
@@ -1159,7 +1159,7 @@ static bool test_diagnostic_seq_gap(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_NETWORK_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_NETWORK_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   for (size_t i = 0; i < total; i++) {
     accumulating_reader_push_byte(&reader, buffer[i]);
   }
@@ -1174,7 +1174,7 @@ static bool test_diagnostic_seq_gap(void) {
 static bool test_diagnostic_reset(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   accumulating_reader_push_byte(&reader, 0x90);
   accumulating_reader_push_byte(&reader, 0xAB);
@@ -1202,7 +1202,7 @@ static bool test_buffer_mode_crc_counters(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   accumulating_reader_add_data(&reader, buffer, total);
 
   int valid_count = 0;
@@ -1229,7 +1229,7 @@ static bool test_buffer_mode_seq_gap(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_NETWORK_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_NETWORK_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   accumulating_reader_add_data(&reader, buffer, total);
 
   int valid_count = 0;
@@ -1248,7 +1248,7 @@ static bool test_buffer_mode_seq_gap(void) {
  */
 static bool test_sensor_buffer_unknown_msg_id_resync(void) {
   message_info_t info;
-  if (!get_message_info(SERIALIZATION_TEST_BASIC_TYPES_MESSAGE_MSG_ID, &info)) return false;
+  if (!serialization_test_get_message_info(SERIALIZATION_TEST_BASIC_TYPES_MESSAGE_MSG_ID, &info)) return false;
 
   uint8_t data[600];
   memset(data, 0, sizeof(data));
@@ -1261,7 +1261,7 @@ static bool test_sensor_buffer_unknown_msg_id_resync(void) {
   if (total > sizeof(data)) return false;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_SENSOR_CONFIG, data, total, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_SENSOR_CONFIG, data, total, serialization_test_get_message_info);
 
   bool saw_sync = false;
   int valid_count = 0;
@@ -1279,7 +1279,7 @@ static bool test_sensor_buffer_unknown_msg_id_resync(void) {
  */
 static bool test_ipc_buffer_unknown_msg_id(void) {
   message_info_t info;
-  if (!get_message_info(SERIALIZATION_TEST_BASIC_TYPES_MESSAGE_MSG_ID, &info)) return false;
+  if (!serialization_test_get_message_info(SERIALIZATION_TEST_BASIC_TYPES_MESSAGE_MSG_ID, &info)) return false;
 
   uint8_t data[600];
   memset(data, 0, sizeof(data));
@@ -1289,7 +1289,7 @@ static bool test_ipc_buffer_unknown_msg_id(void) {
   if (total > sizeof(data)) return false;
 
   buffer_reader_t reader;
-  buffer_reader_init(&reader, &PROFILE_IPC_CONFIG, data, total, get_message_info);
+  buffer_reader_init(&reader, &PROFILE_IPC_CONFIG, data, total, serialization_test_get_message_info);
 
   bool saw_sync = false;
   int valid_count = 0;
@@ -1316,7 +1316,7 @@ static bool test_split_sweep_all_boundaries(void) {
   for (size_t split = 1; split < total; split++) {
     uint8_t internal_buffer[1024];
     accumulating_reader_t reader;
-    accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+    accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
     int valid_count = 0;
     frame_msg_info_t f;
@@ -1349,7 +1349,7 @@ static bool test_streaming_two_frames(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   int valid_count = 0;
   for (size_t i = 0; i < total; i++) {
@@ -1379,7 +1379,7 @@ static bool test_buffer_mode_garbage_prefix_recovers(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   int valid_count = 0;
   bool saw_sync = false;
@@ -1421,7 +1421,7 @@ static bool test_buffer_mode_oversized_length_recovers(void) {
 
   uint8_t internal_buffer[256];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   frame_msg_info_t f;
   accumulating_reader_add_data(&reader, bogus, sizeof(bogus));
@@ -1462,7 +1462,7 @@ static bool test_buffer_mode_invalid_result_has_diagnostics(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   accumulating_reader_add_data(&reader, buffer, frame_size / 2);
   frame_msg_info_t result = accumulating_reader_next(&reader);
 
@@ -1477,7 +1477,7 @@ static bool test_buffer_mode_invalid_result_has_diagnostics(void) {
 static bool test_status_waiting_for_start(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   /* 0x42 is not the start byte (0x90); parser stays in waiting state. */
   frame_msg_info_t result = accumulating_reader_push_byte(&reader, 0x42);
@@ -1491,7 +1491,7 @@ static bool test_status_waiting_for_start(void) {
 static bool test_status_collecting(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   /* 0x90 is startByte1 -> move to LookingForStart2. */
   frame_msg_info_t result = accumulating_reader_push_byte(&reader, 0x90);
@@ -1513,7 +1513,7 @@ static bool test_status_crc_failure(void) {
 
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
   frame_msg_info_t result = {0};
   for (size_t i = 0; i < frame_size; i++) {
     result = accumulating_reader_push_byte(&reader, buffer[i]);
@@ -1528,7 +1528,7 @@ static bool test_status_crc_failure(void) {
 static bool test_status_sync_recovery(void) {
   uint8_t internal_buffer[1024];
   accumulating_reader_t reader;
-  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), get_message_info);
+  accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG, internal_buffer, sizeof(internal_buffer), serialization_test_get_message_info);
 
   accumulating_reader_push_byte(&reader, 0x90);  /* valid startByte1 */
   /* 0x42 is neither startByte2 (0xAB) nor startByte1 (0x90) -- triggers resync. */
