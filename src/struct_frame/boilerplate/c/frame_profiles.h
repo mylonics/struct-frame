@@ -104,32 +104,32 @@ static inline bool _sf_system_message_info(uint8_t sys_msg_id, size_t size, mess
 
 /* Profile Standard: Basic + Default */
 static const profile_config_t PROFILE_STANDARD_CONFIG = {
-    .header = HEADER_BASIC_CONFIG,
-    .payload = PAYLOAD_DEFAULT_CONFIG
+    .header = HEADER_BASIC_CONFIG_INIT,
+    .payload = PAYLOAD_DEFAULT_CONFIG_INIT
 };
 
 /* Profile Sensor: Tiny + Minimal */
 static const profile_config_t PROFILE_SENSOR_CONFIG = {
-    .header = HEADER_TINY_CONFIG,
-    .payload = PAYLOAD_MINIMAL_CONFIG
+    .header = HEADER_TINY_CONFIG_INIT,
+    .payload = PAYLOAD_MINIMAL_CONFIG_INIT
 };
 
 /* Profile IPC: None + Minimal */
 static const profile_config_t PROFILE_IPC_CONFIG = {
-    .header = HEADER_NONE_CONFIG,
-    .payload = PAYLOAD_MINIMAL_CONFIG
+    .header = HEADER_NONE_CONFIG_INIT,
+    .payload = PAYLOAD_MINIMAL_CONFIG_INIT
 };
 
 /* Profile Bulk: Basic + Extended */
 static const profile_config_t PROFILE_BULK_CONFIG = {
-    .header = HEADER_BASIC_CONFIG,
-    .payload = PAYLOAD_EXTENDED_CONFIG
+    .header = HEADER_BASIC_CONFIG_INIT,
+    .payload = PAYLOAD_EXTENDED_CONFIG_INIT
 };
 
 /* Profile Network: Basic + ExtendedMultiSystemStream */
 static const profile_config_t PROFILE_NETWORK_CONFIG = {
-    .header = HEADER_BASIC_CONFIG,
-    .payload = PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG
+    .header = HEADER_BASIC_CONFIG_INIT,
+    .payload = PAYLOAD_EXTENDED_MULTI_SYSTEM_STREAM_CONFIG_INIT
 };
 
 /*===========================================================================

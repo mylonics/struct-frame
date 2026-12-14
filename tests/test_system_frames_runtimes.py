@@ -112,7 +112,7 @@ def _c_source() -> str:
 #include <string.h>
 #include "sf_system.structframe.h"
 #include "frame_profiles.h"
-static const profile_config_t TINY_DEFAULT_CONFIG = {{.header = HEADER_TINY_CONFIG, .payload = PAYLOAD_DEFAULT_CONFIG}};
+static const profile_config_t TINY_DEFAULT_CONFIG = {{.header = HEADER_TINY_CONFIG_INIT, .payload = PAYLOAD_DEFAULT_CONFIG_INIT}};
 static void dump(const char* prefix, const uint8_t* p, size_t n) {{
   printf("%s", prefix);
   for (size_t i = 0; i < n; i++) printf("%02x", p[i]);
