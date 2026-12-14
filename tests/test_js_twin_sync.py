@@ -9,9 +9,7 @@ After changing a .ts file, regenerate with that command and commit the JavaScrip
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest

@@ -27,6 +27,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+# The interpreter running this script, quoted for the shell commands built below. A bare
+# "python" breaks on machines that only have python3 (macOS, most Linux distributions) and
+# can pick a different interpreter -- without the test dependencies -- from the one in use.
+PYTHON = f'"{sys.executable}"'
+
 # Ensure stdout uses UTF-8 on Windows (avoids UnicodeEncodeError for ✓/✗)
 if hasattr(sys.stdout, 'buffer') and (sys.stdout.encoding or '').lower() not in ('utf-8', 'utf8'):
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
@@ -479,7 +484,7 @@ class TestRunner:
                 id="py", name="Python",
                 gen_flag="--build_py",
                 gen_output_dir="tests/generated/py",
-                interpreter="python",
+                interpreter=PYTHON,
                 test_dir="tests/py",
                 build_dir="tests/py/build",
                 source_ext=".py",
@@ -1683,7 +1688,7 @@ class TestRunner:
         # installation produces a clear skip message rather than a cryptic
         # "No module named pytest" failure buried in stderr.
         probe_ok, _, probe_err = self.run_cmd(
-            "python -m pytest --version", cwd=self.project_root, timeout=10
+            f"{PYTHON} -m pytest --version", cwd=self.project_root, timeout=10
         )
         if not probe_ok:
             # In CI a missing pytest means the standalone suite silently did not
@@ -1701,7 +1706,7 @@ class TestRunner:
                 print(f"  ({probe_err.strip()})")
             return True  # not a test failure; treat as skipped
         success, stdout, stderr = self.run_cmd(
-            f'python -m pytest "{self.tests_dir}" -q --tb=short',
+            f'{PYTHON} -m pytest "{self.tests_dir}" -q --tb=short',
             cwd=self.project_root,
             # The suite compiles and runs programs in every language (about 3-5 minutes
             # locally); leave room for slower CI machines.
@@ -1736,7 +1741,6 @@ class TestRunner:
             })
 
         for lang in self.get_testable_languages():
-            test_name = f"{lang.name} negative tests"
             success = False
             stdout = ""
             stderr = ""
@@ -1762,7 +1766,7 @@ class TestRunner:
                     all_success = False
                     continue
 
-                success, stdout, stderr = self.run_cmd(f'python "{test_script}"', timeout=30)
+                success, stdout, stderr = self.run_cmd(f'{PYTHON} "{test_script}"', timeout=30)
 
             elif lang.id == "ts":
                 # TypeScript: run compiled test
@@ -1969,7 +1973,7 @@ class TestRunner:
             for runner in ("test_envelope_sdk", "test_oneof_special"):
                 script = self.project_root / py.test_dir / f"{runner}.py"
                 if script.exists():
-                    success, stdout, stderr = self.run_cmd(f'python "{script}"', timeout=30)
+                    success, stdout, stderr = self.run_cmd(f'{PYTHON} "{script}"', timeout=30)
                     _record(runner, "py", success, stdout, stderr, f"Python {runner} failed")
                     if not success:
                         all_success = False
@@ -2134,7 +2138,7 @@ class TestRunner:
         if py_lang:
             script = self.project_root / py_lang.test_dir / "test_sdk.py"
             if script.exists():
-                success, stdout, stderr = self.run_cmd(f'python "{script}"', timeout=30)
+                success, stdout, stderr = self.run_cmd(f'{PYTHON} "{script}"', timeout=30)
                 _record(SDK_ROW_ALIAS["test_sdk"], "py", success, stdout, stderr,
                         "py:sdk", "test_sdk.py failed")
                 if not success:
@@ -2144,7 +2148,7 @@ class TestRunner:
         if py_lang:
             script = self.project_root / py_lang.test_dir / "test_async_sdk.py"
             if script.exists():
-                success, stdout, stderr = self.run_cmd(f'python "{script}"', timeout=30)
+                success, stdout, stderr = self.run_cmd(f'{PYTHON} "{script}"', timeout=30)
                 _record("test_async_sdk", "py", success, stdout, stderr,
                         "py:async_sdk", "test_async_sdk.py failed")
                 if not success:
@@ -2154,7 +2158,7 @@ class TestRunner:
         if py_lang:
             script = self.project_root / py_lang.test_dir / "test_request_response_sdk.py"
             if script.exists():
-                success, stdout, stderr = self.run_cmd(f'python "{script}"', timeout=30)
+                success, stdout, stderr = self.run_cmd(f'{PYTHON} "{script}"', timeout=30)
                 _record(SDK_ROW_ALIAS["test_request_response_sdk"], "py", success, stdout, stderr,
                         "py:request_response_sdk", "test_request_response_sdk.py failed")
                 if not success:
@@ -2164,7 +2168,7 @@ class TestRunner:
         if py_lang:
             script = self.project_root / py_lang.test_dir / "test_request_response_async_sdk.py"
             if script.exists():
-                success, stdout, stderr = self.run_cmd(f'python "{script}"', timeout=30)
+                success, stdout, stderr = self.run_cmd(f'{PYTHON} "{script}"', timeout=30)
                 _record("test_request_response_async", "py", success, stdout, stderr,
                         "py:request_response_async", "test_request_response_async_sdk.py failed")
                 if not success:
@@ -2174,7 +2178,7 @@ class TestRunner:
         if py_lang:
             script = self.project_root / py_lang.test_dir / "test_tcp_transport.py"
             if script.exists():
-                success, stdout, stderr = self.run_cmd(f'python "{script}"', timeout=30)
+                success, stdout, stderr = self.run_cmd(f'{PYTHON} "{script}"', timeout=30)
                 _record("test_tcp_transport", "py", success, stdout, stderr,
                         "py:tcp_transport", "test_tcp_transport.py failed")
                 if not success:
@@ -2377,10 +2381,10 @@ class TestRunner:
         # ---- Python (via pytest; see tests/test_wire_evolution*.py) ----
         py_lang = self.languages.get("py")
         if py_lang and "py" not in self.skipped_languages:
-            probe_ok, _, _ = self.run_cmd("python -m pytest --version", timeout=10)
+            probe_ok, _, _ = self.run_cmd(f"{PYTHON} -m pytest --version", timeout=10)
             if probe_ok:
                 success, stdout, stderr = self.run_cmd(
-                    f'python -m pytest "{self.tests_dir / "test_wire_evolution.py"}" -q --tb=short',
+                    f'{PYTHON} -m pytest "{self.tests_dir / "test_wire_evolution.py"}" -q --tb=short',
                     timeout=120,
                 )
                 _record("test_wire_evolution", "py", success, stdout, stderr,
@@ -2393,7 +2397,7 @@ class TestRunner:
                     for name in ("test_wire_evolution_interop.py", "test_wire_evolution_cross_lang.py")
                 )
                 success2, stdout2, stderr2 = self.run_cmd(
-                    f'python -m pytest {interop_paths} -q --tb=short', timeout=120,
+                    f'{PYTHON} -m pytest {interop_paths} -q --tb=short', timeout=120,
                 )
                 _record("test_wire_evolution_interop", "py", success2, stdout2, stderr2,
                         "Python wire-evolution interop/cross-lang tests failed")
@@ -2466,10 +2470,26 @@ class TestRunner:
             table_data[pkg_stem][lang_id] = status
             results[f"{lang_id}:{pkg_stem}"] = status
 
+        # {lang_id: {profile: [passed, attempted, skipped]}}, summed over packages. A
+        # skipped (message, profile) pair is one the profile cannot carry (an id above 255
+        # without a package byte, a message over the profile's max payload); skips are
+        # reported, never counted as passes.
+        profile_stats: Dict[str, Dict[str, List[int]]] = {}
+        profile_line = re.compile(r"^\[(?:OK|FAIL)\] (Profile\w+): (\d+)/(\d+) passed \((\d+) skipped\)", re.M)
+
         def _rt_run(lang_tag: str, lang_id: str, src_stem: str, run_fn: Callable) -> None:
             """Run one package's test, record result; print only on failure."""
             nonlocal all_success
             ok, stdout, stderr = run_fn()
+            for profile, passed, attempted, skipped in profile_line.findall(stdout or ""):
+                acc = profile_stats.setdefault(lang_id, {}).setdefault(profile, [0, 0, 0])
+                acc[0] += int(passed)
+                acc[1] += int(attempted)
+                acc[2] += int(skipped)
+            if ok and "skipped under every profile" in (stdout or ""):
+                # A message no profile can carry is never round-tripped at all.
+                ok = False
+                stdout = (stdout or "") + "\n[FAIL] a message is skipped under every profile (never tested)"
             _rt_set(src_stem, lang_id, ok)
             if not ok:
                 print(f"    {Colors.fail_tag()} {src_stem}")
@@ -2506,7 +2526,7 @@ class TestRunner:
                         all_success = False
                         continue
                     _rt_run("C++", "cpp", src.stem,
-                            lambda e=exe: self.run_cmd(f'"{e}"', timeout=60))
+                            lambda e=exe: self.run_cmd(f'"{e}" --verbose', timeout=60))
                     if not results.get(f"cpp:{src.stem}"):
                         self.add_failure("roundtrip", "C++", None, f"run {src.name}")
         else:
@@ -2524,7 +2544,7 @@ class TestRunner:
                 env = {"PYTHONPATH": str(gen_dir)}
                 for src in sources:
                     _rt_run("Python", "py", src.stem,
-                            lambda s=src: self.run_cmd(f'{sys.executable} "{s}"', env=env, timeout=60))
+                            lambda s=src: self.run_cmd(f'{PYTHON} "{s}" --verbose', env=env, timeout=60))
                     if not results.get(f"py:{src.stem}"):
                         self.add_failure("roundtrip", "Python", None, f"run {src.name}")
         else:
@@ -2555,7 +2575,7 @@ class TestRunner:
                         all_success = False
                         continue
                     _rt_run("C", "c", src.stem,
-                            lambda e=exe: self.run_cmd(f'"{e}"', timeout=60))
+                            lambda e=exe: self.run_cmd(f'"{e}" --verbose', timeout=60))
                     if not results.get(f"c:{src.stem}"):
                         self.add_failure("roundtrip", "C", None, f"run {src.name}")
         else:
@@ -2601,7 +2621,7 @@ class TestRunner:
                             all_success = False
                             continue
                         _rt_run("TS", "ts", src.stem,
-                                lambda j=js_file: self.run_cmd(f'node "{j}"', timeout=60))
+                                lambda j=js_file: self.run_cmd(f'node "{j}" --verbose', timeout=60))
                         if not results.get(f"ts:{src.stem}"):
                             self.add_failure("roundtrip", "TypeScript", None, f"run {src.name}")
         else:
@@ -2618,7 +2638,7 @@ class TestRunner:
                 print(f"  Running JavaScript ({len(sources)} packages)...")
                 for src in sources:
                     _rt_run("JS", "js", src.stem,
-                            lambda s=src: self.run_cmd(f'node "{s}"', timeout=60))
+                            lambda s=src: self.run_cmd(f'node "{s}" --verbose', timeout=60))
                     if not results.get(f"js:{src.stem}"):
                         self.add_failure("roundtrip", "JavaScript", None, f"run {src.name}")
         else:
@@ -2646,7 +2666,7 @@ class TestRunner:
                     prebuilt_dll = self._csharp_roundtrip_bins.get(src.stem)
                     if prebuilt_dll and prebuilt_dll.exists():
                         _rt_run("C#", "csharp", src.stem,
-                                lambda d=prebuilt_dll: self.run_cmd(f'dotnet "{d}"', timeout=60))
+                                lambda d=prebuilt_dll: self.run_cmd(f'dotnet "{d}" --verbose', timeout=60))
                         if not results.get(f"csharp:{src.stem}"):
                             self.add_failure("roundtrip", "C#", None, f"run {src.name}")
                         continue
@@ -2698,7 +2718,7 @@ class TestRunner:
                         dlls = list(out_dir.glob("*.dll"))
                         dll = dlls[0] if dlls else dll
                     _rt_run("C#", "csharp", src.stem,
-                            lambda d=dll: self.run_cmd(f'dotnet "{d}"', timeout=60))
+                            lambda d=dll: self.run_cmd(f'dotnet "{d}" --verbose', timeout=60))
                     if not results.get(f"csharp:{src.stem}"):
                         self.add_failure("roundtrip", "C#", None, f"run {src.name}")
         else:
@@ -2730,7 +2750,7 @@ class TestRunner:
                     exe_ext = ".exe" if sys.platform == "win32" else ""
                     exe = gen_dir / "target" / "release" / f"{bin_name}{exe_ext}"
                     _rt_run("Rust", "rust", bin_name,
-                            lambda e=exe: self.run_cmd(f'"{e}"', timeout=60))
+                            lambda e=exe: self.run_cmd(f'"{e}" --verbose', timeout=60))
                     if not results.get(f"rust:{bin_name}"):
                         self.add_failure("roundtrip", "Rust", None, f"run {src.name}")
         else:
@@ -2739,6 +2759,26 @@ class TestRunner:
         if table_data:
             print()
             render_results_table(table_data, testable, row_label="Package")
+
+        if profile_stats:
+            # Per profile: round-tripped / attempted messages, and how many the profile
+            # skipped, summed over every package. A profile that no package exercises for a
+            # language means that language's suite never ran it at all: that fails.
+            profiles = ["ProfileStandard", "ProfileSensor", "ProfileIPC", "ProfileBulk", "ProfileNetwork"]
+            print("\n  Round-trip messages per profile (passed/attempted, skipped):")
+            print("  " + f"{'':8s}" + "".join(f"{p[len('Profile'):]:>18s}" for p in profiles))
+            for lang_id, stats in profile_stats.items():
+                cells = []
+                for prof in profiles:
+                    passed, attempted, skipped = stats.get(prof, [0, 0, 0])
+                    cells.append(f"{f'{passed}/{attempted}, {skipped} skip':>18s}")
+                    if attempted == 0:
+                        print(f"    {Colors.fail_tag()} {lang_id}: {prof} round-tripped no message in any package")
+                        self.add_failure("roundtrip", lang_id, prof, "profile never exercised")
+                        all_success = False
+                print("  " + f"{lang_id:8s}" + "".join(cells))
+            self.results.setdefault("roundtrip_profiles", {}).update(
+                {lang: {p: list(v) for p, v in st.items()} for lang, st in profile_stats.items()})
 
         return all_success
 
@@ -2964,7 +3004,8 @@ class TestRunner:
             profile_filter: Optional[List[str]] = None,
             parallel_compile: bool = True,
             profiling_only: bool = False,
-            require_langs: Optional[List[str]] = None) -> bool:
+            require_langs: Optional[List[str]] = None,
+            standalone: bool = True) -> bool:
         """Run the complete test suite.
 
         Args:
@@ -2978,6 +3019,9 @@ class TestRunner:
             require_langs: Languages that MUST have their toolchain available; if
                 any is missing the run fails instead of silently skipping it
                 (use in CI to guarantee the full matrix actually executed).
+            standalone: Run the pytest suite as a phase. False when pytest itself drives
+                this runner (``pytest --cross-language``, see tests/conftest.py): the
+                pytest session runs those tests directly.
         """
         print(Colors.bold("Starting struct-frame Test Suite"))
         print(f"Project root: {self.project_root}")
@@ -3118,7 +3162,9 @@ class TestRunner:
                 print(f"\n{Colors.yellow('[SKIP]')} Wire evolution tests (--profiling)")
             
             # Phase 11: Standalone tests
-            if not profiling_only:
+            if not standalone:
+                print(f"\n{Colors.yellow('[SKIP]')} Standalone tests (run by the calling pytest session)")
+            elif not profiling_only:
                 with self.timed_phase("Standalone Tests"):
                     pytest_ok = self.run_standalone_tests()
                     self.results["standalone"]["pytest"] = pytest_ok
@@ -3206,6 +3252,8 @@ Examples:
                         help="Run only time profiling tests (skips standard/extended/variable tests)")
     parser.add_argument("--dotnet-framework", default=None,
                         help="C# target framework moniker (default net10.0). Overrides SF_DOTNET_TFM.")
+    parser.add_argument("--no-standalone", action="store_true",
+                        help="Do not run the pytest suite as a phase (pytest --cross-language runs it)")
     parser.add_argument("--require-langs", default=None, metavar="LANG[,LANG...]",
                         help="Comma-separated languages that MUST have toolchains available; "
                              "fail (rather than silently skip) if any is missing. Use in CI to "
@@ -3247,6 +3295,7 @@ Examples:
         parallel_compile=not args.no_parallel,
         profiling_only=args.profiling,
         require_langs=require_langs,
+        standalone=not args.no_standalone,
     )
     
     return 0 if success else 1

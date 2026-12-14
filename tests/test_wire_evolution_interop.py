@@ -39,7 +39,7 @@ from __future__ import annotations
 import math
 import sys
 from pathlib import Path
-from test_utils import _check, run_generator, load_generated_module, REPO_ROOT, SRC_DIR
+from test_utils import _check, run_generator, load_generated_module, REPO_ROOT
 
 PROTO_V1 = REPO_ROOT / "tests" / "proto" / "wire_evolution_v1.sf"
 PROTO_V2 = REPO_ROOT / "tests" / "proto" / "wire_evolution_v2.sf"

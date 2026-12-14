@@ -39,7 +39,6 @@ from frame_profiles import (
 )
 from structframe.serialization_test import (
     BasicTypesMessage,
-    SerializationTestMessage,
     get_message_info,
 )
 

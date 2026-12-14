@@ -149,7 +149,8 @@ def _package_prefixes() -> set:
         names.update(re.findall(r"StructFrame\.([A-Z][A-Za-z0-9]*)", text))
         names.update(_pascal(m) for m in re.findall(r"structframe::([a-z_][a-z0-9_]*)", text))
         names.update(_pascal(m) for m in re.findall(r"struct_frame\.generated\.([a-z_][a-z0-9_]*)", text))
-    return names - {"Sdk", "Framing", "Profiles", "Generated", "Types"}
+    # Runtime namespaces (StructFrame.Sdk, StructFrame.Node, ...), not user packages.
+    return names - {"Sdk", "Framing", "Profiles", "Generated", "Types", "Node", "SfSystem"}
 
 
 NON_C_TAGS = {tag for key, (tags, _, _) in LANGS.items() if key != "c" for tag in tags}
@@ -157,7 +158,7 @@ NON_C_TAGS = {tag for key, (tags, _, _) in LANGS.items() if key != "c" for tag i
 
 def test_no_c_style_package_prefixed_names_outside_c():
     prefixes = sorted(_package_prefixes(), key=len, reverse=True)
-    rx = re.compile(r"(?:" + "|".join(prefixes) + r")[A-Z][A-Za-z0-9]*")
+    rx = re.compile(r"\b(?:" + "|".join(prefixes) + r")[A-Z][A-Za-z0-9]*")
     problems = {}
     for page in _pages():
         for m in FENCE.finditer(page.read_text(encoding="utf-8")):

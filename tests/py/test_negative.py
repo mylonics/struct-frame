@@ -18,11 +18,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'generated', 'p
 
 from structframe.serialization_test import BasicTypesMessage as BasicTypesMessage, get_message_info
 from structframe.pkg_test_messages import (
-    PackageTestMessage, CrossPackageMessage, get_message_info as pkg_get_message_info,
+    PackageTestMessage, get_message_info as pkg_get_message_info,
     PACKAGE_ID as PKG_PACKAGE_ID,
 )
 from structframe.common_types import Timestamp, Status
-from structframe.pkg_test_a import ActionType
 from structframe.frame_profiles import (
     BufferWriter,
     BufferReader,
@@ -282,7 +281,7 @@ def test_multiple_corrupted_frames():
     msg1.device_id = b"DEV1"
     msg1.description = b"First"
     
-    bytes1 = writer.write(msg1)
+    writer.write(msg1)
     
     msg2 = BasicTypesMessage()
     msg2.small_int = 2
@@ -299,8 +298,7 @@ def test_multiple_corrupted_frames():
     msg2.device_id = b"DEV2"
     msg2.description = b"Second"
     
-    bytes2_start = writer.size()
-    bytes2 = writer.write(msg2)
+    writer.write(msg2)
     bytes2_end = writer.size()
     
     msg3 = BasicTypesMessage()
@@ -318,7 +316,7 @@ def test_multiple_corrupted_frames():
     msg3.device_id = b"DEV3"
     msg3.description = b"Third"
     
-    bytes3 = writer.write(msg3)
+    writer.write(msg3)
     
     buffer = bytearray(writer.data())
     total_bytes = writer.size()
