@@ -170,7 +170,7 @@ function encodeSystemMessage(config, message, options = {}) {
         // Never extension-split: the base size is the whole payload.
         const ck = (0, frame_base_1.fletcherChecksum)(out, crcStart, idx, cls._magic1, cls._magic2);
         out[idx++] = ck[0];
-        out[idx++] = ck[1];
+        out[idx] = ck[1];
     }
     return out;
 }

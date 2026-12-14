@@ -58,6 +58,7 @@ class TcpTransport extends transport_1.BaseTransport {
                     resolve();
                 });
                 this.socket.on('data', (data) => {
+                    // No setEncoding() on this socket, so 'data' is always a Buffer, never a string.
                     this.handleData(new Uint8Array(data));
                 });
                 this.socket.on('error', (err) => {
