@@ -12,7 +12,7 @@
 > outside the per-message cost. Latency is reported in whole nanoseconds, so very fast
 > operations show a p50 of 0. C and C++ are built with `-O2` and use a compiler barrier so
 > unread encodes are not optimised away; Rust uses `--release` and `black_box`; C# uses
-> `-c Release`.
+> `-c Release` with tiered compilation off (fully optimised code from the first call).
 >
 > **The CI gate compares two revisions on one runner.** Shared CI runners differ by tens of
 > percent from one job to the next (five green runs of the same code on 2026-12-13 varied by up

@@ -4,6 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- JIT everything fully optimised up front. With tiered compilation a method starts
+         unoptimised and is recompiled in the background after ~30 calls and a 100 ms delay,
+         so this benchmark's short timed loops measured a varying mix of the two: repeats
+         differed by up to 5x on CI runners, and the numbers were 3-5x below steady state. -->
+    <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
   <!-- The generated library is written by run_all.py from tests/benchmarks/schema/bench.sf. -->
   <ItemGroup>
