@@ -45,13 +45,13 @@ class MockTransport : BaseTransport
 
   public override Task ConnectAsync()
   {
-    _connected = true;
+    IsConnected = true;
     return Task.CompletedTask;
   }
 
   public override Task DisconnectAsync()
   {
-    _connected = false;
+    IsConnected = false;
     OnConnectionClosed();
     return Task.CompletedTask;
   }

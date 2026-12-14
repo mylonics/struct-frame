@@ -16,7 +16,7 @@ namespace StructFrame.Sdk
     public class UdpTransportConfig : TransportConfig
     {
         /// <summary>Local UDP port to bind.</summary>
-        public int LocalPort { get; set; } = 0;
+        public int LocalPort { get; set; }
         /// <summary>Local address to bind.</summary>
         public string LocalAddress { get; set; } = "0.0.0.0";
         /// <summary>Remote host name or IP address.</summary>
@@ -24,7 +24,7 @@ namespace StructFrame.Sdk
         /// <summary>Remote UDP port.</summary>
         public int RemotePort { get; set; }
         /// <summary>Whether broadcast datagrams are enabled.</summary>
-        public bool EnableBroadcast { get; set; } = false;
+        public bool EnableBroadcast { get; set; }
     }
 
     /// <summary>
@@ -65,7 +65,7 @@ namespace StructFrame.Sdk
         /// <summary>Opens the UDP socket and starts receiving datagrams.</summary>
         public override async Task ConnectAsync()
         {
-            _disconnectRequested = false;
+            DisconnectRequested = false;
             try
             {
                 _client = new UdpClient(_udpConfig.LocalPort);
@@ -80,7 +80,7 @@ namespace StructFrame.Sdk
                     _udpConfig.RemotePort
                 );
 
-                _connected = true;
+                IsConnected = true;
 
                 // Start receive loop; route any unhandled exception through OnErrorOccurred.
                 _ = RunReceiveLoopAsync();
@@ -97,8 +97,8 @@ namespace StructFrame.Sdk
         /// <summary>Stops receiving datagrams and closes the UDP socket.</summary>
         public override async Task DisconnectAsync()
         {
-            _disconnectRequested = true;  // an intentional disconnect never auto-reconnects
-            _connected = false;
+            DisconnectRequested = true;  // an intentional disconnect never auto-reconnects
+            IsConnected = false;
             _client?.Close();
             _client?.Dispose();
             _client = null;
@@ -109,7 +109,7 @@ namespace StructFrame.Sdk
         /// <summary>Sends framed data as a UDP datagram.</summary>
         protected override async Task<int> SendCoreAsync(ReadOnlyMemory<byte> data)
         {
-            if (_client == null || !_connected)
+            if (_client == null || !IsConnected)
             {
                 throw new InvalidOperationException("UDP socket not connected");
             }
@@ -135,7 +135,7 @@ namespace StructFrame.Sdk
             }
             catch (Exception ex)
             {
-                if (_connected)
+                if (IsConnected)
                 {
                     OnErrorOccurred(ex);
                     OnConnectionClosed();
@@ -145,7 +145,7 @@ namespace StructFrame.Sdk
 
         private async Task ReceiveLoopAsync()
         {
-            while (_connected && _client != null)
+            while (IsConnected && _client != null)
             {
                 try
                 {
@@ -154,7 +154,7 @@ namespace StructFrame.Sdk
                 }
                 catch (Exception ex)
                 {
-                    if (_connected)
+                    if (IsConnected)
                         OnErrorOccurred(ex);
                     break;
                 }

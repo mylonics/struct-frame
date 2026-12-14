@@ -13,6 +13,7 @@ namespace StructFrame.SfSystem
     /// <summary>
     /// Result codes of LinkTestAck.
     /// </summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Names from the schema keep their spelling in every language.")]
     public enum LinkTestStatus : byte
     {
         /// <summary>

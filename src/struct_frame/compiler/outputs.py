@@ -22,6 +22,7 @@ from struct_frame import TestCppGen
 from struct_frame import TestPyGen
 from struct_frame import TestCGen
 from struct_frame import TestCSharpGen
+from struct_frame.csharp_gen import cs_schema_name_suppressions
 from struct_frame import pascal_case
 from struct_frame import camel_to_snake_case
 
@@ -605,6 +606,8 @@ def _csharp_all_packages_file():
             '        /// <summary>Wire hash of all the packages together (<see cref="Node.WireHash.Combine"/>\n'
             '        /// over their WIRE_HASH values). Give it to the node: heartbeats carry it, so a\n'
             '        /// peer built from another schema is reported as a schema mismatch.</summary>\n'
+            + cs_schema_name_suppressions('        ', 'WIRE_HASH',
+                                          justification='WIRE_HASH is spelled the same in every language.') +
             f'        public const uint WIRE_HASH = {combined_wire_hash(packages)}U;\n'
             '    }\n}\n')
 

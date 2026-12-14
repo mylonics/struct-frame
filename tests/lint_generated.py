@@ -17,7 +17,8 @@ examples) for all languages and checks the output with each language's own tools
               headers included (ASIO itself is compiled as a system header)
 * Rust        ``cargo clippy`` with rustc warnings and clippy's default lint groups as
               errors, with and without the ``std`` feature (``--no-default-features``)
-* C#          ``dotnet build -warnaserror``
+* C#          ``dotnet build -warnaserror`` with the .NET analyzers at their Recommended level
+              (``-p:AnalysisMode=Recommended``)
 
 ``--msvc`` instead checks C and C++ with MSVC (``cl /W4 /WX``, run from a Visual Studio
 developer prompt): the umbrella headers and each runtime header, as above.
@@ -276,9 +277,10 @@ class Linter:
             extra = []
             if i == 0:  # the transports are the same runtime files for every schema
                 extra = ["-p:IncludeSerialTransport=true", "-p:IncludeNetCoreServer=true"]
-            r = run([dotnet, "build", proj, "-nologo", "-v", "q", "-warnaserror", *extra])
+            r = run([dotnet, "build", proj, "-nologo", "-v", "q", "-warnaserror",
+                     "-p:AnalysisMode=Recommended", *extra])
             if r.returncode != 0:
-                self.fail("csharp", f"{d.name}: dotnet build -warnaserror", r)
+                self.fail("csharp", f"{d.name}: dotnet build -warnaserror -p:AnalysisMode=Recommended", r)
             n += 1
         run([dotnet, "build-server", "shutdown"])
         self.checked["csharp"] = n

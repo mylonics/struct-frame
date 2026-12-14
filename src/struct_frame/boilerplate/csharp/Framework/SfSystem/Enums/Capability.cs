@@ -13,6 +13,7 @@ namespace StructFrame.SfSystem
     /// <summary>
     /// Capability bits of Heartbeat.flags.
     /// </summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Names from the schema keep their spelling in every language.")]
     public enum Capability : byte
     {
         /// <summary>

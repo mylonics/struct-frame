@@ -46,7 +46,7 @@ namespace StructFrame.Sdk
         /// <summary>Opens the serial port and starts receiving data.</summary>
         public override async Task ConnectAsync()
         {
-            _disconnectRequested = false;
+            DisconnectRequested = false;
             try
             {
                 _serialPort = new global::System.IO.Ports.SerialPort
@@ -63,7 +63,7 @@ namespace StructFrame.Sdk
                 };
 
                 _serialPort.Open();
-                _connected = true;
+                IsConnected = true;
 
                 // Start the async read loop using BaseStream
                 _readCts = new global::System.Threading.CancellationTokenSource();
@@ -81,8 +81,8 @@ namespace StructFrame.Sdk
         /// <summary>Stops receiving data and closes the serial port.</summary>
         public override async Task DisconnectAsync()
         {
-            _disconnectRequested = true;  // an intentional disconnect never auto-reconnects
-            _connected = false;
+            DisconnectRequested = true;  // an intentional disconnect never auto-reconnects
+            IsConnected = false;
 
             // Cancel the read loop
             if (_readCts != null)
@@ -118,7 +118,7 @@ namespace StructFrame.Sdk
         /// <summary>Sends framed data through the serial port.</summary>
         protected override async Task<int> SendCoreAsync(byte[] data)
         {
-            if (_serialPort == null || !_connected || !_serialPort.IsOpen)
+            if (_serialPort == null || !IsConnected || !_serialPort.IsOpen)
             {
                 throw new InvalidOperationException("Serial port not connected");
             }
@@ -182,7 +182,7 @@ namespace StructFrame.Sdk
                     }
                     catch (Exception ex)
                     {
-                        if (_connected)
+                        if (IsConnected)
                         {
                             OnErrorOccurred(ex);
                         }
@@ -194,7 +194,7 @@ namespace StructFrame.Sdk
                 // cable was unplugged and Read threw IOException). Surface the
                 // dead link — firing ConnectionClosed and auto-reconnect —
                 // instead of leaving IsConnected stuck at true.
-                if (!cancellationToken.IsCancellationRequested && _connected)
+                if (!cancellationToken.IsCancellationRequested && IsConnected)
                 {
                     OnConnectionClosed();
                 }
@@ -237,15 +237,15 @@ namespace StructFrame.Sdk
         /// <summary>Opens the platform-specific serial port and starts receiving data.</summary>
         public override async Task ConnectAsync()
         {
-            _disconnectRequested = false;
+            DisconnectRequested = false;
             try
             {
                 bool success = await _serialPort.OpenAsync();
                 if (!success)
                 {
-                    throw new Exception("Failed to open serial port");
+                    throw new global::System.IO.IOException("Failed to open serial port");
                 }
-                _connected = true;
+                IsConnected = true;
 
                 // Start receive loop; route any unhandled exception through OnErrorOccurred.
                 _ = RunGenericReceiveLoopAsync();
@@ -260,8 +260,8 @@ namespace StructFrame.Sdk
         /// <summary>Stops receiving data and closes the platform-specific serial port.</summary>
         public override async Task DisconnectAsync()
         {
-            _disconnectRequested = true;  // an intentional disconnect never auto-reconnects
-            _connected = false;
+            DisconnectRequested = true;  // an intentional disconnect never auto-reconnects
+            IsConnected = false;
             if (_serialPort.IsOpen)
             {
                 await _serialPort.CloseAsync();
@@ -271,7 +271,7 @@ namespace StructFrame.Sdk
         /// <summary>Sends framed data through the platform-specific serial port.</summary>
         protected override async Task<int> SendCoreAsync(byte[] data)
         {
-            if (!_connected || !_serialPort.IsOpen)
+            if (!IsConnected || !_serialPort.IsOpen)
             {
                 throw new InvalidOperationException("Serial port not connected");
             }
@@ -296,7 +296,7 @@ namespace StructFrame.Sdk
             }
             catch (Exception ex)
             {
-                if (_connected)
+                if (IsConnected)
                 {
                     OnErrorOccurred(ex);
                     OnConnectionClosed();
@@ -306,7 +306,7 @@ namespace StructFrame.Sdk
 
         private async Task ReceiveLoopAsync()
         {
-            while (_connected && _serialPort.IsOpen)
+            while (IsConnected && _serialPort.IsOpen)
             {
                 try
                 {
@@ -319,7 +319,7 @@ namespace StructFrame.Sdk
                 }
                 catch (Exception ex)
                 {
-                    if (_connected)
+                    if (IsConnected)
                     {
                         OnErrorOccurred(ex);
                     }

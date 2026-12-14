@@ -15,11 +15,11 @@ namespace StructFrame.Sdk
     public class TransportConfig
     {
         /// <summary>Whether to reconnect automatically after a failure.</summary>
-        public bool AutoReconnect { get; set; } = false;
+        public bool AutoReconnect { get; set; }
         /// <summary>Delay between reconnect attempts in milliseconds.</summary>
         public int ReconnectDelayMs { get; set; } = 1000;
         /// <summary>Maximum reconnect attempts; zero means unlimited.</summary>
-        public int MaxReconnectAttempts { get; set; } = 0; // 0 = infinite
+        public int MaxReconnectAttempts { get; set; } // 0 = infinite
     }
 
     /// <summary>
@@ -114,17 +114,8 @@ namespace StructFrame.Sdk
     public abstract class BaseTransport : ITransport, IBufferReceiveTransport, IDisposable
     {
         // Volatile: written on connect/disconnect paths and read from receive threads.
-        /// <summary>Connection state shared across transport threads.</summary>
-        protected volatile bool _connected;
-        /// <summary>Transport reconnect configuration.</summary>
-        protected TransportConfig _config;
-        /// <summary>Number of reconnect attempts made.</summary>
-        protected int _reconnectAttempts;
-        /// <summary>
-        /// Set by DisconnectAsync and cleared by ConnectAsync. While set, closes and errors
-        /// (including the ones the transport's own close causes) never start a reconnect.
-        /// </summary>
-        protected volatile bool _disconnectRequested;
+        private volatile bool _connected;
+        private volatile bool _disconnectRequested;
         private readonly SemaphoreSlim _sendSemaphore = new SemaphoreSlim(1, 1);
         private int _reconnectInProgress;
         private bool _disposed;
@@ -138,13 +129,36 @@ namespace StructFrame.Sdk
         /// <summary>Raised when the connection closes.</summary>
         public event EventHandler? ConnectionClosed;
 
-        /// <summary>Gets whether the transport is connected.</summary>
-        public bool IsConnected => _connected;
+        /// <summary>
+        /// Gets whether the transport is connected. Derived transports set it as the
+        /// connection comes up or goes down; it is safe to read from any thread.
+        /// </summary>
+        public bool IsConnected
+        {
+            get => _connected;
+            protected set => _connected = value;
+        }
+
+        /// <summary>
+        /// Set by DisconnectAsync and cleared by ConnectAsync. While set, closes and errors
+        /// (including the ones the transport's own close causes) never start a reconnect.
+        /// </summary>
+        protected bool DisconnectRequested
+        {
+            get => _disconnectRequested;
+            set => _disconnectRequested = value;
+        }
+
+        /// <summary>Transport reconnect configuration.</summary>
+        protected TransportConfig Config { get; }
+
+        /// <summary>Number of reconnect attempts made since the last successful connect.</summary>
+        protected int ReconnectAttempts { get; set; }
 
         /// <summary>Creates a base transport with optional configuration.</summary>
         protected BaseTransport(TransportConfig? config = null)
         {
-            _config = config ?? new TransportConfig();
+            Config = config ?? new TransportConfig();
         }
 
         /// <summary>Connects to the transport endpoint.</summary>
@@ -237,7 +251,7 @@ namespace StructFrame.Sdk
         protected void OnErrorOccurred(Exception error)
         {
             ErrorOccurred?.Invoke(this, error);
-            if (_config.AutoReconnect && _connected && !_disconnectRequested)
+            if (Config.AutoReconnect && _connected && !_disconnectRequested)
             {
                 _ = AttemptReconnectAsync();
             }
@@ -248,7 +262,7 @@ namespace StructFrame.Sdk
         {
             _connected = false;
             ConnectionClosed?.Invoke(this, EventArgs.Empty);
-            if (_config.AutoReconnect && !_disconnectRequested)
+            if (Config.AutoReconnect && !_disconnectRequested)
             {
                 _ = AttemptReconnectAsync();
             }
@@ -273,11 +287,11 @@ namespace StructFrame.Sdk
             try
             {
                 while (!_connected && !_disposed && !_disconnectRequested &&
-                       (_config.MaxReconnectAttempts == 0 ||
-                        _reconnectAttempts < _config.MaxReconnectAttempts))
+                       (Config.MaxReconnectAttempts == 0 ||
+                        ReconnectAttempts < Config.MaxReconnectAttempts))
                 {
-                    _reconnectAttempts++;
-                    await Task.Delay(_config.ReconnectDelayMs).ConfigureAwait(false);
+                    ReconnectAttempts++;
+                    await Task.Delay(Config.ReconnectDelayMs).ConfigureAwait(false);
                     // DisconnectAsync during the delay cancels the reconnect.
                     if (_disconnectRequested || _disposed)
                     {
@@ -287,7 +301,7 @@ namespace StructFrame.Sdk
                     try
                     {
                         await ConnectAsync().ConfigureAwait(false);
-                        _reconnectAttempts = 0;
+                        ReconnectAttempts = 0;
                         return;
                     }
                     catch (Exception ex)
