@@ -335,6 +335,6 @@ static const test_config_t ext_test_config = {
     .encode_message = ext_encode_message,
     .validate_message = ext_validate_message,
     .reset_state = ext_reset_state,
-    .get_message_info = get_message_info,
+    .get_message_info = extended_test_get_message_info,
     .supports_format = ext_supports_format,
 };

@@ -10,6 +10,7 @@ for each message in the package.
 """
 
 from struct_frame import version, pascal_case
+from struct_frame.csharp_gen import cs_schema_name_suppressions
 
 
 def _get_nested_enum_name(field, type_name, package):
@@ -194,6 +195,7 @@ class SdkInterfaceGen:
         yield '        /// </summary>\n'
         yield f'        /// <param name="handler">Handler to call when {msg.name} message is received</param>\n'
         yield '        /// <returns>Action to unsubscribe</returns>\n'
+        yield cs_schema_name_suppressions('        ', method_name, member=True)
         yield f'        public Action {method_name}(MessageHandler<{struct_name}> handler)\n'
         yield '        {\n'
         yield f'            return _sdk.Subscribe<{struct_name}>(handler);\n'
@@ -214,6 +216,7 @@ class SdkInterfaceGen:
         yield f'        /// <param name="seq">Sequence number (optional; leave seq, sysId and compId unset to send through the SDK node)</param>\n'
         yield f'        /// <param name="sysId">System ID (optional)</param>\n'
         yield f'        /// <param name="compId">Component ID (optional)</param>\n'
+        yield cs_schema_name_suppressions('        ', method_name, member=True)
         yield f'        public async Task<SendResult> {method_name}({struct_name} message, byte? seq = null, byte? sysId = null, byte? compId = null)\n'
         yield '        {\n'
         yield '            return await SendMessageAsync(message, seq, sysId, compId);\n'
@@ -237,6 +240,7 @@ class SdkInterfaceGen:
                 params.append(f'{csharp_type} {param_name}')
             
             param_str = ', '.join(params)
+            yield cs_schema_name_suppressions('        ', method_name, member=True)
             yield f'        public async Task<SendResult> {method_name}({param_str})\n'
             yield '        {\n'
             yield f'            var message = new {struct_name}();\n'
@@ -298,6 +302,7 @@ class SdkInterfaceGen:
         yield '        /// devices have been upgraded to firmware that understands the extension fields.\n'
         yield '        /// </remarks>\n'
         yield f'        [Obsolete("Use Send{struct_name} for extension-aware devices. {method_name} is a transitional helper for legacy firmware only.")]\n'
+        yield cs_schema_name_suppressions('        ', method_name, member=True)
         yield f'        public async Task<SendResult> {method_name}({struct_name} message, byte? seq = null, byte? sysId = null, byte? compId = null)\n'
         yield '        {\n'
         yield f'#pragma warning disable CS0618 // {non_ext_name} is intentionally obsolete\n'
@@ -454,6 +459,7 @@ class SdkInterfaceGen:
                 
                 # Build parameter list
                 env_params = ', '.join([f'{csharp_type} {f_name}' for f_name, f, csharp_type in envelope_fields])
+                yield cs_schema_name_suppressions('        ', method_name, [f_name for f_name, f, csharp_type in envelope_fields], member=True)
                 yield f'        public async Task<SendResult> {method_name}({payload_type} message, {env_params}, byte? seq = null, byte? sysId = null, byte? compId = null)\n'
                 yield '        {\n'
                 
@@ -491,6 +497,7 @@ class SdkInterfaceGen:
                 # Build parameter list: payload fields first, then envelope fields
                 payload_params = ', '.join([f'{pf_csharp_type} {pascal_case(pf_name).lower()}' for pf_name, pf, pf_csharp_type in payload_fields])
                 env_params = ', '.join([f'{csharp_type} {f_name}' for f_name, f, csharp_type in envelope_fields])
+                yield cs_schema_name_suppressions('        ', method_name, [f_name for f_name, f, csharp_type in envelope_fields], member=True)
                 yield f'        public async Task<SendResult> {method_name}({payload_params}, {env_params}, byte? seq = null, byte? sysId = null, byte? compId = null)\n'
                 yield '        {\n'
                 yield f'            var message = new {payload_type}();\n'

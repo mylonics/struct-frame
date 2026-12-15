@@ -10,7 +10,7 @@ ts_gen.py and js_gen.py expose the two entry points.
 """
 
 from struct_frame import version, NamingStyleC, pascal_case, build_enum_leading_comments, build_enum_values, get_discriminator_enum_name, build_discriminator_enum_values
-from struct_frame.base import format_file_docs
+from struct_frame.base import format_file_docs, length_clamp_needed
 from struct_frame import literals as _lit
 from struct_frame.ts_js_base import (
     to_camel_case,
@@ -30,6 +30,21 @@ from struct_frame.ts_js_base import (
 
 _style_c = NamingStyleC()
 
+
+
+def _ts_cap_counts(msg, indent):
+    """After a raw copy into msg._buffer: cap each count/length at its max_size, as the
+    variable decoder does (the fixed layout has room for max_size elements only)."""
+    out = ''
+    offset = 0
+    for field in msg.fields.values():
+        if (field.max_size is not None and length_clamp_needed(field.max_size)
+                and (field.is_array or field.field_type in ("string", "bytes"))):
+            rd, wr = ('readUInt16LE', 'writeUInt16LE') if field.max_size > 255 else ('readUInt8', 'writeUInt8')
+            out += (f'{indent}if (msg._buffer.{rd}({offset}) > {field.max_size}) '
+                    f'msg._buffer.{wr}({field.max_size}, {offset});\n')
+        offset += field.size
+    return out
 
 class Dialect:
     """What differs between the TypeScript and the JavaScript output.
@@ -376,6 +391,7 @@ class MessageClassGen():
             result += f'    }}\n'
             result += f'    const msg = new {package_msg_name}();\n'
             result += f'    {d("(buffer as Buffer)", "buffer")}.copy(msg._buffer);\n'
+            result += _ts_cap_counts(msg, '    ')
             result += f'    return msg;\n'
         else:
             result += f'    const buf{d(": Buffer")} = (buffer && typeof buffer === "object" && "msgData" in buffer)\n'
@@ -384,6 +400,7 @@ class MessageClassGen():
             result += f'    // Fixed-size message - use direct copy\n'
             result += f'    const msg = new {package_msg_name}();\n'
             result += f'    buf.copy(msg._buffer);\n'
+            result += _ts_cap_counts(msg, '    ')
             result += f'    return msg;\n'
         
         result += f'  }}\n'
@@ -729,9 +746,13 @@ class MessageClassGen():
                 min_prefix = count_bytes
                 field_lines.append(f'// {name}: variable array')
                 if count_bytes == 2:
-                    field_lines.append(f'const {name}Count = Math.min(buffer.readUInt16LE(offset), {max_len}); offset += 2;')
+                    field_lines.append(f'const {name}Wire = buffer.readUInt16LE(offset); offset += 2;')
                 else:
-                    field_lines.append(f'const {name}Count = Math.min(buffer.readUInt8(offset++), {max_len});')
+                    field_lines.append(f'const {name}Wire = buffer.readUInt8(offset++);')
+                # A count above max_size (from a sender whose schema allows more): keep the
+                # first max_size elements and skip the rest, so later fields still line up.
+                field_lines.append(f'const {name}Count = Math.min({name}Wire, {max_len});')
+                field_lines.append(f'const {name}End = offset + {name}Wire * {element_size};')
 
                 # Count write + element copy loop is identical for nested
                 # struct, string, and primitive arrays.
@@ -742,13 +763,14 @@ class MessageClassGen():
                     field_lines.append(f'msg._buffer.writeUInt8({name}Count, {msg_offset});')
                 # Buffer.copy() clamps sourceEnd to the source length, so a truncated
                 # frame would silently short-copy and leave later fields misaligned.
-                field_lines.append(f'if (offset + {name}Count * {element_size} > buffer.length) {{')
+                field_lines.append(f'if ({name}End > buffer.length) {{')
                 field_lines.append(f'  throw new RangeError("Truncated data reading {field.name}");')
                 field_lines.append(f'}}')
                 field_lines.append(f'for (let i = 0; i < {name}Count; i++) {{')
                 field_lines.append(f'  buffer.copy(msg._buffer, {msg_offset + count_bytes} + i * {element_size}, offset, offset + {element_size});')
                 field_lines.append(f'  offset += {element_size};')
                 field_lines.append(f'}}')
+                field_lines.append(f'offset = {name}End;')
             elif field_type in ("string", "bytes") and field.max_size is not None:
                 # Variable string
                 max_len = field.max_size
@@ -756,19 +778,21 @@ class MessageClassGen():
                 min_prefix = length_bytes
                 field_lines.append(f'// {name}: variable string')
                 if length_bytes == 2:
-                    field_lines.append(f'const {name}Len = Math.min(buffer.readUInt16LE(offset), {max_len}); offset += 2;')
+                    field_lines.append(f'const {name}Wire = buffer.readUInt16LE(offset); offset += 2;')
                 else:
-                    field_lines.append(f'const {name}Len = Math.min(buffer.readUInt8(offset++), {max_len});')
+                    field_lines.append(f'const {name}Wire = buffer.readUInt8(offset++);')
+                # A length above max_size: keep max_size bytes and skip the rest.
+                field_lines.append(f'const {name}Len = Math.min({name}Wire, {max_len});')
                 field_lines.append(f'// Write length to internal buffer')
                 if length_bytes == 2:
                     field_lines.append(f'msg._buffer.writeUInt16LE({name}Len, {msg_offset});')
                 else:
                     field_lines.append(f'msg._buffer.writeUInt8({name}Len, {msg_offset});')
-                field_lines.append(f'if (offset + {name}Len > buffer.length) {{')
+                field_lines.append(f'if (offset + {name}Wire > buffer.length) {{')
                 field_lines.append(f'  throw new RangeError("Truncated data reading {field.name}");')
                 field_lines.append(f'}}')
                 field_lines.append(f'buffer.copy(msg._buffer, {msg_offset + length_bytes}, offset, offset + {name}Len);')
-                field_lines.append(f'offset += {name}Len;')
+                field_lines.append(f'offset += {name}Wire;')
             else:
                 # Fixed field
                 min_prefix = field.size

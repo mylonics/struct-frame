@@ -91,9 +91,9 @@ static bool test_streaming_standard_positive(void) {
   uint8_t internal_buf[512];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG,
-                           internal_buf, sizeof(internal_buf), get_message_info);
+                           internal_buf, sizeof(internal_buf), serialization_test_get_message_info);
 
-  frame_msg_info_t result = {false, 0, 0, NULL};
+  frame_msg_info_t result = frame_msg_info_empty();
 
   for (size_t i = 0; i < frame_size; i++) {
     result = accumulating_reader_push_byte(&reader, frame_buf[i]);
@@ -126,9 +126,9 @@ static bool test_streaming_sensor_positive(void) {
   uint8_t internal_buf[512];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_SENSOR_CONFIG,
-                           internal_buf, sizeof(internal_buf), get_message_info);
+                           internal_buf, sizeof(internal_buf), serialization_test_get_message_info);
 
-  frame_msg_info_t result = {false, 0, 0, NULL};
+  frame_msg_info_t result = frame_msg_info_empty();
   for (size_t i = 0; i < frame_size; i++) {
     result = accumulating_reader_push_byte(&reader, frame_buf[i]);
   }
@@ -155,10 +155,10 @@ static bool test_streaming_two_consecutive_frames(void) {
   uint8_t internal_buf[512];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG,
-                           internal_buf, sizeof(internal_buf), get_message_info);
+                           internal_buf, sizeof(internal_buf), serialization_test_get_message_info);
 
   /* Feed first frame, capturing the result on the last byte */
-  frame_msg_info_t r1 = {false, 0, 0, NULL};
+  frame_msg_info_t r1 = frame_msg_info_empty();
   for (size_t i = 0; i < sz1; i++) {
     r1 = accumulating_reader_push_byte(&reader, frame1[i]);
   }
@@ -170,7 +170,7 @@ static bool test_streaming_two_consecutive_frames(void) {
   if (d1.regular_int != 1111) return false;
 
   /* Feed second frame */
-  frame_msg_info_t r2 = {false, 0, 0, NULL};
+  frame_msg_info_t r2 = frame_msg_info_empty();
   for (size_t i = 0; i < sz2; i++) {
     r2 = accumulating_reader_push_byte(&reader, frame2[i]);
   }
@@ -193,7 +193,7 @@ static bool test_streaming_skips_garbage_prefix(void) {
   uint8_t internal_buf[512];
   accumulating_reader_t reader;
   accumulating_reader_init(&reader, &PROFILE_STANDARD_CONFIG,
-                           internal_buf, sizeof(internal_buf), get_message_info);
+                           internal_buf, sizeof(internal_buf), serialization_test_get_message_info);
 
   /* Push garbage that doesn't contain a valid start byte sequence */
   uint8_t garbage[] = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55};
@@ -203,7 +203,7 @@ static bool test_streaming_skips_garbage_prefix(void) {
   }
 
   /* Now push the real frame */
-  frame_msg_info_t result = {false, 0, 0, NULL};
+  frame_msg_info_t result = frame_msg_info_empty();
   for (size_t i = 0; i < frame_size; i++) {
     result = accumulating_reader_push_byte(&reader, frame_buf[i]);
   }

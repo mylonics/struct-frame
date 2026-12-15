@@ -115,7 +115,7 @@ def test_cpp_helpers(generated):
     d = generated / "cpp"
     (d / "helpers.cpp").write_text(CPP_DRIVER, encoding="utf-8")
     exe = d / "helpers.exe"
-    _run(["g++", "-std=c++20", "-Wall", "-Werror", "-Wno-unknown-warning-option", "-Wno-class-memaccess", "-I", str(d),
+    _run(["g++", "-std=c++20", "-Wall", "-Werror", "-I", str(d),
           str(d / "helpers.cpp"), "-o", str(exe)], d)
     assert _run([str(exe)], d).strip() == "ok"
 

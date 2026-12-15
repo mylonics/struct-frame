@@ -8,8 +8,8 @@ Pack/Unpack methods and optional namespace support.
 """
 
 from struct_frame import version, NamingStyleCpp, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values
-from struct_frame.base import (format_file_docs, length_clamp_needed, message_type_dependencies,
-                               type_header_include)
+from struct_frame.base import (c_copy_test_text, format_file_docs, length_clamp_needed,
+                               message_type_dependencies, type_header_include)
 from struct_frame import literals as _lit
 
 _style_cpp = NamingStyleCpp()
@@ -322,6 +322,97 @@ class FieldCppGen():
 
 
 
+_VARIABLE_ELEMENT_SIZES = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4,
+                           "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
+
+
+def _prefix_bytes(field):
+    """Width of a variable field's count/length prefix on the wire: 2 bytes when max_size is
+    above 255, else 1. The same in every runtime, and the width of the struct member."""
+    return 2 if field.max_size > 255 else 1
+
+
+def _variable_element_size(field):
+    """Bytes per element of a variable (bounded) array."""
+    if field.field_type in ("string", "bytes"):
+        return field.element_size if field.element_size else 1
+    return _VARIABLE_ELEMENT_SIZES.get(field.field_type,
+                                       (field.size - _prefix_bytes(field)) // field.max_size)
+
+
+def _clamped(var_name, member, field):
+    """`var.count` (or `.length`) as size_t, capped at max_size as the C and Python encoders
+    do: .data holds max_size elements, so a larger count must not be copied."""
+    ref = f'{var_name}.{member}'
+    if length_clamp_needed(field.max_size):
+        return f'static_cast<size_t>({ref} > {field.max_size} ? {field.max_size} : {ref})'
+    return f'static_cast<size_t>({ref})'
+
+
+def _times(n, element_size):
+    return n if element_size == 1 else f'{n} * {element_size}'
+
+
+def _serialize_prefixed(var_name, member, field, element_size):
+    """serialize() lines for a variable array or string: the count/length prefix (1 or 2
+    bytes, little-endian) and then the elements in use."""
+    nbytes = _times('_n', element_size)
+    out = f'        {{  // {var_name}\n'
+    out += f'            const size_t _n = {_clamped(var_name, member, field)};\n'
+    if _prefix_bytes(field) == 2:
+        out += '            const uint16_t _n16 = static_cast<uint16_t>(_n);\n'
+        out += '            std::memcpy(buffer + offset, &_n16, 2);\n'
+        out += '            offset += 2;\n'
+    else:
+        out += '            buffer[offset++] = static_cast<uint8_t>(_n);\n'
+    out += f'            std::memcpy(buffer + offset, {var_name}.data, {nbytes});\n'
+    out += f'            offset += {nbytes};\n'
+    out += '        }\n'
+    return out
+
+
+def _deserialize_prefixed(var_name, member, field, element_size):
+    """_deserialize_variable() lines for a variable array or string (see _serialize_prefixed).
+    A count above max_size (from a sender whose schema allows more) keeps the first max_size
+    elements and skips the rest, so the fields after it still line up; only a buffer too
+    short for the count is an error."""
+    ref = f'{var_name}.{member}'
+    if _prefix_bytes(field) == 2:
+        lines = ['if (offset + 2 > buffer_size) return 0;',
+                 f'std::memcpy(&{ref}, buffer + offset, 2);',
+                 'offset += 2;']
+    else:
+        lines = ['if (offset >= buffer_size) return 0;',
+                 f'{ref} = buffer[offset++];']
+    lines += ['{',
+              f'    const size_t _wire = {_times(f"static_cast<size_t>({ref})", element_size)};  // bytes on the wire',
+              '    if (offset + _wire > buffer_size) return 0;']
+    if length_clamp_needed(field.max_size):
+        lines.append(f'    if ({ref} > {field.max_size}) {ref} = {field.max_size};  // keep max_size, skip the rest')
+    lines += [f'    std::memcpy({var_name}.data, buffer + offset, {_times(f"static_cast<size_t>({ref})", element_size)});',
+              '    offset += _wire;',
+              '}']
+    return lines
+
+
+def _cap_counts(msg, indent):
+    """After a raw copy of the struct: cap each count/length at its max_size, as the
+    variable decoder does, so no count points past .data."""
+    out = ''
+    for field in msg.fields.values():
+        if field.max_size is None or not length_clamp_needed(field.max_size):
+            continue
+        if field.is_array:
+            member = 'count'
+        elif field.field_type in ("string", "bytes"):
+            member = 'length'
+        else:
+            continue
+        ref = f'{field.name}.{member}'
+        out += f'{indent}if ({ref} > {field.max_size}) {ref} = {field.max_size};\n'
+    return out
+
+
 class OneOfCppGen():
     @staticmethod
     def generate_discriminator_enum(oneof, use_namespace=False):
@@ -616,16 +707,15 @@ class MessageCppGen():
         for key, field in msg.fields.items():
             var_name = field.name
             if field.is_array and field.max_size is not None:
-                # Variable array
-                type_sizes = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4, "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
-                if field.field_type in ("string", "bytes"):
-                    element_size = field.element_size if field.element_size else 1
-                else:
-                    element_size = type_sizes.get(field.field_type, (field.size - 1) // field.max_size)
-                result += f'        size += 1 + ({var_name}.count * {element_size});  // {var_name}\n'
+                # Variable array: count prefix (1 or 2 bytes) + the elements in use
+                prefix = _prefix_bytes(field)
+                element_size = _variable_element_size(field)
+                result += (f'        size += {prefix} + {_times(_clamped(var_name, "count", field), element_size)};'
+                           f'  // {var_name}\n')
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
-                # Variable string
-                result += f'        size += 1 + {var_name}.length;  // {var_name}\n'
+                # Variable string: length prefix (1 or 2 bytes) + the bytes in use
+                prefix = _prefix_bytes(field)
+                result += f'        size += {prefix} + {_clamped(var_name, "length", field)};  // {var_name}\n'
             else:
                 result += f'        size += {field.size};  // {var_name}\n'
         
@@ -687,20 +777,11 @@ class MessageCppGen():
             if field.is_array and field.max_size is not None:
                 if packed_structs:
                     _flush_fixed_run()
-                type_sizes = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4, "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
-                if field.field_type in ("string", "bytes"):
-                    element_size = field.element_size if field.element_size else 1
-                else:
-                    element_size = type_sizes.get(field.field_type, (field.size - 1) // field.max_size)
-                result += f'        buffer[offset++] = {var_name}.count;\n'
-                result += f'        std::memcpy(buffer + offset, {var_name}.data, {var_name}.count * {element_size});\n'
-                result += f'        offset += {var_name}.count * {element_size};\n'
+                result += _serialize_prefixed(var_name, 'count', field, _variable_element_size(field))
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
                 if packed_structs:
                     _flush_fixed_run()
-                result += f'        buffer[offset++] = {var_name}.length;\n'
-                result += f'        std::memcpy(buffer + offset, {var_name}.data, {var_name}.length);\n'
-                result += f'        offset += {var_name}.length;\n'
+                result += _serialize_prefixed(var_name, 'length', field, 1)
             else:
                 if packed_structs:
                     # Fixed-size field - accumulate into the current contiguous run
@@ -785,28 +866,11 @@ class MessageCppGen():
             field_lines = []
             min_prefix = 0
             if field.is_array and field.max_size is not None:
-                type_sizes = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4, "uint64": 8, "int64": 8, "float": 4, "double": 8, "bool": 1}
-                if field.field_type in ("string", "bytes"):
-                    element_size = field.element_size if field.element_size else 1
-                else:
-                    element_size = type_sizes.get(field.field_type, (field.size - 1) // field.max_size)
-                min_prefix = 1
-                field_lines.append(f'if (offset >= buffer_size) return 0;')
-                field_lines.append(f'{var_name}.count = buffer[offset++];')
-                if length_clamp_needed(field.max_size):
-                    field_lines.append(f'if ({var_name}.count > {field.max_size}) {var_name}.count = {field.max_size};')
-                field_lines.append(f'if (offset + {var_name}.count * {element_size} > buffer_size) return 0;')
-                field_lines.append(f'std::memcpy({var_name}.data, buffer + offset, {var_name}.count * {element_size});')
-                field_lines.append(f'offset += {var_name}.count * {element_size};')
+                min_prefix = _prefix_bytes(field)
+                field_lines += _deserialize_prefixed(var_name, 'count', field, _variable_element_size(field))
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
-                min_prefix = 1
-                field_lines.append(f'if (offset >= buffer_size) return 0;')
-                field_lines.append(f'{var_name}.length = buffer[offset++];')
-                if length_clamp_needed(field.max_size):
-                    field_lines.append(f'if ({var_name}.length > {field.max_size}) {var_name}.length = {field.max_size};')
-                field_lines.append(f'if (offset + {var_name}.length > buffer_size) return 0;')
-                field_lines.append(f'std::memcpy({var_name}.data, buffer + offset, {var_name}.length);')
-                field_lines.append(f'offset += {var_name}.length;')
+                min_prefix = _prefix_bytes(field)
+                field_lines += _deserialize_prefixed(var_name, 'length', field, 1)
             else:
                 min_prefix = field.size
                 field_lines.append(f'if (offset + {field.size} > buffer_size) return 0;')
@@ -951,6 +1015,7 @@ class MessageCppGen():
                 result += f'        if (buffer_size == MAX_SIZE) {{\n'
                 result += f'            // Minimal profile format (MAX_SIZE encoding)\n'
                 result += f'            std::memcpy(this, buffer, MAX_SIZE);\n'
+                result += _cap_counts(msg, '            ')
                 result += f'            return MAX_SIZE;\n'
                 result += f'        }} else {{\n'
                 result += f'            // Variable-length format\n'
@@ -974,6 +1039,7 @@ class MessageCppGen():
             result += f'        size_t copy_len = buffer_size < MAX_SIZE ? buffer_size : MAX_SIZE;\n'
             result += f'        *this = {structName}();\n'
             result += f'        if (copy_len > 0) std::memcpy(this, buffer, copy_len);\n'
+            result += _cap_counts(msg, '        ')
             result += f'        return copy_len;\n'
         
         result += f'    }}\n'
@@ -1269,8 +1335,8 @@ class FileCppGen():
                 # When using package ID, message ID is 16-bit (package_id << 8 | msg_id)
                 yield 'inline bool get_message_length(uint16_t msg_id, size_t* size) {\n'
                 yield '    // Extract package ID and message ID from 16-bit message ID\n'
-                yield '    uint8_t pkg_id = (msg_id >> 8) & 0xFF;\n'
-                yield '    uint8_t local_msg_id = msg_id & 0xFF;\n'
+                yield '    uint8_t pkg_id = static_cast<uint8_t>(msg_id >> 8);\n'
+                yield '    uint8_t local_msg_id = static_cast<uint8_t>(msg_id & 0xFF);\n'
                 yield '    \n'
                 yield f'    // Check if this is our package\n'
                 yield f'    if (pkg_id != {namespace_name}::PACKAGE_ID) {{\n'
@@ -1303,8 +1369,8 @@ class FileCppGen():
                 # When using package ID, message ID is 16-bit
                 yield 'inline MessageInfo get_message_info(uint16_t msg_id) {\n'
                 yield '    // Extract package ID and message ID from 16-bit message ID\n'
-                yield '    uint8_t pkg_id = (msg_id >> 8) & 0xFF;\n'
-                yield '    uint8_t local_msg_id = msg_id & 0xFF;\n'
+                yield '    uint8_t pkg_id = static_cast<uint8_t>(msg_id >> 8);\n'
+                yield '    uint8_t local_msg_id = static_cast<uint8_t>(msg_id & 0xFF);\n'
                 yield '    \n'
                 yield f'    // Check if this is our package\n'
                 yield f'    if (pkg_id != {namespace_name}::PACKAGE_ID) {{\n'
@@ -1404,7 +1470,7 @@ class TestCppGen():
                 # Fixed array
                 for i in range(min(field.size_option, 3)):  # Initialize first 3 elements
                     if type_name in ("string", "bytes"):
-                        result += f'    std::strncpy({prefix}.{var_name}[{i}], "test_{i}", sizeof({prefix}.{var_name}[{i}]) - 1);\n'
+                        result += c_copy_test_text(f'{prefix}.{var_name}[{i}]', f'test_{i}', field.element_size, 'std::')
                     else:
                         result += f"    {prefix}.{var_name}[{i}] = {TestCppGen._get_dummy_value(field, use_namespace, i)};\n"
             elif field.max_size is not None:
@@ -1413,14 +1479,14 @@ class TestCppGen():
                 result += f"    {prefix}.{var_name}.count = {num_elements};\n"
                 for i in range(num_elements):
                     if type_name in ("string", "bytes"):
-                        result += f'    std::strncpy({prefix}.{var_name}.data[{i}], "test_{i}", sizeof({prefix}.{var_name}.data[{i}]) - 1);\n'
+                        result += c_copy_test_text(f'{prefix}.{var_name}.data[{i}]', f'test_{i}', field.element_size, 'std::')
                     else:
                         result += f"    {prefix}.{var_name}.data[{i}] = {TestCppGen._get_dummy_value(field, use_namespace, i)};\n"
         # Handle regular strings
         elif type_name in ("string", "bytes"):
             if field.size_option is not None:
                 # Fixed string
-                result += f'    std::strncpy({prefix}.{var_name}, "test_string", sizeof({prefix}.{var_name}) - 1);\n'
+                result += c_copy_test_text(f'{prefix}.{var_name}', 'test_string', field.size_option, 'std::')
             elif field.max_size is not None:
                 # Variable string. Clamp the test string to the field's max_size
                 # so length stays within capacity (length > max_size is rejected
@@ -1556,33 +1622,37 @@ class TestCppGen():
         yield 'inline size_t run_all_tests(bool* tested, size_t& out_skipped, bool verbose = false) {\n'
         yield '    size_t passed = 0;\n'
         yield '    out_skipped = 0;\n'
-        yield '    TestResult results[] = {\n'
-        for key, msg in testable_messages:
-            func_name = f'test_{camel_to_snake_case(msg.name)}'
-            yield f'        {func_name}<Config>(),\n'
-        yield '    };\n'
-        yield '    \n'
-        yield '    for (size_t i = 0; i < TEST_MESSAGE_COUNT; i++) {\n'
-        yield '        if (results[i].skipped) {\n'
-        yield '            out_skipped++;\n'
-        yield '            if (verbose) {\n'
-        yield '                std::printf("[SKIP] %s: %s\\n", results[i].message_name,\n'
-        yield '                           results[i].error_msg ? results[i].error_msg : "");\n'
-        yield '            }\n'
-        yield '        } else if (results[i].passed) {\n'
-        yield '            passed++;\n'
-        yield '            tested[i] = true;\n'
-        yield '            if (verbose) {\n'
-        yield '                std::printf("[PASS] %s\\n", results[i].message_name);\n'
-        yield '            }\n'
-        yield '        } else {\n'
-        yield '            if (verbose) {\n'
-        yield '                std::printf("[FAIL] %s: %s\\n", results[i].message_name, \n'
-        yield '                           results[i].error_msg ? results[i].error_msg : "Unknown error");\n'
-        yield '            }\n'
-        yield '        }\n'
-        yield '    }\n'
-        yield '    \n'
+        if not testable_messages:
+            # No message to round-trip: no results array (it would have size zero).
+            yield '    (void)tested;\n'
+        else:
+            yield '    TestResult results[] = {\n'
+            for key, msg in testable_messages:
+                func_name = f'test_{camel_to_snake_case(msg.name)}'
+                yield f'        {func_name}<Config>(),\n'
+            yield '    };\n'
+            yield '    \n'
+            yield '    for (size_t i = 0; i < TEST_MESSAGE_COUNT; i++) {\n'
+            yield '        if (results[i].skipped) {\n'
+            yield '            out_skipped++;\n'
+            yield '            if (verbose) {\n'
+            yield '                std::printf("[SKIP] %s: %s\\n", results[i].message_name,\n'
+            yield '                           results[i].error_msg ? results[i].error_msg : "");\n'
+            yield '            }\n'
+            yield '        } else if (results[i].passed) {\n'
+            yield '            passed++;\n'
+            yield '            tested[i] = true;\n'
+            yield '            if (verbose) {\n'
+            yield '                std::printf("[PASS] %s\\n", results[i].message_name);\n'
+            yield '            }\n'
+            yield '        } else {\n'
+            yield '            if (verbose) {\n'
+            yield '                std::printf("[FAIL] %s: %s\\n", results[i].message_name, \n'
+            yield '                           results[i].error_msg ? results[i].error_msg : "Unknown error");\n'
+            yield '            }\n'
+            yield '        }\n'
+            yield '    }\n'
+            yield '    \n'
         yield '    if (verbose) {\n'
         yield '        std::printf("\\nTest Results: %zu/%zu passed (%zu skipped)\\n", passed, TEST_MESSAGE_COUNT - out_skipped, out_skipped);\n'
         yield '    }\n'
@@ -1594,7 +1664,8 @@ class TestCppGen():
         yield '/* Run profiling tests for all messages with a specific profile */\n'
         yield 'template <typename Config>\n'
         yield 'inline void run_profiling_tests(bool verbose = false) {\n'
-        yield '    uint8_t buffer[4096];\n'
+        if testable_messages:
+            yield '    uint8_t buffer[4096];\n'
         yield '    \n'
         yield '    if (verbose) {\n'
         yield '        std::printf("Running profiling tests (%zu iterations each)...\\n", \n'
@@ -1655,15 +1726,14 @@ class TestCppGen():
         yield '            std::printf("[OK] %s: %zu/%zu passed (%zu skipped)\\n", p.name, passed, expected, skipped);\n'
         yield '        }\n'
         yield '    }\n'
-        yield '    /* Messages skipped under every profile are not exercised by this\n'
-        yield '     * generated suite (e.g. cross-package messages the per-package\n'
-        yield '     * registry cannot resolve). Reported loudly but non-fatally -- a\n'
-        yield '     * profile that *attempts* a message and fails is caught above. */\n'
-        yield '    size_t never = 0;\n'
-        yield '    for (size_t i = 0; i < TEST_MESSAGE_COUNT; i++) {\n'
-        yield '        if (!tested[i]) { never++; std::printf("[WARN] message index %zu skipped under every profile, not exercised\\n", i); }\n'
-        yield '    }\n'
-        yield '    (void)never;\n'
+        if testable_messages:
+            yield '    /* Messages skipped under every profile are not exercised by this\n'
+            yield '     * generated suite (e.g. cross-package messages the per-package\n'
+            yield '     * registry cannot resolve). Reported loudly but non-fatally -- a\n'
+            yield '     * profile that *attempts* a message and fails is caught above. */\n'
+            yield '    for (size_t i = 0; i < TEST_MESSAGE_COUNT; i++) {\n'
+            yield '        if (!tested[i]) std::printf("[WARN] message index %zu skipped under every profile, not exercised\\n", i);\n'
+            yield '    }\n'
         yield '    return all_passed;\n'
         yield '}\n\n'
 

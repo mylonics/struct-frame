@@ -20,6 +20,7 @@ Each item says what is wanted and where its design lives. Rough size: **S** (a d
 | **Heartbeats on by default for CRC profiles** | S | NATIVE_TOOLS_PLAN.md §12.1; a behaviour change, needs a decision. |
 | **C union tail**: the C encoder copies a whole oneof union, so a message set up with a designated initializer and no `Msg_init()` sends unspecified bytes after the active variant (other runtimes send zeros) | S | Either zero the inactive tail in `serialize` (a small cost) or document `Msg_init()` as required. |
 | **NaN equality**: generated `equals` treats NaN fields differently across languages (Python compares encodings, JS/TS compare values) | S | Pick one rule (bitwise equality is the wire-faithful one) and apply it everywhere. |
+| **C/C++ fixed layout of all-variable packages**: when every message of a package is `[variable]`, its C/C++ structs are not packed, yet the decoders copy a `MAX_SIZE` (fixed-layout) payload, as minimal profiles send it, into the struct byte for byte, and nested messages are copied the same way in both layouts | M | The C typed writer already refuses to send such structs. Either pack them always or decode (and encode) field by field; `tests/test_overmax_decode.py` adds a fixed message to stay clear of it. |
 | **C++ envelope `wrap()` helper** skips array, string and bytes envelope fields | S | From the coverage audit (reference/test-coverage.md §14). |
 | **C# `TcpTransport` / `UdpTransport`**: stale "stub" comments; add socket-level tests | S | Coverage audit. |
 | **C++ serial transport**: cover it with a fake `ISerialPort` | S | Coverage audit. |
@@ -45,3 +46,4 @@ Each item says what is wanted and where its design lives. Rough size: **S** (a d
 | **Codecov token**: `CODECOV_TOKEN` is empty, so uploads fail (non-fatally) and the badge does not update | S | Repository secret. |
 | **C# benchmark baseline**: `tests/benchmarks/baselines/csharp.json` predates turning tiered compilation off, so it is 3-5x slower than real runs | S | Refresh from a green `main` run (CI does not use the baselines). |
 | **C++ SDK tests**: many bare `return false` checks; add assertion helpers with context | S | Coverage audit. |
+| **MSVC**: the `msvc` job in `lint.yml` (`cl /W4 /WX` over the generated C/C++ and each runtime header, `tests/lint_generated.py --msvc`) is report-only | S | Nothing was built with MSVC before it. Fix what it reports, then drop its `continue-on-error`. |

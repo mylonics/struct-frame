@@ -62,6 +62,30 @@ jobs:
           pip install -e ".[lint]"
           npm ci
       - name: Lint generated code
-        # ruff (Python), ESLint + tsc (TypeScript/JavaScript), -Werror -pedantic (C/C++),
-        # clippy (Rust) and -warnaserror (C#) over every schema in the repository.
+        # ruff (Python), ESLint + tsc (TypeScript/JavaScript), -Werror -pedantic -Wconversion
+        # -Wsign-conversion -Wshadow (C/C++), clippy (Rust) and -warnaserror (C#) over every
+        # schema in the repository.
         run: python tests/lint_generated.py --require py,ts,js,c,cpp,rust,csharp
+      - name: Clippy on the Rust test harness
+        # tests/rust builds against the crate generated from tests/proto into tests/generated/rust.
+        run: |
+          python tests/run_tests.py --only-generate
+          cargo clippy --manifest-path tests/rust/Cargo.toml --all-targets -- -D warnings
+
+  msvc:
+    name: Generated C/C++ (MSVC /W4, report-only)
+    runs-on: windows-latest
+    # Nothing was built with MSVC before this job, so it does not block yet: drop
+    # continue-on-error once it is green (docs/dev/ROADMAP.md).
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - name: Lint generated C/C++ with cl /W4 /WX
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VSINSTALL=%%i"
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          python tests/lint_generated.py --msvc

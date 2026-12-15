@@ -369,7 +369,7 @@ class BufferParserWithCrc {
     uint16_t msg_id = 0;
     if constexpr (Config::has_pkg_id) {
       package_id = buffer[idx];
-      msg_id = static_cast<uint16_t>(buffer[idx++]) << 8;  // pkg_id (high byte)
+      msg_id = static_cast<uint16_t>(buffer[idx++] << 8);  // pkg_id (high byte)
     }
     msg_id |= buffer[idx++];  // msg_id (low byte)
 
@@ -1360,6 +1360,8 @@ class AccumulatingReader {
       case State::CollectingPayload:
         return handle_collecting_payload(byte);
 
+      case State::Idle:        // reset to LookingForStart1 above
+      case State::BufferMode:
       default:
         state_ = State::LookingForStart1;
         return with_diagnostics(FrameMsgInfo());

@@ -66,12 +66,19 @@ order, with no per-field tag or length prefix.
 | `int64` / `uint64` / `double` | 8 bytes, little-endian (IEEE-754 for `double`) |
 | `enum`         | Stored as the underlying integer type (default `int32`)      |
 | `fixed_string<N>` / `fixed_bytes<N>` | Exactly N bytes, NUL-padded           |
-| `string<N>` / `bytes<N>` | 1 length byte (≤ N), then N bytes (length-prefixed; trailing bytes are unspecified) |
+| `string<N>` / `bytes<N>` | The length (≤ N): 1 byte, or 2 bytes little-endian when N > 255; then N bytes (length-prefixed; trailing bytes are unspecified) |
 | `array<T, N>`              | N elements packed back-to-back                   |
-| `vector<T, N>`             | 1 count byte (≤ N), then N elements              |
+| `vector<T, N>`             | The count (≤ N): 1 byte, or 2 bytes little-endian when N > 255; then N elements |
 | Nested message | The nested struct, packed inline (no header, no CRC)        |
 | `oneof` (envelope) | A 1-byte discriminator followed by the selected variant. The discriminator is the *field number* of the active variant (default), or the *msgid* of the active variant with `[discriminator = msgid]`, or absent with `[discriminator = none]` (in which case the active variant is implied by message length / context). |
 | Extension fields (an `extensions { }` block) | Encoded after the base fields, in declaration order. Older parsers MAY truncate the payload to `base_size` and still decode successfully (see [§ 5](#5-wire-evolution)). |
+
+**A count or length above N.** Encoders never send more than N elements, but a sender whose
+schema allows more (a newer revision, say) can. A decoder MUST accept such a field when the
+frame is otherwise valid: it keeps the first N elements (count = N), skips the rest, and reads
+the next field after all the elements on the wire. Only a payload too short for the stated
+count is an error. In the fixed (`MAX_SIZE`) layout the field has room for N elements only, so
+a count above N is likewise read as N.
 
 Multi-byte integers are little-endian on the wire in *all* reference implementations.
 Structs are packed with no implicit padding; the generator emits

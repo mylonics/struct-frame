@@ -151,7 +151,7 @@ bool test_subscribe_dispatch_lambda() {
 
   auto sub = sdk.subscribe<BasicTypesMessage>(
       BasicTypesMessage::MSG_ID,
-      [&](const BasicTypesMessage& msg, uint8_t) {
+      [&](const BasicTypesMessage& msg, uint16_t) {
         call_count++;
         received = msg;
       });
@@ -181,11 +181,11 @@ bool test_subscribe_multiple_observers() {
 
   auto sub_a = sdk.subscribe<BasicTypesMessage>(
       BasicTypesMessage::MSG_ID,
-      [&](const BasicTypesMessage&, uint8_t) { count_a++; });
+      [&](const BasicTypesMessage&, uint16_t) { count_a++; });
 
   auto sub_b = sdk.subscribe<BasicTypesMessage>(
       BasicTypesMessage::MSG_ID,
-      [&](const BasicTypesMessage&, uint8_t) { count_b++; });
+      [&](const BasicTypesMessage&, uint16_t) { count_b++; });
 
   BasicTypesMessage msg{};
   msg.regular_int = 99;
@@ -207,7 +207,7 @@ bool test_subscription_raii_unsubscribe() {
     // Subscription is scoped — it unsubscribes when it goes out of scope
     auto sub = sdk.subscribe<BasicTypesMessage>(
         BasicTypesMessage::MSG_ID,
-        [&](const BasicTypesMessage&, uint8_t) { count++; });
+        [&](const BasicTypesMessage&, uint16_t) { count++; });
 
     BasicTypesMessage msg{};
     msg.regular_int = 123;
@@ -235,7 +235,7 @@ bool test_notify_unregistered_id_is_noop() {
   int call_count = 0;
   auto sub = sdk.subscribe<BasicTypesMessage>(
       BasicTypesMessage::MSG_ID,
-      [&](const BasicTypesMessage&, uint8_t) { call_count++; });
+      [&](const BasicTypesMessage&, uint16_t) { call_count++; });
 
   // Inject a valid frame for a different message type that has no subscriber.
   SerializationTestMessage other_msg{};
@@ -275,7 +275,7 @@ bool test_incoming_data_triggers_parse() {
   int dispatch_count = 0;
   auto sub = sdk.subscribe<BasicTypesMessage>(
       BasicTypesMessage::MSG_ID,
-      [&](const BasicTypesMessage&, uint8_t) { dispatch_count++; });
+      [&](const BasicTypesMessage&, uint16_t) { dispatch_count++; });
 
   // Encode a real frame and inject it
   BasicTypesMessage msg{};
@@ -303,7 +303,7 @@ bool test_end_to_end_parse_pipeline() {
   BasicTypesMessage dispatched{};
   auto sub = sdk.subscribe<BasicTypesMessage>(
       BasicTypesMessage::MSG_ID,
-      [&](const BasicTypesMessage& m, uint8_t) {
+      [&](const BasicTypesMessage& m, uint16_t) {
           dispatch_count++;
           dispatched = m;
       });
@@ -378,7 +378,7 @@ bool test_forward_frame_info_between_two_sdks() {
 
   auto target_sub = target_sdk.subscribe<BasicTypesMessage>(
       BasicTypesMessage::MSG_ID,
-      [&](const BasicTypesMessage& msg, uint8_t) {
+      [&](const BasicTypesMessage& msg, uint16_t) {
         target_dispatch_count++;
         target_received = msg;
       });

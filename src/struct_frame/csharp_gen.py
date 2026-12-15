@@ -8,9 +8,10 @@ classes with manual Pack/Unpack methods for binary compatibility.
 """
 
 from struct_frame import version, NamingStyleC, pascal_case, get_discriminator_enum_name, build_discriminator_enum_values, normalize_bytes_type
-from struct_frame.base import format_file_docs
+from struct_frame.base import format_file_docs, length_clamp_needed
 from struct_frame import literals as _lit
 from xml.sax.saxutils import escape as xml_escape
+import math
 import os
 
 _style_c = NamingStyleC()
@@ -46,6 +47,55 @@ csharp_type_sizes = {
     "uint64": 8,
     "int64": 8,
 }
+
+
+# The .NET analyzers (AnalysisMode=Recommended) report names with underscores (CA1707) and
+# names that end in a reserved suffix such as "Enum" (CA1711). Names from the schema keep
+# their spelling in every language, so each declaration that carries one suppresses just
+# that rule, and only when one of its own names needs it.
+_CS_SCHEMA_NAME_RULES = {
+    'CA1707': 'CA1707:Identifiers should not contain underscores',
+    'CA1711': 'CA1711:Identifiers should not have incorrect suffix',
+}
+_CS_RESERVED_TYPE_SUFFIXES = (
+    'Attribute', 'Collection', 'DataSet', 'DataTable', 'Delegate', 'Dictionary', 'Enum',
+    'EventArgs', 'EventHandler', 'Ex', 'Exception', 'Flag', 'Flags', 'Impl', 'New',
+    'Permission', 'Queue', 'Stack', 'Stream',
+)
+_CS_RESERVED_MEMBER_SUFFIXES = ('Ex', 'New')
+
+
+def cs_schema_name_suppressions(indent, name=None, inner_names=(), member=False,
+                                justification='Names from the schema keep their spelling in every language.'):
+    """``[SuppressMessage]`` lines for a declaration named after the schema.
+
+    CA1707 when *name* (the declaration's own name) or one of *inner_names* (enum members,
+    constants, parameters) has an underscore after its first character; CA1711 when *name*
+    ends in a suffix that rule reserves for a type, or for a method when *member* is set.
+    """
+    rules = []
+    if any('_' in n[1:] for n in (*inner_names, *([name] if name else []))):
+        rules.append('CA1707')
+    suffixes = _CS_RESERVED_MEMBER_SUFFIXES if member else _CS_RESERVED_TYPE_SUFFIXES
+    if name and name.endswith(suffixes):
+        rules.append('CA1711')
+    return ''.join(
+        f'{indent}[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", '
+        f'"{_CS_SCHEMA_NAME_RULES[rule]}", Justification = "{justification}")]\n'
+        for rule in rules)
+
+
+def _cs_is_type_default(field):
+    """Whether a scalar field's schema default is its C# type's default value, so the
+    property needs no initializer (CA1805). Not for -0.0, whose bits differ from 0.0."""
+    if field.is_enum or field.field_type not in csharp_type_sizes:
+        return False
+    if field.field_type in ('float', 'double'):
+        value = float(field.default)
+        return value == 0.0 and math.copysign(1.0, value) > 0
+    if field.field_type == 'bool':
+        return not field.default
+    return int(field.default) == 0
 
 
 def _csharp_byte_array_literal(data):
@@ -311,6 +361,15 @@ def format_xml_summary(comments, indent='    ', fallback=None):
     return result
 
 
+
+def _cs_capped(read, field):
+    """`read` (a count/length read from the fixed layout) capped at max_size, as the
+    variable decoder does: the layout has room for max_size elements only."""
+    if not length_clamp_needed(field.max_size):
+        return read
+    cast = 'ushort' if field.max_size > 255 else 'byte'
+    return f'({cast})Math.Min((int){read}, {field.max_size})'
+
 class EnumCSharpGen():
     @staticmethod
     def generate(field):
@@ -322,6 +381,8 @@ class EnumCSharpGen():
             indent='    ',
             fallback=f'Generated enum {enum_name}.',
         )
+        result += cs_schema_name_suppressions(
+            '    ', enum_name, [_style_c.enum_entry(name) for name in field.data])
         result += '    public enum %s : byte\n' % enum_name
         result += '    {\n'
 
@@ -358,6 +419,10 @@ class EnumCSharpGen():
             indent='        ',
             fallback=f'Generated enum {enum_name}.',
         )
+        # A nested enum named like a property of its message gets an "Enum" suffix
+        # (MessageCSharpGen.generate), which CA1711 reports too.
+        result += cs_schema_name_suppressions(
+            '        ', enum_name, [pascal_case(name) for name in field.data])
         result += '        public enum %s : byte\n' % enum_name
         result += '        {\n'
         entries = list(field.data.items())
@@ -437,7 +502,8 @@ class FieldCSharpGen():
         inits = dict(_cs_property_values(field, field.default)) if field.default is not None else {}
 
         def count_init(prop):
-            return f' = {inits[prop]};' if prop in inits else ''
+            # An empty array default leaves the count at 0, the type default (CA1805).
+            return f' = {inits[prop]};' if inits.get(prop, '0') != '0' else ''
 
         # Handle arrays
         if field.is_array:
@@ -514,10 +580,11 @@ class FieldCSharpGen():
                     result += f'        public {base_type} {var_name} {{ get; set; }} = new {base_type}();\n'
                 else:
                     result += f'        public {base_type} {var_name} {{ get; set; }} = null!;\n'
-            elif field.default is not None:
+            elif field.default is not None and not _cs_is_type_default(field):
                 result += f'        public {base_type} {var_name} {{ get; set; }} = {_csharp_scalar_default_literal(field, base_type)};\n'
             else:
-                # Primitive type or enum - value type doesn't need initializer
+                # Primitive type or enum without a default, or with the type's own default
+                # (an explicit initializer would only repeat it: CA1805)
                 result += f'        public {base_type} {var_name} {{ get; set; }}\n'
 
         return result
@@ -687,9 +754,9 @@ class FieldCSharpGen():
                     total_size = field.max_size * field.element_size
                     count_size = 2 if field.max_size > 255 else 1
                     if count_size == 2:
-                        lines.append(f'            msg.{var_name}Count = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2));')
+                        lines.append(f'            msg.{var_name}Count = {_cs_capped(f"BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2))", field)};')
                     else:
-                        lines.append(f'            msg.{var_name}Count = data[{offset}];')
+                        lines.append(f'            msg.{var_name}Count = {_cs_capped(f"data[{offset}]", field)};')
                     lines.append(f'            msg.{var_name}Data = new byte[{total_size}];')
                     lines.append(f'            data.Slice({offset + count_size}, {total_size}).CopyTo(msg.{var_name}Data.AsSpan());')
             else:
@@ -718,9 +785,9 @@ class FieldCSharpGen():
                     # Variable array
                     count_size = 2 if field.max_size > 255 else 1
                     if field.max_size > 255:
-                        lines.append(f'            msg.{var_name}Count = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2));')
+                        lines.append(f'            msg.{var_name}Count = {_cs_capped(f"BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2))", field)};')
                     else:
-                        lines.append(f'            msg.{var_name}Count = data[{offset}];')
+                        lines.append(f'            msg.{var_name}Count = {_cs_capped(f"data[{offset}]", field)};')
                     if field.is_enum:
                         lines.append(f'            msg.{var_name}Data = new byte[{field.max_size}];')
                         lines.append(f'            data.Slice({offset + count_size}, {field.max_size}).CopyTo(msg.{var_name}Data.AsSpan());')
@@ -772,9 +839,9 @@ class FieldCSharpGen():
                 # Variable string
                 length_size = 2 if field.max_size > 255 else 1
                 if field.max_size > 255:
-                    lines.append(f'            msg.{var_name}Length = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2));')
+                    lines.append(f'            msg.{var_name}Length = {_cs_capped(f"BinaryPrimitives.ReadUInt16LittleEndian(data.Slice({offset}, 2))", field)};')
                 else:
-                    lines.append(f'            msg.{var_name}Length = data[{offset}];')
+                    lines.append(f'            msg.{var_name}Length = {_cs_capped(f"data[{offset}]", field)};')
                 lines.append(f'            msg.{var_name}Data = new byte[{field.max_size}];')
                 lines.append(f'            data.Slice({offset + length_size}, {field.max_size}).CopyTo(msg.{var_name}Data.AsSpan());')
         elif field.is_enum:
@@ -803,6 +870,7 @@ class MessageCSharpGen():
             fallback=f'Generated message {structName}.',
         )
 
+        result += cs_schema_name_suppressions('    ', structName)
         # Add IEquatable<T> interface if equality is requested
         if equality:
             result += '    public class %s : IStructFrameMessage<%s>, IEquatable<%s>\n' % (structName, structName, structName)
@@ -884,11 +952,13 @@ class MessageCSharpGen():
         result += '        /// </summary>\n'
         result += '        public byte[] Serialize()\n'
         result += '        {\n'
+        # A message without fields encodes to nothing: no need to allocate (CA1825).
+        new_buffer = 'Array.Empty<byte>()' if msg.size == 0 else 'new byte[MaxSize]'
         if msg.variable:
             # Variable messages return variable-length encoding by default
             result += '            return _SerializeVariable();\n'
         else:
-            result += '            byte[] buffer = new byte[MaxSize];\n'
+            result += f'            byte[] buffer = {new_buffer};\n'
             result += '            SerializeTo(buffer, 0);\n'
             result += '            return buffer;\n'
         result += '        }\n'
@@ -912,6 +982,10 @@ class MessageCSharpGen():
         result += '        /// Serialize this message into an existing buffer (zero allocation).\n'
         result += '        /// Returns the number of bytes written.\n'
         result += '        /// </summary>\n'
+        if not msg.fields and not msg.oneofs:
+            result += ('        [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", '
+                       '"CA1822:Mark members as static", Justification = "Every message has an '
+                       'instance SerializeTo; this one has no fields to write.")]\n')
         result += '        public int SerializeTo(byte[] buffer, int offset)\n'
         result += '        {\n'
 
@@ -1058,7 +1132,7 @@ class MessageCSharpGen():
             if has_defaults:
                 result += '                byte[] _padded = (byte[])DefaultBytes.Clone();\n'
             else:
-                result += '                byte[] _padded = new byte[MaxSize];\n'
+                result += f'                byte[] _padded = {new_buffer};\n'
             result += '                int _n = Math.Min(data.Length, MaxSize);\n'
             result += '                data.Slice(0, _n).CopyTo(_padded);\n'
             result += '                data = _padded;\n'
@@ -1139,11 +1213,11 @@ class MessageCSharpGen():
         result += '        /// Uses <see cref="FrameMsgInfo.GetPayloadSpan"/> to avoid the\n'
         result += '        /// heap allocation that <see cref="FrameMsgInfo.ExtractPayload"/> incurs.\n'
         result += '        /// </summary>\n'
-        result += '        /// <param name="frameInfo">Frame information from frame parser</param>\n'
+        result += '        /// <param name="frame">Frame information from frame parser</param>\n'
         result += '        /// <returns>Deserialized message</returns>\n'
-        result += f'        public static {structName} Deserialize(FrameMsgInfo frameInfo)\n'
+        result += f'        public static {structName} Deserialize(FrameMsgInfo frame)\n'
         result += '        {\n'
-        result += '            if (frameInfo.MsgData == null)\n'
+        result += '            if (frame.MsgData == null)\n'
         result += '            {\n'
         result += '                return new ' + structName + '();\n'
         result += '            }\n'
@@ -1154,15 +1228,15 @@ class MessageCSharpGen():
             # fixed-layout payload on a length profile must keep decoding.
             # The reader records which layout the frame carries, which settles the
             # case where both layouts have the same length (wire form == MaxSize).
-            result += '            if (frameInfo.VariableEncoding == true)\n'
+            result += '            if (frame.VariableEncoding == true)\n'
             result += '            {\n'
-            result += '                return DeserializeVariable(frameInfo.GetPayloadSpan());\n'
+            result += '                return DeserializeVariable(frame.GetPayloadSpan());\n'
             result += '            }\n'
-            result += '            if (frameInfo.VariableEncoding == false)\n'
+            result += '            if (frame.VariableEncoding == false)\n'
             result += '            {\n'
-            result += '                return DeserializeFixed(frameInfo.GetPayloadSpan());\n'
+            result += '                return DeserializeFixed(frame.GetPayloadSpan());\n'
             result += '            }\n'
-        result += '            return Deserialize(frameInfo.GetPayloadSpan());\n'
+        result += '            return Deserialize(frame.GetPayloadSpan());\n'
         result += '        }\n'
 
         # Generate interface implementation methods
@@ -1492,11 +1566,17 @@ class MessageCSharpGen():
                 field_lines.append(f'// {f.name}: variable array')
                 if f.max_size > 255:
                     field_lines.append(f'if (offset + 2 > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} count");')
-                    field_lines.append(f'msg.{var_name}Count = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2)), (ushort){f.max_size});')
+                    field_lines.append(f'int _{var_name}Wire = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2));')
                     field_lines.append(f'offset += 2;')
+                    field_lines.append(f'msg.{var_name}Count = (ushort)Math.Min(_{var_name}Wire, {f.max_size});')
                 else:
                     field_lines.append(f'if (offset >= data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} count");')
-                    field_lines.append(f'msg.{var_name}Count = Math.Min(data[offset++], (byte){f.max_size});')
+                    field_lines.append(f'int _{var_name}Wire = data[offset++];')
+                    field_lines.append(f'msg.{var_name}Count = (byte)Math.Min(_{var_name}Wire, {f.max_size});')
+                # A count above max_size (from a sender whose schema allows more): keep the
+                # first max_size elements and skip the rest, so later fields still line up.
+                field_lines.append(f'int _{var_name}End = offset + _{var_name}Wire * {element_size};')
+                field_lines.append(f'if (_{var_name}End > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                 if normalize_bytes_type(type_name) == "string":
                     # Variable string array: a flat byte[] of max_size * element_size,
                     # carrying Count elements of element_size bytes each.
@@ -1504,39 +1584,39 @@ class MessageCSharpGen():
                     field_lines.append(f'msg.{var_name}Data = new byte[{total_size}];')
                     field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'data.Slice(offset, msg.{var_name}Count * {element_size}).CopyTo(msg.{var_name}Data.AsSpan());')
-                    field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
                 elif type_name in type_sizes:
                     base_type = csharp_types.get(type_name, type_name)
                     field_lines.append(f'msg.{var_name}Data = new {base_type}[{f.max_size}];')
                     field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'WireArray.Read<{base_type}>(data.Slice(offset, msg.{var_name}Count * {element_size}), msg.{var_name}Data.AsSpan());')
-                    field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
                 elif f.is_enum:
                     field_lines.append(f'msg.{var_name}Data = new byte[{f.max_size}];')
                     field_lines.append(f'if (offset + msg.{var_name}Count > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'data.Slice(offset, msg.{var_name}Count).CopyTo(msg.{var_name}Data.AsSpan());')
-                    field_lines.append(f'offset += msg.{var_name}Count;')
                 else:
                     nested_type = type_name
                     field_lines.append(f'msg.{var_name}Data = new {nested_type}[{f.max_size}];')
                     field_lines.append(f'if (offset + msg.{var_name}Count * {element_size} > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} array");')
                     field_lines.append(f'for (int i = 0; i < msg.{var_name}Count; i++)')
                     field_lines.append(f'    msg.{var_name}Data[i] = {nested_type}.Deserialize(data[(offset + i * {element_size})..(offset + (i + 1) * {element_size})]);')
-                    field_lines.append(f'offset += msg.{var_name}Count * {element_size};')
+                field_lines.append(f'offset = _{var_name}End;')
             elif normalize_bytes_type(type_name) == "string" and f.max_size is not None:
                 min_prefix = 2 if f.max_size > 255 else 1
                 field_lines.append(f'// {f.name}: variable string')
                 if f.max_size > 255:
                     field_lines.append(f'if (offset + 2 > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} length");')
-                    field_lines.append(f'msg.{var_name}Length = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2)), (ushort){f.max_size});')
+                    field_lines.append(f'int _{var_name}Wire = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset, 2));')
                     field_lines.append(f'offset += 2;')
+                    field_lines.append(f'msg.{var_name}Length = (ushort)Math.Min(_{var_name}Wire, {f.max_size});')
                 else:
                     field_lines.append(f'if (offset >= data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name} length");')
-                    field_lines.append(f'msg.{var_name}Length = Math.Min(data[offset++], (byte){f.max_size});')
+                    field_lines.append(f'int _{var_name}Wire = data[offset++];')
+                    field_lines.append(f'msg.{var_name}Length = (byte)Math.Min(_{var_name}Wire, {f.max_size});')
+                # A length above max_size: keep max_size bytes and skip the rest.
                 field_lines.append(f'msg.{var_name}Data = new byte[{f.max_size}];')
-                field_lines.append(f'if (offset + msg.{var_name}Length > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name}");')
+                field_lines.append(f'if (offset + _{var_name}Wire > data.Length) throw new global::System.IO.InvalidDataException("Truncated data reading {f.name}");')
                 field_lines.append(f'data.Slice(offset, msg.{var_name}Length).CopyTo(msg.{var_name}Data.AsSpan());')
-                field_lines.append(f'offset += msg.{var_name}Length;')
+                field_lines.append(f'offset += _{var_name}Wire;')
             else:
                 # Fixed field. Every branch below reads exactly min_prefix bytes, so a
                 # single guard in front of them covers the whole branch (added after the
@@ -1941,6 +2021,9 @@ class MessageCSharpGen():
                     continue
                 result += f'        /// <param name="{f.name}">Envelope field value</param>\n'
             result += f'        /// <returns>A fully initialized {structName} envelope</returns>\n'
+            # The envelope fields' parameters are named as the schema names the fields.
+            result += cs_schema_name_suppressions(
+                '        ', inner_names=[p.split()[-1] for p in field_params])
             result += f'        public static {structName} Wrap({", ".join(all_params_list)})\n'
             result += '        {\n'
             result += f'            var envelope = new {structName}();\n'
@@ -2057,6 +2140,8 @@ class FileCSharpGen():
         if consts:
             content = header()
             content += '    /// <summary>Constants declared in the schema.</summary>\n'
+            content += cs_schema_name_suppressions(
+                '    ', inner_names=[_lit.const_name(c) for c in consts])
             content += '    public static class Constants\n'
             content += '    {\n'
             for const in consts:
@@ -2297,18 +2382,18 @@ class FileCSharpGen():
         result += '        /// Deserialize a message from FrameMsgInfo.\n'
         result += '        /// Automatically dispatches to the correct deserializer based on msgId.\n'
         result += '        /// </summary>\n'
-        result += '        /// <param name="frameInfo">Frame info from parser</param>\n'
+        result += '        /// <param name="frame">Frame info from parser</param>\n'
         result += '        /// <returns>Deserialized message object, or null if unknown message ID</returns>\n'
-        result += '        public static IStructFrameMessage? Deserialize(FrameMsgInfo frameInfo)\n'
+        result += '        public static IStructFrameMessage? Deserialize(FrameMsgInfo frame)\n'
         result += '        {\n'
-        result += '            if (!frameInfo.Valid || frameInfo.MsgData == null)\n'
+        result += '            if (!frame.Valid || frame.MsgData == null)\n'
         result += '            {\n'
         result += '                return null;\n'
         result += '            }\n'
         result += '            // Zero-copy: deserialize straight from the payload span (no ExtractPayload alloc).\n'
-        result += '            if (_registryById.TryGetValue(frameInfo.MsgId, out var entry))\n'
+        result += '            if (_registryById.TryGetValue(frame.MsgId, out var entry))\n'
         result += '            {\n'
-        result += '                return entry.SpanDeserializer(frameInfo.GetPayloadSpan());\n'
+        result += '                return entry.SpanDeserializer(frame.GetPayloadSpan());\n'
         result += '            }\n'
         result += '            return null;\n'
         result += '        }\n\n'

@@ -112,7 +112,7 @@ def _c_source() -> str:
 #include <string.h>
 #include "sf_system.structframe.h"
 #include "frame_profiles.h"
-static const profile_config_t TINY_DEFAULT_CONFIG = {{.header = HEADER_TINY_CONFIG, .payload = PAYLOAD_DEFAULT_CONFIG}};
+static const profile_config_t TINY_DEFAULT_CONFIG = {{.header = HEADER_TINY_CONFIG_INIT, .payload = PAYLOAD_DEFAULT_CONFIG_INIT}};
 static void dump(const char* prefix, const uint8_t* p, size_t n) {{
   printf("%s", prefix);
   for (size_t i = 0; i < n; i++) printf("%02x", p[i]);
@@ -230,7 +230,7 @@ def test_cpp_runtime_system_frames(tmp_path):
     src = tmp_path / "sys.cpp"
     src.write_text(_cpp_source(), encoding="utf-8")
     exe = tmp_path / ("sys_cpp.exe" if os.name == "nt" else "sys_cpp")
-    build = subprocess.run([cxx, "-std=c++20", "-Wall", "-Wextra", "-Wno-class-memaccess", f"-I{BOILERPLATE / 'cpp'}",
+    build = subprocess.run([cxx, "-std=c++20", "-Wall", "-Wextra", f"-I{BOILERPLATE / 'cpp'}",
                             str(src), "-o", str(exe)], capture_output=True, text=True, timeout=600)
     assert build.returncode == 0, build.stdout + build.stderr
     run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)

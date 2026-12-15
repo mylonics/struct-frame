@@ -45,49 +45,65 @@ typedef struct header_config {
 
 /*===========================================================================
  * Pre-defined Header Configurations
+ *
+ * Each also exists as an initializer macro (NAME_INIT): ISO C (and MSVC) does not
+ * accept a const object, only a constant expression, when initializing another
+ * static object such as a profile.
  *===========================================================================*/
 
 /* None header - no start bytes */
-static const header_config_t HEADER_NONE_CONFIG = {.header_type = HEADER_NONE,
-                                                   .start_byte1 = 0,
-                                                   .start_byte2 = 0,
-                                                   .num_start_bytes = 0,
-                                                   .encodes_payload_type = false};
+#define HEADER_NONE_CONFIG_INIT { \
+    .header_type = HEADER_NONE, \
+    .start_byte1 = 0, \
+    .start_byte2 = 0, \
+    .num_start_bytes = 0, \
+    .encodes_payload_type = false}
+static const header_config_t HEADER_NONE_CONFIG = HEADER_NONE_CONFIG_INIT;
 
 /* Tiny header - 1 start byte [0x70+PayloadType] */
-static const header_config_t HEADER_TINY_CONFIG = {.header_type = HEADER_TINY,
-                                                   .start_byte1 = 0, /* Dynamic - depends on payload type */
-                                                   .start_byte2 = 0,
-                                                   .num_start_bytes = 1,
-                                                   .encodes_payload_type = true};
+#define HEADER_TINY_CONFIG_INIT { \
+    .header_type = HEADER_TINY, \
+    .start_byte1 = 0, /* Dynamic - depends on payload type */ \
+    .start_byte2 = 0, \
+    .num_start_bytes = 1, \
+    .encodes_payload_type = true}
+static const header_config_t HEADER_TINY_CONFIG = HEADER_TINY_CONFIG_INIT;
 
 /* Basic header - 2 start bytes [0x90] [0x70+PayloadType] */
-static const header_config_t HEADER_BASIC_CONFIG = {.header_type = HEADER_BASIC,
-                                                    .start_byte1 = BASIC_START_BYTE,
-                                                    .start_byte2 = 0, /* Dynamic - depends on payload type */
-                                                    .num_start_bytes = 2,
-                                                    .encodes_payload_type = true};
+#define HEADER_BASIC_CONFIG_INIT { \
+    .header_type = HEADER_BASIC, \
+    .start_byte1 = BASIC_START_BYTE, \
+    .start_byte2 = 0, /* Dynamic - depends on payload type */ \
+    .num_start_bytes = 2, \
+    .encodes_payload_type = true}
+static const header_config_t HEADER_BASIC_CONFIG = HEADER_BASIC_CONFIG_INIT;
 
 /* UBX header - 2 start bytes [0xB5] [0x62] */
-static const header_config_t HEADER_UBX_CONFIG = {.header_type = HEADER_UBX,
-                                                  .start_byte1 = UBX_SYNC1,
-                                                  .start_byte2 = UBX_SYNC2,
-                                                  .num_start_bytes = 2,
-                                                  .encodes_payload_type = false};
+#define HEADER_UBX_CONFIG_INIT { \
+    .header_type = HEADER_UBX, \
+    .start_byte1 = UBX_SYNC1, \
+    .start_byte2 = UBX_SYNC2, \
+    .num_start_bytes = 2, \
+    .encodes_payload_type = false}
+static const header_config_t HEADER_UBX_CONFIG = HEADER_UBX_CONFIG_INIT;
 
 /* Mavlink V1 header - 1 start byte [0xFE] */
-static const header_config_t HEADER_MAVLINK_V1_CONFIG = {.header_type = HEADER_MAVLINK_V1,
-                                                         .start_byte1 = MAVLINK_V1_STX,
-                                                         .start_byte2 = 0,
-                                                         .num_start_bytes = 1,
-                                                         .encodes_payload_type = false};
+#define HEADER_MAVLINK_V1_CONFIG_INIT { \
+    .header_type = HEADER_MAVLINK_V1, \
+    .start_byte1 = MAVLINK_V1_STX, \
+    .start_byte2 = 0, \
+    .num_start_bytes = 1, \
+    .encodes_payload_type = false}
+static const header_config_t HEADER_MAVLINK_V1_CONFIG = HEADER_MAVLINK_V1_CONFIG_INIT;
 
 /* Mavlink V2 header - 1 start byte [0xFD] */
-static const header_config_t HEADER_MAVLINK_V2_CONFIG = {.header_type = HEADER_MAVLINK_V2,
-                                                         .start_byte1 = MAVLINK_V2_STX,
-                                                         .start_byte2 = 0,
-                                                         .num_start_bytes = 1,
-                                                         .encodes_payload_type = false};
+#define HEADER_MAVLINK_V2_CONFIG_INIT { \
+    .header_type = HEADER_MAVLINK_V2, \
+    .start_byte1 = MAVLINK_V2_STX, \
+    .start_byte2 = 0, \
+    .num_start_bytes = 1, \
+    .encodes_payload_type = false}
+static const header_config_t HEADER_MAVLINK_V2_CONFIG = HEADER_MAVLINK_V2_CONFIG_INIT;
 
 /*===========================================================================
  * Helper Functions

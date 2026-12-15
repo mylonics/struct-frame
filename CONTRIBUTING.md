@@ -57,8 +57,10 @@ python tests/lint_generated.py                        # the generated code, in e
 ```
 
 `tests/lint_generated.py` generates every schema in the repository and checks the output with
-each language's tools (ruff, ESLint and `tsc`, `-Werror -pedantic` C/C++ builds, clippy,
-`dotnet build -warnaserror`); CI runs it with all of them required.
+each language's tools (ruff, ESLint and `tsc`, `-Werror -pedantic -Wconversion -Wsign-conversion
+-Wshadow` C/C++ builds, clippy, `dotnet build -warnaserror -p:AnalysisMode=Recommended`); CI
+runs it with all of them required. `--msvc` runs the C/C++ checks with `cl /W4 /WX` instead,
+from a Visual Studio developer prompt.
 
 ## Making changes
 

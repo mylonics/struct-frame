@@ -8,8 +8,8 @@ functions for binary compatibility across platforms.
 """
 
 from struct_frame import version, NamingStyleC, camel_to_snake_case, pascal_case, build_enum_leading_comments, build_enum_values, get_discriminator_enum_name, build_discriminator_enum_values
-from struct_frame.base import (format_file_docs, length_clamp_needed, message_type_dependencies,
-                               type_header_include)
+from struct_frame.base import (c_copy_test_text, format_file_docs, length_clamp_needed,
+                               message_type_dependencies, type_header_include)
 from struct_frame import literals as _lit
 
 _style_c = NamingStyleC()
@@ -375,6 +375,48 @@ class OneOfCGen():
         return result
 
 
+def _c_read_prefixed(var_name, member, field, element_size):
+    """_deserialize_variable() lines for a variable array or string: the count/length prefix
+    (1 or 2 bytes), then the elements. A count above max_size (from a sender whose schema
+    allows more) keeps the first max_size elements and skips the rest, so the fields after
+    it still line up; only a buffer too short for the count is an error."""
+    ref = f'msg->{var_name}.{member}'
+    if field.max_size > 255:
+        lines = ['if (offset + 2 > buffer_size) return 0;',
+                 f'memcpy(&{ref}, buffer + offset, 2); offset += 2;']
+    else:
+        lines = ['if (offset >= buffer_size) return 0;',
+                 f'{ref} = buffer[offset++];']
+    times = '' if element_size == 1 else f' * {element_size}'
+    lines += ['{',
+              f'    const size_t _wire = (size_t){ref}{times};  /* bytes on the wire */',
+              '    if (offset + _wire > buffer_size) return 0;']
+    if length_clamp_needed(field.max_size):
+        lines.append(f'    if ({ref} > {field.max_size}) {ref} = {field.max_size};  /* keep max_size, skip the rest */')
+    lines += [f'    memcpy(msg->{var_name}.data, buffer + offset, (size_t){ref}{times});',
+              '    offset += _wire;',
+              '}']
+    return lines
+
+
+def _c_cap_counts(msg, indent):
+    """After a raw copy of the struct: cap each count/length at its max_size, as the
+    variable decoder does, so no count points past .data."""
+    out = ''
+    for field in msg.fields.values():
+        if field.max_size is None or not length_clamp_needed(field.max_size):
+            continue
+        if field.is_array:
+            member = 'count'
+        elif field.field_type in ("string", "bytes"):
+            member = 'length'
+        else:
+            continue
+        ref = f'msg->{field.name}.{member}'
+        out += f'{indent}if ({ref} > {field.max_size}) {ref} = {field.max_size};\n'
+    return out
+
+
 class MessageCGen():
     @staticmethod
     def _generate_field_comparison(field):
@@ -612,23 +654,23 @@ class MessageCGen():
                 count_bytes = 2 if field.max_size > 255 else 1
                 # Clamp to max_size so this stays in lockstep with _serialize_variable,
                 # which never emits more than max_size elements.
-                clamped = (f'(msg->{var_name}.count > {field.max_size} ? {field.max_size} : msg->{var_name}.count)'
-                           if length_clamp_needed(field.max_size) else f'msg->{var_name}.count')
+                clamped = (f'(size_t)(msg->{var_name}.count > {field.max_size} ? {field.max_size} : msg->{var_name}.count)'
+                           if length_clamp_needed(field.max_size) else f'(size_t)msg->{var_name}.count')
                 if field.field_type in ("string", "bytes"):
                     element_size = field.element_size if field.element_size else 1
-                    result += f'    size += {count_bytes} + ({clamped} * {element_size});  // {var_name}: count + data\n'
+                    result += f'    size += {count_bytes} + {clamped} * {element_size};  // {var_name}: count + data\n'
                 else:
                     if field.field_type in type_sizes:
                         element_size = type_sizes[field.field_type]
                     else:
                         # Nested message: derive element size from total field size minus count field
                         element_size = (field.size - count_bytes) // field.max_size
-                    result += f'    size += {count_bytes} + ({clamped} * {element_size});  // {var_name}: count + data\n'
+                    result += f'    size += {count_bytes} + {clamped} * {element_size};  // {var_name}: count + data\n'
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
                 # Variable string: length field (1 or 2 bytes) + actual data
                 length_bytes = 2 if field.max_size > 255 else 1
-                clamped = (f'(msg->{var_name}.length > {field.max_size} ? {field.max_size} : msg->{var_name}.length)'
-                           if length_clamp_needed(field.max_size) else f'msg->{var_name}.length')
+                clamped = (f'(size_t)(msg->{var_name}.length > {field.max_size} ? {field.max_size} : msg->{var_name}.length)'
+                           if length_clamp_needed(field.max_size) else f'(size_t)msg->{var_name}.length')
                 result += f'    size += {length_bytes} + {clamped};  // {var_name}: length + data\n'
             else:
                 # Fixed-size field
@@ -828,56 +870,19 @@ class MessageCGen():
                 if field.field_type in ("string", "bytes"):
                     element_size = field.element_size if field.element_size else 1
                     field_lines.append(f'// {var_name}: variable string array')
-                    if count_bytes == 2:
-                        field_lines.append(f'if (offset + 2 > buffer_size) return 0;')
-                        field_lines.append(f'memcpy(&msg->{var_name}.count, buffer + offset, 2); offset += 2;')
-                        if length_clamp_needed(field.max_size):
-                            field_lines.append(f'if (msg->{var_name}.count > {field.max_size}) return 0;')
-                    else:
-                        field_lines.append(f'if (offset >= buffer_size) return 0;')
-                        field_lines.append(f'msg->{var_name}.count = buffer[offset++];')
-                        if length_clamp_needed(field.max_size):
-                            field_lines.append(f'if (msg->{var_name}.count > {field.max_size}) return 0;')
-                    field_lines.append(f'if (offset + msg->{var_name}.count * {element_size} > buffer_size) return 0;')
-                    field_lines.append(f'memcpy(msg->{var_name}.data, buffer + offset, msg->{var_name}.count * {element_size});')
-                    field_lines.append(f'offset += msg->{var_name}.count * {element_size};')
                 else:
                     if field.field_type in _type_sizes2:
                         element_size = _type_sizes2[field.field_type]
                     else:
                         element_size = (field.size - count_bytes) // field.max_size
                     field_lines.append(f'// {var_name}: variable array')
-                    if count_bytes == 2:
-                        field_lines.append(f'if (offset + 2 > buffer_size) return 0;')
-                        field_lines.append(f'memcpy(&msg->{var_name}.count, buffer + offset, 2); offset += 2;')
-                        if length_clamp_needed(field.max_size):
-                            field_lines.append(f'if (msg->{var_name}.count > {field.max_size}) return 0;')
-                    else:
-                        field_lines.append(f'if (offset >= buffer_size) return 0;')
-                        field_lines.append(f'msg->{var_name}.count = buffer[offset++];')
-                        if length_clamp_needed(field.max_size):
-                            field_lines.append(f'if (msg->{var_name}.count > {field.max_size}) return 0;')
-                    field_lines.append(f'if (offset + msg->{var_name}.count * {element_size} > buffer_size) return 0;')
-                    field_lines.append(f'memcpy(msg->{var_name}.data, buffer + offset, msg->{var_name}.count * {element_size});')
-                    field_lines.append(f'offset += msg->{var_name}.count * {element_size};')
+                field_lines += _c_read_prefixed(var_name, 'count', field, element_size)
             elif field.field_type in ("string", "bytes") and field.max_size is not None:
                 # Variable string: length stored as uint8_t or uint16_t on the wire
                 length_bytes = 2 if field.max_size > 255 else 1
                 min_prefix = length_bytes
                 field_lines.append(f'// {var_name}: variable string')
-                if length_bytes == 2:
-                    field_lines.append(f'if (offset + 2 > buffer_size) return 0;')
-                    field_lines.append(f'memcpy(&msg->{var_name}.length, buffer + offset, 2); offset += 2;')
-                    if length_clamp_needed(field.max_size):
-                        field_lines.append(f'if (msg->{var_name}.length > {field.max_size}) return 0;')
-                else:
-                    field_lines.append(f'if (offset >= buffer_size) return 0;')
-                    field_lines.append(f'msg->{var_name}.length = buffer[offset++];')
-                    if length_clamp_needed(field.max_size):
-                        field_lines.append(f'if (msg->{var_name}.length > {field.max_size}) return 0;')
-                field_lines.append(f'if (offset + msg->{var_name}.length > buffer_size) return 0;')
-                field_lines.append(f'memcpy(msg->{var_name}.data, buffer + offset, msg->{var_name}.length);')
-                field_lines.append(f'offset += msg->{var_name}.length;')
+                field_lines += _c_read_prefixed(var_name, 'length', field, 1)
             else:
                 # Fixed-size field
                 min_prefix = field.size
@@ -993,6 +998,7 @@ class MessageCGen():
             result += f'    if (buffer_size == {defineName}_MAX_SIZE) {{\n'
             result += f'        /* MAX_SIZE encoding (from minimal profiles or non-variable encoding) */\n'
             result += f'        memcpy(msg, buffer, {defineName}_MAX_SIZE);\n'
+            result += _c_cap_counts(msg, '        ')
             result += f'        return {defineName}_MAX_SIZE;\n'
             result += f'    }} else {{\n'
             result += f'        /* Variable-length encoding */\n'
@@ -1040,6 +1046,7 @@ class MessageCGen():
             result += f'    size_t copy_len = buffer_size < {defineName}_MAX_SIZE ? buffer_size : {defineName}_MAX_SIZE;\n'
             result += f'    {structName}_init(msg);\n'
             result += f'    if (copy_len > 0) memcpy(msg, buffer, copy_len);\n'
+            result += _c_cap_counts(msg, '    ')
             result += f'    return copy_len;\n'
             result += f'}}\n'
             
@@ -1212,8 +1219,8 @@ class FileCGen():
                 yield ' */\n'
                 yield f'static inline bool {pkg_fn_name}(uint16_t msg_id, message_info_t* info) {{\n'
                 yield '    /* Extract package ID and message ID from 16-bit message ID */\n'
-                yield '    uint8_t pkg_id = (msg_id >> 8) & 0xFF;\n'
-                yield '    uint8_t local_msg_id = msg_id & 0xFF;\n'
+                yield '    uint8_t pkg_id = (uint8_t)(msg_id >> 8);\n'
+                yield '    uint8_t local_msg_id = (uint8_t)(msg_id & 0xFF);\n'
                 yield '    \n'
                 pkg_name_upper = camel_to_snake_case(package.name).upper()
                 yield f'    /* Check if this is our package */\n'
@@ -1267,19 +1274,6 @@ class FileCGen():
             yield '    return false;\n'
             yield '}\n'
 
-            # Provide an unprefixed alias `get_message_info` resolving to this
-            # package's function. When a package header is included after other
-            # package headers (which also define this macro), the alias is
-            # redefined so the most-recently-included package wins. This
-            # preserves backward compatibility with downstream code that uses
-            # the unprefixed name while avoiding the duplicate function-symbol
-            # error that occurs when multiple package headers are included in
-            # one translation unit.
-            yield '\n'
-            yield '#ifdef get_message_info\n'
-            yield '#  undef get_message_info\n'
-            yield '#endif\n'
-            yield f'#define get_message_info {pkg_fn_name}\n'
 
         yield '\n#ifdef __cplusplus\n'
         yield '}\n'
@@ -1383,12 +1377,12 @@ class TestCGen():
                 if field.size_option is not None:
                     count = min(field.size_option, 3)
                     for i in range(count):
-                        out += f'    strncpy({prefix}.{var_name}[{i}], "test_{i}", sizeof({prefix}.{var_name}[{i}]) - 1);\n'
+                        out += c_copy_test_text(f'{prefix}.{var_name}[{i}]', f'test_{i}', field.element_size)
                 elif field.max_size is not None:
                     count = min(field.max_size, 3)
                     out += f'    {prefix}.{var_name}.count = {count};\n'
                     for i in range(count):
-                        out += f'    strncpy({prefix}.{var_name}.data[{i}], "test_{i}", sizeof({prefix}.{var_name}.data[{i}]) - 1);\n'
+                        out += c_copy_test_text(f'{prefix}.{var_name}.data[{i}]', f'test_{i}', field.element_size)
             else:
                 dummy = TestCGen._dummy_value(field, 0)
                 if field.size_option is not None:
@@ -1406,7 +1400,7 @@ class TestCGen():
                     # else: nested struct array – leave .data zero-initialised
         elif type_name in ("string", "bytes"):
             if field.size_option is not None:
-                out += f'    strncpy({prefix}.{var_name}, "test_string", sizeof({prefix}.{var_name}) - 1);\n'
+                out += c_copy_test_text(f'{prefix}.{var_name}', 'test_string', field.size_option)
             elif field.max_size is not None:
                 # Clamp the test string to the field's max_size so length stays
                 # within capacity (a length > max_size is rejected by decoders).
@@ -1527,6 +1521,13 @@ class TestCGen():
             yield f'    if (p->has_length) {{\n'
             yield f'        payload_size = {structName}_serialize(&orig, payload);\n'
             yield f'    }} else {{\n'
+            yield f'        /* No length field: receivers read MAX_SIZE bytes, the packed struct. A struct\n'
+            yield f'         * laid out differently (oneof, min_size) cannot be sent; {structName}_write\n'
+            yield f'         * refuses it too, and copying MAX_SIZE bytes would read past the struct. */\n'
+            yield f'        if (sizeof(orig) != {defineName}_MAX_SIZE) {{\n'
+            yield f'            if (verbose) printf("[SKIP] {structName} (%s): layout differs from the wire, needs a length field\\n", p->name);\n'
+            yield f'            return SF_RT_SKIP;\n'
+            yield f'        }}\n'
             yield f'        memcpy(payload, &orig, {defineName}_MAX_SIZE);\n'
             yield f'        payload_size = {defineName}_MAX_SIZE;\n'
             yield f'    }}\n'
@@ -1593,7 +1594,10 @@ class TestCGen():
         yield 'static inline size_t sf_run_all_tests_for_profile(const sf_profile_entry_t* p, bool* tested, size_t* out_skipped, bool verbose) {\n'
         yield '    size_t passed = 0;\n'
         yield '    size_t skipped = 0;\n'
-        yield '    int rt;\n'
+        if testable_messages:
+            yield '    int rt;\n'
+        else:
+            yield '    (void)p; (void)tested;  /* no message to round-trip */\n'
         for idx, (key, msg) in enumerate(testable_messages):
             snake = camel_to_snake_case(msg.name)
             yield f'    rt = sf_roundtrip_{snake}(p, verbose);\n'
@@ -1605,8 +1609,11 @@ class TestCGen():
 
         yield 'static inline bool sf_run_roundtrip_all_profiles(bool verbose) {\n'
         yield '    bool all_ok = true;\n'
-        yield '    bool tested[SF_TEST_MESSAGE_COUNT > 0 ? SF_TEST_MESSAGE_COUNT : 1];\n'
-        yield '    for (size_t i = 0; i < (size_t)SF_TEST_MESSAGE_COUNT; i++) tested[i] = false;\n'
+        if testable_messages:
+            yield '    bool tested[SF_TEST_MESSAGE_COUNT];\n'
+            yield '    for (size_t i = 0; i < (size_t)SF_TEST_MESSAGE_COUNT; i++) tested[i] = false;\n'
+        else:
+            yield '    bool tested[1] = {false};  /* no message to round-trip */\n'
         yield '    for (size_t i = 0; i < SF_TEST_PROFILE_COUNT; i++) {\n'
         yield '        const sf_profile_entry_t* p = &SF_TEST_PROFILES[i];\n'
         yield '        if (verbose) printf("\\n--- %s ---\\n", p->name);\n'
@@ -1620,13 +1627,14 @@ class TestCGen():
         yield f'            printf("[OK] %s: %zu/%zu passed (%zu skipped)\\n", p->name, passed, expected, skipped);\n'
         yield '        }\n'
         yield '    }\n'
-        yield '    /* Messages skipped under every profile are not exercised by this\n'
-        yield '     * generated suite (e.g. cross-package messages the per-package\n'
-        yield '     * registry cannot resolve). Reported loudly but non-fatally -- a\n'
-        yield '     * profile that *attempts* a message and fails is caught above. */\n'
-        yield '    for (size_t i = 0; i < (size_t)SF_TEST_MESSAGE_COUNT; i++) {\n'
-        yield '        if (!tested[i]) printf("[WARN] message index %zu skipped under every profile, not exercised\\n", i);\n'
-        yield '    }\n'
+        if testable_messages:
+            yield '    /* Messages skipped under every profile are not exercised by this\n'
+            yield '     * generated suite (e.g. cross-package messages the per-package\n'
+            yield '     * registry cannot resolve). Reported loudly but non-fatally -- a\n'
+            yield '     * profile that *attempts* a message and fails is caught above. */\n'
+            yield '    for (size_t i = 0; i < (size_t)SF_TEST_MESSAGE_COUNT; i++) {\n'
+            yield '        if (!tested[i]) printf("[WARN] message index %zu skipped under every profile, not exercised\\n", i);\n'
+            yield '    }\n'
         yield '    return all_ok;\n'
         yield '}\n'
 

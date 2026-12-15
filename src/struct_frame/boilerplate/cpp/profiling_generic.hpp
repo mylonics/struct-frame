@@ -178,7 +178,7 @@ inline void init_packed_message(TestMessagePacked& msg, size_t index) {
   char digits[16];
   size_t digit_count = 0;
   do {
-    digits[digit_count++] = '0' + (temp % 10);
+    digits[digit_count++] = static_cast<char>('0' + temp % 10);
     temp /= 10;
   } while (temp > 0 && digit_count < 16);
 
@@ -571,10 +571,10 @@ inline ProfilingResults run_test(double (*get_current_time_seconds)(), size_t nu
   results.total_messages = DEFAULT_ITERATIONS * num_runs;
   
   // Calculate per-message timings
-  results.packed_encode_per_msg_seconds = total_packed_encode_time / results.total_messages;
-  results.unpacked_encode_per_msg_seconds = total_unpacked_encode_time / results.total_messages;
-  results.packed_decode_per_msg_seconds = total_packed_decode_time / results.total_messages;
-  results.unpacked_decode_per_msg_seconds = total_unpacked_decode_time / results.total_messages;
+  results.packed_encode_per_msg_seconds = total_packed_encode_time / static_cast<double>(results.total_messages);
+  results.unpacked_encode_per_msg_seconds = total_unpacked_encode_time / static_cast<double>(results.total_messages);
+  results.packed_decode_per_msg_seconds = total_packed_decode_time / static_cast<double>(results.total_messages);
+  results.unpacked_decode_per_msg_seconds = total_unpacked_decode_time / static_cast<double>(results.total_messages);
   
   // ---- CALCULATE PERCENTAGE DIFFERENCES ----
   

@@ -207,6 +207,18 @@ def length_clamp_needed(max_size):
     return max_size not in (255, 65535)
 
 
+def c_copy_test_text(dst, text, capacity, ns=''):
+    """C/C++ statements setting the char array *dst* (of *capacity* chars) to *text* in
+    generated test code: cut to capacity - 1 chars and NUL-padded, as strncpy with
+    ``sizeof - 1`` did, but without GCC's -Wstringop-truncation on the cut.
+    *ns* is ``'std::'`` for C++."""
+    text = text[:max(capacity - 1, 0)]
+    out = f'    {ns}memset({dst}, 0, sizeof({dst}));\n'
+    if text:
+        out += f'    {ns}memcpy({dst}, "{text}", {len(text)});\n'
+    return out
+
+
 def render_line_comments(comments, prefix, indent=''):
     """Re-render schema comments as line comments in a target language.
 

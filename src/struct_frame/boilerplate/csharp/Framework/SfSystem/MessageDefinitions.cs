@@ -179,18 +179,18 @@ namespace StructFrame.SfSystem
         /// Deserialize a message from FrameMsgInfo.
         /// Automatically dispatches to the correct deserializer based on msgId.
         /// </summary>
-        /// <param name="frameInfo">Frame info from parser</param>
+        /// <param name="frame">Frame info from parser</param>
         /// <returns>Deserialized message object, or null if unknown message ID</returns>
-        public static IStructFrameMessage? Deserialize(FrameMsgInfo frameInfo)
+        public static IStructFrameMessage? Deserialize(FrameMsgInfo frame)
         {
-            if (!frameInfo.Valid || frameInfo.MsgData == null)
+            if (!frame.Valid || frame.MsgData == null)
             {
                 return null;
             }
             // Zero-copy: deserialize straight from the payload span (no ExtractPayload alloc).
-            if (_registryById.TryGetValue(frameInfo.MsgId, out var entry))
+            if (_registryById.TryGetValue(frame.MsgId, out var entry))
             {
-                return entry.SpanDeserializer(frameInfo.GetPayloadSpan());
+                return entry.SpanDeserializer(frame.GetPayloadSpan());
             }
             return null;
         }

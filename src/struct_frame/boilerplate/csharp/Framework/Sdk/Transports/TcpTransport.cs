@@ -67,13 +67,13 @@ namespace StructFrame.Sdk
         /// <summary>Connects to the configured TCP endpoint and starts receiving data.</summary>
         public override async Task ConnectAsync()
         {
-            _disconnectRequested = false;
+            DisconnectRequested = false;
             try
             {
                 _client = new TcpClient();
                 await _client.ConnectAsync(_tcpConfig.Host, _tcpConfig.Port);
                 _stream = _client.GetStream();
-                _connected = true;
+                IsConnected = true;
 
                 // Start receive loop; route any unhandled exception through OnErrorOccurred.
                 _ = RunReceiveLoopAsync(_stream);
@@ -90,8 +90,8 @@ namespace StructFrame.Sdk
         {
             // Set before closing: on Linux the pending read then completes with 0 bytes,
             // which must not be mistaken for the peer closing the connection.
-            _disconnectRequested = true;
-            _connected = false;
+            DisconnectRequested = true;
+            IsConnected = false;
             _stream?.Close();
             _client?.Close();
             _stream = null;
@@ -103,7 +103,7 @@ namespace StructFrame.Sdk
         /// <summary>Sends framed data through the TCP connection.</summary>
         protected override async Task<int> SendCoreAsync(ReadOnlyMemory<byte> data)
         {
-            if (_stream == null || !_connected)
+            if (_stream == null || !IsConnected)
             {
                 throw new InvalidOperationException("TCP socket not connected");
             }
@@ -126,7 +126,7 @@ namespace StructFrame.Sdk
         // local DisconnectAsync, or a loop left over from a previous connection, would be
         // reported as the peer dropping the link (and trigger AutoReconnect).
         private bool IsCurrent(NetworkStream stream)
-            => _connected && !_disconnectRequested && ReferenceEquals(_stream, stream);
+            => IsConnected && !DisconnectRequested && ReferenceEquals(_stream, stream);
 
         private async Task RunReceiveLoopAsync(NetworkStream stream)
         {
@@ -151,7 +151,7 @@ namespace StructFrame.Sdk
                 int bytesRead;
                 try
                 {
-                    bytesRead = await stream.ReadAsync(_receiveBuffer, 0, _receiveBuffer.Length);
+                    bytesRead = await stream.ReadAsync(_receiveBuffer.AsMemory());
                 }
                 catch (Exception ex)
                 {

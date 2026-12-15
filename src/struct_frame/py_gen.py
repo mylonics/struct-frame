@@ -98,6 +98,14 @@ py_type_hints = {
 }
 
 
+
+def _py_wire_span(name, elem):
+    """Lines computing `_end`, the offset just past a variable array's `count` elements on
+    the wire, and rejecting a buffer too short for them."""
+    return [f'_end = offset + count * {elem}',
+            'if _end > len(data):',
+            f'    raise ValueError("Truncated data reading {name}")']
+
 class EnumPyGen():
     @staticmethod
     def generate(field):
@@ -1238,11 +1246,14 @@ class MessagePyGen():
                 count_fmt = "H" if f.max_size > 255 else "B"
                 count_size = 2 if f.max_size > 255 else 1
                 min_prefix = count_size
+                # A count above max_size (from a sender whose schema allows more): keep the
+                # first max_size elements and skip the rest, so later fields still line up.
                 if f.field_type in ("string", "bytes"):
                     element_size = f.element_size if f.element_size else 1
                     field_lines.append(f'# {f.name}: variable string array')
                     field_lines.append(f'count = struct.unpack_from("<{count_fmt}", data, offset)[0]')
                     field_lines.append(f'offset += {count_size}')
+                    field_lines += _py_wire_span(f.name, element_size)
                     field_lines.append(f'fields["{f.name}"] = []')
                     field_lines.append(f'for i in range(min(count, {f.max_size})):')
                     field_lines.append(f'    s = struct.unpack_from("<{element_size}s", data, offset)[0]')
@@ -1252,30 +1263,31 @@ class MessagePyGen():
                     field_lines.append(f'# {f.name}: variable enum array')
                     field_lines.append(f'count = struct.unpack_from("<{count_fmt}", data, offset)[0]')
                     field_lines.append(f'offset += {count_size}')
+                    field_lines += _py_wire_span(f.name, 1)
                     field_lines.append(f'_n = min(count, {f.max_size})')
                     field_lines.append(f'fields["{f.name}"] = list(struct.unpack_from("<%dB" % _n, data, offset))')
-                    field_lines.append(f'offset += _n')
                 elif f.field_type in type_sizes:
                     element_size = type_sizes[f.field_type]
                     fmt = py_struct_format.get(f.field_type, 'B')
                     field_lines.append(f'# {f.name}: variable {f.field_type} array')
                     field_lines.append(f'count = struct.unpack_from("<{count_fmt}", data, offset)[0]')
                     field_lines.append(f'offset += {count_size}')
+                    field_lines += _py_wire_span(f.name, element_size)
                     field_lines.append(f'_n = min(count, {f.max_size})')
                     field_lines.append(f'fields["{f.name}"] = list(struct.unpack_from("<%d{fmt}" % _n, data, offset))')
-                    field_lines.append(f'offset += _n * {element_size}')
                 else:
                     # Nested message array
                     type_name = f.field_type
-                    element_size = (f.size - 1) // f.max_size
                     field_lines.append(f'# {f.name}: variable nested message array')
                     field_lines.append(f'count = struct.unpack_from("<{count_fmt}", data, offset)[0]')
                     field_lines.append(f'offset += {count_size}')
+                    field_lines += _py_wire_span(f.name, f'{type_name}.MAX_SIZE')
                     field_lines.append(f'fields["{f.name}"] = []')
                     field_lines.append(f'for i in range(min(count, {f.max_size})):')
                     field_lines.append(f'    msg = {type_name}._deserialize_fixed(data[offset:offset+{type_name}.MAX_SIZE])')
                     field_lines.append(f'    fields["{f.name}"].append(msg)')
                     field_lines.append(f'    offset += {type_name}.MAX_SIZE')
+                field_lines.append('offset = _end')
             elif f.field_type in ("string", "bytes") and f.max_size is not None:
                 # Variable string
                 count_fmt = "H" if f.max_size > 255 else "B"
@@ -1284,12 +1296,13 @@ class MessagePyGen():
                 field_lines.append(f'# {f.name}: variable string')
                 field_lines.append(f'str_len = struct.unpack_from("<{count_fmt}", data, offset)[0]')
                 field_lines.append(f'offset += {count_size}')
-                field_lines.append(f'str_len = min(str_len, {f.max_size})')
                 # A slice past the end silently returns fewer bytes, leaving every
                 # later field reading from the wrong offset. Reject instead.
                 field_lines.append(f'if offset + str_len > len(data):')
                 field_lines.append(f'    raise ValueError("Truncated data reading {f.name}")')
-                field_lines.append(f'fields["{f.name}"] = data[offset:offset+str_len]')
+                # A length above max_size (a sender allowing more): keep max_size bytes,
+                # skip the rest.
+                field_lines.append(f'fields["{f.name}"] = data[offset:offset+min(str_len, {f.max_size})]')
                 field_lines.append(f'offset += str_len')
             elif f.field_type in ("string", "bytes") and f.size_option is not None:
                 # Fixed string

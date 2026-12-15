@@ -115,7 +115,10 @@ extern "C" {
 /* Signed a - b of two u32 values (times or counters that may have wrapped). */
 static inline int32_t sf_u32_diff(uint32_t a, uint32_t b) {
     uint32_t d = a - b;
-    return (d & 0x80000000u) ? (int32_t)((int64_t)d - 0x100000000LL) : (int32_t)d;
+    if (d <= (uint32_t)INT32_MAX) {
+        return (int32_t)d;
+    }
+    return -(int32_t)~d - 1;  /* d - 2^32, with no out-of-range conversion */
 }
 
 /* A package for sf_combine_wire_hashes: its id (0 when it has none), name and WIRE_HASH. */

@@ -211,6 +211,7 @@ bool test_multiple_corrupted_frames() {
   BufferReader<ProfileStandardConfig, decltype(&get_message_info)> reader(
     buffer.data(), total_size, get_message_info);
   auto first = reader.next();
+  if (!first.valid) return false;
   size_t second_start = reader.offset();
   
   // Get second frame
@@ -226,7 +227,7 @@ bool test_multiple_corrupted_frames() {
     buffer.data(), total_size, get_message_info);
   
   auto result1 = reader2.next();
-  if (!result1.valid) return false;  // First should be valid
+  if (!result1.valid || reader2.offset() != second_start) return false;  // First should be valid
   
   auto result2 = reader2.next();
   return !result2.valid;  // Second should be invalid
@@ -469,7 +470,7 @@ bool test_cross_package_rejection() {
   msg.action = pkg_test_a::ActionType::Start;
   msg.target_id = 42;
   msg.description.length = 4;
-  strncpy(msg.description.data, "test", 4);
+  memcpy(msg.description.data, "test", 4);
 
   writer.write(msg);
   size_t frame_size = writer.size();
@@ -947,12 +948,9 @@ bool test_sensor_buffer_unknown_msg_id_resync() {
   auto info = get_message_info(msg_id);
   if (!info) return false;
 
-  std::vector<uint8_t> data(4 + info.size, 0);
-  data[0] = 0x70;
-  data[1] = 0xFF;  // unknown msg_id
-  data[2] = 0x70;
-  data[3] = static_cast<uint8_t>(msg_id & 0xFF);
-  // zeroed payload is fine for framing validity
+  std::vector<uint8_t> data{0x70, 0xFF,  // start byte, unknown msg_id
+                            0x70, static_cast<uint8_t>(msg_id & 0xFF)};
+  data.resize(4 + info.size, 0);  // zeroed payload is fine for framing validity
 
   BufferReader<ProfileSensorConfig, decltype(&get_message_info)> reader(
       data.data(), data.size(), get_message_info);
@@ -976,9 +974,9 @@ bool test_ipc_buffer_unknown_msg_id() {
   auto info = get_message_info(msg_id);
   if (!info) return false;
 
-  std::vector<uint8_t> data(2 + info.size, 0);
-  data[0] = 0xFF;  // unknown msg_id
-  data[1] = static_cast<uint8_t>(msg_id & 0xFF);
+  std::vector<uint8_t> data{0xFF,  // unknown msg_id
+                            static_cast<uint8_t>(msg_id & 0xFF)};
+  data.resize(2 + info.size, 0);
 
   BufferReader<ProfileIPCConfig, decltype(&get_message_info)> reader(
       data.data(), data.size(), get_message_info);
@@ -1056,7 +1054,7 @@ bool test_buffer_mode_garbage_prefix_recovers() {
   size_t frame_size = encode_standard_frame(writer);
   if (frame_size < 6) return false;
 
-  std::vector<uint8_t> chunk1(buffer.begin(), buffer.begin() + frame_size);
+  std::vector<uint8_t> chunk1(buffer.begin(), buffer.begin() + static_cast<std::ptrdiff_t>(frame_size));
   chunk1.push_back(0x90);  // looks like a truncated frame start
   chunk1.push_back(0xFF);
 

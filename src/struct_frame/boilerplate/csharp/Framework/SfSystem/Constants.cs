@@ -11,6 +11,7 @@ using StructFrame;
 namespace StructFrame.SfSystem
 {
     /// <summary>Constants declared in the schema.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Names from the schema keep their spelling in every language.")]
     public static class Constants
     {
         /// <summary>Version of the system-message protocol described here.</summary>

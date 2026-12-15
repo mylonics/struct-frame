@@ -87,6 +87,7 @@ wireshark/                   Lua dissector
 - **Language facts** (types, attributes, limits): edit `language_facts.py`, run it with `--write`,
   and add hover text in `editors/vscode/server/src/docs.ts`.
 - **New CLI options** need a row in `tests/coverage_spec.py` and the CLI reference page.
-- **C** must build with `-std=c11 -Wall -Wextra -Werror -pedantic`.
+- **C** must build with `-std=c11 -Wall -Wextra -Werror -pedantic -Wconversion -Wsign-conversion
+  -Wshadow` (C++ the same with `-std=c++20`); `tests/lint_generated.py` checks it.
 - **CHANGELOG.md** is generated at release from commit messages; never edit it by hand. Use
   conventional commits (`feat:`, `fix:`, `feat!:` for breaking changes).

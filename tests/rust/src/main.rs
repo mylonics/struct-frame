@@ -7,6 +7,10 @@
 //   profile: standard | sensor | ipc | bulk | network
 //   file:    path to binary output/input file
 
+// The test vectors (3.14159, 2.718281828, ...) are shared with every other language's
+// tests and must match them exactly, so clippy's approx_constant does not apply.
+#![allow(clippy::approx_constant)]
+
 use struct_frame_sdk::envelope_test::*;
 use struct_frame_sdk::extended_test::*;
 use struct_frame_sdk::serialization_test::*;
@@ -33,8 +37,10 @@ fn create_serialization_test(
     bl: bool,
     arr: &[i32],
 ) -> SerializationTestMessage {
-    let mut msg = SerializationTestMessage::default();
-    msg.magic_number = magic;
+    let mut msg = SerializationTestMessage {
+        magic_number: magic,
+        ..Default::default()
+    };
     let len = s.len().min(msg.test_string.len());
     msg.test_string_length = len as u8;
     msg.test_string[..len].copy_from_slice(&s[..len]);
@@ -42,30 +48,31 @@ fn create_serialization_test(
     msg.test_bool = bl;
     let count = arr.len().min(5);
     msg.test_array_count = count as u8;
-    for i in 0..count {
-        msg.test_array[i] = arr[i];
-    }
+    msg.test_array[..count].copy_from_slice(&arr[..count]);
     msg
 }
 
+#[allow(clippy::too_many_arguments)] // one argument per field, as in the other languages' helper
 fn create_basic_types(
     si: i8, mi: i16, ri: i32, li: i64,
     su: u8, mu: u16, ru: u32, lu: u64,
     sp: f32, dp: f64, fl: bool,
     dev: &[u8], desc: &[u8],
 ) -> BasicTypesMessage {
-    let mut msg = BasicTypesMessage::default();
-    msg.small_int = si;
-    msg.medium_int = mi;
-    msg.regular_int = ri;
-    msg.large_int = li;
-    msg.small_uint = su;
-    msg.medium_uint = mu;
-    msg.regular_uint = ru;
-    msg.large_uint = lu;
-    msg.single_precision = sp;
-    msg.double_precision = dp;
-    msg.flag = fl;
+    let mut msg = BasicTypesMessage {
+        small_int: si,
+        medium_int: mi,
+        regular_int: ri,
+        large_int: li,
+        small_uint: su,
+        medium_uint: mu,
+        regular_uint: ru,
+        large_uint: lu,
+        single_precision: sp,
+        double_precision: dp,
+        flag: fl,
+        ..Default::default()
+    };
     let dev_len = dev.len().min(msg.device_id.len());
     msg.device_id[..dev_len].copy_from_slice(&dev[..dev_len]);
     let desc_len = desc.len().min(msg.description.len());
@@ -108,8 +115,10 @@ fn create_union_with_array() -> UnionTestMessage {
 
 fn create_union_with_test() -> UnionTestMessage {
     let mut msg = UnionTestMessage::default();
-    let mut test = SerializationTestMessage::default();
-    test.magic_number = 0x12345678;
+    let mut test = SerializationTestMessage {
+        magic_number: 0x12345678,
+        ..Default::default()
+    };
     let s = b"Union test message";
     test.test_string_length = s.len() as u8;
     test.test_string[..s.len()].copy_from_slice(s);
@@ -123,8 +132,10 @@ fn create_union_with_test() -> UnionTestMessage {
 }
 
 fn create_message_test() -> Message {
-    let mut msg = Message::default();
-    msg.severity = MsgSeverity::SEV_MSG;
+    let mut msg = Message {
+        severity: MsgSeverity::SEV_MSG,
+        ..Default::default()
+    };
     let m = b"test";
     msg.module_length = m.len() as u8;
     msg.module[..m.len()].copy_from_slice(m);
@@ -139,8 +150,10 @@ fn create_message_test() -> Message {
 // ============================================================================
 
 fn create_ext_id_10() -> ExtendedIdMessage10 {
-    let mut msg = ExtendedIdMessage10::default();
-    msg.small_value = 256;
+    let mut msg = ExtendedIdMessage10 {
+        small_value: 256,
+        ..Default::default()
+    };
     let text = b"Boundary Test";
     msg.short_text[..text.len()].copy_from_slice(text);
     msg.flag = true;
@@ -148,10 +161,12 @@ fn create_ext_id_10() -> ExtendedIdMessage10 {
 }
 
 fn create_ext_id_2() -> ExtendedIdMessage2 {
-    let mut msg = ExtendedIdMessage2::default();
-    msg.sensor_id = -42;
-    msg.reading = 2.718281828;
-    msg.status_code = 50000;
+    let mut msg = ExtendedIdMessage2 {
+        sensor_id: -42,
+        reading: 2.718281828,
+        status_code: 50000,
+        ..Default::default()
+    };
     let desc = b"Extended ID test message 2";
     msg.description_length = desc.len() as u8;
     msg.description[..desc.len()].copy_from_slice(desc);
@@ -159,17 +174,17 @@ fn create_ext_id_2() -> ExtendedIdMessage2 {
 }
 
 fn create_ext_id_9() -> ExtendedIdMessage9 {
-    let mut msg = ExtendedIdMessage9::default();
-    msg.big_number = -9223372036854775807i64;
-    msg.big_unsigned = 18446744073709551615u64;
-    msg.precision_value = 1.7976931348623157e+308f64;
-    msg
+    ExtendedIdMessage9 {
+        big_number: -9223372036854775807i64,
+        big_unsigned: 18446744073709551615u64,
+        precision_value: 1.7976931348623157e+308f64,
+    }
 }
 
 fn create_ext_large_1() -> LargePayloadMessage1 {
     let mut msg = LargePayloadMessage1::default();
-    for i in 0..64usize {
-        msg.sensor_readings[i] = (i + 1) as f32;
+    for (i, r) in msg.sensor_readings[..64].iter_mut().enumerate() {
+        *r = (i + 1) as f32;
     }
     msg.reading_count = 64;
     msg.timestamp = 1704067200000000i64;
@@ -180,11 +195,9 @@ fn create_ext_large_1() -> LargePayloadMessage1 {
 
 fn create_ext_large_2() -> LargePayloadMessage2 {
     let mut msg = LargePayloadMessage2::default();
-    for i in 0..256usize {
-        msg.large_data[i] = i as u8;
-    }
-    for i in 256..280usize {
-        msg.large_data[i] = (i - 256) as u8;
+    // 0..=255, then 0..=23
+    for (i, b) in msg.large_data[..280].iter_mut().enumerate() {
+        *b = (i % 256) as u8;
     }
     msg
 }
@@ -195,11 +208,13 @@ fn create_ext_var_single(
     crc: u32,
     start_value: u8,
 ) -> ExtendedVariableSingleArray {
-    let mut msg = ExtendedVariableSingleArray::default();
-    msg.timestamp = timestamp;
-    msg.telemetry_data_count = count;
-    for i in 0..count as usize {
-        msg.telemetry_data[i] = ((start_value as usize + i) % 256) as u8;
+    let mut msg = ExtendedVariableSingleArray {
+        timestamp,
+        telemetry_data_count: count,
+        ..Default::default()
+    };
+    for (i, d) in msg.telemetry_data[..count as usize].iter_mut().enumerate() {
+        *d = ((start_value as usize + i) % 256) as u8;
     }
     msg.crc = crc;
     msg
@@ -210,9 +225,11 @@ fn create_ext_var_single(
 // ============================================================================
 
 fn create_non_variable() -> TruncationTestNonVariable {
-    let mut msg = TruncationTestNonVariable::default();
-    msg.sequence_id = 0xDEADBEEF;
-    msg.data_array_count = 67;
+    let mut msg = TruncationTestNonVariable {
+        sequence_id: 0xDEADBEEF,
+        data_array_count: 67,
+        ..Default::default()
+    };
     for i in 0..67u8 {
         msg.data_array[i as usize] = i;
     }
@@ -221,9 +238,11 @@ fn create_non_variable() -> TruncationTestNonVariable {
 }
 
 fn create_truncation_variable() -> TruncationTestVariable {
-    let mut msg = TruncationTestVariable::default();
-    msg.sequence_id = 0xDEADBEEF;
-    msg.data_array_count = 67;
+    let mut msg = TruncationTestVariable {
+        sequence_id: 0xDEADBEEF,
+        data_array_count: 67,
+        ..Default::default()
+    };
     for i in 0..67u8 {
         msg.data_array[i as usize] = i;
     }
@@ -232,8 +251,10 @@ fn create_truncation_variable() -> TruncationTestVariable {
 }
 
 fn create_nested_variable() -> NestedVariableMessage {
-    let mut msg = NestedVariableMessage::default();
-    msg.sequence = 0x12345678;
+    let mut msg = NestedVariableMessage {
+        sequence: 0x12345678,
+        ..Default::default()
+    };
 
     // Nested payload: id=7, label="Hello" (5 chars), samples=[10,20,30] (3 elements)
     msg.payload.id = 7;
@@ -253,8 +274,10 @@ fn create_nested_variable() -> NestedVariableMessage {
 }
 
 fn create_multiple_arrays() -> VariableMultipleArrays {
-    let mut msg = VariableMultipleArrays::default();
-    msg.r#type = 5;
+    let mut msg = VariableMultipleArrays {
+        r#type: 5,
+        ..Default::default()
+    };
 
     msg.readings_count = 3;
     msg.readings[0] = 100;
@@ -273,9 +296,11 @@ fn create_multiple_arrays() -> VariableMultipleArrays {
 }
 
 fn create_mixed_fields() -> VariableMixedFields {
-    let mut msg = VariableMixedFields::default();
-    msg.fixed_id = 0xABCD1234;
-    msg.fixed_value = 3.14f32;
+    let mut msg = VariableMixedFields {
+        fixed_id: 0xABCD1234,
+        fixed_value: 3.14f32,
+        ..Default::default()
+    };
     let name = b"DeviceName";
     msg.fixed_name[..name.len()].copy_from_slice(name);
 
@@ -294,21 +319,27 @@ fn create_mixed_fields() -> VariableMixedFields {
 }
 
 fn create_variable_envelope_field_order() -> VariableEnvelopeMessage {
-    let mut msg = VariableEnvelopeMessage::default();
-    msg.priority = 7;
+    let mut msg = VariableEnvelopeMessage {
+        priority: 7,
+        ..Default::default()
+    };
     let payload_a = VarEnvPayloadA { code: 0x42, value: 0x1234 };
     msg.set_payload_a(&payload_a);
     msg
 }
 
 fn create_variable_envelope_msgid() -> VariableEnvelopeMsgIdMessage {
-    let mut msg = VariableEnvelopeMsgIdMessage::default();
-    msg.priority = 3;
-    let mut inner = BasicTypesMessage::default();
-    inner.flag = true;
-    inner.small_uint = 0xAB;
-    inner.medium_uint = 0xCDEF;
-    inner.regular_uint = 0x12345678u32;
+    let mut msg = VariableEnvelopeMsgIdMessage {
+        priority: 3,
+        ..Default::default()
+    };
+    let inner = BasicTypesMessage {
+        flag: true,
+        small_uint: 0xAB,
+        medium_uint: 0xCDEF,
+        regular_uint: 0x12345678u32,
+        ..Default::default()
+    };
     msg.set_basic(&inner);
     msg
 }
@@ -349,36 +380,50 @@ fn get_expected_payload_standard(index: usize, buf: &mut [u8], use_fixed: bool) 
         8 => pack_msg(&create_union_with_array(), buf, use_fixed),
         9 => pack_msg(&create_union_with_test(), buf, use_fixed),
         11 => {
-            let mut m = VariableSingleArray::default();
-            m.message_id = 0x00000001; m.payload_count = 0; m.checksum = 0x0001;
+            let m = VariableSingleArray {
+                message_id: 0x00000001,
+                payload_count: 0,
+                checksum: 0x0001,
+                ..Default::default()
+            };
             pack_msg(&m, buf, use_fixed)
         }
         12 => {
-            let mut m = VariableSingleArray::default();
-            m.message_id = 0x00000002; m.payload_count = 1; m.payload[0] = 42; m.checksum = 0x0002;
+            let mut m = VariableSingleArray {
+                message_id: 0x00000002,
+                payload_count: 1,
+                ..Default::default()
+            };
+            m.payload[0] = 42; m.checksum = 0x0002;
             pack_msg(&m, buf, use_fixed)
         }
         13 => {
-            let mut m = VariableSingleArray::default();
-            m.message_id = 0x00000003;
-            m.payload_count = 67;
-            for i in 0..67 { m.payload[i] = i as u8; }
+            let mut m = VariableSingleArray {
+                message_id: 0x00000003,
+                payload_count: 67,
+                ..Default::default()
+            };
+            for (i, b) in m.payload[..67].iter_mut().enumerate() { *b = i as u8; }
             m.checksum = 0x0003;
             pack_msg(&m, buf, use_fixed)
         }
         14 => {
-            let mut m = VariableSingleArray::default();
-            m.message_id = 0x00000004;
-            m.payload_count = 199;
-            for i in 0..199 { m.payload[i] = i as u8; }
+            let mut m = VariableSingleArray {
+                message_id: 0x00000004,
+                payload_count: 199,
+                ..Default::default()
+            };
+            for (i, b) in m.payload[..199].iter_mut().enumerate() { *b = i as u8; }
             m.checksum = 0x0004;
             pack_msg(&m, buf, use_fixed)
         }
         15 => {
-            let mut m = VariableSingleArray::default();
-            m.message_id = 0x00000005;
-            m.payload_count = 200;
-            for i in 0..200 { m.payload[i] = (i % 256) as u8; }
+            let mut m = VariableSingleArray {
+                message_id: 0x00000005,
+                payload_count: 200,
+                ..Default::default()
+            };
+            for (i, b) in m.payload[..200].iter_mut().enumerate() { *b = (i % 256) as u8; }
             m.checksum = 0x0005;
             pack_msg(&m, buf, use_fixed)
         }
@@ -495,36 +540,50 @@ fn encode_standard(config: &ProfileConfig, output: &mut [u8]) -> usize {
         "UTF-8 edge: café 日本語 🚀!".as_bytes()));
 
     {
-        let mut m = VariableSingleArray::default();
-        m.message_id = 0x00000001; m.payload_count = 0; m.checksum = 0x0001;
+        let m = VariableSingleArray {
+            message_id: 0x00000001,
+            payload_count: 0,
+            checksum: 0x0001,
+            ..Default::default()
+        };
         enc!(m);
     }
     {
-        let mut m = VariableSingleArray::default();
-        m.message_id = 0x00000002; m.payload_count = 1; m.payload[0] = 42; m.checksum = 0x0002;
+        let mut m = VariableSingleArray {
+            message_id: 0x00000002,
+            payload_count: 1,
+            ..Default::default()
+        };
+        m.payload[0] = 42; m.checksum = 0x0002;
         enc!(m);
     }
     {
-        let mut m = VariableSingleArray::default();
-        m.message_id = 0x00000003;
-        m.payload_count = 67;
-        for i in 0..67 { m.payload[i] = i as u8; }
+        let mut m = VariableSingleArray {
+            message_id: 0x00000003,
+            payload_count: 67,
+            ..Default::default()
+        };
+        for (i, b) in m.payload[..67].iter_mut().enumerate() { *b = i as u8; }
         m.checksum = 0x0003;
         enc!(m);
     }
     {
-        let mut m = VariableSingleArray::default();
-        m.message_id = 0x00000004;
-        m.payload_count = 199;
-        for i in 0..199 { m.payload[i] = i as u8; }
+        let mut m = VariableSingleArray {
+            message_id: 0x00000004,
+            payload_count: 199,
+            ..Default::default()
+        };
+        for (i, b) in m.payload[..199].iter_mut().enumerate() { *b = i as u8; }
         m.checksum = 0x0004;
         enc!(m);
     }
     {
-        let mut m = VariableSingleArray::default();
-        m.message_id = 0x00000005;
-        m.payload_count = 200;
-        for i in 0..200 { m.payload[i] = (i % 256) as u8; }
+        let mut m = VariableSingleArray {
+            message_id: 0x00000005,
+            payload_count: 200,
+            ..Default::default()
+        };
+        for (i, b) in m.payload[..200].iter_mut().enumerate() { *b = (i % 256) as u8; }
         m.checksum = 0x0005;
         enc!(m);
     }
@@ -760,14 +819,17 @@ fn run_envelope_sdk_tests() {
     println!("=== Rust EnvelopeSdk tests ===");
 
     // --- CommandEnvelope with msgid discriminator ---
-    let mut env = CommandEnvelope::default();
-    env.sequence_number = 42;
-    env.priority = 5;
-    env.run_immediately = true;
-    let mut adc = ADCCommand::default();
-    adc.channel = 2;
-    adc.sample_rate = 1000;
-    adc.enable = true;
+    let mut env = CommandEnvelope {
+        sequence_number: 42,
+        priority: 5,
+        run_immediately: true,
+        ..Default::default()
+    };
+    let adc = ADCCommand {
+        channel: 2,
+        sample_rate: 1000,
+        enable: true,
+    };
     env.set_adc(&adc);
 
     expect!(env.command_discriminator == ADCCommand::MSG_ID,
@@ -805,13 +867,16 @@ fn run_envelope_sdk_tests() {
     }
 
     // --- RawDataEnvelope with field_order discriminator ---
-    let mut raw_env = RawDataEnvelope::default();
-    raw_env.priority = 3;
-    raw_env.timestamp_us = 999_000;
-    let mut sample = RawSamplePayload::default();
-    sample.channel = 7;
-    sample.value = 2.718_f32;
-    sample.flags = 0xBE;
+    let mut raw_env = RawDataEnvelope {
+        priority: 3,
+        timestamp_us: 999_000,
+        ..Default::default()
+    };
+    let sample = RawSamplePayload {
+        channel: 7,
+        value: 2.718_f32,
+        flags: 0xBE,
+    };
     raw_env.set_sample(&sample);
 
     // field_order discriminator: sample is 1st field → discriminator == 1
@@ -878,12 +943,16 @@ fn run_oneof_special_tests() {
     println!("=== Rust oneof special tests ===");
 
     // --- NoneDiscriminatorMessage: no discriminator field, data bytes preserved ---
-    let mut msg1 = NoneDiscriminatorMessage::default();
-    msg1.header = 0xAB;
+    let mut msg1 = NoneDiscriminatorMessage {
+        header: 0xAB,
+        ..Default::default()
+    };
     // Set a BasicTypesMessage into the union bytes
-    let mut basic = BasicTypesMessage::default();
-    basic.small_int = -42;
-    basic.medium_uint = 5000;
+    let basic = BasicTypesMessage {
+        small_int: -42,
+        medium_uint: 5000,
+        ..Default::default()
+    };
     msg1.set_basic(&basic);
 
     // Serialize and deserialize via pack/unpack
@@ -903,15 +972,21 @@ fn run_oneof_special_tests() {
     }
 
     // --- MultiOneofMessage: two independent oneofs ---
-    let mut msg2 = MultiOneofMessage::default();
-    msg2.selector = 7;
+    let mut msg2 = MultiOneofMessage {
+        selector: 7,
+        ..Default::default()
+    };
     // first_payload: BasicTypesMessage variant (msgid discriminator auto-set by set_basic)
-    let mut basic2 = BasicTypesMessage::default();
-    basic2.small_int = 99;
+    let basic2 = BasicTypesMessage {
+        small_int: 99,
+        ..Default::default()
+    };
     msg2.set_basic(&basic2);
     // second_payload: discriminator=none, use msg_payload variant (Message type)
-    let mut msg_payload = Message::default();
-    msg_payload.severity = MsgSeverity::SEV_WARN;
+    let msg_payload = Message {
+        severity: MsgSeverity::SEV_WARN,
+        ..Default::default()
+    };
     msg2.set_msg_payload(&msg_payload);
 
     let mut buf2 = [0u8; MultiOneofMessage::MAX_SIZE];
@@ -940,11 +1015,14 @@ fn run_oneof_special_tests() {
     // that the fixed layout does not have, so the largest variant packs to
     // exactly MAX_SIZE bytes. unpack() must still read it as wire-encoded; the
     // fixed layout would take the length prefix for payload bytes.
-    let mut msg3 = VariableOneofMessage::default();
-    msg3.header = 0x42;
-    let mut large = VarEnvPayloadB::default();
-    large.flags = 0x0A0B0C0D;
-    large.ratio = 1.5;
+    let mut msg3 = VariableOneofMessage {
+        header: 0x42,
+        ..Default::default()
+    };
+    let large = VarEnvPayloadB {
+        flags: 0x0A0B0C0D,
+        ratio: 1.5,
+    };
     msg3.set_large_payload(&large);
 
     let mut buf3 = [0u8; VariableOneofMessage::MAX_SIZE];
@@ -997,8 +1075,10 @@ fn run_streaming_tests() {
 
     // Helper: encode a BasicTypesMessage with the given profile, returning the raw frame bytes.
     fn encode_frame(config: struct_frame_sdk::ProfileConfig, regular_int: i32) -> Vec<u8> {
-        let mut msg = BasicTypesMessage::default();
-        msg.regular_int = regular_int;
+        let msg = BasicTypesMessage {
+            regular_int,
+            ..Default::default()
+        };
         let mut writer = struct_frame_sdk::BufferWriter::new(config, 512);
         writer.write_crc(&msg, 0);
         writer.data().to_vec()
@@ -1015,24 +1095,26 @@ fn run_streaming_tests() {
                 // push_byte() always returns Some (WaitingForStart/Collecting for
                 // an in-progress frame); only a valid frame before the last byte
                 // would indicate a bug.
-                if r.map_or(false, |f| f.valid) { failed += 1; break; }
+                if r.is_some_and(|f| f.valid) { failed += 1; break; }
             } else {
                 result = r;
             }
         }
-        let valid = result.as_ref().map_or(false, |f| {
+        let valid = result.as_ref().is_some_and(|f| {
             f.valid
                 && f.msg_id == BasicTypesMessage::MSG_ID
                 && BasicTypesMessage::unpack(&f.msg_data)
-                    .map_or(false, |m| m.regular_int == 9876)
+                    .is_some_and(|m| m.regular_int == 9876)
         });
         expect!(valid, "Standard profile: push_byte decodes complete frame");
     }
 
     // Test 2: Sensor profile (minimal, no CRC) – push bytes one-by-one
     {
-        let mut msg = BasicTypesMessage::default();
-        msg.small_int = 7;
+        let msg = BasicTypesMessage {
+            small_int: 7,
+            ..Default::default()
+        };
         let mut writer = struct_frame_sdk::BufferWriter::new(PROFILE_SENSOR_CONFIG, 512);
         writer.write_minimal(&msg);
         let frame = writer.data().to_vec();
@@ -1041,7 +1123,7 @@ fn run_streaming_tests() {
         for &byte in &frame {
             last = reader.push_byte(byte, &struct_frame_sdk::serialization_test::get_message_info);
         }
-        let valid = last.as_ref().map_or(false, |f| f.valid && f.msg_id == BasicTypesMessage::MSG_ID);
+        let valid = last.as_ref().is_some_and(|f| f.valid && f.msg_id == BasicTypesMessage::MSG_ID);
         expect!(valid, "Sensor profile: push_byte decodes minimal frame");
     }
 
@@ -1058,11 +1140,11 @@ fn run_streaming_tests() {
         for &byte in &frame2 {
             r2 = reader.push_byte(byte, &struct_frame_sdk::serialization_test::get_message_info);
         }
-        let v1 = r1.as_ref().map_or(false, |f| {
-            f.valid && BasicTypesMessage::unpack(&f.msg_data).map_or(false, |m| m.regular_int == 1111)
+        let v1 = r1.as_ref().is_some_and(|f| {
+            f.valid && BasicTypesMessage::unpack(&f.msg_data).is_some_and(|m| m.regular_int == 1111)
         });
-        let v2 = r2.as_ref().map_or(false, |f| {
-            f.valid && BasicTypesMessage::unpack(&f.msg_data).map_or(false, |m| m.regular_int == 2222)
+        let v2 = r2.as_ref().is_some_and(|f| {
+            f.valid && BasicTypesMessage::unpack(&f.msg_data).is_some_and(|m| m.regular_int == 2222)
         });
         expect!(v1, "Two consecutive frames: first frame decodes correctly");
         expect!(v2, "Two consecutive frames: second frame decodes correctly");
@@ -1079,7 +1161,7 @@ fn run_streaming_tests() {
         for &byte in garbage {
             if reader
                 .push_byte(byte, &struct_frame_sdk::serialization_test::get_message_info)
-                .map_or(false, |f| f.valid)
+                .is_some_and(|f| f.valid)
             {
                 garbage_produced_valid = true;
             }
@@ -1089,8 +1171,8 @@ fn run_streaming_tests() {
             result = reader.push_byte(byte, &struct_frame_sdk::serialization_test::get_message_info);
         }
         expect!(!garbage_produced_valid, "Garbage prefix: garbage bytes do not produce a valid frame");
-        let valid = result.as_ref().map_or(false, |f| {
-            f.valid && BasicTypesMessage::unpack(&f.msg_data).map_or(false, |m| m.regular_int == 5555)
+        let valid = result.as_ref().is_some_and(|f| {
+            f.valid && BasicTypesMessage::unpack(&f.msg_data).is_some_and(|m| m.regular_int == 5555)
         });
         expect!(valid, "Garbage prefix: real frame after garbage is decoded correctly");
     }
@@ -1129,16 +1211,20 @@ fn run_sdk_subscribe_tests() {
     println!("========================================\n");
 
     fn encode_basic(regular_int: i32) -> Vec<u8> {
-        let mut msg = BasicTypesMessage::default();
-        msg.regular_int = regular_int;
+        let msg = BasicTypesMessage {
+            regular_int,
+            ..Default::default()
+        };
         let mut writer = struct_frame_sdk::BufferWriter::new(PROFILE_STANDARD_CONFIG, 512);
         writer.write_crc(&msg, 0);
         writer.data().to_vec()
     }
 
     fn expected_basic_payload(regular_int: i32) -> Vec<u8> {
-        let mut msg = BasicTypesMessage::default();
-        msg.regular_int = regular_int;
+        let msg = BasicTypesMessage {
+            regular_int,
+            ..Default::default()
+        };
         let mut payload = vec![0u8; BasicTypesMessage::MAX_SIZE];
         let n = msg.pack(&mut payload);
         payload[..n].to_vec()
@@ -1311,10 +1397,11 @@ fn run_wire_evolution_tests() -> ! {
     // ---- Test group 2: BaseExtensionMessage encode -> decode round-trip ----
     println!("Test group 2: BaseExtensionMessage encode/decode round-trip");
     {
-        let mut msg = BaseExtensionMessage::default();
-        msg.header = 0xBEEF;
-        msg.seq = 42;
-        msg.crc_seed = 0xDEADC0DE;
+        let msg = BaseExtensionMessage {
+            header: 0xBEEF,
+            seq: 42,
+            crc_seed: 0xDEADC0DE,
+        };
 
         let mut writer = BufferWriter::new(PROFILE_STANDARD_CONFIG, 512);
         let written = writer.write_crc(&msg, 0);
@@ -1322,14 +1409,14 @@ fn run_wire_evolution_tests() -> ! {
 
         let mut reader = BufferReader::new(PROFILE_STANDARD_CONFIG, writer.data().to_vec());
         let result = reader.next(&get_message_info);
-        let valid = result.as_ref().map_or(false, |f| f.valid);
+        let valid = result.as_ref().is_some_and(|f| f.valid);
         check!(valid, "BaseExtensionMessage frame validates CRC");
 
         if let Some(f) = result.filter(|f| f.valid) {
             let decoded = BaseExtensionMessage::unpack(&f.msg_data);
-            check!(decoded.as_ref().map_or(false, |d| d.header == 0xBEEF), "decoded header matches");
-            check!(decoded.as_ref().map_or(false, |d| d.seq == 42), "decoded seq matches");
-            check!(decoded.as_ref().map_or(false, |d| d.crc_seed == 0xDEADC0DE), "decoded crc_seed matches");
+            check!(decoded.as_ref().is_some_and(|d| d.header == 0xBEEF), "decoded header matches");
+            check!(decoded.as_ref().is_some_and(|d| d.seq == 42), "decoded seq matches");
+            check!(decoded.as_ref().is_some_and(|d| d.crc_seed == 0xDEADC0DE), "decoded crc_seed matches");
         }
     }
     println!();
@@ -1337,8 +1424,10 @@ fn run_wire_evolution_tests() -> ! {
     // ---- Test group 3: OneOfExtensionMessage with extension variant ----
     println!("Test group 3: OneOfExtensionMessage (extension variant) round-trip");
     {
-        let mut msg = OneOfExtensionMessage::default();
-        msg.device_id = 7;
+        let mut msg = OneOfExtensionMessage {
+            device_id: 7,
+            ..Default::default()
+        };
         let cmd_c = ExtCommandC { value_c: 3.14, mode_c: 2 };
         msg.set_cmd_c(&cmd_c);
 
@@ -1348,18 +1437,18 @@ fn run_wire_evolution_tests() -> ! {
 
         let mut reader = BufferReader::new(PROFILE_STANDARD_CONFIG, writer.data().to_vec());
         let result = reader.next(&get_message_info);
-        let valid = result.as_ref().map_or(false, |f| f.valid);
+        let valid = result.as_ref().is_some_and(|f| f.valid);
         check!(valid, "OneOfExtensionMessage (ext variant) frame validates CRC");
 
         if let Some(f) = result.filter(|f| f.valid) {
             let decoded = OneOfExtensionMessage::unpack(&f.msg_data);
-            check!(decoded.as_ref().map_or(false, |d| d.device_id == 7), "decoded device_id matches");
-            check!(decoded.as_ref().map_or(false, |d| d.command_discriminator == 3),
+            check!(decoded.as_ref().is_some_and(|d| d.device_id == 7), "decoded device_id matches");
+            check!(decoded.as_ref().is_some_and(|d| d.command_discriminator == 3),
                    "decoded command discriminator == 3 (cmd_c)");
             if let Some(d) = &decoded {
                 let c = d.get_cmd_c();
-                check!(c.as_ref().map_or(false, |c| (c.value_c - 3.14).abs() < 1e-4), "decoded cmd_c.value_c matches");
-                check!(c.as_ref().map_or(false, |c| c.mode_c == 2), "decoded cmd_c.mode_c matches");
+                check!(c.as_ref().is_some_and(|c| (c.value_c - 3.14).abs() < 1e-4), "decoded cmd_c.value_c matches");
+                check!(c.as_ref().is_some_and(|c| c.mode_c == 2), "decoded cmd_c.mode_c matches");
             }
         }
     }
@@ -1368,8 +1457,10 @@ fn run_wire_evolution_tests() -> ! {
     // ---- Test group 4: MultiOneOfExtensionMessage with extension variant in second oneof ----
     println!("Test group 4: MultiOneOfExtensionMessage (extension variant) round-trip");
     {
-        let mut msg = MultiOneOfExtensionMessage::default();
-        msg.priority = 3;
+        let mut msg = MultiOneOfExtensionMessage {
+            priority: 3,
+            ..Default::default()
+        };
         let first_a = BaseCommandA { value_a: 100, flags_a: 5 };
         msg.set_first_a(&first_a);
         let second_ext = ExtCommandC { value_c: 2.71, mode_c: 1 };
@@ -1381,17 +1472,17 @@ fn run_wire_evolution_tests() -> ! {
 
         let mut reader = BufferReader::new(PROFILE_STANDARD_CONFIG, writer.data().to_vec());
         let result = reader.next(&get_message_info);
-        let valid = result.as_ref().map_or(false, |f| f.valid);
+        let valid = result.as_ref().is_some_and(|f| f.valid);
         check!(valid, "MultiOneOfExtensionMessage frame validates CRC");
 
         if let Some(f) = result.filter(|f| f.valid) {
             let decoded = MultiOneOfExtensionMessage::unpack(&f.msg_data);
-            check!(decoded.as_ref().map_or(false, |d| d.priority == 3), "decoded priority matches");
-            check!(decoded.as_ref().map_or(false, |d| d.ext_union_discriminator == 2),
+            check!(decoded.as_ref().is_some_and(|d| d.priority == 3), "decoded priority matches");
+            check!(decoded.as_ref().is_some_and(|d| d.ext_union_discriminator == 2),
                    "decoded ext_union discriminator == 2 (second_ext)");
             if let Some(d) = &decoded {
                 let e = d.get_second_ext();
-                check!(e.as_ref().map_or(false, |e| (e.value_c - 2.71).abs() < 1e-4), "decoded second_ext.value_c matches");
+                check!(e.as_ref().is_some_and(|e| (e.value_c - 2.71).abs() < 1e-4), "decoded second_ext.value_c matches");
             }
         }
     }
@@ -1404,9 +1495,11 @@ fn run_wire_evolution_tests() -> ! {
     // computes when it zero-fills the missing extension field.
     println!("Test group 5: Legacy-frame compatibility");
     {
-        let mut msg = BaseExtensionMessage::default();
-        msg.header = 0x1234;
-        msg.seq = 7;
+        let mut msg = BaseExtensionMessage {
+            header: 0x1234,
+            seq: 7,
+            ..Default::default()
+        };
         msg.crc_seed = 0; // legacy sender does not set this
 
         let mut writer = BufferWriter::new(PROFILE_STANDARD_CONFIG, 512);
@@ -1416,14 +1509,14 @@ fn run_wire_evolution_tests() -> ! {
         let data = writer.data().to_vec();
         let mut reader = BufferReader::new(PROFILE_STANDARD_CONFIG, data.clone());
         let result = reader.next(&get_message_info);
-        let valid = result.as_ref().map_or(false, |f| f.valid);
+        let valid = result.as_ref().is_some_and(|f| f.valid);
         check!(valid, "legacy (zero extension) frame validates CRC");
 
         if let Some(f) = result.filter(|f| f.valid) {
             let decoded = BaseExtensionMessage::unpack(&f.msg_data);
-            check!(decoded.as_ref().map_or(false, |d| d.header == 0x1234), "legacy decoded header matches");
-            check!(decoded.as_ref().map_or(false, |d| d.seq == 7), "legacy decoded seq matches");
-            check!(decoded.as_ref().map_or(false, |d| d.crc_seed == 0), "legacy decoded crc_seed is 0");
+            check!(decoded.as_ref().is_some_and(|d| d.header == 0x1234), "legacy decoded header matches");
+            check!(decoded.as_ref().is_some_and(|d| d.seq == 7), "legacy decoded seq matches");
+            check!(decoded.as_ref().is_some_and(|d| d.crc_seed == 0), "legacy decoded crc_seed is 0");
         }
 
         // Corrupting the extension bytes must invalidate the CRC.
@@ -1435,7 +1528,7 @@ fn run_wire_evolution_tests() -> ! {
             bad_data[ext_offset] ^= 0xFF;
             let mut bad_reader = BufferReader::new(PROFILE_STANDARD_CONFIG, bad_data);
             let bad_result = bad_reader.next(&get_message_info);
-            let bad_valid = bad_result.as_ref().map_or(false, |f| f.valid);
+            let bad_valid = bad_result.as_ref().is_some_and(|f| f.valid);
             check!(!bad_valid, "corrupted extension bytes invalidate CRC");
         }
     }
@@ -1490,20 +1583,21 @@ fn run_wire_evolution_interop_tests() -> ! {
     // -- Scenario 1: newer sender -> older receiver over length-bearing profiles
     println!("Scenario 1: newer sender -> older receiver (length-bearing)");
     for (config, name) in profiles.iter() {
-        let mut m = v2::BaseExtensionMessage::default();
-        m.header = 0xBEEF;
-        m.seq = 42;
-        m.crc_seed = 0xDEADC0DE;
+        let m = v2::BaseExtensionMessage {
+            header: 0xBEEF,
+            seq: 42,
+            crc_seed: 0xDEADC0DE,
+        };
         let buf = encode(*config, &m);
         let frame = parse(*config, buf, &v1::get_message_info);
         check!(
-            frame.as_ref().map_or(false, |f| f.valid),
+            frame.as_ref().is_some_and(|f| f.valid),
             format!("[S1/{}] v2->v1 frame validates CRC (magic from base)", name)
         );
         if let Some(f) = frame {
             let d = v1::BaseExtensionMessage::unpack(&f.msg_data);
             check!(
-                d.map_or(false, |x| x.header == 0xBEEF && x.seq == 42),
+                d.is_some_and(|x| x.header == 0xBEEF && x.seq == 42),
                 format!("[S1/{}] v1 decodes base; trailing ext bytes ignored", name)
             );
         }
@@ -1512,13 +1606,14 @@ fn run_wire_evolution_interop_tests() -> ! {
     // -- Scenario 2: older sender -> newer receiver (defaults fill extensions)
     println!("\nScenario 2: older sender -> newer receiver (defaults)");
     {
-        let mut m = v1::BaseExtensionMessage::default();
-        m.header = 0x1234;
-        m.seq = 7;
+        let m = v1::BaseExtensionMessage {
+            header: 0x1234,
+            seq: 7,
+        };
         let buf = encode(PROFILE_STANDARD_CONFIG, &m);
         let frame = parse(PROFILE_STANDARD_CONFIG, buf, &v2::get_message_info);
         check!(
-            frame.as_ref().map_or(false, |f| f.valid),
+            frame.as_ref().is_some_and(|f| f.valid),
             "[S2] v1->v2 base-only frame validates CRC"
         );
         if let Some(f) = frame {
@@ -1526,11 +1621,11 @@ fn run_wire_evolution_interop_tests() -> ! {
             // default internally.
             let d = v2::BaseExtensionMessage::unpack(&f.msg_data);
             check!(
-                d.as_ref().map_or(false, |x| x.header == 0x1234 && x.seq == 7),
+                d.as_ref().is_some_and(|x| x.header == 0x1234 && x.seq == 7),
                 "[S2] v2 decodes base fields correctly"
             );
             check!(
-                d.map_or(false, |x| x.crc_seed == 4242),
+                d.is_some_and(|x| x.crc_seed == 4242),
                 "[S2] v2 extension field filled with its schema default (not zero)"
             );
         }
@@ -1539,23 +1634,26 @@ fn run_wire_evolution_interop_tests() -> ! {
     // -- Scenario 3: same-version sanity (v2 -> v2 with extension variant)
     println!("\nScenario 3: same-version sanity (v2 -> v2)");
     {
-        let mut m = v2::OneOfExtensionMessage::default();
-        m.device_id = 2;
-        let mut c = v2::ExtCommandC::default();
-        c.value_c = 3.14;
-        c.mode_c = 2;
+        let mut m = v2::OneOfExtensionMessage {
+            device_id: 2,
+            ..Default::default()
+        };
+        let c = v2::ExtCommandC {
+            value_c: 3.14,
+            mode_c: 2,
+        };
         m.set_cmd_c(&c);
         let buf = encode(PROFILE_STANDARD_CONFIG, &m);
         let frame = parse(PROFILE_STANDARD_CONFIG, buf, &v2::get_message_info);
         check!(
-            frame.as_ref().map_or(false, |f| f.valid),
+            frame.as_ref().is_some_and(|f| f.valid),
             "[S3] v2->v2 (ext variant) frame validates CRC"
         );
         if let Some(f) = frame {
             let d = v2::OneOfExtensionMessage::unpack(&f.msg_data);
             check!(
-                d.map_or(false, |x| x.command_discriminator == 3
-                    && x.get_cmd_c().map_or(false, |cc| (cc.value_c - 3.14).abs() < 1e-4)),
+                d.is_some_and(|x| x.command_discriminator == 3
+                    && x.get_cmd_c().is_some_and(|cc| (cc.value_c - 3.14).abs() < 1e-4)),
                 "[S3] v2 round-trips the extension variant"
             );
         }
@@ -1564,27 +1662,30 @@ fn run_wire_evolution_interop_tests() -> ! {
     // -- Scenario 4: newer ext oneof variant -> older receiver degrades gracefully
     println!("\nScenario 4: newer ext oneof variant -> older receiver");
     {
-        let mut m = v2::OneOfExtensionMessage::default();
-        m.device_id = 9;
-        let mut c = v2::ExtCommandD::default();
-        c.value_d = 2.718281828;
+        let mut m = v2::OneOfExtensionMessage {
+            device_id: 9,
+            ..Default::default()
+        };
+        let c = v2::ExtCommandD {
+            value_d: 2.718281828,
+        };
         m.set_cmd_d(&c);
         let buf = encode(PROFILE_STANDARD_CONFIG, &m);
         let frame = parse(PROFILE_STANDARD_CONFIG, buf, &v1::get_message_info);
         check!(
-            frame.as_ref().map_or(false, |f| f.valid),
+            frame.as_ref().is_some_and(|f| f.valid),
             "[S4] v2 ext-variant -> v1 frame validates CRC"
         );
         if let Some(f) = frame {
             let d = v1::OneOfExtensionMessage::unpack(&f.msg_data);
             check!(
-                d.as_ref().map_or(false, |x| x.device_id == 9),
+                d.as_ref().is_some_and(|x| x.device_id == 9),
                 "[S4] v1 still decodes the base header field"
             );
             // v1 knows nothing about discriminator 4; it must preserve the raw
             // value without corrupting the base field.
             check!(
-                d.map_or(false, |x| x.command_discriminator == 4),
+                d.is_some_and(|x| x.command_discriminator == 4),
                 "[S4] v1 preserves unknown ext discriminator without corruption"
             );
         }
@@ -1593,23 +1694,26 @@ fn run_wire_evolution_interop_tests() -> ! {
     // -- Scenario 5: older base oneof variant -> newer receiver decodes correctly
     println!("\nScenario 5: older base oneof variant -> newer receiver");
     {
-        let mut m = v1::OneOfExtensionMessage::default();
-        m.device_id = 5;
-        let mut b = v1::BaseCommandB::default();
-        b.value_b = -1234;
-        b.active_b = true;
+        let mut m = v1::OneOfExtensionMessage {
+            device_id: 5,
+            ..Default::default()
+        };
+        let b = v1::BaseCommandB {
+            value_b: -1234,
+            active_b: true,
+        };
         m.set_cmd_b(&b);
         let buf = encode(PROFILE_STANDARD_CONFIG, &m);
         let frame = parse(PROFILE_STANDARD_CONFIG, buf, &v2::get_message_info);
         check!(
-            frame.as_ref().map_or(false, |f| f.valid),
+            frame.as_ref().is_some_and(|f| f.valid),
             "[S5] v1 base-variant -> v2 frame validates CRC"
         );
         if let Some(f) = frame {
             let d = v2::OneOfExtensionMessage::unpack(&f.msg_data);
             check!(
-                d.map_or(false, |x| x.command_discriminator == 2
-                    && x.get_cmd_b().map_or(false, |cb| cb.value_b == -1234)),
+                d.is_some_and(|x| x.command_discriminator == 2
+                    && x.get_cmd_b().is_some_and(|cb| cb.value_b == -1234)),
                 "[S5] v2 decodes the older base oneof variant correctly"
             );
         }
@@ -1618,28 +1722,32 @@ fn run_wire_evolution_interop_tests() -> ! {
     // -- Scenario 6: multi-oneof, ext only in the second union
     println!("\nScenario 6: multi-oneof (ext only in 2nd union)");
     {
-        let mut m = v2::MultiOneOfExtensionMessage::default();
-        m.priority = 3;
-        let mut a = v2::BaseCommandA::default();
-        a.value_a = 100;
-        a.flags_a = 5;
+        let mut m = v2::MultiOneOfExtensionMessage {
+            priority: 3,
+            ..Default::default()
+        };
+        let a = v2::BaseCommandA {
+            value_a: 100,
+            flags_a: 5,
+        };
         m.set_first_a(&a);
-        let mut c = v2::ExtCommandC::default();
-        c.value_c = 2.71;
-        c.mode_c = 1;
+        let c = v2::ExtCommandC {
+            value_c: 2.71,
+            mode_c: 1,
+        };
         m.set_second_ext(&c);
         let buf = encode(PROFILE_STANDARD_CONFIG, &m);
         let frame = parse(PROFILE_STANDARD_CONFIG, buf, &v1::get_message_info);
         check!(
-            frame.as_ref().map_or(false, |f| f.valid),
+            frame.as_ref().is_some_and(|f| f.valid),
             "[S6] v2 multi-oneof (ext in 2nd union) -> v1 validates CRC"
         );
         if let Some(f) = frame {
             let d = v1::MultiOneOfExtensionMessage::unpack(&f.msg_data);
             check!(
-                d.map_or(false, |x| x.priority == 3
+                d.is_some_and(|x| x.priority == 3
                     && x.base_union_discriminator == 1
-                    && x.get_first_a().map_or(false, |fa| fa.value_a == 100)),
+                    && x.get_first_a().is_some_and(|fa| fa.value_a == 100)),
                 "[S6] v1 decodes the FIRST (base) oneof unaffected by ext in the second"
             );
         }
@@ -1648,10 +1756,11 @@ fn run_wire_evolution_interop_tests() -> ! {
     // -- Scenario 7: corrupted extension bytes invalidate the full CRC
     println!("\nScenario 7: corrupted extension bytes invalidate CRC");
     {
-        let mut m = v2::BaseExtensionMessage::default();
-        m.header = 0xBEEF;
-        m.seq = 42;
-        m.crc_seed = 0xDEADC0DE;
+        let m = v2::BaseExtensionMessage {
+            header: 0xBEEF,
+            seq: 42,
+            crc_seed: 0xDEADC0DE,
+        };
         let mut buf = encode(PROFILE_STANDARD_CONFIG, &m);
         // Probe the frame layout (msg_len) to locate the extension region.
         let probe = parse(PROFILE_STANDARD_CONFIG, buf.clone(), &v1::get_message_info);
@@ -1671,15 +1780,16 @@ fn run_wire_evolution_interop_tests() -> ! {
 
     println!("\nScenario 8: truncated payload rejected");
     {
-        let mut m = v1::BaseExtensionMessage::default();
-        m.header = 1;
-        m.seq = 2;
+        let m = v1::BaseExtensionMessage {
+            header: 1,
+            seq: 2,
+        };
         let mut buf = encode(PROFILE_STANDARD_CONFIG, &m);
         // Drop the last byte — fewer bytes than the length field claims.
         buf.pop();
         let frame = parse(PROFILE_STANDARD_CONFIG, buf, &v1::get_message_info);
         check!(
-            frame.map_or(true, |f| !f.valid),
+            frame.is_none_or(|f| !f.valid),
             "[S8] truncated payload (fewer bytes than length claims) is rejected"
         );
     }
@@ -1687,31 +1797,33 @@ fn run_wire_evolution_interop_tests() -> ! {
     println!("\nScenario 9: length-less profile guard (IPC)");
     {
         // Positive: same-version v2 over IPC validates.
-        let mut same = v2::BaseExtensionMessage::default();
-        same.header = 0xAA;
-        same.seq = 5;
-        same.crc_seed = 0x99;
+        let same = v2::BaseExtensionMessage {
+            header: 0xAA,
+            seq: 5,
+            crc_seed: 0x99,
+        };
         let mut w = BufferWriter::new(PROFILE_IPC_CONFIG, 256);
         w.write_minimal(&same);
         let frame_buf = w.data().to_vec();
         let mut r = BufferReader::new(PROFILE_IPC_CONFIG, frame_buf);
         let frame = r.next(&v2::get_message_info);
         check!(
-            frame.as_ref().map_or(false, |f| f.valid),
+            frame.as_ref().is_some_and(|f| f.valid),
             "[S9] IPC same-version v2 frame validates"
         );
 
         // Negative: base-only v1 frame (shorter) rejected by newer v2 receiver.
-        let mut older = v1::BaseExtensionMessage::default();
-        older.header = 0xAA;
-        older.seq = 5;
+        let older = v1::BaseExtensionMessage {
+            header: 0xAA,
+            seq: 5,
+        };
         let mut w2 = BufferWriter::new(PROFILE_IPC_CONFIG, 256);
         w2.write_minimal(&older);
         let frame_buf2 = w2.data().to_vec();
         let mut r2 = BufferReader::new(PROFILE_IPC_CONFIG, frame_buf2);
         let frame2 = r2.next(&v2::get_message_info);
         check!(
-            frame2.map_or(true, |f| !f.valid),
+            frame2.is_none_or(|f| !f.valid),
             "[S9] IPC base-only older frame is rejected by newer receiver \
              (both sides must agree on size)"
         );
@@ -1720,21 +1832,23 @@ fn run_wire_evolution_interop_tests() -> ! {
     println!("\nScenario 10: variable base + trailing extension (both directions)");
     {
         // Newer -> older: v1 locates variable base, ignores trailing ext bytes.
-        let mut m = v2::VariableExtensionMessage::default();
-        m.node_id = 7;
-        m.readings_count = 3;
+        let mut m = v2::VariableExtensionMessage {
+            node_id: 7,
+            readings_count: 3,
+            ..Default::default()
+        };
         m.readings[0] = 10; m.readings[1] = 20; m.readings[2] = 30;
         m.ext_timestamp = 0x12345678;
         let buf = encode(PROFILE_STANDARD_CONFIG, &m);
         let frame = parse(PROFILE_STANDARD_CONFIG, buf, &v1::get_message_info);
         check!(
-            frame.as_ref().map_or(false, |f| f.valid),
+            frame.as_ref().is_some_and(|f| f.valid),
             "[S10] v2 variable+ext -> v1 validates CRC"
         );
         if let Some(f) = frame {
             let d = v1::VariableExtensionMessage::unpack(&f.msg_data);
             check!(
-                d.map_or(false, |x|
+                d.is_some_and(|x|
                     x.node_id == 7
                     && x.readings_count == 3
                     && x.readings[0] == 10
@@ -1746,14 +1860,16 @@ fn run_wire_evolution_interop_tests() -> ! {
 
         // Older -> newer: v2 fills the trailing extension fields with their
         // schema defaults.
-        let mut m1 = v1::VariableExtensionMessage::default();
-        m1.node_id = 9;
-        m1.readings_count = 2;
+        let mut m1 = v1::VariableExtensionMessage {
+            node_id: 9,
+            readings_count: 2,
+            ..Default::default()
+        };
         m1.readings[0] = 1; m1.readings[1] = 2;
         let buf2 = encode(PROFILE_STANDARD_CONFIG, &m1);
         let frame2 = parse(PROFILE_STANDARD_CONFIG, buf2, &v2::get_message_info);
         check!(
-            frame2.as_ref().map_or(false, |f| f.valid),
+            frame2.as_ref().is_some_and(|f| f.valid),
             "[S10] v1 variable (base-only) -> v2 validates CRC"
         );
         if let Some(f2) = frame2 {
@@ -1761,7 +1877,7 @@ fn run_wire_evolution_interop_tests() -> ! {
             // schema defaults internally.
             let d2 = v2::VariableExtensionMessage::unpack(&f2.msg_data);
             check!(
-                d2.as_ref().map_or(false, |x|
+                d2.as_ref().is_some_and(|x|
                     x.node_id == 9
                     && x.readings_count == 2
                     && x.readings[0] == 1
@@ -1769,11 +1885,11 @@ fn run_wire_evolution_interop_tests() -> ! {
                 "[S10] v2 locates variable base after cross-version decode"
             );
             check!(
-                d2.as_ref().map_or(false, |x| x.ext_timestamp == 999999),
+                d2.as_ref().is_some_and(|x| x.ext_timestamp == 999999),
                 "[S10] v2 fills the trailing extension field with its schema default"
             );
             check!(
-                d2.as_ref().map_or(false, |x| x.ext_note_length == 4 && &x.ext_note[..4] == b"none"),
+                d2.as_ref().is_some_and(|x| x.ext_note_length == 4 && &x.ext_note[..4] == b"none"),
                 "[S10] v2 fills the count-prefixed (string) extension field with its schema default"
             );
         }
@@ -1782,6 +1898,11 @@ fn run_wire_evolution_interop_tests() -> ! {
     println!("\nResults: {} passed, {} failed", passed, failed);
     std::process::exit(if failed == 0 { 0 } else { 1 });
 }
+
+/// Encodes a runner's messages for a profile into the buffer; returns the bytes written.
+type EncodeFn = Box<dyn Fn(&ProfileConfig, &mut [u8]) -> usize>;
+/// Decodes and validates a runner's messages; returns how many matched.
+type DecodeFn = Box<dyn Fn(ProfileConfig, &[u8]) -> usize>;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -1847,14 +1968,10 @@ fn main() {
     let use_fixed = profile_uses_fixed(&config);
 
     // Select expected message count and encode/decode functions
-    let (message_count, do_encode, do_decode): (
-        usize,
-        Box<dyn Fn(&ProfileConfig, &mut [u8]) -> usize>,
-        Box<dyn Fn(ProfileConfig, &[u8]) -> usize>,
-    ) = match runner_name {
+    let (message_count, do_encode, do_decode): (usize, EncodeFn, DecodeFn) = match runner_name {
         "test_standard" => (
             STANDARD_MESSAGE_COUNT,
-            Box::new(|cfg, buf| encode_standard(cfg, buf)),
+            Box::new(encode_standard),
             Box::new(move |cfg, data| {
                 decode_validate_with(cfg, data, STANDARD_MESSAGE_COUNT, move |i, buf| {
                     get_expected_payload_standard(i, buf, use_fixed)
@@ -1864,7 +1981,7 @@ fn main() {
         ),
         "test_extended" => (
             EXTENDED_MESSAGE_COUNT,
-            Box::new(|cfg, buf| encode_extended(cfg, buf)),
+            Box::new(encode_extended),
             Box::new(|cfg, data| {
                 decode_validate_with(cfg, data, EXTENDED_MESSAGE_COUNT, |i, buf| {
                     get_expected_payload_extended(i, buf)
@@ -1874,7 +1991,7 @@ fn main() {
         ),
         "test_variable_flag" => (
             VARIABLE_FLAG_MESSAGE_COUNT,
-            Box::new(|cfg, buf| encode_variable_flag(cfg, buf)),
+            Box::new(encode_variable_flag),
             Box::new(move |cfg, data| {
                 decode_validate_with(cfg, data, VARIABLE_FLAG_MESSAGE_COUNT, move |i, buf| {
                     get_expected_payload_variable_flag(i, buf, use_fixed)

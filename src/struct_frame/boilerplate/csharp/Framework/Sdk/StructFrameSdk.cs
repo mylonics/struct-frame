@@ -135,7 +135,7 @@ namespace StructFrame.Sdk
     /// <summary>
     /// Typed message handler wrapper - deserializes and invokes handler
     /// </summary>
-    internal class TypedMessageHandler<T> : IMessageHandler where T : IStructFrameMessage<T>, new()
+    internal sealed class TypedMessageHandler<T> : IMessageHandler where T : IStructFrameMessage<T>, new()
     {
         private readonly MessageHandler<T> _handler;
 

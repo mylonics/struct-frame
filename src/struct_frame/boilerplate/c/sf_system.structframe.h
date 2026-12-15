@@ -145,11 +145,6 @@ static inline bool sf_system_get_message_info(uint16_t msg_id, message_info_t* i
     return false;
 }
 
-#ifdef get_message_info
-#  undef get_message_info
-#endif
-#define get_message_info sf_system_get_message_info
-
 #ifdef __cplusplus
 }
 #endif

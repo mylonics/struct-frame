@@ -193,7 +193,7 @@ namespace StructFrame.Sdk
         /// <summary>Handles a WebSocket error.</summary>
         public override void OnWsError(string error)
         {
-            ErrorOccurred?.Invoke(this, new Exception(error));
+            ErrorOccurred?.Invoke(this, new global::System.Net.WebSockets.WebSocketException(error));
         }
     }
 #endif
