@@ -102,7 +102,7 @@
     "@types/vscode": "^1.91.0",
     "@vscode/vsce": "4.1.1",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.4.1"
   }
