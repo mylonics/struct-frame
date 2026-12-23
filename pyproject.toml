@@ -51,7 +51,7 @@ migrate = ["proto-schema-parser>=2.0.0"]
 test = ["pytest", "hypothesis", "graphql-core", "pyserial", "websocket-client", "websockets",
         "proto-schema-parser>=2.0.0"]
 # Linters run by .github/workflows/lint.yml (pinned so CI and local runs agree).
-lint = ["ruff==0.17.7", "mypy==2.4.1"]
+lint = ["ruff==0.17.8", "mypy==2.5.0"]
 
 [project.scripts]
 struct-frame = "struct_frame:main"
